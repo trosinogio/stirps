@@ -43,16 +43,24 @@ jobs:
         zlw-osk:Old Slovak zle-ort:Old Ruthenian zle-mru:Middle Russian zle-ono:Old Novgorodian zls-chs:Church Slavonic pox:Polabian rsk:Pannonian Rusyn
         hbo:Ancient Hebrew arc:Aramaic syc:Classical Syriac phn:Phoenician uga:Ugaritic akk:Akkadian sem-pro:Proto-Semitic
         sem-wes-pro:Proto-West Semitic jpa:Jewish Palestinian Aramaic tmr:Jewish Babylonian Aramaic
-        mt:Maltese am:Amharic gez:Geez'
+        mt:Maltese am:Amharic gez:Geez
+        el:Greek gkm:Medieval Greek sq:Albanian sqj-pro:Proto-Albanian hy:Armenian axm:Middle Armenian hyx-pro:Proto-Armenian
+        gd:Scottish Gaelic gv:Manx mga:Middle Irish cy:Welsh wlm:Middle Welsh owl:Old Welsh br:Breton xbm:Middle Breton
+        obt:Old Breton kw:Cornish cnx:Middle Cornish oco:Old Cornish cel-bry-pro:Proto-Brythonic
+        lv:Latvian prg:Old Prussian olt:Old Lithuanian pal:Middle Persian peo:Old Persian ur:Urdu bn:Bengali pi:Pali pra:Prakrit
+        inc-pro:Proto-Indo-Aryan ira-pro:Proto-Iranian iir-pro:Proto-Indo-Iranian'
       # l'ebraico intero, senza nomi propri né locuzioni, e le lingue semitiche antiche intere (via libera di Giovanni del
       # 18 novembre 2026 alla proposta della stima, ramo dati-stima-ebraico da non unire)
-      INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar
+      # STIMA (30 novembre 2026, ramo dati-stima-indoeuropee, da non unire): greco moderno e medievale, albanese, armeno,
+      # celtiche, baltiche e indoiraniche intere, per misurare con stima_import.py il costo di ogni gruppo e ambito; le
+      # glosse si contano senza tradurle
+      INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar,el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra
       # l'arabo intero come l'ebraico, senza nomi propri né locuzioni (19 novembre 2026, «completare l'arabo»)
       SENZA_NOMI: he,ar
       # la stima dopo ogni giro (stima_import.py), per le lingue slave
-      STIMA_LINGUE: ar,mt,am,gez
-      STIMA_ATTUALE: '2580'
-      STIMA_FREQUENZE: ar=dati/frequenze_ar.tsv.gz
+      STIMA_LINGUE: el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra
+      STIMA_ATTUALE: '2715'
+      STIMA_FREQUENZE: el=dati/frequenze_el.tsv.gz,sq=dati/frequenze_sq.tsv.gz,lv=dati/frequenze_lv.tsv.gz,lt=dati/frequenze_lt.tsv.gz,fa=dati/frequenze_fa.tsv.gz,bn=dati/frequenze_bn.tsv.gz
       # sotto le voci dei rami antichi e del latino entrano anche i discendenti dichiarati che il dizionario non ha
       # (import/wiktionary.py; il latino dal 15 novembre 2026, decisione di Giovanni: le lingue romanze)
       # e sotto il protobaltoslavo e il protoceltico (16 novembre 2026: lituano e irlandese antico, con l'ittita, per il
@@ -76,7 +84,7 @@ jobs:
       COMUNI: it=../dati/frequenze_it.tsv.gz
       ELENCHI: en=../dati/frequenze_en.tsv.gz
       ESTERNI: en
-      GLOSSE_TRADOTTE: '1'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
+      GLOSSE_TRADOTTE: '0'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
       # esempi grezzi dei modelli italiani che il filtro non legge ancora, nel registro (filtra.py), per imparare a leggerli
       DIAGNOSI_MODELLI: internationalism,it-verb-verb,m+,clq
       # i modelli grezzi di alcune parole, per capire perché la loro etimologia non si legge (le cime greche del 13 novembre)
