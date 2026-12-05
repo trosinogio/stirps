@@ -107,6 +107,17 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Memoria
+        run: |
+          # il parser arriva vicino alla memoria della macchina (picco di 6,8 GB nella stima delle indoeuropee del 30
+          # novembre 2026, senza i derivati inglesi): uno swap in più sul disco temporaneo, perché un picco di poco sopra
+          # non fermi il giro; la memoria e lo swap nel registro
+          free -m
+          sudo fallocate -l 8G /mnt/swap-stirps && sudo chmod 600 /mnt/swap-stirps && sudo mkswap /mnt/swap-stirps > /dev/null \
+            && sudo swapon /mnt/swap-stirps || echo "::warning title=Memoria::swap non aggiunto"
+          free -m
+          echo "::notice title=Memoria::$(free -m | awk '/^Mem:/ {m = $2} /^Swap:/ {s = $2} END {print m " MB di memoria, " s " MB di swap"}')"
+
       - name: Dump di Kaikki ed etimologie
         run: |
           cd import
@@ -118,6 +129,9 @@ jobs:
           PRECEDENTI=/tmp/precedenti.tsv.gz BASE_DERIVATI=/tmp/base_derivati/lessemi.tsv.gz SOLO_ANALISI=1 WIKIZIONARIO=0 ./importa.sh
           jq -c . dati/it/rapporto_parser.json
           echo "::notice title=Parser::$(jq -c '{lessemi, ipotesi, relazioni, voci, intere_la, intere_grc, intere_en, intere_fr, intere_de, intere_ru, lemmi_interi_la, lemmi_interi_grc}' dati/it/rapporto_parser.json)"
+          # quanto è finito nello swap (il picco del parser è nelle righe [parser] del registro): pagine da 4 KB scritte
+          # sul disco dall'avvio della macchina
+          echo "::notice title=Swap::pagine scritte nello swap: $(awk '/^pswpout/ {print $2}' /proc/vmstat)"
           echo "::notice title=Perseus::$(tail -1 dati/it/rapporto_perseus.txt)"
           echo "::notice title=Greco, regole apprese::$(head -2 dati/it/rapporto_greco.txt | tr '\n' ' ')"
           echo "::notice title=Derivati trasparenti::$(head -1 dati/it/rapporto_derivati.txt)"
