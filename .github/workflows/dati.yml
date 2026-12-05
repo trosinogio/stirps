@@ -81,6 +81,10 @@ jobs:
       # trasparenti senza etimologia di una voce che c'è (aeration < aerate), con l'analisi della forma
       IN_FAMIGLIA: en
       DERIVATI: en
+      # le basi dei derivati: il pacchetto su cui Giovanni ha scelto l'ambito (PR 49, 23 novembre 2026), non quello di main,
+      # che contiene già i derivati: con main i 52.919 derivati della PR 50 non mancherebbero più e uscirebbero, ed
+      # entrerebbero i derivati dei derivati, un secondo livello contro la regola «un livello solo»
+      BASE_DERIVATI_COMMIT: 65343580af135e210250cb812a9c73d1bab4102d
       GLOSSE_TRADOTTE: '1'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
       # esempi grezzi dei modelli italiani che il filtro non legge ancora, nel registro (filtra.py), per imparare a leggerli
       DIAGNOSI_MODELLI: internationalism,it-verb-verb,m+,clq
@@ -99,7 +103,10 @@ jobs:
           cd import
           # le glosse già pubblicate (il pacchetto di main) restano, se sono ancora tra le candidate
           git fetch -q --depth 1 origin main && git show FETCH_HEAD:dati/lessemi.tsv.gz > /tmp/precedenti.tsv.gz
-          PRECEDENTI=/tmp/precedenti.tsv.gz SOLO_ANALISI=1 WIKIZIONARIO=0 ./importa.sh
+          # le basi dei derivati (BASE_DERIVATI_COMMIT): voci, ipotesi e relazioni di quel pacchetto
+          mkdir -p /tmp/base_derivati && git fetch -q --depth 1 origin "$BASE_DERIVATI_COMMIT"
+          for f in lessemi ipotesi relazioni; do git show FETCH_HEAD:dati/$f.tsv.gz > /tmp/base_derivati/$f.tsv.gz; done
+          PRECEDENTI=/tmp/precedenti.tsv.gz BASE_DERIVATI=/tmp/base_derivati/lessemi.tsv.gz SOLO_ANALISI=1 WIKIZIONARIO=0 ./importa.sh
           jq -c . dati/it/rapporto_parser.json
           echo "::notice title=Parser::$(jq -c '{lessemi, ipotesi, relazioni, voci, intere_la, intere_grc, intere_en, intere_fr, intere_de, intere_ru, lemmi_interi_la, lemmi_interi_grc}' dati/it/rapporto_parser.json)"
           echo "::notice title=Perseus::$(tail -1 dati/it/rapporto_perseus.txt)"

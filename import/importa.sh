@@ -92,12 +92,16 @@ fi
 
 # i derivati trasparenti senza etimologia (aeration < aerate): le regole di stima_derivati.py, imparate dalle coppie
 # parola–base dichiarate e misurate sul 20% tenuto da parte; le basi sono le voci del pacchetto pubblicato. Con
-# IN_FAMIGLIA anche l'elenco delle voci il cui primo etimo è nel pacchetto pubblicato (abolitionist < abolition)
+# IN_FAMIGLIA anche l'elenco delle voci il cui primo etimo è nel pacchetto pubblicato (abolitionist < abolition).
+# BASE_DERIVATI è il lessemi.tsv.gz di quel pacchetto (ipotesi e relazioni accanto): il workflow Dati gli dà il pacchetto
+# su cui l'ambito è stato scelto, perché il pacchetto del ramo contiene già i derivati, che così non mancherebbero più
+# (uscirebbero) e farebbero da base a un secondo livello
+BASE_DERIVATI=${BASE_DERIVATI:-../dati/lessemi.tsv.gz}
 for d in $(echo "$DERIVATI" | tr ',' ' '); do
-  if [ -s "dati/$d/glosse.tsv" ] && [ -s ../dati/lessemi.tsv.gz ]; then
+  if [ -s "dati/$d/glosse.tsv" ] && [ -s "$BASE_DERIVATI" ]; then
     ETIMI_D=()
     case ",$IN_FAMIGLIA," in *",$d,"*) ETIMI_D=(--scrivi-etimi "$DATI/in_famiglia_$d.tsv") ;; esac
-    python3 stima_derivati.py "$d" "dati/$d/glosse.tsv" "dati/$d/lemmi.jsonl" ../dati/lessemi.tsv.gz "../dati/frequenze_$d.tsv.gz" \
+    python3 stima_derivati.py "$d" "dati/$d/glosse.tsv" "dati/$d/lemmi.jsonl" "$BASE_DERIVATI" "../dati/frequenze_$d.tsv.gz" \
       --scrivi "$DATI/derivati_$d.tsv" ${ETIMI_D[@]+"${ETIMI_D[@]}"} ${MOSTRA_DERIVATI:+--mostra "$MOSTRA_DERIVATI"} | tee "$DATI/rapporto_derivati_$d.txt"
     ARGOMENTI+=(--derivati "$d=$DATI/derivati_$d.tsv")
     if [ ${#ETIMI_D[@]} -gt 0 ]; then ARGOMENTI+=(--in-famiglia "$d=$DATI/in_famiglia_$d.tsv"); fi
