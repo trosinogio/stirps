@@ -43,16 +43,21 @@ jobs:
         zlw-osk:Old Slovak zle-ort:Old Ruthenian zle-mru:Middle Russian zle-ono:Old Novgorodian zls-chs:Church Slavonic pox:Polabian rsk:Pannonian Rusyn
         hbo:Ancient Hebrew arc:Aramaic syc:Classical Syriac phn:Phoenician uga:Ugaritic akk:Akkadian sem-pro:Proto-Semitic
         sem-wes-pro:Proto-West Semitic jpa:Jewish Palestinian Aramaic tmr:Jewish Babylonian Aramaic
-        mt:Maltese am:Amharic gez:Geez'
+        mt:Maltese am:Amharic gez:Geez
+        el:Greek gkm:Medieval Greek sq:Albanian sqj-pro:Proto-Albanian hy:Armenian axm:Middle Armenian hyx-pro:Proto-Armenian
+        gd:Scottish Gaelic gv:Manx mga:Middle Irish cy:Welsh wlm:Middle Welsh owl:Old Welsh br:Breton xbm:Middle Breton
+        obt:Old Breton kw:Cornish cnx:Middle Cornish oco:Old Cornish cel-bry-pro:Proto-Brythonic
+        lv:Latvian prg:Old Prussian olt:Old Lithuanian pal:Middle Persian peo:Old Persian ur:Urdu bn:Bengali pi:Pali pra:Prakrit
+        inc-pro:Proto-Indo-Aryan ira-pro:Proto-Iranian iir-pro:Proto-Indo-Iranian'
       # l'ebraico intero, senza nomi propri né locuzioni, e le lingue semitiche antiche intere (via libera di Giovanni del
       # 18 novembre 2026 alla proposta della stima, ramo dati-stima-ebraico da non unire)
       INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar
       # l'arabo intero come l'ebraico, senza nomi propri né locuzioni (19 novembre 2026, «completare l'arabo»)
       SENZA_NOMI: he,ar
-      # la stima dopo ogni giro (stima_import.py), per le lingue slave
-      STIMA_LINGUE: en
-      STIMA_ATTUALE: '2622'
-      STIMA_FREQUENZE: en=dati/frequenze_en.tsv.gz
+      # la stima dopo ogni giro (stima_import.py): le altre lingue indoeuropee
+      STIMA_LINGUE: el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra,en
+      STIMA_ATTUALE: '2715'
+      STIMA_FREQUENZE: el=dati/frequenze_el.tsv.gz,sq=dati/frequenze_sq.tsv.gz,lv=dati/frequenze_lv.tsv.gz,lt=dati/frequenze_lt.tsv.gz,fa=dati/frequenze_fa.tsv.gz,bn=dati/frequenze_bn.tsv.gz,en=dati/frequenze_en.tsv.gz
       # sotto le voci dei rami antichi e del latino entrano anche i discendenti dichiarati che il dizionario non ha
       # (import/wiktionary.py; il latino dal 15 novembre 2026, decisione di Giovanni: le lingue romanze)
       # e sotto il protobaltoslavo e il protoceltico (16 novembre 2026: lituano e irlandese antico, con l'ittita, per il
@@ -68,7 +73,11 @@ jobs:
       # stima: 269 mila voci); il tedesco non ha più l'elenco del lessico comune
       # e le lingue slave, russo compreso, allo stesso modo (via libera di Giovanni del 18 novembre 2026 all'«ambito B»
       # della stima, ramo dati-stima-slave: 200 mila voci); il russo non ha più l'elenco del lessico comune
-      CON_ETIMOLOGIA: en,ru,es,pt,ca,ro,gl,oc,fr,fro,frm,osp,roa-opt,roa-oca,pro,nap,scn,vec,lij,sc,lmo,pms,fur,ast,an,co,lld,rm,wa,frp,dlm,rup,ruq,ruo,lad,egl,rgn,ist,mxi,nrf,pcd,de,nl,sv,da,nb,nn,no,is,fo,fy,af,lb,yi,sco,nds,nds-de,nds-nl,li,gsw,bar,pdc,stq,frr,ovd,nrn,cim,yol,pdt,vls,zea,ang,enm,non,gmh,goh,dum,gml,osx,odt,ofs,gmq-osw,gmq-oda,got,frk,lng,uk,be,pl,cs,sk,sl,sh,bg,mk,hsb,dsb,csb,szl,rue,orv,cu,zlw-opl,zlw-mpl,zlw-ocs,zlw-osk,zle-ort,zle-mru,zle-ono,zls-chs,pox,rsk
+      # e le altre lingue indoeuropee allo stesso modo, con le loro fasi antiche e medie: greco moderno e medievale,
+      # albanese, armeno, celtiche, baltiche, indoiraniche (via libera di Giovanni del 5 dicembre 2026 all'«ambito B» della
+      # stima, ramo dati-stima-indoeuropee: 131 mila voci); per armeno antico, irlandese antico, lituano e sanscrito
+      # RISALI non conta più
+      CON_ETIMOLOGIA: en,ru,es,pt,ca,ro,gl,oc,fr,fro,frm,osp,roa-opt,roa-oca,pro,nap,scn,vec,lij,sc,lmo,pms,fur,ast,an,co,lld,rm,wa,frp,dlm,rup,ruq,ruo,lad,egl,rgn,ist,mxi,nrf,pcd,de,nl,sv,da,nb,nn,no,is,fo,fy,af,lb,yi,sco,nds,nds-de,nds-nl,li,gsw,bar,pdc,stq,frr,ovd,nrn,cim,yol,pdt,vls,zea,ang,enm,non,gmh,goh,dum,gml,osx,odt,ofs,gmq-osw,gmq-oda,got,frk,lng,uk,be,pl,cs,sk,sl,sh,bg,mk,hsb,dsb,csb,szl,rue,orv,cu,zlw-opl,zlw-mpl,zlw-ocs,zlw-osk,zle-ort,zle-mru,zle-ono,zls-chs,pox,rsk,el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra
       # dell'inglese, il lessico comune (i lemmi tra le 50 mila forme più frequenti) e le parole con l'etimo fuori
       # dall'inglese (ESTERNI), senza nomi propri né locuzioni
       # la stessa regola per francese, tedesco e russo (stima del 6 novembre 2026: 114 MB invece di 239 per le lingue intere)
