@@ -448,6 +448,13 @@ def marcata(v):
     return bool(sensi) and all(s.get('form_of') or 'form-of' in (s.get('tags') or []) for s in sensi)
 
 
+def senso_forma(s):
+    '''Un senso che descrive una forma flessa, per la scelta della glossa: marcato da Wiktionary, o una glossa di FORMA che
+    nomina il suo lemma («second-person plural present indicative of audzināt»; non «second-person plural pronoun: you»).'''
+    g = (s.get('glosses') or [''])[0]
+    return bool(s.get('form_of') or 'form-of' in (s.get('tags') or []) or (FORMA.match(g) and re.search(r'\bof\b', g)))
+
+
 def forma_flessa(v):
     '''Una voce che è soltanto una forma flessa di un altro lemma (amamus, noctem, vicinissimo) non è una voce del
     dizionario. Lo è se ogni senso con una glossa è una forma: marcato da Wiktionary (form_of, tag form-of) o
@@ -698,7 +705,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = promosse = flesse_dalla_glossa = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = dalle_radici = 0
+    n = tenuti = flesse = senza = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = dalle_radici = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -802,7 +809,13 @@ if __name__ == '__main__':
             if forme and lf:
                 forme.write(f"{v['word']}\t{lf[0]}\t{','.join(lf[1])}\n")
             continue
-        g = [s['glosses'][0] for s in sensi if s.get('glosses')][:2]
+        # la glossa della voce è il primo senso che non è una forma: nella pagina di audzināt «second-person plural present
+        # indicative of audzināt» (le due forme coincidono) viene prima di «to raise, bring up». La prima glossa, se è
+        # un'altra, va nel record (gf): una glossa già pubblicata resta (scegli_glossa), con le definizioni nate da lei
+        con_glossa = [s for s in sensi if s.get('glosses')]
+        g = [s['glosses'][0] for s in [s for s in con_glossa if not senso_forma(s)] + [s for s in con_glossa if senso_forma(s)]][:2]
+        gf = con_glossa[0]['glosses'][0] if con_glossa and con_glossa[0]['glosses'][0] != g[0] else ''
+        glosse_lessicali += bool(gf)
         # tutti i lemmi, con le forme che distinguono gli omografi: canonica, infinito, genitivo (fundō: fundere o fundāre)
         testa = ((v.get('head_templates') or [{}])[0].get('expansion') or '')
         distintive = [next((f['form'] for f in (v.get('forms') or []) if 'canonical' in (f.get('tags') or [])), None) or testa.split(' (')[0].split(' ')[0]]
@@ -818,7 +831,9 @@ if __name__ == '__main__':
                                  # settima colonna: la pronuncia, in JSON (IPA con la varietà, sillabazione, audio)
                                  json.dumps(pronuncia(v), ensure_ascii=False) if pronuncia(v) else '',
                                  # ottava colonna: la riga delle forme e le accezioni, in JSON
-                                 json.dumps(dati_scheda(v), ensure_ascii=False) if dati_scheda(v) else '')) + '\n')
+                                 json.dumps(dati_scheda(v), ensure_ascii=False) if dati_scheda(v) else '',
+                                 # nona colonna: la prima glossa della pagina, se è una forma e la glossa è un'altra
+                                 gf.replace('\t', ' ').replace('\n', ' ')[:200])) + '\n')
         tpl = [{**t, 'name': ALIAS.get(t.get('name'), t.get('name'))} for t in tpl]
         # l'identificativo che la pagina si dà ({{etymon|grc|id=eye}}: ὄψ² «occhio», non ὄψ «voce»): chi la cita con
         # <id:eye> o id=eye cita questa voce (precisa_omografi_parole, unisci_identificativi)
@@ -885,14 +900,14 @@ if __name__ == '__main__':
                               'pr': pronuncia(v),
                               'se': dati_scheda(v),
                               'rec': (v.get('original_title') or '').startswith('Reconstruction:'),
-                              **({'id': id_pagina} if id_pagina else {})}, ensure_ascii=False) + '\n')
+                              **({'id': id_pagina} if id_pagina else {}), **({'gf': gf[:200]} if gf else {})}, ensure_ascii=False) + '\n')
         tenuti += 1
     if pos_diagnosi:
         print(f'  pos, conti in {LINGUA}: {dict(conti_pos)}', file=sys.stderr)
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
     print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
-          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), '
+          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:
         print(f'  discendenti dichiarati: {pagine_discendenti} pagine, {righe_discendenti} righe', file=sys.stderr)

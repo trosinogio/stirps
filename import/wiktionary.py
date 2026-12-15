@@ -857,6 +857,8 @@ class Importatore:
             self.lessemi[k0]['sensi'] = v['se']
         if glossa:
             self.lessemi[k0].setdefault('propria', glossa[:200])   # la glossa della sua voce, non di una menzione
+        if v.get('gf'):                 # la prima glossa della pagina, una forma: resta se è quella pubblicata
+            self.lessemi[k0].setdefault('glossa_forma', v['gf'][:200])
         self.lette.add(k0)
         if v.get('id'):                 # scritto dal filtro: {{etymon|…|id=eye}} della pagina
             self.id_proprio.setdefault(k0, v['id'].strip())
@@ -1286,12 +1288,15 @@ class Importatore:
     def scegli_glossa(self, l):
         """La glossa di una voce. Prima quella già pubblicata, se è ancora tra le candidate (--glosse-precedenti): una
         lingua nuova non la cambia (*h₁es-, «to be, exist», non «to be»; vacca, «cow»), e le definizioni e le traduzioni
-        di Claude restano legate alla glossa da cui sono nate. Poi quella della sua voce di Wiktionary (apis, «bee
+        di Claude restano legate alla glossa da cui sono nate. Poi quella della sua voce di Wiktionary, il primo senso che
+        non è una forma flessa (apis, «bee
         (insect of the clade Anthophila)»), non quella delle menzioni nelle catene altrui (t=bee). Poi la più citata."""
         if not l['glosse']:
             return None
         prima = self.glosse_precedenti.get(l['chiave'])
-        if prima and (prima in l['glosse'] or prima == l.get('ident')):
+        # anche la prima glossa della pagina quando è una forma (audzināt, «second-person plural … of audzināt»), che ora
+        # cede al primo senso lessicale: le glosse pubblicate non cambiano
+        if prima and (prima in l['glosse'] or prima == l.get('ident') or prima == l.get('glossa_forma')):
             return prima
         if l.get('propria') and l['glosse'].get(l['propria']):
             return l['propria']
@@ -1465,6 +1470,8 @@ class Importatore:
                               pos=POS.get(pos) or ('s.' if pos == 'noun' else None), omografo=omo)
             if glossa:
                 self.lessemi[kl].setdefault('propria', glossa[:200])
+            if c[8]:
+                self.lessemi[kl].setdefault('glossa_forma', c[8][:200])
             if c[6] and not self.lessemi[kl].get('pronuncia'):
                 self.lessemi[kl]['pronuncia'] = json.loads(c[6])
             if c[7] and not self.lessemi[kl].get('sensi'):

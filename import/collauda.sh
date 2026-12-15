@@ -23,6 +23,26 @@ assert lemmi[0]['pr']['a'] == 'a "b".ogg' and lemmi[0]['se']['t'].startswith('ca
 assert json.loads(glosse[0][6])['i'][0][1] == 'Classical-Latin' and json.loads(glosse[0][7])['s'][1] == ['the body', 'figuratively']
 PY
 rm -rf "$PROVA"
+# la glossa di un lemma è il suo primo senso che non è una forma: in lettone la seconda persona plurale coincide con
+# l'infinito, e la pagina di audzināt comincia con la forma; la prima glossa resta nel record (gf)
+PROVA=$(mktemp -d)
+cat > "$PROVA/kaikki.jsonl" <<'JSON'
+{"word": "audzināt", "lang_code": "lv", "pos": "verb", "etymology_templates": [{"name": "suffix", "args": {"1": "lv", "2": "aug", "3": "ināt"}, "expansion": "aug + -ināt"}], "etymology_text": "From aug(t) + -ināt.", "senses": [{"glosses": ["second-person plural present indicative of audzināt"], "tags": ["form-of"], "form_of": [{"word": "audzināt"}]}, {"glosses": ["to raise, bring up"]}]}
+{"word": "jūs", "lang_code": "lv", "pos": "pron", "etymology_templates": [{"name": "inh", "args": {"1": "lv", "2": "bat-pro", "3": "*jūs"}, "expansion": "*jūs"}], "senses": [{"glosses": ["second-person plural pronoun: you"]}, {"glosses": ["you (polite)"]}]}
+JSON
+LINGUA=lv python3 filtra.py "$PROVA/lemmi.jsonl" "$PROVA/glosse.tsv" < "$PROVA/kaikki.jsonl" 2> /dev/null
+python3 - "$PROVA" <<'PY'
+import json, sys
+d = sys.argv[1]
+lemmi = {l['w']: l for l in (json.loads(r) for r in open(f'{d}/lemmi.jsonl', encoding='utf-8'))}
+glosse = {g[0]: g for g in (r.rstrip('\n').split('\t') for r in open(f'{d}/glosse.tsv', encoding='utf-8'))}
+a = lemmi['audzināt']
+assert a['g'][0] == 'to raise, bring up' and a['gf'] == 'second-person plural present indicative of audzināt', a
+assert glosse['audzināt'][3] == 'to raise, bring up' and glosse['audzināt'][8] == a['gf'], glosse['audzināt']
+j = lemmi['jūs']
+assert j['g'][0] == 'second-person plural pronoun: you' and 'gf' not in j, 'la glossa di un pronome non è una forma'
+PY
+rm -rf "$PROVA"
 # le etimologie scritte solo nel testo: la prima menzione diventa un der («From the verb {{m|it|segare}}»)
 python3 - <<'PY'
 from filtra import menzione_come_der as f
@@ -602,6 +622,14 @@ imp.glosse_precedenti = {es: 'to be, exist'}
 assert imp.scegli_glossa(imp.lessemi[es]) == 'to be, exist', 'la glossa pubblicata resta, se è ancora tra le candidate'
 imp.glosse_precedenti = {es: 'to exist'}
 assert imp.scegli_glossa(imp.lessemi[es]) == 'to be', 'una glossa pubblicata che non è più tra le candidate non resta'
+# la prima glossa della pagina, una forma (gf), cede al primo senso lessicale, ma se è pubblicata resta
+imp.voce({'w': 'audzināt', 'p': 'verb', 'en': None, 't': '', 'g': ['to raise, bring up'], 'h': [], 'c': None, 'rec': False,
+          'tpl': [], 'gf': 'second-person plural present indicative of audzināt'}, lingua_voce='lv')
+au = next(k for k, l in imp.lessemi.items() if l['lemma'] == 'audzināt')
+assert imp.scegli_glossa(imp.lessemi[au]) == 'to raise, bring up', imp.lessemi[au]
+imp.glosse_precedenti = {au: 'second-person plural present indicative of audzināt'}
+assert imp.scegli_glossa(imp.lessemi[au]) == 'second-person plural present indicative of audzināt', 'la glossa pubblicata resta'
+imp.glosse_precedenti = {}
 # un suffisso scritto senza trattino non è una base: forty < four + -y, non forty < «y»
 imp = Importatore()
 imp.chiusura['en'] = {'voci': [], 'lemmi': {'-y', 'forty', 'four'}, 'omografi': {}, 'forme': {}, 'participi': {}, 'flesse': {}, 'file_glosse': None}
