@@ -48,16 +48,19 @@ jobs:
         gd:Scottish Gaelic gv:Manx mga:Middle Irish cy:Welsh wlm:Middle Welsh owl:Old Welsh br:Breton xbm:Middle Breton
         obt:Old Breton kw:Cornish cnx:Middle Cornish oco:Old Cornish cel-bry-pro:Proto-Brythonic
         lv:Latvian prg:Old Prussian olt:Old Lithuanian pal:Middle Persian peo:Old Persian ur:Urdu bn:Bengali pi:Pali pra:Prakrit
-        inc-pro:Proto-Indo-Aryan ira-pro:Proto-Iranian iir-pro:Proto-Indo-Iranian'
+        inc-pro:Proto-Indo-Aryan ira-pro:Proto-Iranian iir-pro:Proto-Indo-Iranian
+        mr:Marathi gu:Gujarati pa:Punjabi ne:Nepali si:Sinhalese or:Odia as:Assamese sd:Sindhi ks:Kashmiri rom:Romani mai:Maithili bho:Bhojpuri dv:Dhivehi kok:Konkani ps:Pashto kmr:Northern Kurdish ckb:Central Kurdish tg:Tajik os:Ossetian bal:Baluchi zza:Zazaki tly:Talysh glk:Gilaki mzn:Mazanderani xpr:Parthian sog:Sogdian xbc:Bactrian kho:Khotanese xlu:Luwian hlu:Hieroglyphic Luwian xlc:Lycian xld:Lydian plq:Palaic xcr:Carian osc:Oscan xum:Umbrian xfa:Faliscan spx:South Picene xtg:Transalpine Gaulish xcg:Cisalpine Gaulish xce:Celtiberian xlp:Lepontic xga:Galatian xpg:Phrygian txh:Thracian xil:Illyrian cms:Messapic xve:Venetic xmk:Ancient Macedonian xdc:Dacian'
       # l'ebraico intero, senza nomi propri né locuzioni, e le lingue semitiche antiche intere (via libera di Giovanni del
       # 18 novembre 2026 alla proposta della stima, ramo dati-stima-ebraico da non unire)
-      INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar
+      # STIMA (15 dicembre 2026, ramo dati-stima-indoeuropee-2, da non unire): le indoiraniche moderne e medie che mancano
+      # e i rami antichi piccoli (anatolico, italico, celtico continentale, paleobalcanico), intere, per misurare con
+      # stima_import.py il costo di ogni lingua e ambito, rispetto al pacchetto del ramo claude/cool-euler-x0msof
+      INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar,mr,gu,pa,ne,si,or,as,sd,ks,rom,mai,bho,dv,kok,ps,kmr,ckb,tg,os,bal,zza,tly,glk,mzn,xpr,sog,xbc,kho,xlu,hlu,xlc,xld,plq,xcr,osc,xum,xfa,spx,xtg,xcg,xce,xlp,xga,xpg,txh,xil,cms,xve,xmk,xdc
       # l'arabo intero come l'ebraico, senza nomi propri né locuzioni (19 novembre 2026, «completare l'arabo»)
       SENZA_NOMI: he,ar
       # la stima dopo ogni giro (stima_import.py): le altre lingue indoeuropee
-      STIMA_LINGUE: el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra,en
-      STIMA_ATTUALE: '2715'
-      STIMA_FREQUENZE: el=dati/frequenze_el.tsv.gz,sq=dati/frequenze_sq.tsv.gz,lv=dati/frequenze_lv.tsv.gz,lt=dati/frequenze_lt.tsv.gz,fa=dati/frequenze_fa.tsv.gz,bn=dati/frequenze_bn.tsv.gz,en=dati/frequenze_en.tsv.gz
+      STIMA_LINGUE: mr,gu,pa,ne,si,or,as,sd,ks,rom,mai,bho,dv,kok,ps,kmr,ckb,tg,os,bal,zza,tly,glk,mzn,xpr,sog,xbc,kho,xlu,hlu,xlc,xld,plq,xcr,osc,xum,xfa,spx,xtg,xcg,xce,xlp,xga,xpg,txh,xil,cms,xve,xmk,xdc
+      STIMA_ATTUALE: '2969'
       # sotto le voci dei rami antichi e del latino entrano anche i discendenti dichiarati che il dizionario non ha
       # (import/wiktionary.py; il latino dal 15 novembre 2026, decisione di Giovanni: le lingue romanze)
       # e sotto il protobaltoslavo e il protoceltico (16 novembre 2026: lituano e irlandese antico, con l'ittita, per il
@@ -94,7 +97,7 @@ jobs:
       # che contiene già i derivati: con main i 52.919 derivati della PR 50 non mancherebbero più e uscirebbero, ed
       # entrerebbero i derivati dei derivati, un secondo livello contro la regola «un livello solo»
       BASE_DERIVATI_COMMIT: 65343580af135e210250cb812a9c73d1bab4102d
-      GLOSSE_TRADOTTE: '1'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
+      GLOSSE_TRADOTTE: '0'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
       # esempi grezzi dei modelli italiani che il filtro non legge ancora, nel registro (filtra.py), per imparare a leggerli
       DIAGNOSI_MODELLI: internationalism,it-verb-verb,m+,clq
       # i modelli grezzi di alcune parole, per capire perché la loro etimologia non si legge (le cime greche del 13 novembre)
@@ -381,7 +384,7 @@ jobs:
         run: |
           mkdir -p /tmp/prima
           # rispetto al pacchetto pubblicato, quello di main
-          git fetch -q --depth 1 origin main
+          git fetch -q --depth 1 origin claude/cool-euler-x0msof
           for f in lessemi ipotesi relazioni attestazioni; do git show FETCH_HEAD:dati/$f.tsv.gz > /tmp/prima/$f.tsv.gz; done
           python3 import/stima_import.py /tmp/prima dati "${STIMA_LINGUE:-es,pt}" --attuale "${STIMA_ATTUALE:-1053}" \
             ${STIMA_FREQUENZE:+--frequenze "$STIMA_FREQUENZE"} | tee /tmp/stima.txt
