@@ -630,6 +630,15 @@ assert imp.scegli_glossa(imp.lessemi[au]) == 'to raise, bring up', imp.lessemi[a
 imp.glosse_precedenti = {au: 'second-person plural present indicative of audzināt'}
 assert imp.scegli_glossa(imp.lessemi[au]) == 'second-person plural present indicative of audzināt', 'la glossa pubblicata resta'
 imp.glosse_precedenti = {}
+# anche per una voce che una catena cita senza glossa e che prende la glossa dal file (completa_glosse)
+fi = imp.lessema('it', 'fiori')
+_g = os.path.join(d, 'glosse_fiori.tsv')
+open(_g, 'w', encoding='utf-8').write('fiori\t1\tnoun\tclubs (suit of playing cards)\t\t\t\t\tplural of fiore\n')
+completa_glosse(imp, _g, 'it')
+assert imp.scegli_glossa(imp.lessemi[fi]) == 'clubs (suit of playing cards)', imp.lessemi[fi]
+imp.glosse_precedenti = {fi: 'plural of fiore'}
+assert imp.scegli_glossa(imp.lessemi[fi]) == 'plural of fiore', 'la glossa pubblicata resta anche dal file delle glosse'
+imp.glosse_precedenti = {}
 # un suffisso scritto senza trattino non è una base: forty < four + -y, non forty < «y»
 imp = Importatore()
 imp.chiusura['en'] = {'voci': [], 'lemmi': {'-y', 'forty', 'four'}, 'omografi': {}, 'forme': {}, 'participi': {}, 'flesse': {}, 'file_glosse': None}

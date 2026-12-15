@@ -2407,14 +2407,16 @@ def completa_glosse(imp, percorso, lingua=None):
     lingua = lingua or LINGUA
     """Glosse e parti del discorso dei lemmi senza etimologia: servono alle basi delle derivazioni (virus in
     retrovirus), e una parte del discorso dice che Haus, in tedesco, è un nome comune e non un nome proprio."""
-    gl, cat, pr, se = {}, {}, {}, {}
+    gl, cat, pr, se, gf = {}, {}, {}, {}, {}
     for riga in open(percorso, encoding='utf-8'):
-        c = riga.rstrip('\n').split('\t') + [''] * 8
+        c = riga.rstrip('\n').split('\t') + [''] * 9
         parola, etimn, pos, g = c[:4]
         omo = int(etimn) if etimn.isdigit() else 1
         k = chiave(lingua, nome_pagina(lingua, parola), omo)
         if g:
             gl.setdefault(k, g)
+        if c[8]:                        # la prima glossa della pagina, una forma (fiori, «plural of fiore»)
+            gf.setdefault(k, c[8][:200])
         if pos:
             cat.setdefault(k, POS.get(pos) or ('s.' if pos == 'noun' else None))
         if c[6]:
@@ -2427,6 +2429,8 @@ def completa_glosse(imp, percorso, lingua=None):
             continue
         if not l['glosse'] and k in gl:
             l['glosse'][gl[k]] += 1
+            if k in gf:                 # resta se è la glossa pubblicata (scegli_glossa)
+                l.setdefault('glossa_forma', gf[k])
             n += 1
         if not l['pos'] and cat.get(k) and not l['ricostruito']:
             l['pos'] = cat[k]
