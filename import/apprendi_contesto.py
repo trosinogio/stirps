@@ -8,18 +8,23 @@ di una parola composta è quella delle sue parti (della: ADP+DET). La parte del 
 database (voci_analisi(): da preposizione è da¹, non da² «grafia errata di dà»; la articolo non è la nota).
 
 Riproducibile: i treebank sono fissati a un rilascio (RILASCIO), la divisione è quella di UD (train, dev, test), il
-conteggio non dipende dall'ordine degli insiemi né da PYTHONHASHSEED (si ordina tutto ciò che si scrive), e i pareggi
-del Viterbi vanno all'etichetta con l'indice più basso. Il modello si scrive solo se sulla prova tenuta da parte
-arriva alla soglia (SOGLIA sulle parole; sotto, l'analisi resta senza contesto).
+conteggio non dipende dall'ordine degli insiemi né da PYTHONHASHSEED (si ordina tutto ciò che si scrive), i pareggi
+del Viterbi vanno all'etichetta con l'indice più basso, e il modello compresso non porta la data (gzip senza mtime).
 
-    python3 apprendi_contesto.py allena [--allenamento markit,twittiro] [--modello ../lib/modelli/contesto-it.json]
+La soglia (decisione di Giovanni del 16 dicembre 2026) vale sull'omografo giusto, non sulla classe grammaticale: il
+modello si scrive solo se, sulla parte di prova di ciascun treebank di allenamento, l'analisi del database con le sue
+etichette dà all'omografo giusto almeno SOPRA punti più dell'analisi senza contesto ed è al più DAL_TETTO punti sotto
+il tetto, l'analisi con le etichette d'oro di UD (supera_soglia()). Si misura sul database, che va dato: senza, il
+modello non si scrive; sotto la soglia l'analisi resta senza contesto.
+
+    python3 apprendi_contesto.py allena PGURL [--allenamento markit,twittiro] [--modello ../lib/modelli/contesto-it.json.gz]
         [--rapporto rapporto.md] [--cache /tmp/ud]
     python3 apprendi_contesto.py misura PGURL [--modello …] [--prova isdt,markit,…]   # l'analisi del database, prima e dopo
 
 Le licenze dei treebank sono diverse (LICENZE): il modello pubblicato si allena solo su quelli compatibili con la
 CC BY-SA 4.0 dei dati del sito; gli altri servono solo a misurare.
 """
-import argparse, json, math, os, re, subprocess, sys, unicodedata
+import argparse, gzip, json, math, os, re, subprocess, sys, unicodedata
 from collections import Counter, defaultdict
 
 RILASCIO = 'r2.19'
@@ -31,7 +36,12 @@ LICENZE = {
 NOMI = {'isdt': 'ISDT', 'vit': 'VIT', 'partut': 'ParTUT', 'postwita': 'PoSTWITA', 'twittiro': 'TWITTIRO',
         'markit': 'MarkIT', 'valico': 'Valico', 'old': 'Old'}
 COMPATIBILI = ('markit', 'twittiro')     # italiano di oggi con una licenza compatibile con la CC BY-SA 4.0
-SOGLIA = 0.95            # accuratezza minima sulle parole della prova, perché l'analisi usi il modello
+# chi ha fatto i treebank (README di ciascuno): l'attribuzione che il modello porta con sé
+AUTORI = {'markit': 'Teresa Paccosi, Alessio Palmero Aprosio, Sara Tonelli',
+          'twittiro': 'Alessandra Teresa Cignarella, Cristina Bosco, Manuela Sanguinetti'}
+SOPRA = 0.10             # l'omografo giusto con il modello: almeno 10 punti sopra l'analisi senza contesto
+DAL_TETTO = 0.025        # e al più 2,5 punti sotto il tetto (le etichette d'oro di UD)
+SOGLIA_CLASSE = 0.95     # la classe giusta: solo per il rapporto (era la soglia fino al 16 dicembre 2026)
 SUFFISSO = 6             # lunghezza massima dei suffissi
 RARE = 10                # il modello dei suffissi impara dalle parole viste al massimo tante volte
 CANDIDATE = 8            # etichette tenute per una parola sconosciuta
@@ -335,6 +345,28 @@ def pct(x):
     return f'{100 * x:.1f}%'.replace('.', ',')
 
 
+def supera_soglia(senza, modello, tetto):
+    """La soglia sull'omografo giusto: il modello fa almeno SOPRA meglio dell'analisi senza contesto, e resta al più
+    DAL_TETTO sotto il tetto delle etichette d'oro."""
+    return modello - senza >= SOPRA - 1e-9 and tetto - modello <= DAL_TETTO + 1e-9
+
+
+def scrivi_json(percorso, dati):
+    """JSON con le chiavi ordinate; compresso se il nome finisce in .gz, senza data né nome nel file (come gzip -9 -n)."""
+    testo = json.dumps(dati, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8')
+    if percorso.endswith('.gz'):
+        with open(percorso, 'wb') as f, gzip.GzipFile(filename='', mode='wb', compresslevel=9, fileobj=f, mtime=0) as g:
+            g.write(testo)
+    else:
+        with open(percorso, 'wb') as f:
+            f.write(testo)
+
+
+def leggi_json(percorso):
+    with (gzip.open(percorso, 'rt', encoding='utf-8') if percorso.endswith('.gz') else open(percorso, encoding='utf-8')) as f:
+        return json.load(f)
+
+
 def comando_allena(a):
     nomi = [x for x in a.allenamento.split(',') if x]
     for n in nomi:
@@ -364,30 +396,53 @@ def comando_allena(a):
                 tot_g += v['giuste_parole']
             righe.append(f'| {NOMI[n]} {parte} | {v["parole"]} | {pct(v["acc_parole"])} | {pct(v["acc_classe"])} | {pct(v["acc"])} | '
                          f'{v["sconosciute"]} | {pct(v["acc_sconosciute"])} |')
-    # la soglia vale sulla prova (test) dei treebank di allenamento, tenuta da parte; gli altri dicono quanto il modello
-    # regge un italiano diverso (giornali, leggi, tweet)
-    # la soglia vale sulla classe (pos_compatibile()): è la classe che sceglie l'omografo, non l'etichetta fine
     nostri = [misure[(n, 'test')] for n in nomi if (n, 'test') in misure]
     acc = sum(v['giuste_classe'] for v in nostri) / max(1, sum(v['parole'] for v in nostri))
-    passa = acc >= SOGLIA
-    righe += ['', f'Sulla prova tenuta da parte dei treebank di allenamento: la classe giusta per {pct(acc)} delle parole (soglia {pct(SOGLIA)}): '
-              + ('il modello si usa.' if passa else 'sotto la soglia, il modello non si scrive.'),
-              f'Su tutte le prove (test): l’etichetta giusta per {pct(tot_g / max(1, tot_p))} di {tot_p} parole.']
+    righe += ['', f'Sulla prova tenuta da parte dei treebank di allenamento la classe giusta è {pct(acc)} '
+              f'(fino al 16 dicembre 2026 la soglia era {pct(SOGLIA_CLASSE)} sulla classe). '
+              f'Su tutte le prove (test) l’etichetta giusta è {pct(tot_g / max(1, tot_p))} di {tot_p} parole.']
+    # la soglia: sull'omografo giusto, sulla parte di prova di ciascun treebank di allenamento, con l'analisi del database
+    passa, esiti = False, {}
+    if not a.pgurl:
+        righe += ['', 'Senza il database la soglia sull’omografo giusto non si misura: il modello non si scrive.']
+    else:
+        righe += ['', f'La soglia, sull’omografo giusto (almeno {round(100 * SOPRA)} punti sopra l’analisi senza contesto, '
+                  f'al più {pct(DAL_TETTO)[:-1]} punti sotto le etichette d’oro), sulla parte di prova di ciascun treebank di allenamento:', '',
+                  '| prova | parole | senza contesto | con il modello | etichette d’oro | supera la soglia |', '|---|---|---|---|---|---|']
+        passa = True
+        for n in nomi:
+            fr = corpus([n], 'test', a.cache)
+            if not fr:
+                continue
+            r = misura_prova(a.pgurl, fr, et, dizionario=False)
+            sc, mo, oro = (r['modi'][k]['omografo'] for k in ('senza contesto', 'modello', 'etichetta d’oro'))
+            ok = supera_soglia(sc, mo, oro)
+            passa = passa and ok
+            esiti[NOMI[n]] = {'parole': r['parole'], 'senza contesto': round(sc, 4), 'modello': round(mo, 4), 'etichette d’oro': round(oro, 4)}
+            righe.append(f'| {NOMI[n]} test | {r["parole"]} | {pct(sc)} | {pct(mo)} | {pct(oro)} | {"sì" if ok else "no"} |')
+        passa = passa and bool(esiti)
+        scrive = passa and a.modello and all(n in COMPATIBILI for n in nomi)
+        righe += ['', 'Il modello supera la soglia' + (f' e si scrive in {os.path.relpath(a.modello)}.' if scrive else
+                  (': si scrive solo se è allenato sui treebank di licenza compatibile.' if passa else
+                   ': no, il modello non si scrive e l’analisi resta senza contesto.'))]
     testo = '\n'.join(righe) + '\n'
     print(testo)
     if a.rapporto:
         open(a.rapporto, 'w', encoding='utf-8').write(testo)
     if a.scrivi_comunque:
-        json.dump(m, open(a.scrivi_comunque, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
-        scrivi_prova(et, m, nomi, a.cache, a.scrivi_comunque.replace('.json', '.prova.json'))
-    if passa and a.modello:
+        scrivi_json(a.scrivi_comunque, m)
+        scrivi_prova(et, m, nomi, a.cache, a.scrivi_comunque.replace('.json', '.prova.json', 1))
+    if passa and a.modello and all(n in COMPATIBILI for n in nomi):
         os.makedirs(os.path.dirname(a.modello) or '.', exist_ok=True)
         m['allenamento'] = [f'UD_Italian-{NOMI[n]} {RILASCIO} ({LICENZE[n]})' for n in nomi]
-        m['misura'] = {'prova': round(acc, 4), 'soglia': SOGLIA}
-        with open(a.modello, 'w', encoding='utf-8') as f:
-            json.dump(m, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        m['licenza'] = 'CC BY-SA 4.0'
+        m['attribuzione'] = ('Allenato su Universal Dependencies ' + RILASCIO + ': '
+                             + '; '.join(f'UD_Italian-{NOMI[n]} di {AUTORI[n]} ({LICENZE[n]})' for n in nomi)
+                             + '. Distribuito con licenza CC BY-SA 4.0 (Stirps).')
+        m['misura'] = {'passa': True, 'soglia': {'sopra': SOPRA, 'dal_tetto': DAL_TETTO}, 'omografo giusto': esiti}
+        scrivi_json(a.modello, m)
         print(f'modello: {a.modello} ({os.path.getsize(a.modello) // 1024} KB)', file=sys.stderr)
-        scrivi_prova(et, m, nomi, a.cache, a.modello.replace('.json', '.prova.json'))
+        scrivi_prova(et, m, nomi, a.cache, a.modello.replace('.json', '.prova.json', 1))
 
 
 def scrivi_prova(et, m, nomi, cache, percorso):
@@ -402,8 +457,7 @@ def scrivi_prova(et, m, nomi, cache, percorso):
             classi = {f: ['v.'] if f.endswith('re') else ['s.m.'] for f in ignote}
             casi.append({'forme': forme, 'etichette': et.etichetta(forme), 'classi': classi,
                          'con_classi': et.etichetta(forme, classi)})
-    with open(percorso, 'w', encoding='utf-8') as f:
-        json.dump(casi, f, ensure_ascii=False, separators=(',', ':'))
+    scrivi_json(percorso, casi)
 
 
 # ---- la misura dell'analisi del database ----
@@ -434,75 +488,83 @@ def arr(valori):
     return f"(select array_agg(x order by i) from json_array_elements_text('{j}'::json) with ordinality as t(x, i))"
 
 
+def misura_prova(pgurl, frasi, et, dizionario=True):
+    """L'analisi del database sulle frasi di prova di un treebank: per ogni parola, la quota del suo peso che va al
+    lemma giusto e all'omografo giusto, senza contesto, con le etichette d'oro di UD (il tetto: un etichettatore
+    perfetto) e con il modello (e, se dizionario, con le classi del dizionario per le parole che non conosce); la parte
+    senza origine (analizza_testo); la classe giusta del modello."""
+    tutte = sorted({p[0].replace('’', "'").lower() for f in frasi for p in f if parola(p[0])})
+    classi = {f: json.loads(p) for f, p in sql(pgurl, f"select forma, to_json(pos) from classi_forme('it', {arr(tutte)})")} \
+        if (et and dizionario) else {}
+    parole = []      # (forma minuscola, etichetta d'oro, prevista, prevista con il dizionario, lemmi d'oro)
+    giuste = [0, 0]
+    for frase in frasi:
+        forme = [p[0] for p in frase]
+        pred = et.etichetta(forme) if et else [None] * len(frase)
+        pred_d = et.etichetta(forme, classi) if (et and dizionario) else pred
+        for p, t, td in zip(frase, pred, pred_d):
+            if parola(p[0]):
+                parole.append((p[0].replace('’', "'").lower(), p[1], t, td, p[2]))
+                giuste[0] += classe(t) == classe(p[1])
+                giuste[1] += classe(td) == classe(p[1])
+    # le voci di ogni lemma d'oro: l'omografo giusto è la voce del lemma giusto compatibile con l'etichetta d'oro, o,
+    # se il lemma non ne ha (una voce di Wiktionary ha una sola parte del discorso: uno «num.», come «avv.»), tutte
+    lemmi_oro = sorted({l for x in parole for l in x[4]} | {v for x in parole for l in x[4] for v in EQUIVALENTI.get(l, ())})
+    del_lemma = defaultdict(list)
+    for i, lemma, pv in sql(pgurl, f"""select id, lemma, coalesce(pos, '') from lessema
+            where lingua = 'it' and not ricostruito and lemma = any(({arr(lemmi_oro)})::text[])"""):
+        del_lemma[lemma].append((int(i), pv))
+
+    def voci_giuste(x):
+        tutte = [(i, pv) for l in x[4] for v in sorted({l} | EQUIVALENTI.get(l, set())) for i, pv in del_lemma.get(v, [])]
+        comp = {i for i, pv in tutte if pv and compatibile(pv, x[1])}
+        return comp or {i for i, _ in tutte}
+    modi = [('senza contesto', lambda x: None), ('etichetta d’oro', lambda x: x[1])]
+    if et:
+        modi.append(('modello', lambda x: x[2]))
+        if dizionario:
+            modi.append(('modello e dizionario', lambda x: x[3]))
+    out = {'parole': len(parole), 'modi': {}, 'classe': (giuste[0] / max(1, len(parole)), giuste[1] / max(1, len(parole)))}
+    for nome, scegli in modi:
+        coppie = sorted({(x[0], scegli(x)) for x in parole}, key=lambda y: (y[0], y[1] or ''))
+        voci = defaultdict(list)
+        for forma, pos, i, lemma, pos_voce, quota in sql(pgurl, f"""select forma, coalesce(pos, ''), id, lemma, coalesce(pos_voce, ''), quota
+                from voci_analisi('it', {arr([c[0] for c in coppie])}, {arr([c[1] for c in coppie])}, false)"""):
+            voci[(forma, pos or None)].append((lemma, int(i), float(quota)))
+        ric = lem = omo = 0.0
+        for x in parole:
+            v = voci.get((x[0], scegli(x)), [])
+            if not v:
+                continue
+            ric += 1
+            lem += sum(q for l, i, q in v if lemma_giusto(l, x[4]))
+            g = voci_giuste(x)
+            omo += sum(q for l, i, q in v if i in g)
+        conta = Counter((x[0], scegli(x)) for x in parole)
+        ch = sorted(conta, key=lambda y: (y[0], y[1] or ''))
+        r = json.loads(sql(pgurl, f"""select analizza_testo('it', {arr([c[0] for c in ch])},
+                {arr([str(conta[c]) for c in ch])}::int[], 'it', false, {arr([c[1] for c in ch])})""")[0][0])
+        out['modi'][nome] = {'riconosciute': ric / max(1, len(parole)), 'lemma': lem / max(1, ric),
+                             'omografo': omo / max(1, ric),
+                             'senza': float(r['senza_origine']['peso']) / max(1, float(r['riconosciute']))}
+    return out
+
+
 def comando_misura(a):
-    """L'analisi del database sulle frasi di prova: per ogni parola, la quota del suo peso che va al lemma giusto e
-    all'omografo giusto (lemma giusto e parte del discorso compatibile con quella d'oro), senza contesto, con
-    l'etichetta d'oro (il tetto: un etichettatore perfetto) e con il modello; e la parte senza origine (analizza_testo)."""
+    """L'analisi del database sulle frasi di prova di ogni treebank (misura_prova()), in una tabella."""
     prove = [x for x in a.prova.split(',') if x]
     modello = a.scrivi_comunque or a.modello
-    et = Etichettatore(json.load(open(modello, encoding='utf-8'))) if modello and os.path.exists(modello) else None
-    righe = []
-    for n in prove:
-        frasi = corpus([n], 'test', a.cache)
-        tutte = sorted({p[0].replace('’', "'").lower() for f in frasi for p in f if parola(p[0])})
-        classi = {f: json.loads(p) for f, p in sql(a.pgurl, f"select forma, to_json(pos) from classi_forme('it', {arr(tutte)})")}
-        parole = []      # (forma minuscola, etichetta d'oro, prevista, prevista con il dizionario, lemmi d'oro)
-        giuste = [0, 0]
-        for frase in frasi:
-            forme = [p[0] for p in frase]
-            pred = et.etichetta(forme) if et else [None] * len(frase)
-            pred_d = et.etichetta(forme, classi) if et else [None] * len(frase)
-            for p, t, td in zip(frase, pred, pred_d):
-                if parola(p[0]):
-                    parole.append((p[0].replace('’', "'").lower(), p[1], t, td, p[2]))
-                    giuste[0] += classe(t) == classe(p[1])
-                    giuste[1] += classe(td) == classe(p[1])
-        # le voci di ogni lemma d'oro: l'omografo giusto è la voce del lemma giusto compatibile con l'etichetta d'oro, o,
-        # se il lemma non ne ha (una voce di Wiktionary ha una sola parte del discorso: uno «num.», come «avv.»), tutte
-        lemmi_oro = sorted({l for x in parole for l in x[4]} | {v for x in parole for l in x[4] for v in EQUIVALENTI.get(l, ())})
-        del_lemma = defaultdict(list)
-        for i, lemma, pv in sql(a.pgurl, f"""select id, lemma, coalesce(pos, '') from lessema
-                where lingua = 'it' and not ricostruito and lemma = any(({arr(lemmi_oro)})::text[])"""):
-            del_lemma[lemma].append((int(i), pv))
-
-        def voci_giuste(x):
-            tutte = [(i, pv) for l in x[4] for v in sorted({l} | EQUIVALENTI.get(l, set())) for i, pv in del_lemma.get(v, [])]
-            comp = {i for i, pv in tutte if pv and compatibile(pv, x[1])}
-            return comp or {i for i, _ in tutte}
-        modi = [('senza contesto', lambda x: None), ('etichetta d’oro', lambda x: x[1])]
-        if et:
-            modi += [('modello', lambda x: x[2]), ('modello e dizionario', lambda x: x[3])]
-        for nome, scegli in modi:
-            coppie = sorted({(x[0], scegli(x)) for x in parole}, key=lambda y: (y[0], y[1] or ''))
-            voci = defaultdict(list)
-            for forma, pos, i, lemma, pos_voce, quota in sql(a.pgurl, f"""select forma, coalesce(pos, ''), id, lemma, coalesce(pos_voce, ''), quota
-                    from voci_analisi('it', {arr([c[0] for c in coppie])}, {arr([c[1] for c in coppie])}, false)"""):
-                voci[(forma, pos or None)].append((lemma, int(i), float(quota)))
-            ric = lem = omo = 0.0
-            for x in parole:
-                v = voci.get((x[0], scegli(x)), [])
-                if not v:
-                    continue
-                ric += 1
-                lem += sum(q for l, i, q in v if lemma_giusto(l, x[4]))
-                g = voci_giuste(x)
-                omo += sum(q for l, i, q in v if i in g)
-            conta = Counter((x[0], scegli(x)) for x in parole)
-            ch = sorted(conta, key=lambda y: (y[0], y[1] or ''))
-            r = json.loads(sql(a.pgurl, f"""select analizza_testo('it', {arr([c[0] for c in ch])},
-                    {arr([str(conta[c]) for c in ch])}::int[], 'it', false, {arr([c[1] for c in ch])})""")[0][0])
-            senza = float(r['senza_origine']['peso']) / max(1, float(r['riconosciute']))
-            righe.append((NOMI[n], nome, len(parole), ric / len(parole), lem / max(1, ric), omo / max(1, ric), senza))
-        if et:
-            righe.append((NOMI[n], f'classe giusta: modello {pct(giuste[0] / len(parole))}, con il dizionario {pct(giuste[1] / len(parole))}',
-                          len(parole), None, None, None, None))
+    et = Etichettatore(leggi_json(modello)) if modello and os.path.exists(modello) else None
     testo = ['| prova | analisi | parole | riconosciute | lemma giusto | omografo giusto | senza origine |',
              '|---|---|---|---|---|---|---|']
-    for t, nome, p, ric, lem, omo, senza in righe:
-        if ric is None:
-            testo.append(f'| {t} | {nome} | {p} | | | | |')
-        else:
-            testo.append(f'| {t} | {nome} | {p} | {pct(ric)} | {pct(lem)} | {pct(omo)} | {pct(senza)} |')
+    for n in prove:
+        r = misura_prova(a.pgurl, corpus([n], 'test', a.cache), et)
+        for nome, v in r['modi'].items():
+            testo.append(f'| {NOMI[n]} | {nome} | {r["parole"]} | {pct(v["riconosciute"])} | {pct(v["lemma"])} | '
+                         f'{pct(v["omografo"])} | {pct(v["senza"])} |')
+        if et:
+            testo.append(f'| {NOMI[n]} | classe giusta: modello {pct(r["classe"][0])}, con il dizionario {pct(r["classe"][1])} | '
+                         f'{r["parole"]} | | | | |')
     print('\n'.join(testo))
     if a.rapporto:
         open(a.rapporto, 'a', encoding='utf-8').write('\n'.join(testo) + '\n')
@@ -515,7 +577,7 @@ def main():
     a.add_argument('--allenamento', default=','.join(COMPATIBILI))
     a.add_argument('--anche-non-compatibili', action='store_true')
     a.add_argument('--prova', default='markit,twittiro,valico,isdt,vit,partut,postwita')
-    a.add_argument('--modello', default=os.path.join(os.path.dirname(__file__), '..', 'lib', 'modelli', 'contesto-it.json'))
+    a.add_argument('--modello', default=os.path.join(os.path.dirname(__file__), '..', 'lib', 'modelli', 'contesto-it.json.gz'))
     a.add_argument('--rapporto')
     a.add_argument('--scrivi-comunque', help='scrive il modello anche sotto la soglia, per misurarlo (mai in lib/)')
     a.add_argument('--cache', default=os.environ.get('UD_CACHE', '/tmp/ud'))

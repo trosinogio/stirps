@@ -2,7 +2,8 @@
 // nascosto con trigrammi di etichette UD e un modello dei suffissi (lo schema di TnT), allenato da
 // import/apprendi_contesto.py sui treebank Universal Dependencies italiani. Lo stesso calcolo di Etichettatore in quel
 // file: stesse etichette, stessi pareggi (vince l'etichetta con l'indice più basso). Il modello sta in
-// lib/modelli/contesto-it.json solo se sulla prova tenuta da parte ha passato la soglia; senza, l'analisi resta senza contesto.
+// lib/modelli/contesto-it.json.gz solo se sulle frasi tenute da parte ha passato la soglia sull'omografo giusto; senza,
+// l'analisi resta senza contesto.
 
 export type Modello = {
   versione: number;
@@ -15,7 +16,10 @@ export type Modello = {
   tri: [number, number, number, number][];
   lessico: Record<string, [number, number][]>;
   suffissi: Record<'m' | 'M', { theta: number; pt: [number, number][]; s: Record<string, [number, number][]> }>;
-  misura?: { prova: number; soglia: number };
+  licenza?: string;
+  attribuzione?: string;
+  // la soglia sull'omografo giusto (apprendi_contesto.py, supera_soglia()): il modello si scrive solo se passa
+  misura?: { passa: boolean; soglia: { sopra: number; dal_tetto: number }; 'omografo giusto': Record<string, Record<string, number>> };
 };
 
 const SUFFISSO = 6;

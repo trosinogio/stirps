@@ -4,9 +4,12 @@ Le misure di `import/apprendi_contesto.py` sulla copia locale del database con i
 più `dati/forme_it.tsv.gz` di questo ramo. Si rifanno così:
 
 ```bash
-python3 import/apprendi_contesto.py allena --rapporto rapporto.md          # l'etichettatore: allenamento e prova
-python3 import/apprendi_contesto.py misura postgres://…/copia --scrivi-comunque /tmp/m.json   # l'analisi del database
+python3 import/apprendi_contesto.py allena postgres://…/copia --rapporto rapporto.md   # allenamento, prova, soglia: scrive il modello
+python3 import/apprendi_contesto.py misura postgres://…/copia                        # l'analisi del database, con il modello scritto
 ```
+
+Il modello allenato su MarkIT e TWITTIRO supera la soglia sull’omografo giusto (decisione di Giovanni del 16 dicembre
+2026) ed è in `lib/modelli/contesto-it.json.gz`: la pagina «Analizza un testo» lo usa.
 
 ## L’insieme di prova
 
@@ -90,9 +93,9 @@ Il lemma di UD delle forme eufoniche (*ed*, *ad*, *od*) vale come *e*, *a*, *o*:
 ## L’etichettatore
 
 Un modello di Markov nascosto con trigrammi di etichette e un modello dei suffissi (lo schema di TnT, Brants 2000),
-riproducibile (stesso file con PYTHONHASHSEED diversi; i pareggi vanno all’etichetta con l’indice più basso). La
-**classe** è quella che sceglie l’omografo (`pos_compatibile()`): ausiliare e verbo, articolo e pronome, nome comune e
-proprio sono la stessa classe.
+riproducibile: due allenamenti con PYTHONHASHSEED diversi danno lo stesso file, byte per byte (il file compresso non
+porta la data), e i pareggi vanno all’etichetta con l’indice più basso. La **classe** è quella che sceglie l’omografo
+(`pos_compatibile()`): ausiliare e verbo, articolo e pronome, nome comune e proprio sono la stessa classe.
 
 Allenamento: MarkIT (CC BY 4.0), TWITTIRO (CC BY-SA 4.0), 1749 frasi, 41412 parole; 24 etichette; λ = 0.184, 0.256, 0.560.
 
@@ -112,21 +115,34 @@ Allenamento: MarkIT (CC BY 4.0), TWITTIRO (CC BY-SA 4.0), 1749 frasi, 41412 paro
 | PoSTWITA dev | 8997 | 85,2% | 89,1% | 86,6% | 1667 | 56,0% |
 | PoSTWITA test | 9307 | 86,8% | 90,5% | 87,6% | 1563 | 58,7% |
 
-Sulla prova tenuta da parte dei treebank di allenamento: la classe giusta per 92,8% delle parole (soglia 95,0%): sotto la soglia, il modello non si scrive.
-Su tutte le prove: 87,8% di 58233 parole.
+Sulla prova tenuta da parte dei treebank di allenamento la classe giusta è 92,8% (fino al 16 dicembre 2026 la soglia era 95,0% sulla classe). Su tutte le prove (test) l’etichetta giusta è 87,8% di 58233 parole.
+
+La soglia, sull’omografo giusto (almeno 10 punti sopra l’analisi senza contesto, al più 2,5 punti sotto le etichette d’oro), sulla parte di prova di ciascun treebank di allenamento:
+
+| prova | parole | senza contesto | con il modello | etichette d’oro | supera la soglia |
+|---|---|---|---|---|---|
+| MarkIT test | 8662 | 77,0% | 91,5% | 93,6% | sì |
+| TWITTIRO test | 2150 | 71,2% | 86,7% | 88,3% | sì |
+
+Il modello supera la soglia e si scrive in lib/modelli/contesto-it.json.gz.
+
+La soglia vale sull’omografo giusto, perché è quello che l’analisi deve indovinare: la classe sbagliata pesa poco quando
+non cambia la voce (un ausiliare preso per un verbo resta *essere*). Si misura sul database, sulla parte di prova di
+ciascun treebank di allenamento, che l’etichettatore non vede mai; il file del modello porta le misure con cui l’ha
+superata (`misura`), e `lib/modello-contesto.ts` lo usa solo se dice di averla superata.
 
 Con tutti i treebank, compresi quelli non commerciali (649 mila parole), la classe giusta è 95,5% su MarkIT, 96,8% su
-ISDT, 95,5% su VIT, 94,6% su TWITTIRO, 94,0% su Valico.
+ISDT, 95,5% su VIT, 94,6% su TWITTIRO, 94,0% su Valico, e l’omografo giusto guadagna circa un punto (ISDT 91,4% invece
+di 90,2%): un modello derivato da dati non commerciali non si può distribuire con la CC BY-SA, e non si scrive.
 
 Le classi del dizionario per le parole che il modello non ha visto (`classi_forme()`, «modello e dizionario» in
 `misura`) alzano la classe giusta di uno o due punti, ma l’omografo giusto di 0,1: l’app non le chiede.
 
-Il modello compatibile pesa 1,9 MB in JSON (420 KB compresso), quello con i treebank non commerciali 8,4 MB (1,9 MB):
-in TypeScript (`lib/contesto.ts`) il primo si carica in 35 ms e etichetta un testo di 20.000 caratteri (3.785 segni)
-in 50 ms. `scripts/collauda-contesto.mjs` controlla che Python e TypeScript diano le stesse etichette (0 frasi diverse
-su 200 e su 600). Con `next build` e `next start` in locale e il modello compatibile nella cartella, la route
-risponde in 175 ms alla prima richiesta (con il caricamento del modello), in 10 ms a una frase, in 258 ms a 20.000
-caratteri; il file del modello va con la funzione (`outputFileTracingIncludes`).
+Il modello pesa 411 KB compresso (1,9 MB in JSON), e lo accompagnano le frasi di prova per la parità tra Python e
+TypeScript (`lib/modelli/contesto-it.prova.json.gz`, 24 KB: `scripts/collauda-contesto.mjs`, nel collaudo, 0 frasi
+diverse su 200). Con `next build` e `next start` in locale la route risponde in 0,16 s alla prima richiesta (con la
+lettura e la decompressione del modello) e in 0,22 s a un testo di 20.000 caratteri; il file del modello va con la
+funzione (`outputFileTracingIncludes`).
 
 ## Il senso
 

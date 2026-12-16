@@ -5,7 +5,7 @@ const config: NextConfig = {
   serverExternalPackages: ['pg'],
   poweredByHeader: false,
   // il modello del contesto per l'analisi di un testo (lib/modello-contesto.ts), letto dal disco: se c'è, va con la funzione
-  outputFileTracingIncludes: { '/api/analizza': ['./lib/modelli/contesto-it.json'] },
+  outputFileTracingIncludes: { '/api/analizza': ['./lib/modelli/contesto-it.json.gz'] },
   async redirects() {
     return [{ source: '/', destination: '/it', permanent: false }];
   },

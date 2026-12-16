@@ -870,6 +870,17 @@ assert fpa(v) == [('pòsso', 'potere', 'tavola')], fpa(v)
 assert fpa({'word': 'ed', 'pos': 'conj', 'senses': [{'glosses': ['alternative form of e for euphony, especially before /e/; and']}]}) \
     == [('ed', 'e', 'riduzione')]
 assert fpa({'word': 'vado', 'pos': 'noun', 'senses': [{'glosses': ['alternative form of guado']}]}) == []
+# la soglia del modello del contesto (decisione di Giovanni del 16 dicembre 2026): sull'omografo giusto, almeno 10 punti
+# sopra l'analisi senza contesto e al più 2,5 punti sotto le etichette d'oro; e il modello compresso non porta la data
+import os, tempfile
+from apprendi_contesto import supera_soglia, scrivi_json, leggi_json
+assert supera_soglia(0.770, 0.915, 0.936) and supera_soglia(0.712, 0.867, 0.883)
+assert not supera_soglia(0.770, 0.860, 0.936), 'più di 2,5 punti sotto il tetto'
+assert not supera_soglia(0.800, 0.890, 0.900), 'meno di 10 punti sopra l\'analisi senza contesto'
+d = tempfile.mkdtemp()
+scrivi_json(f'{d}/a.json.gz', {'b': 1, 'a': [2]})
+scrivi_json(f'{d}/b.json.gz', {'a': [2], 'b': 1})
+assert open(f'{d}/a.json.gz', 'rb').read() == open(f'{d}/b.json.gz', 'rb').read() and leggi_json(f'{d}/a.json.gz') == {'a': [2], 'b': 1}
 PY
 PROVA=$(mktemp -d)
 printf 'it\tporta\t1\t10\tfrequencywords\nit\tnato\t2\t9\tfrequencywords\nit\tsono\t3\t8\tfrequencywords\nit\tva\t4\t7\tfrequencywords\nit\tpo\t5\t6\tfrequencywords\n' | gzip > "$PROVA/frequenze.tsv.gz"
