@@ -4,8 +4,9 @@ non ha licenza): un codificatore-decodificatore GRU con attenzione (Meloni et al
 preceduta dal segno della sua lingua e chiusa da un separatore; ogni segmento porta anche l'embedding della sua lingua.
 L'uscita è la protoforma, un segmento alla volta (decodifica avida).
 
-L'allenamento: Adam con riscaldamento lineare, entropia incrociata, e alla fine il modello dell'epoca con la distanza
-di edit media più bassa sullo sviluppo (a pari distanza, la perdita più bassa). La prova (test) si calcola una volta
+L'allenamento, come nei lavori di riferimento: pesi iniziali di Xavier, Adam con un passo che sale nelle epoche di
+riscaldamento e poi scende linearmente, entropia incrociata, e alla fine il modello dell'epoca con la distanza di edit
+media più bassa sullo sviluppo (a pari distanza, la perdita più bassa). La prova (test) si calcola una volta
 sola, con quel modello. Il seme fissa l'ordine dei lotti e i pesi iniziali; su CPU due allenamenti con lo stesso seme
 danno lo stesso modello, su GPU possono differire di poco (operazioni non deterministiche di CUDA).
 
@@ -118,53 +119,76 @@ class ModelloTransformer(nn.Module):
         return out[:, 1:]
 
 
+class Incorporamento(nn.Module):
+    """Il segmento e la sua lingua: i due embedding affiancati e riportati alla dimensione di uno."""
+
+    def __init__(self, n_voc, n_lingue, dim):
+        super().__init__()
+        self.segmento = nn.Embedding(n_voc, dim, padding_idx=PAD)
+        self.lingua = nn.Embedding(n_lingue + 2, dim, padding_idx=0)
+        self.unisci = nn.Linear(2 * dim, dim)
+
+    def forward(self, ids, lingue):
+        return self.unisci(torch.cat([self.segmento(ids), self.lingua(lingue)], -1))
+
+
 class ModelloGRU(nn.Module):
-    def __init__(self, n_voc, n_lingue, dim_emb=509, dim=81, strati=1, dropout=0.4):
+    """Codificatore-decodificatore GRU, come lo descrivono Meloni et al. (2021) e Lu, Wang, Mortensen (2024): ogni
+    segmento porta la sua lingua (le figlie in ingresso, la protolingua in uscita); l'attenzione confronta lo stato del
+    decodificatore con gli stati del codificatore e somma, pesati, gli stati più l'ingresso (una connessione residua);
+    il decodificatore riceve a ogni passo anche il contesto del passo prima; un percettrone a due strati nascosti
+    classifica la somma di uscita e contesto."""
+
+    def __init__(self, n_voc, n_lingue, dim_emb=509, dim=81, strati=1, dropout=0.4, ff=218):
         super().__init__()
         self.dim = dim
-        self.emb = nn.Embedding(n_voc, dim_emb, padding_idx=PAD)
-        self.lingua = nn.Embedding(n_lingue + 1, dim_emb, padding_idx=0)
+        self.proto = n_lingue + 1                       # l'indice di lingua della protolingua
+        self.emb = Incorporamento(n_voc, n_lingue, dim_emb)
         self.cod = nn.GRU(dim_emb, dim, num_layers=strati, batch_first=True)
         self.dec = nn.GRU(dim_emb + dim, dim, num_layers=strati, batch_first=True)
-        self.att = nn.Linear(dim, dim, bias=False)
-        self.comb = nn.Linear(2 * dim, dim)
-        self.fuori = nn.Linear(dim, n_voc)
+        self.q = nn.Linear(dim, dim, bias=False)
+        self.k = nn.Linear(dim, dim, bias=False)
+        self.v = nn.Linear(dim_emb, dim, bias=False)
+        self.classifica = nn.Sequential(nn.Linear(dim, 2 * ff), nn.ReLU(), nn.Linear(2 * ff, ff), nn.ReLU(),
+                                        nn.Linear(ff, n_voc, bias=False))
         self.drop = nn.Dropout(dropout)
 
     def codifica(self, src, lin):
-        x = self.drop(self.emb(src) + self.lingua(lin))
+        x = self.emb(src, lin)
         lung = src.ne(PAD).sum(1).cpu()
-        out, stato = self.cod(pack_padded_sequence(x, lung, batch_first=True, enforce_sorted=False))
+        out, stato = self.cod(pack_padded_sequence(self.drop(x), lung, batch_first=True, enforce_sorted=False))
         out, _ = pad_packed_sequence(out, batch_first=True, total_length=src.size(1))
-        return out, stato
+        valori = self.v(x) + self.k(out)
+        return out, valori, stato
 
-    def passo(self, y, stato, ctx, memoria, maschera):
-        o, stato = self.dec(torch.cat([self.drop(self.emb(y)), ctx], -1), stato)
-        pesi = torch.bmm(self.att(o), memoria.transpose(1, 2)).masked_fill(maschera.unsqueeze(1), -1e9).softmax(-1)
-        ctx = torch.bmm(pesi, memoria)
-        h = torch.tanh(self.comb(torch.cat([o, ctx], -1)))
-        return self.fuori(self.drop(h)), stato, ctx
+    def passo(self, y, stato, ctx, memoria):
+        chiavi, valori, maschera = memoria
+        e = self.emb(y, torch.full_like(y, self.proto))
+        o, stato = self.dec(self.drop(torch.cat([e, ctx], -1)), stato)
+        punteggi = torch.bmm(self.q(o), self.k(chiavi).transpose(1, 2)).masked_fill(maschera.unsqueeze(1), -1e9)
+        ctx = torch.bmm(punteggi.softmax(-1), valori)
+        return self.classifica(self.drop(o + ctx)), stato, ctx
+
+    def inizio(self, src, lin):
+        chiavi, valori, stato = self.codifica(src, lin)
+        return (chiavi, valori, src.eq(PAD)), stato, stato[-1].unsqueeze(1)
 
     def forward(self, src, lin, tgt_in):
-        memoria, stato = self.codifica(src, lin)
-        maschera = src.eq(PAD)
-        ctx = memoria.new_zeros(src.size(0), 1, self.dim)
+        memoria, stato, ctx = self.inizio(src, lin)
         uscite = []
         for t in range(tgt_in.size(1)):
-            lo, stato, ctx = self.passo(tgt_in[:, t:t + 1], stato, ctx, memoria, maschera)
+            lo, stato, ctx = self.passo(tgt_in[:, t:t + 1], stato, ctx, memoria)
             uscite.append(lo)
         return torch.cat(uscite, 1)
 
     @torch.no_grad()
     def genera(self, src, lin, lung_max):
-        memoria, stato = self.codifica(src, lin)
-        maschera = src.eq(PAD)
-        ctx = memoria.new_zeros(src.size(0), 1, self.dim)
+        memoria, stato, ctx = self.inizio(src, lin)
         y = torch.full((src.size(0), 1), INIZIO, dtype=torch.long, device=src.device)
         finito = torch.zeros(src.size(0), dtype=torch.bool, device=src.device)
         out = []
         for _ in range(lung_max):
-            lo, stato, ctx = self.passo(y, stato, ctx, memoria, maschera)
+            lo, stato, ctx = self.passo(y, stato, ctx, memoria)
             y = lo[:, -1].argmax(-1).masked_fill(finito, PAD).unsqueeze(1)
             out.append(y)
             finito |= y.squeeze(1).eq(FINE)
@@ -173,12 +197,23 @@ class ModelloGRU(nn.Module):
         return torch.cat(out, 1)
 
 
+def xavier(modello):
+    """L'inizializzazione di Xavier per tutte le matrici, come Kim et al. e Lu et al.; l'embedding del riempimento a zero."""
+    for p in modello.parameters():
+        if p.dim() > 1:
+            nn.init.xavier_uniform_(p)
+    with torch.no_grad():
+        for m in modello.modules():
+            if isinstance(m, nn.Embedding) and m.padding_idx is not None:
+                m.weight[m.padding_idx].zero_()
+
+
 def costruisci_modello(conf, n_voc, n_lingue):
     m = conf['modello']
     if m['tipo'] == 'transformer':
         return ModelloTransformer(n_voc, n_lingue, m['dim'], m['teste'], m['strati_cod'], m['strati_dec'], m['ff'],
                                   m['dropout'])
-    return ModelloGRU(n_voc, n_lingue, m['dim_emb'], m['dim'], m.get('strati', 1), m['dropout'])
+    return ModelloGRU(n_voc, n_lingue, m['dim_emb'], m['dim'], m.get('strati', 1), m['dropout'], m.get('ff', 218))
 
 
 def decodifica(modello, esempi, voc, dispositivo, lung_max, dim_lotto=256):
@@ -207,17 +242,30 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
     voc = Vocabolario(simboli | {f'<lingua:{l}>' for l in lingue})
     es = {p: [(ingresso(s, lingue, voc), [INIZIO] + [voc[t] for t in s.proto] + [FINE]) for s in v] for p, v in parti.items()}
     lung_max = max(len(s.proto) for s in parti['train']) + 5
-    modello = costruisci_modello(conf, len(voc), len(lingue)).to(dispositivo)
+    modello = costruisci_modello(conf, len(voc), len(lingue))
+    if conf['modello'].get('xavier', True):
+        xavier(modello)
+    modello = modello.to(dispositivo)
     a = conf['allenamento']
     ott = torch.optim.Adam(modello.parameters(), lr=a['lr'], betas=(a.get('beta1', 0.9), a.get('beta2', 0.98)),
                            weight_decay=a.get('weight_decay', 0.0))
     passi_epoca = math.ceil(len(es['train']) / a['lotto'])
-    riscaldamento = max(1, a.get('riscaldamento', 0) * passi_epoca)
-    sched = torch.optim.lr_scheduler.LambdaLR(ott, lambda passo: min(1.0, (passo + 1) / riscaldamento))
+    riscaldamento, epoche = max(1, a.get('riscaldamento', 1)), a['epoche']
+
+    def fattore(e):
+        """Il passo all'epoca e (da 0): sale nel riscaldamento, poi scende linearmente fino a zero all'ultima epoca
+        (come get_polynomial_decay_schedule_with_warmup nei lavori di riferimento); «costante» lo tiene fermo."""
+        if e < riscaldamento:
+            return (e + 1) / riscaldamento
+        if a.get('discesa', 'lineare') == 'costante':
+            return 1.0
+        return max(1e-4, 1 - (e - riscaldamento) / max(1, epoche - riscaldamento))
     perdita = nn.CrossEntropyLoss(ignore_index=PAD)
     ordine = random.Random(seme)
     migliore, stato_migliore, inizio = None, None, time.time()
-    for epoca in range(1, a['epoche'] + 1):
+    for epoca in range(1, epoche + 1):
+        for g in ott.param_groups:
+            g['lr'] = a['lr'] * fattore(epoca - 1)
         modello.train()
         indici = list(range(len(es['train'])))
         ordine.shuffle(indici)
@@ -230,9 +278,8 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
             l.backward()
             nn.utils.clip_grad_norm_(modello.parameters(), a.get('clip', 1.0))
             ott.step()
-            sched.step()
             totale += l.item()
-        if epoca % a.get('valuta_ogni', 1) == 0 or epoca == a['epoche']:
+        if epoca % a.get('valuta_ogni', 1) == 0 or epoca == epoche:
             prev = decodifica(modello, [e[0] for e in es['dev']], voc, dispositivo, lung_max)
             m = misure.misura([(s.proto, p) for s, p in zip(parti['dev'], prev)])
             chiave = (m['TED'], totale)
