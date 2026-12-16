@@ -10,8 +10,13 @@ dizionario e vengono da due elenchi di filtra.py:
 Una forma che rimanda a un'altra forma si segue fino alla voce (dell' → di + l' → lo). Una forma che il lessico scrive
 senza apostrofo o senza accento si legge con l'apostrofo (po → po' → poco) o con l'accento (piu → più, puo → può →
 potere, perchè → perché). Una forma che è anche un lemma (era, porta) non ha bisogno di una riga per sé: l'analisi prova
-sempre anche la forma stessa; gli altri lemmi li prende solo dalle tavole delle forme (era → essere, do → dare), mai
-dai sensi «forma di» della pagina (su non è suo) né da una variante accentata (la non è là, se non è sé). Se quel
+sempre anche la forma stessa; gli altri lemmi li prende solo se li danno insieme la tavola delle forme del lemma e un
+senso «forma di» della pagina della forma (era → essere, porta → portare; nato → nascere, non natare, che la pagina di
+nato non nomina), mai da una variante accentata (la non è là, se non è sé). Le tavole delle coniugazioni segnano
+l'accento tonico (sóno, pòrta, portàvo): grafia() le porta alla grafia corrente. Misura del 16 dicembre 2026 sulle frasi
+di prova dei treebank UD (import/apprendi_contesto.py misura): con la sola tavola il lemma giusto senza contesto
+scendeva dall'87,2% all'83,8% (ISDT), con la sola pagina all'86,6%, con tutte e due resta all'86,9%, e con la parte
+del discorso nel contesto sale dall'89,3% al 91,7%. Se quel
 lemma è solo una riduzione (dalla, l'), la quarta colonna (t) dice all'analisi di contare i lemmi a cui rimanda e non la
 voce. Dove forme_analisi.tsv ha i sensi «forma di» di una forma, quelli di forme.tsv non servono: forme_analisi.tsv
 lascia fuori i sensi arcaici e poetici (po' → poi).
@@ -25,6 +30,25 @@ import gzip
 
 ACCENTO = {'a': 'à', 'e': 'è', 'i': 'ì', 'o': 'ò', 'u': 'ù'}
 SCAMBIO = {'è': 'é', 'é': 'è', 'ì': 'í', 'ò': 'ó', 'ù': 'ú'}
+# le tavole delle coniugazioni di Wiktionary segnano l'accento tonico su ogni forma (sóno, hò, pòrta, portàvo, fàtto):
+# nella grafia corrente resta solo sull'ultima vocale dei polisillabi (portò, sarò) e dei monosillabi che lo vogliono
+SENZA_ACCENTO = str.maketrans('àáèéìíòóùú', 'aaeeiioouu')
+VOCALI = 'aeiouàáèéìíòóùú'
+MONOSILLABI_ACCENTATI = {'è', 'dà', 'dì', 'là', 'lì', 'né', 'sé', 'sì', 'tè', 'ché', 'già', 'giù', 'più', 'può', 'ciò',
+                         'piè', 'scià'}
+
+
+def grafia(forma):
+    """La forma di una tavola nella grafia corrente: sóno → sono, pòrta → porta, portàvo → portavo, hò → ho, fà → fa;
+    portò, sarò, è, dà, può restano. Le altre forme restano come sono."""
+    if not forma or not any(c in 'àáèéìíòóùú' for c in forma):
+        return forma
+    corpo, ultima = forma[:-1].translate(SENZA_ACCENTO), forma[-1]
+    # un monosillabo con una sola vocale (hò, fà, stà) perde l'accento, se non è tra quelli che lo vogliono (è, dà, sé);
+    # con due vocali (può, già, più, cioè) resta: la grafia corrente lo scrive
+    if ultima in 'àáèéìíòóùú' and sum(c in VOCALI for c in forma) == 1 and corpo + ultima not in MONOSILLABI_ACCENTATI:
+        ultima = ultima.translate(SENZA_ACCENTO)
+    return corpo + ultima
 
 
 def leggi(percorso):
@@ -50,13 +74,20 @@ def main():
             da_forme[c[0].lower()].add(c[1])
     for c in leggi(analisi):
         if len(c) >= 3 and c[0].lower() != c[1].lower():
-            (da_tavole if c[2] == 'tavola' else da_sensi)[c[0].lower()].add(c[1])
+            if c[2] == 'tavola':
+                # la forma com'è scritta (fà, grafia errata frequente nei sottotitoli) e nella grafia corrente (fa)
+                for f in {c[0].lower(), grafia(c[0].lower())}:
+                    da_tavole[f].add(c[1])
+            else:
+                da_sensi[c[0].lower()].add(c[1])
             if c[2] == 'riduzione':
                 riduzioni.add(c[0].lower())
     rimandi = defaultdict(set)      # forma → lemmi (voci o altre forme)
     for f in set(da_forme) | set(da_sensi) | set(da_tavole):
         if f in voci_min and f not in riduzioni:
-            rimandi[f] = set(da_tavole.get(f, ()))           # era → essere sì, su → suo no
+            # una forma che è anche un lemma prende un altro lemma solo se lo danno la tavola e la pagina della forma
+            # (porta → portare: pòrta nella tavola e «third-person singular … of portare»; nato → nascere, non natare)
+            rimandi[f] = set(da_tavole.get(f, ())) & set(da_sensi.get(f, ()))
         else:
             rimandi[f] = set(da_sensi.get(f) or da_forme.get(f, ())) | da_tavole.get(f, set())
 

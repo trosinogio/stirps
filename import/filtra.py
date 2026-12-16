@@ -698,8 +698,10 @@ def forme_per_analisi(v):
     if not forma_flessa(v) and v.get('pos') not in ('article', 'pron'):
         for f in v.get('forms') or []:
             forma, et = f.get('form') or '', set(f.get('tags') or [])
-            if (et and not et & FUORI_TAVOLA and forma and forma != w and ' ' not in forma and not forma.startswith('-')
-                    and forma == forma.lower()):
+            # le forme arcaiche, poetiche o alternative della tavola non sono la lettura di un testo di oggi (pò di
+            # potere, gìa di gire, su di suo): come i sensi marginali
+            if (et and not et & FUORI_TAVOLA and not et & MARGINALI and 'alternative' not in et and forma and forma != w
+                    and ' ' not in forma and not forma.startswith('-') and forma == forma.lower()):
                 righe.append((forma, w, 'tavola'))
     return [r for r in righe if r[0] and r[1] and r[0] != r[1]]
 

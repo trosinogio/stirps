@@ -854,6 +854,33 @@ for lemma, glossa in (('𐀆', 'The Linear B syllabic letter ⟨de⟩.'), ('𐄉
 imp.togli_non_validi()
 assert {l['lemma'] for l in imp.lessemi.values()} == {'𐀤'}, imp.lessemi.keys()
 PY
+python3 - <<'PY'
+# le forme per l'analisi di un testo (16 dicembre 2026): le tavole delle coniugazioni segnano l'accento tonico, e le forme
+# arcaiche o alternative di una tavola non sono la lettura di un testo di oggi
+from filtra import forme_per_analisi as fpa
+from forme_frequenti import grafia
+assert [grafia(f) for f in ('sóno', 'pòrta', 'portàvo', 'hò', 'fà', 'portò', 'è', 'dà', 'può', 'già', 'cioé', 'città')] == \
+    ['sono', 'porta', 'portavo', 'ho', 'fa', 'portò', 'è', 'dà', 'può', 'già', 'cioé', 'città']
+v = {'word': 'potere', 'pos': 'verb', 'senses': [{'glosses': ['to be able']}],
+     'forms': [{'form': 'pòsso', 'tags': ['first-person', 'indicative', 'present', 'singular']},
+               {'form': 'pò', 'tags': ['archaic', 'indicative', 'present', 'third-person']},
+               {'form': 'puòte', 'tags': ['alternative', 'third-person']}, {'form': 'avére', 'tags': ['auxiliary']}]}
+assert fpa(v) == [('pòsso', 'potere', 'tavola')], fpa(v)
+PY
+PROVA=$(mktemp -d)
+printf 'it\tporta\t1\t10\tfrequencywords\nit\tnato\t2\t9\tfrequencywords\nit\tsono\t3\t8\tfrequencywords\n' | gzip > "$PROVA/frequenze.tsv.gz"
+printf 'x\tit\tporta\t1\tf\t\\N\ts.f.\tdoor\nx\tit\tportare\t1\tf\t\\N\tv.\tto carry\nx\tit\tnato\t1\tf\t\\N\tagg.\tborn\nx\tit\tnascere\t1\tf\t\\N\tv.\tto be born\nx\tit\tnatare\t1\tf\t\\N\tv.\tto swim\nx\tit\tessere\t1\tf\t\\N\tv.\tto be\n' > "$PROVA/lessemi.tsv"
+: > "$PROVA/forme.tsv"
+printf 'pòrta\tportare\ttavola\nporta\tportare\tforma\nnàto\tnascere\ttavola\nnàto\tnatare\ttavola\nnato\tnascere\tforma\nsóno\tessere\ttavola\n' > "$PROVA/analisi.tsv"
+python3 forme_frequenti.py "$PROVA/frequenze.tsv.gz" "$PROVA/forme.tsv" "$PROVA/lessemi.tsv" "$PROVA/analisi.tsv" 2> /dev/null > "$PROVA/forme_it.tsv"
+python3 - "$PROVA/forme_it.tsv" <<'PY'
+import sys
+righe = sorted(tuple(r.rstrip('\n').split('\t')[1:3]) for r in open(sys.argv[1], encoding='utf-8'))
+# porta → portare (tavola e pagina), nato → nascere e non natare (la pagina di nato non lo nomina), sono → essere
+# (sono non è una voce: basta la tavola)
+assert righe == [('nato', 'nascere'), ('porta', 'portare'), ('sono', 'essere')], righe
+PY
+rm -rf "$PROVA"
 LINGUA=it python3 wiktionary.py esempio/lemmi.jsonl esempio/tsv esempio/glosse.tsv \
   --chiudi la=esempio/la_lemmi.jsonl,esempio/la_glosse.tsv,esempio/la_forme.tsv \
   --chiudi fro=esempio/fro_lemmi.jsonl,esempio/fro_glosse.tsv,esempio/fro_forme.tsv \
