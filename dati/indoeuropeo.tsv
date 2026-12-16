@@ -1,0 +1,903 @@
+chiave	famiglia	div_famiglia	div_casuale	protoforma	la	grc	sa	got	cu	sga	lt	hit	xcl	txb	ae	ang	non	goh
+enwikt:ine-pro:*(h₁)s-ér-ih₂	enwikt:ine-pro:*(h₁)s-ér-ih₂	train	train	( h₁ ) s - é r - i h₂	-	-	s t r ī́	-	-	-	-	-	-	-	s t r ī	-	-	-
+enwikt:ine-pro:*(h₁)ōd	enwikt:ine-pro:*(h₁)ōd	train	train	( h₁ ) ō d	-	-	-	-	a	-	o	-	-	-	-	-	-	-
+enwikt:ine-pro:*(s)koréh₂	enwikt:ine-pro:*(s)ker-@cut	dev	train	( s ) k o r é h₂	-	-	-	-	-	-	-	-	-	-	-	s c e a r u	-	s c a r a
+enwikt:ine-pro:*(s)kuh₁-né-t-ti	enwikt:ine-pro:*(s)kuh₁-né-t-ti	train	train	( s ) k u h₁ - n é - t - t i	-	-	-	-	-	-	-	-	-	-	-	s c y n d a n	s k y n d a	-
+enwikt:ine-pro:*(s)kuh₁t-yé-ti	enwikt:ine-pro:*(s)kuh₁t-yé-ti	train	train	( s ) k u h₁ t - y é - t i	q u a t i o	p ắ s s ō	-	-	-	-	-	-	-	-	-	-	-	s c u t t ē n
+enwikt:ine-pro:*(s)kéwd-(o-m)	enwikt:ine-pro:*(s)kéwd-(o-m)	train	train	( s ) k é w d - ( o - m )	-	-	-	-	-	-	-	-	-	-	-	s c e o t	s k o t	s c o ȥ
+enwikt:ine-pro:*(s)kʷálos	enwikt:ine-pro:*(s)kʷálos	test	test	( s ) kʷ á l o s	s q u a l u s	-	-	-	-	-	-	-	-	-	-	h w æ l	h v a l r	w a l
+enwikt:ine-pro:*(s)poHy-m-os	enwikt:ine-pro:*(s)poH(y)-	train	train	( s ) p o H y - m - o s	-	-	-	-	-	-	-	-	-	-	-	f a m	-	f e i m
+enwikt:ine-pro:*(s)rāp-éh₂	enwikt:ine-pro:*(s)rā́ps	train	train	( s ) r ā p - é h₂	-	-	-	-	r ě p a	-	r o p ė	-	-	-	-	-	-	-
+enwikt:ine-pro:*(s)twérH-e-ti	enwikt:ine-pro:*(s)twérH-e-ti	train	train	( s ) t w é r H - e - t i	-	-	t v a r a t e	-	-	-	-	-	-	-	-	þ w e r a n	-	-
+enwikt:ine-pro:*(s)ḱeh₃ih₂	enwikt:ine-pro:*(s)ḱeh₃-@darkness	dev	train	( s ) ḱ e h₃ i h₂	-	s k i á	c h ā y ā́	-	-	-	-	-	-	s k i y o	-	-	-	-
+enwikt:ine-pro:*(s)ḱeh₃w-ō	enwikt:ine-pro:*(s)ḱeh₃w-ō	train	train	( s ) ḱ e h₃ w - ō	-	-	-	s k u g g w a	-	-	-	-	-	-	-	s c u a	s k u g g i	-
+enwikt:ine-pro:*(s)ḱh₃-tús	enwikt:ine-pro:*(s)ḱeh₃-	dev	train	( s ) ḱ h₃ - t ú s	-	-	-	s k a d u s	-	-	-	-	-	-	-	s c e a d u	-	s c a t o
+enwikt:ine-pro:*(s)ḱéypos	enwikt:ine-pro:*(s)ḱéypos	train	train	( s ) ḱ é y p o s	c i p p u s	-	ś é p a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*albʰós@white	enwikt:ine-pro:*albʰós@white	train	train	a l bʰ ó s	a l b u s	-	-	-	-	-	-	a l - p a - a š	-	-	-	-	-	-
+enwikt:ine-pro:*bʰardʰéh₂	enwikt:ine-pro:*bʰardʰéh₂	train	train	bʰ a r dʰ é h₂	b a r b a	-	-	-	b r a d a	-	b a r z d a	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰe-bʰóyh₂-e	enwikt:ine-pro:*bʰe-bʰóyh₂-e	train	train	bʰ e - bʰ ó y h₂ - e	-	-	-	-	-	-	-	-	-	-	-	b i f i a n	b i f r	b i b e n
+enwikt:ine-pro:*bʰed-rós	enwikt:ine-pro:*bʰed-	train	train	bʰ e d - r ó s	-	-	-	b a t i z a	-	-	-	-	-	-	-	-	b e t r i	b e z z i r o
+enwikt:ine-pro:*bʰeh₂g-tó-s	enwikt:ine-pro:*bʰeh₂g-	dev	train	bʰ e h₂ g - t ó - s	-	-	b h a k t á	-	-	-	-	-	-	-	b a x t a	-	-	-
+enwikt:ine-pro:*bʰeh₂ǵʰús@arm	enwikt:ine-pro:*bʰeh₂ǵʰús@arm	dev	dev	bʰ e h₂ ǵʰ ú s	-	-	b ā h ú	-	-	-	-	-	-	-	b ā z u	b o g	b ó g r	b u o g
+enwikt:ine-pro:*bʰer(H)ǵ-tó-s	enwikt:ine-pro:*bʰerHǵ-	train	train	bʰ e r ( H ) ǵ - t ó - s	-	-	-	b a i r h t s	-	-	-	-	-	-	-	b r e o h t e	b j a r t r	b e r h t
+enwikt:ine-pro:*bʰer-tríh₂	enwikt:ine-pro:*bʰer-tríh₂	train	train	bʰ e r - t r í h₂	-	-	b h a r t r ī́	-	-	-	-	-	-	-	𐬠 𐬀 𐬭 𐬆 𐬚 𐬭 𐬍	-	-	-
+enwikt:ine-pro:*bʰerHǵós@birch	enwikt:ine-pro:*bʰerHǵós@birch	train	train	bʰ e r H ǵ ó s	-	-	b h ū r j á	-	-	-	-	-	-	-	-	b e o r c	b j ǫ r k	-
+enwikt:ine-pro:*bʰeydʰós	enwikt:ine-pro:*bʰeydʰ-@trust	train	train	bʰ e y dʰ ó s	f o e d u s	p e i t h ó s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰidtós	enwikt:ine-pro:*bʰeyd-@split	train	train	bʰ i d t ó s	f i s s u m	-	b h i t t a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰinédti	enwikt:ine-pro:*bʰeyd-	train	train	bʰ i n é d t i	f i n d o	-	b h i n á t t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰlowdh₂-o-s	enwikt:ine-pro:*bʰlowdh₂-o-s	test	test	bʰ l o w d h₂ - o - s	-	-	-	-	-	-	-	-	-	-	-	b l e a t	b l a u t r	b l ō z
+enwikt:ine-pro:*bʰloyd-(w)ó-s	enwikt:ine-pro:*bʰloyd-(w)ó-s	dev	dev	bʰ l o y d - ( w ) ó - s	-	-	-	-	b l ě d ŭ	-	b l a i v a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰl̥h₃-tó-m	enwikt:ine-pro:*bʰleh₃-@bloom	train	train	bʰ l̥ h₃ - t ó - m	-	-	-	-	-	-	-	-	-	-	-	b l æ d	b l a ð	b l a t
+enwikt:ine-pro:*bʰo	enwikt:ine-pro:*bʰo	train	train	bʰ o	-	-	-	-	b o	-	b a	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰodʰ-yó-m	enwikt:ine-pro:*bʰodʰ-yó-m	train	train	bʰ o dʰ - y ó - m	-	-	-	b a d i	-	-	-	-	-	-	-	b e d d	b e ð r	b e t t i
+enwikt:ine-pro:*bʰodʰHrós	enwikt:ine-pro:*bʰodʰHrós	train	train	bʰ o dʰ H r ó s	-	-	b a d h i r á	-	-	b o d a r	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰog-i-s	enwikt:ine-pro:*bʰog-i-s	train	train	bʰ o g - i - s	-	-	-	-	-	-	-	-	-	-	-	b e c e	b e k k r	b a h
+enwikt:ine-pro:*bʰosós	enwikt:ine-pro:*bʰosós	train	train	bʰ o s ó s	-	-	-	-	-	-	b a s a s	-	b o k	-	-	b æ r	b e r r	b a r
+enwikt:ine-pro:*bʰoydʰéyeti	enwikt:ine-pro:*bʰeydʰ-@trust	train	train	bʰ o y dʰ é y e t i	-	-	-	b a i d j a n	b ě d i t i	-	-	-	-	-	-	b æ d a n	b e i ð a	-
+enwikt:ine-pro:*bʰoyh₂-dʰh₁-so-s	enwikt:ine-pro:*bʰeyh₂-@fear	train	train	bʰ o y h₂ - dʰ h₁ - s o - s	-	-	-	-	b ě s ŭ	-	b a i s u s	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰr-oy-tos	enwikt:ine-pro:*bʰr-oy-tos	test	test	bʰ r - o y - t o s	-	-	-	b r a i þ s	-	-	-	-	-	-	-	b r a d	b r e i ð r	b r e i d
+enwikt:ine-pro:*bʰres‑	enwikt:ine-pro:*bʰres‑	train	train	bʰ r e s ‑	-	-	-	-	-	-	-	-	-	-	-	b y r s t	b r e s t r	-
+enwikt:ine-pro:*bʰroh₁tús	enwikt:ine-pro:*bʰreh₁-	train	train	bʰ r o h₁ t ú s	-	-	-	-	-	-	-	-	-	-	-	b r o d	-	p r u o t
+enwikt:ine-pro:*bʰru(h₁)-to-m	enwikt:ine-pro:*bʰrewh₁-	train	train	bʰ r u ( h₁ ) - t o - m	-	-	-	-	-	-	-	-	-	-	-	b r o þ	-	b r o d
+enwikt:ine-pro:*bʰrég-e-ti	enwikt:ine-pro:*bʰreg-@break	train	test	bʰ r é g - e - t i	-	-	-	b r i k a n	-	-	-	-	-	-	-	b r e c a n	-	b r e h h a n
+enwikt:ine-pro:*bʰréh₁wr̥	enwikt:ine-pro:*bʰrewh₁-@boil	train	train	bʰ r é h₁ w r̥	-	p h r é ā r	b h u r v á n	-	-	-	-	-	a ł b i w r	-	-	-	-	-
+enwikt:ine-pro:*bʰréh₂tēr	enwikt:ine-pro:*bʰer-@bear	train	train	bʰ r é h₂ t ē r	f r a t e r	p h r ā́ t ē r	b h r ā t ṛ	b r ō þ a r	b r a t r ŭ	b r á t h a i r	-	-	e ł b a y r	p r o c e r	b r ā t a r	b r o þ o r	b r ó ð i r	b r u o d a r
+enwikt:ine-pro:*bʰrémeti	enwikt:ine-pro:*bʰrem-	train	train	bʰ r é m e t i	f r e m o	-	-	-	-	-	-	-	-	-	-	-	-	b r e m o
+enwikt:ine-pro:*bʰréy-u-s	enwikt:ine-pro:*bʰréy-u-s	test	test	bʰ r é y - u - s	-	-	-	-	-	-	-	-	-	-	-	b r i w	-	b r i o
+enwikt:ine-pro:*bʰr̥s-tí-s	enwikt:ine-pro:*bʰr̥s-tí-s	train	train	bʰ r̥ s - t í - s	-	-	b h ṛ ṣ ṭ í	-	-	-	-	-	-	-	-	b y r s t	b u r s t	b u r s t
+enwikt:ine-pro:*bʰuH-tís	enwikt:ine-pro:*bʰuH-	train	train	bʰ u H - t í s	-	p h ú s i s	b h ū t í	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰugéh₂	enwikt:ine-pro:*bʰewg-@flee	train	train	bʰ u g é h₂	f u g a	p h ŭ g ḗ	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰunégti	enwikt:ine-pro:*bʰewg-@enjoy	train	train	bʰ u n é g t i	f u n g o r	-	b h u n á k t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*bʰébʰrus	enwikt:ine-pro:*bʰerH-@brown	train	train	bʰ é bʰ r u s	-	-	b a b h r u	-	-	-	b e b r a s	-	-	-	b a β r a	b e f e r	b j ó r r	b i b a r
+enwikt:ine-pro:*bʰéh₂ti	enwikt:ine-pro:*bʰeh₂-@speak	train	train	bʰ é h₂ t i	f o r	p h ē m ĭ́	-	-	b a j a t i	-	-	-	b a m	-	-	-	-	-
+enwikt:ine-pro:*bʰéndʰ-e-ti	enwikt:ine-pro:*bʰendʰ-@bind	train	train	bʰ é n dʰ - e - t i	-	-	-	b i n d a n	-	-	-	-	-	-	-	b i n d a n	b i n d a	b i n t a n
+enwikt:ine-pro:*bʰénǵʰus	enwikt:ine-pro:*bʰenǵʰ-@thick	test	train	bʰ é n ǵʰ u s	-	p ă k h ŭ́ s	b a h ú	-	-	-	-	p a - a n - k u - u š	-	-	-	-	-	-
+enwikt:ine-pro:*bʰéreti	enwikt:ine-pro:*bʰer-@bear	train	train	bʰ é r e t i	f e r o	p h é r ō	b h á r a t i	b a i r a n	b ĭ r a t i	b e i r i d	-	-	b e r e m	-	b a r aⁱ t i	b e r a n	b e r a	b e r a n
+enwikt:ine-pro:*bʰérsdʰ-ō	enwikt:ine-pro:*bʰérsdʰ-ō	train	train	bʰ é r s dʰ - ō	-	-	-	-	-	-	-	-	-	-	-	b o r d	b o r ð	b o r t
+enwikt:ine-pro:*bʰértis	enwikt:ine-pro:*bʰer-@bear	train	train	bʰ é r t i s	f o r s	-	b h ṛ t i	-	-	-	-	-	b a r d	-	-	-	-	-
+enwikt:ine-pro:*bʰérǵʰonts	enwikt:ine-pro:*bʰerǵʰ-	train	test	bʰ é r ǵʰ o n t s	-	-	b ṛ h á t	-	-	-	-	-	-	-	b ə r ^ ə z a ṇ t	-	-	-
+enwikt:ine-pro:*bʰérǵʰos	enwikt:ine-pro:*bʰerǵʰ-@rise	train	train	bʰ é r ǵʰ o s	-	-	-	-	-	-	-	-	-	-	-	b e o r g	b j a r g	b e r g
+enwikt:ine-pro:*bʰés-mō	enwikt:ine-pro:*bʰés-mō	train	train	bʰ é s - m ō	-	-	-	-	-	-	-	-	-	-	-	b e s m a	-	b e s a m o
+enwikt:ine-pro:*bʰéwdʰeti	enwikt:ine-pro:*bʰewdʰ-	train	train	bʰ é w dʰ e t i	-	-	b ó d h a t i	-	b l j u s t i	-	-	-	-	-	b a o δ aⁱ t e	b e o d a n	b j ó ð a	b i o t a n
+enwikt:ine-pro:*bʰéydt	enwikt:ine-pro:*bʰeyd-	train	train	bʰ é y d t	-	-	-	b e i t a n	-	-	-	-	-	-	-	b i t a n	b í t a	b i z a n
+enwikt:ine-pro:*bʰéydʰeti	enwikt:ine-pro:*bʰeydʰ-@trust	train	train	bʰ é y dʰ e t i	f i d o	-	-	b e i d a n	-	-	-	-	-	-	-	b i d a n	b í ð a	b ī t a n
+enwikt:ine-pro:*bʰódʰh₂ey	enwikt:ine-pro:*bʰódʰh₂ey	train	train	bʰ ó dʰ h₂ e y	f o d i o	-	-	-	-	-	-	p á d - d a - a - i	-	-	-	-	-	-
+enwikt:ine-pro:*bʰólǵʰ-i-s	enwikt:ine-pro:*bʰelǵʰ-	train	train	bʰ ó l ǵʰ - i - s	-	-	b a r h í s	b a l g s	-	-	-	-	-	-	-	b æ l i g	b e l g r	b a l g
+enwikt:ine-pro:*bʰór-mo-s	enwikt:ine-pro:*bʰór-mo-s	dev	dev	bʰ ó r - m o - s	-	-	-	-	-	-	-	-	-	-	-	b e a r m	-	b a r m
+enwikt:ine-pro:*bʰúHt	enwikt:ine-pro:*bʰuH-@be	train	train	bʰ ú H t	-	-	-	b a u a n	b y t i	-	b ū t i	-	-	-	-	b u a n	b ú a	b u a n
+enwikt:ine-pro:*bʰṓr	enwikt:ine-pro:*bʰer-@bear	train	train	bʰ ṓ r	-	p h ṓ r	-	-	-	-	-	-	b u ṙ n	-	-	-	-	-
+enwikt:ine-pro:*de	enwikt:ine-pro:*de	train	train	d e	-	-	-	-	d o	-	-	-	-	-	-	t e	-	z a
+enwikt:ine-pro:*dem(H)-ro-s	enwikt:ine-pro:*dem-	test	train	d e m ( H ) - r o - s	-	-	-	-	-	-	-	-	-	-	-	t i m b e r	t i m b r	z i m b a r
+enwikt:ine-pro:*derw-o-m	enwikt:ine-pro:*derw-o-m	train	train	d e r w - o - m	-	-	-	-	d r ě v o	-	d e r v a	-	-	-	-	-	-	-
+enwikt:ine-pro:*deywós	enwikt:ine-pro:*dyew-@be bright	train	train	d e y w ó s	d e i v o s	-	d e v a	-	-	-	-	-	-	-	d a ē u u a	-	t ý r	-
+enwikt:ine-pro:*deḱm̥tós	enwikt:ine-pro:*deḱm̥tós	train	train	d e ḱ m̥ t ó s	-	-	-	t a i h u n d a	d e s ę t ŭ	-	-	-	-	-	-	t e o þ a	t í u n d i	z e h a n t o
+enwikt:ine-pro:*deḱs(i)wós	enwikt:ine-pro:*deḱs-	train	train	d e ḱ s ( i ) w ó s	-	-	-	t a i h s w a	-	d e s s	-	-	-	-	-	-	-	z e s o
+enwikt:ine-pro:*dh₁yéti	enwikt:ine-pro:*deh₁-@to bind	train	train	d h₁ y é t i	-	d é ō	d y á t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dlongʰos	enwikt:ine-pro:*dlongʰos	dev	dev	d l o n gʰ o s	l o n g u s	-	-	l a g g s	-	-	-	-	-	-	-	l a n g	l a n g r	l a n g
+enwikt:ine-pro:*dl̥h₁gʰós	enwikt:ine-pro:*delh₁gʰ-@to last	train	train	d l̥ h₁ gʰ ó s	-	d o l i k h ó s	d ī r g h a	t u l g u s	d l ĭ g ŭ	-	i l g a s	-	-	-	𐬛 𐬀 𐬭 𐬆 𐬔 𐬀	-	-	-
+enwikt:ine-pro:*dn̥s-ró-s	enwikt:ine-pro:*dens-	train	train	d n̥ s - r ó - s	-	-	d a s r á	-	-	-	-	-	-	-	d a ŋ r a	-	-	-
+enwikt:ine-pro:*dn̥ǵʰwéh₂s	enwikt:ine-pro:*dn̥ǵʰwéh₂s	train	train	d n̥ ǵʰ w é h₂ s	d i n g u a	-	-	t u g g ō	-	t e n g a e	-	-	l e z u	k a n t w o	-	t u n g e	t u n g a	z u n g a
+enwikt:ine-pro:*doh₁	enwikt:ine-pro:*doh₁	train	train	d o h₁	-	-	-	-	-	-	-	-	-	-	-	t o	-	z u o
+enwikt:ine-pro:*dolH-éh₂	enwikt:ine-pro:*dolH-éh₂	train	train	d o l H - é h₂	-	-	-	-	-	-	-	-	-	-	-	t a l u	t a l a	z a l a
+enwikt:ine-pro:*dom-u-s	enwikt:ine-pro:*dem-@build	train	train	d o m - u - s	-	-	-	-	d o m ŭ	-	n a m a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*drukós	enwikt:ine-pro:*dóru	train	train	d r u k ó s	-	-	-	-	-	-	-	-	-	-	-	t r o g	t r o g	t r o g
+enwikt:ine-pro:*dusmenēs	enwikt:ine-pro:*dus-@bad	test	train	d u s m e n ē s	-	d ŭ s m e n ḗ s	d u r m a n a s	-	-	-	-	-	-	-	d u š m a n a h	-	-	-
+enwikt:ine-pro:*dweh₂rós	enwikt:ine-pro:*dweh₂-@distant	train	train	d w e h₂ r ó s	-	-	d ū r á	-	-	-	-	-	e r k a r	-	d ū i r ē	-	-	-
+enwikt:ine-pro:*dwi(h₁)dḱm̥ti	enwikt:ine-pro:*dwi(h₁)dḱm̥ti	train	train	d w i ( h₁ ) d ḱ m̥ t i	-	-	-	-	-	f i c h e	-	-	-	i k ä ṃ	-	-	-	-
+enwikt:ine-pro:*dwiplós	enwikt:ine-pro:*dwi-	train	train	d w i p l ó s	d u p l u s	d i p l ó o s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dwoyós	enwikt:ine-pro:*dwi-	train	train	d w o y ó s	-	d o i ó s	d v a y á	-	-	-	-	t a - a - a n	-	-	-	-	-	-
+enwikt:ine-pro:*dwís	enwikt:ine-pro:*dwóh₁@two	train	train	d w í s	b i s	d í s	d v í s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dwóh₁	enwikt:ine-pro:*dwóh₁	train	train	d w ó h₁	-	-	-	-	v ŭ t o r ŭ	d á	d u	-	e r k u	w i	-	-	-	-
+enwikt:ine-pro:*dwóh₁@two	enwikt:ine-pro:*dwóh₁@two	train	train	d w ó h₁	d u o	d ŭ́ ō	d v á	t w a i	d ŭ v a	-	-	-	-	-	d u u a	-	t v e i r	-
+enwikt:ine-pro:*dyḗws	enwikt:ine-pro:*dyew-	dev	train	d y ḗ w s	-	-	d y ú	-	-	d í a	-	š i - u š	-	-	d y a o š	-	-	-
+enwikt:ine-pro:*dáḱru	enwikt:ine-pro:*dáḱru	train	train	d á ḱ r u	-	d ắ k r ŭ	-	-	-	-	-	-	a r t ō s r	-	-	-	-	-
+enwikt:ine-pro:*dédeh₃ti	enwikt:ine-pro:*deh₃-	train	train	d é d e h₃ t i	d o	d ĭ́ d ō m ĭ	d á d ā t i	-	d a t i	-	d u o t i	-	-	-	d a d āⁱ t i	-	-	-
+enwikt:ine-pro:*déh₁	enwikt:ine-pro:*de	train	dev	d é h₁	d e	-	-	-	-	d i	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*déh₂itis	enwikt:ine-pro:*deh₂y-@to divide	test	train	d é h₂ i t i s	-	-	-	-	-	-	-	-	t i	-	-	t i d	t í ð	z i t
+enwikt:ine-pro:*déh₃nom	enwikt:ine-pro:*deh₃-@give	train	train	d é h₃ n o m	d o n o m	-	d ā́ n a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*déh₃rom	enwikt:ine-pro:*deh₃-@give	train	train	d é h₃ r o m	-	d ô r o n	-	-	d a r ŭ	-	-	-	t u r	-	-	-	-	-
+enwikt:ine-pro:*déh₃tis	enwikt:ine-pro:*deh₃-@give	train	test	d é h₃ t i s	d o s	d ó s i s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*déh₃tōr	enwikt:ine-pro:*deh₃-@give	train	train	d é h₃ t ō r	-	d ṓ t ō r	d ā t ā	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*déyḱeti	enwikt:ine-pro:*deyḱ-@to point out	train	dev	d é y ḱ e t i	d e i c o	-	-	-	-	-	-	-	-	-	-	t e o n	t j á	z ī h a n
+enwikt:ine-pro:*déḱm̥	enwikt:ine-pro:*déḱm̥	train	train	d é ḱ m̥	-	d é k ă	d á ś a	t a i h u n	d e s ę t ĭ	d e i c h	-	-	t a s n	ś a k	d a s a	t i e n	t í u	z e h a n
+enwikt:ine-pro:*déḱs-i-no-s	enwikt:ine-pro:*deḱs-	train	train	d é ḱ s - i - n o - s	-	-	d a k ṣ i ṇ a	-	d e s n ŭ	-	-	-	-	-	d a š i n a	-	-	-
+enwikt:ine-pro:*dóru	enwikt:ine-pro:*dóru	train	train	d ó r u	-	d r û s	d r u m a	-	-	d a i r	-	t a r u	t o ṙ n	o r	d āᵘ r u	-	-	-
+enwikt:ine-pro:*dʰedʰórse	enwikt:ine-pro:*dʰers-	dev	train	dʰ e dʰ ó r s e	-	-	-	-	-	-	-	-	-	-	-	d u r r a n	-	t u r r a n
+enwikt:ine-pro:*dʰedʰówgʰe	enwikt:ine-pro:*dʰewgʰ-	train	train	dʰ e dʰ ó w gʰ e	-	-	-	d u g a n	-	-	-	-	-	-	-	d u g a n	d u g a	t u g a n
+enwikt:ine-pro:*dʰeh₁-tḗr	enwikt:ine-pro:*dʰeh₁-	train	train	dʰ e h₁ - t ḗ r	-	-	d h ā t ṛ́	-	-	-	-	-	-	-	d ā t a r	-	-	-
+enwikt:ine-pro:*dʰews-ó-m	enwikt:ine-pro:*dʰwes-	train	train	dʰ e w s - ó - m	-	-	-	d i u s	-	-	-	-	-	-	-	d e o r	d i ū ʀ	t i o r
+enwikt:ine-pro:*dʰinéǵʰti	enwikt:ine-pro:*dʰeyǵʰ-	train	train	dʰ i n é ǵʰ t i	-	-	-	-	-	d i n g i d	-	-	d i z a n e m	-	-	-	-	-
+enwikt:ine-pro:*dʰm̥bʰ-o-s	enwikt:ine-pro:*dʰembʰ-	train	train	dʰ m̥ bʰ - o - s	-	-	-	d u m b s	-	-	-	-	-	-	-	-	-	t u m b
+enwikt:ine-pro:*dʰoHnéh₂	enwikt:ine-pro:*dʰeh₁-	train	train	dʰ o H n é h₂	-	-	d h ā n ā́	-	-	-	d u o n a	-	-	t ā n o	-	-	-	-
+enwikt:ine-pro:*dʰowh₂-nis	enwikt:ine-pro:*dʰewh₂-@smoke	train	train	dʰ o w h₂ - n i s	-	-	-	d a u n s	-	-	-	-	-	-	-	-	d a u n n	-
+enwikt:ine-pro:*dʰrowgʰ-ós	enwikt:ine-pro:*dʰrewgʰ-@serve	dev	train	dʰ r o w gʰ - ó s	-	-	-	-	d r u g ŭ	-	d r a u g a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰrugʰ-yé-ti	enwikt:ine-pro:*dʰrewgʰ-@deceive	train	train	dʰ r u gʰ - y é - t i	-	-	d r ú h y a t i	-	-	-	-	-	-	-	d r u ž aⁱ t i	-	-	-
+enwikt:ine-pro:*dʰréwgʰ-s	enwikt:ine-pro:*dʰrewgʰ-@deceive	train	train	dʰ r é w gʰ - s	-	-	d r ú h	-	-	-	-	-	-	-	d r u x š	-	-	-
+enwikt:ine-pro:*dʰrówgʰmos	enwikt:ine-pro:*dʰrewgʰ-@deceive	train	train	dʰ r ó w gʰ m o s	-	-	-	-	-	-	-	-	-	-	-	d r e a m	d r a u m r	t r o u m
+enwikt:ine-pro:*dʰrówgʰos	enwikt:ine-pro:*dʰrewgʰ-@deceive	train	test	dʰ r ó w gʰ o s	-	-	d r ó g h a	-	-	-	-	-	-	-	-	-	d r a u g r	-
+enwikt:ine-pro:*dʰrā́ks	enwikt:ine-pro:*dʰrā́ks	train	train	dʰ r ā́ k s	f r a c e s	-	-	-	-	-	-	-	-	-	-	d r o s	-	-
+enwikt:ine-pro:*dʰr̥sús	enwikt:ine-pro:*dʰers-@bold	train	train	dʰ r̥ s ú s	-	t h r ă s ŭ́ s	d h ṛ ṣ ú	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰubʰnós	enwikt:ine-pro:*dʰewb-@deep	train	dev	dʰ u bʰ n ó s	-	-	-	-	d ŭ n o	-	d u g n a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰugh₂tḗr	enwikt:ine-pro:*dʰugh₂tḗr	train	train	dʰ u g h₂ t ḗ r	-	t h ŭ g ắ t ē r	d u h i t ṛ́	d a u h t a r	d ŭ š t i	-	d u k t ė	-	d u s t r	t k ā c e r	-	d o h t o r	d ó t t i r	d o h t e r
+enwikt:ine-pro:*dʰuh₂mós	enwikt:ine-pro:*dʰewh₂-@smoke	train	train	dʰ u h₂ m ó s	f u m u s	t h ū m ó s	d h ū m á	-	d y m ŭ	-	d ū m a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰus-tó-s	enwikt:ine-pro:*dʰus-tó-s	train	train	dʰ u s - t ó - s	-	-	-	-	-	-	-	-	-	-	-	d u s t	d u s t	-
+enwikt:ine-pro:*dʰwṓr	enwikt:ine-pro:*dʰwer-@door	train	train	dʰ w ṓ r	f o r i s	-	d u r á	-	d v ĭ r i	-	d u r y s	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰédʰeh₁ti	enwikt:ine-pro:*dʰeh₁-@do	train	train	dʰ é dʰ e h₁ t i	-	t ĭ́ t h ē m ĭ	d á d h ā t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰégʷʰeti	enwikt:ine-pro:*dʰegʷʰ-@burn	train	test	dʰ é gʷʰ e t i	-	-	d á h a t i	-	ž e š t i	-	d e g t i	-	-	-	d a ž aⁱ t i	-	-	-
+enwikt:ine-pro:*dʰéh₁t	enwikt:ine-pro:*dʰeh₁-@do	train	train	dʰ é h₁ t	-	-	-	-	d ě t i	-	d ė t i	t e - e - e z - z i	-	-	-	d o n	-	d u o n
+enwikt:ine-pro:*dʰéh₁tis	enwikt:ine-pro:*dʰeh₁-@do	train	train	dʰ é h₁ t i s	f e t i a l i s	-	-	-	-	-	-	-	-	-	-	d e d	d á ð	t ā t
+enwikt:ine-pro:*dʰéngʰ-s	enwikt:ine-pro:*dʰengʰ-	train	train	dʰ é n gʰ - s	-	-	-	-	-	-	-	-	-	-	-	d u n g	-	t u n g
+enwikt:ine-pro:*dʰénwr̥	enwikt:ine-pro:*dʰen-	train	test	dʰ é n w r̥	-	t h é n ă r	d h á n u s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰéwgʰti	enwikt:ine-pro:*dʰewgʰ-	train	train	dʰ é w gʰ t i	-	t e ú k h ō	d ó g d h i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*dʰéǵʰōm	enwikt:ine-pro:*dʰeǵʰ-	train	train	dʰ é ǵʰ ō m	-	k h ă m ē l ó s	g m ā́	-	-	-	-	t e - e - k á n	cʻ a m a kʻ	k e ṃ	z a m	-	-	-
+enwikt:ine-pro:*dʰóh₁mos	enwikt:ine-pro:*dʰeh₁-@do	train	train	dʰ ó h₁ m o s	-	t h ō m ó s	-	d ō m s	-	-	-	-	-	-	-	d o m	d ó m r	t u o m
+enwikt:ine-pro:*dʰórh₃-eh₂	enwikt:ine-pro:*dʰerh₃-	dev	test	dʰ ó r h₃ - e h₂	-	-	d h ā́ r ā	-	-	-	-	-	-	-	-	d a r u	-	-
+enwikt:ine-pro:*dʰówtus	enwikt:ine-pro:*dʰew-@die	train	train	dʰ ó w t u s	-	-	-	d a u þ u s	-	-	-	-	-	-	-	d e a þ	d a u ð r	t o d
+enwikt:ine-pro:*dʰóyǵʰos	enwikt:ine-pro:*dʰeyǵʰ-@knead	train	train	dʰ ó y ǵʰ o s	-	-	d e h a	-	-	-	-	-	-	-	d a ē z a	-	-	-
+enwikt:ine-pro:*dʰún-is	enwikt:ine-pro:*dʰwen-	test	train	dʰ ú n - i s	-	-	d h ú n i	-	-	-	-	-	-	-	-	d y n e	d y n r	-
+enwikt:ine-pro:*dʰǵʰyés	enwikt:ine-pro:*dʰǵʰyés	train	train	dʰ ǵʰ y é s	-	k h t h é s	h y á s	-	-	-	-	-	-	-	-	-	g j á r	-
+enwikt:ine-pro:*dṓm	enwikt:ine-pro:*dem-@build	train	test	d ṓ m	d o m u s	d ô	d á m	-	-	-	-	-	t u n	-	d a m	-	-	-
+enwikt:ine-pro:*eǵh₂óm	enwikt:ine-pro:*éǵh₂	train	train	e ǵ h₂ ó m	-	-	-	i k	-	-	-	-	-	-	-	i c	e k	i h
+enwikt:ine-pro:*gewlos	enwikt:ine-pro:*gewlos	dev	dev	g e w l o s	-	-	-	-	-	-	-	-	-	-	-	c e o l	k j ó l l	k i o l
+enwikt:ine-pro:*golH-s-o-s	enwikt:ine-pro:*golH-s-o-s	train	train	g o l H - s - o - s	-	-	-	-	g l a s ŭ	-	g a l s a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*groh₁-ni-s	enwikt:ine-pro:*gʰreh₁-	train	train	g r o h₁ - n i - s	-	-	-	-	-	-	-	-	-	-	-	g r e n e	g r ǿ n n	g r u o n i
+enwikt:ine-pro:*gʰe	enwikt:ine-pro:*gʰe	train	train	gʰ e	h u c	-	-	-	ž e	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʰebʰ-e-ti	enwikt:ine-pro:*gʰebʰ-@to give	train	train	gʰ e bʰ - e - t i	-	-	-	g i b a n	-	-	-	-	-	-	-	g e o f o n	g e f a	g e b a n
+enwikt:ine-pro:*gʰegʰuǵʰos	enwikt:ine-pro:*gʰegʰuǵʰos	train	train	gʰ e gʰ u ǵʰ o s	-	-	-	-	-	-	-	-	-	-	-	g e a c	g a u k r	g o u h
+enwikt:ine-pro:*gʰoylos	enwikt:ine-pro:*gʰoylos	train	train	gʰ o y l o s	-	-	-	-	-	-	-	-	-	-	-	g a l	-	g e i l
+enwikt:ine-pro:*gʰrómos	enwikt:ine-pro:*gʰrem-@rumble	train	train	gʰ r ó m o s	-	k h r ó m o s	-	-	g r o m ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʰórdʰos	enwikt:ine-pro:*gʰerdʰ-@enclose	train	train	gʰ ó r dʰ o s	-	-	-	g a r d a	g r a d ŭ	-	g a r d a s	-	-	-	-	g e a r d	g a r ð r	g a r t
+enwikt:ine-pro:*gʰóstipotis	enwikt:ine-pro:*gʰóstis	train	test	gʰ ó s t i p o t i s	h o s p e s	-	-	-	g o s p o d ĭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʰóstis	enwikt:ine-pro:*gʰóstis	train	train	gʰ ó s t i s	h o s t i s	-	-	g a s t s	g o s t ĭ	-	-	-	-	-	-	g i e s t	g e s t r	g a s t
+enwikt:ine-pro:*gʷih₃wós	enwikt:ine-pro:*gʷeyh₃-@live	train	train	gʷ i h₃ w ó s	v i v u s	-	j ī v a	-	ž i v ŭ	b é o	g y v a s	-	-	-	j v a	c w i c	k v i k r	q u e c
+enwikt:ine-pro:*gʷm̥sḱéti	enwikt:ine-pro:*gʷem-@step	train	dev	gʷ m̥ s ḱ é t i	-	b ắ s k ō	g á c c h a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷm̥tós	enwikt:ine-pro:*gʷem-@step	train	train	gʷ m̥ t ó s	-	-	g a t á	-	-	-	-	-	-	-	g a t a	-	-	-
+enwikt:ine-pro:*gʷréh₂us	enwikt:ine-pro:*gʷreh₂-@heavy	train	train	gʷ r é h₂ u s	g r a v i s	b ă r ŭ́ s	g u r u	k a u r u s	-	-	-	-	-	-	g oᵘ r u š	-	-	-
+enwikt:ine-pro:*gʷréh₂wō	enwikt:ine-pro:*gʷreh₂-@heavy	train	train	gʷ r é h₂ w ō	-	-	g r ā́ v a n	-	-	b r a o	-	-	-	k ä r w e ñ e	-	c w e o r n	k v e r n	-
+enwikt:ine-pro:*gʷr̥H-í-s	enwikt:ine-pro:*gʷr̥H-í-s	train	train	gʷ r̥ H - í - s	-	-	g i r í	-	-	-	-	-	-	-	g aⁱ r i	-	-	-
+enwikt:ine-pro:*gʷr̥Htós	enwikt:ine-pro:*gʷerH-@praise	test	train	gʷ r̥ H t ó s	g r a t u s	-	g ū r t á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷr̥h₂-núH-s	enwikt:ine-pro:*gʷr̥h₂-núH-s	train	train	gʷ r̥ h₂ - n ú H - s	-	-	-	-	ž r ĭ n y	-	g i r n a	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷweH-tó-s	enwikt:ine-pro:*gʷweH-tó-s	train	train	gʷ w e H - t ó - s	-	-	-	-	-	-	-	-	-	-	-	c w e a d	-	q u a t
+enwikt:ine-pro:*gʷéh₂mn̥	enwikt:ine-pro:*gʷeh₂-@step	train	test	gʷ é h₂ m n̥	-	b ê m ă	p r a g ā m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷémt	enwikt:ine-pro:*gʷem-	train	dev	gʷ é m t	-	-	-	q i m a n	-	-	-	-	-	-	-	c o m a n	k o m a	k u m a n
+enwikt:ine-pro:*gʷémtis	enwikt:ine-pro:*gʷem-@step	train	train	gʷ é m t i s	-	b á s i s	g á t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷémtus	enwikt:ine-pro:*gʷem-@step	train	train	gʷ é m t u s	v e n t u s	-	g á n t u	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷéru	enwikt:ine-pro:*gʷéru	train	train	gʷ é r u	v e r u	-	-	q a i r u	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷíh₃weti	enwikt:ine-pro:*gʷeyh₃-@live	train	train	gʷ í h₃ w e t i	v i v o	z ā́ ō	j ī́ v a t i	-	ž i t i	-	-	-	-	-	j u u aⁱ t i	-	-	-
+enwikt:ine-pro:*gʷówyos	enwikt:ine-pro:*gʷṓws@cattle	test	train	gʷ ó w y o s	-	-	g á v y a	-	-	-	-	-	k o g i	k e w i y e	-	-	-	-
+enwikt:ine-pro:*gʷʰon-yeh₂	enwikt:ine-pro:*gʷʰen-	train	train	gʷʰ o n - y e h₂	-	-	-	b a n j a	-	-	-	-	-	-	-	b e n	b e n	-
+enwikt:ine-pro:*gʷʰon-ō	enwikt:ine-pro:*gʷʰen-	train	train	gʷʰ o n - ō	-	-	-	-	-	-	-	-	-	-	-	b a n a	b a n i	b a n o
+enwikt:ine-pro:*gʷʰrensós	enwikt:ine-pro:*gʷʰer-	train	train	gʷʰ r e n s ó s	-	-	g h r a ṃ s á	-	-	g r í s	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*gʷʰédʰyeti	enwikt:ine-pro:*gʷʰedʰ-	train	dev	gʷʰ é dʰ y e t i	-	-	-	b i d j a n	-	g u i d i d	-	-	-	-	-	b i d d a n	b i ð j a	b i t t e n
+enwikt:ine-pro:*gʷʰén-tōr	enwikt:ine-pro:*gʷʰén-tōr	train	train	gʷʰ é n - t ō r	-	-	h a n t ṛ́	-	-	-	-	-	-	-	j a ṇ t a r	-	-	-
+enwikt:ine-pro:*gʷʰénti	enwikt:ine-pro:*gʷʰen-@strike	train	train	gʷʰ é n t i	-	-	h a n a t i	-	g ŭ n a t i	g o n a i d	-	k u - e n - z i	ǰ n e m	-	-	-	-	-
+enwikt:ine-pro:*gʷʰéntis	enwikt:ine-pro:*gʷʰen-@strike	train	train	gʷʰ é n t i s	-	-	h a t i	-	-	-	-	-	-	-	-	g u þ	g u n n r	g u n d a
+enwikt:ine-pro:*gʷʰéros	enwikt:ine-pro:*gʷʰer-@warm	dev	train	gʷʰ é r o s	-	t h é r o s	h á r a s	-	-	-	-	-	ǰ e r	-	-	-	-	-
+enwikt:ine-pro:*gʷʰór-mo-s	enwikt:ine-pro:*gʷʰór-mo-s	test	test	gʷʰ ó r - m o - s	-	-	-	-	-	-	-	-	-	-	-	w e a r m	v a r m r	w a r m
+enwikt:ine-pro:*gʷḗn	enwikt:ine-pro:*gʷḗn	train	train	gʷ ḗ n	-	g ŭ n ḗ	g n ā́	q i n ō	-	b é	-	-	k i n	ś a n a	-	c w e n e	k o n a	c h u u e n a
+enwikt:ine-pro:*gʷṓws	enwikt:ine-pro:*gʷṓws	train	train	gʷ ṓ w s	-	-	-	-	-	-	-	-	k o v	k a i y y e	-	-	-	-
+enwikt:ine-pro:*gʷṓws@cattle	enwikt:ine-pro:*gʷṓws@cattle	test	test	gʷ ṓ w s	-	b o û s	g ó	-	-	b ó	-	-	-	-	g a u u	c u	k o	k u o
+enwikt:ine-pro:*h₁eh₂nos	enwikt:ine-pro:*h₁eh₂nos	train	train	h₁ e h₂ n o s	a n u s	-	-	-	-	-	-	-	a n u r	-	-	-	-	-
+enwikt:ine-pro:*h₁el-u-só-s	enwikt:ine-pro:*h₁el-u-só-s	dev	dev	h₁ e l - u - s ó - s	-	-	a r u ṣ á	-	-	-	-	-	-	-	aᵘ r u ṣ̌ a	-	-	-
+enwikt:ine-pro:*h₁entér	enwikt:ine-pro:*h₁én@in	train	train	h₁ e n t é r	i n t e r	-	a n t á r	u n d a r	-	-	-	-	-	-	-	u n d e r	u n d i r	u n t a r
+enwikt:ine-pro:*h₁erkʷós	enwikt:ine-pro:*h₁erkʷ-	train	train	h₁ e r kʷ ó s	-	-	a r k á	-	-	-	-	-	e r g	y a r k e	-	-	-	-
+enwikt:ine-pro:*h₁esh₂ós	enwikt:ine-pro:*h₁esh₂ós	train	train	h₁ e s h₂ ó s	e r u s	-	-	-	-	-	-	i š - ḫ a - a - a š	-	-	-	-	-	-
+enwikt:ine-pro:*h₁eǵʰs	enwikt:sqj-pro:*eś-	train	train	h₁ e ǵʰ s	-	e k h t h r ó s	-	a i þ þ a u	-	a	-	-	-	-	-	-	e ð a	o d o
+enwikt:ine-pro:*h₁ln̥gʷʰrós	enwikt:ine-pro:*h₁lengʷʰ-@light	dev	train	h₁ l n̥ gʷʰ r ó s	-	e l ă p h r ó s	-	-	-	-	-	-	-	-	-	l u n g o r	-	-
+enwikt:ine-pro:*h₁léngʰus	enwikt:ine-pro:*h₁lengʷʰ-@light	dev	dev	h₁ l é n gʰ u s	-	e l ă k h ŭ́ s	r a g h v ī́	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁léwdʰ-e-ti	enwikt:ine-pro:*h₁lewdʰ-	train	train	h₁ l é w dʰ - e - t i	-	-	r ó d h a t i	l i u d a n	-	-	-	-	-	-	-	l e o d a n	l o ð i n n	l o d o
+enwikt:ine-pro:*h₁léwdʰis	enwikt:ine-pro:*h₁lewdʰ-@to grow	train	dev	h₁ l é w dʰ i s	-	-	-	-	l j u d ĭ j e	-	l i a u d i s	-	-	-	-	l e o d	l ý ð r	l i u t i
+enwikt:ine-pro:*h₁m̥-é-ti	enwikt:ine-pro:*h₁em-	test	dev	h₁ m̥ - é - t i	-	-	-	-	p o j ę t i	-	i m t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁newn̥nós	enwikt:ine-pro:*h₁newn̥nós	train	train	h₁ n e w n̥ n ó s	-	-	-	n i u n d a	-	-	-	-	-	-	-	n i g o þ a	n í u n d i	n i u n d o
+enwikt:ine-pro:*h₁néwn̥	enwikt:ine-pro:*h₁néwn̥	train	train	h₁ n é w n̥	-	e n n é ă	n á v a	-	-	n o í	-	-	-	ñ u	n a u u a	-	-	-
+enwikt:ine-pro:*h₁néwn̥@nine	enwikt:ine-pro:*h₁néwn̥@nine	train	train	h₁ n é w n̥	n o v e m	-	-	n i u n	-	-	-	-	-	-	-	n i g o n	n í u	n i u n
+enwikt:ine-pro:*h₁néwn̥dḱomt	enwikt:ine-pro:*h₁néwn̥dḱomt	test	test	h₁ n é w n̥ d ḱ o m t	n o n a g i n t a	e n e n ḗ k o n t ă	-	-	-	-	-	-	-	ñ u m k a	-	-	-	-
+enwikt:ine-pro:*h₁nómn̥	enwikt:ine-pro:*nem-	test	dev	h₁ n ó m n̥	n o m e n	-	n ā́ m a n	-	-	a i n m	-	l a - a - m a - a n	-	ñ e m	n ā m a n	-	-	-
+enwikt:ine-pro:*h₁nómn̥@name	enwikt:ine-pro:*h₁nómn̥@name	dev	dev	h₁ n ó m n̥	-	ó n o m ă	-	n a m ō	-	-	-	-	-	-	-	n a m a	n a f n	n a m o
+enwikt:ine-pro:*h₁n̥gʷnís	enwikt:ine-pro:*h₁engʷ-@burn	train	train	h₁ n̥ gʷ n í s	i g n i s	-	a g n í	-	o g nʹ ĭ	-	u g n i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁n̥ter	enwikt:ine-pro:*h₁n̥ter	train	train	h₁ n̥ t e r	-	-	-	-	-	-	-	-	-	-	-	u n d e r n	u n d o r n	-
+enwikt:ine-pro:*h₁onu-sékʷ-s	enwikt:ine-pro:*h₁onu-sékʷ-s	test	test	h₁ o n u - s é kʷ - s	-	-	ā n u ṣ á k	-	-	-	-	-	-	-	ā n u š h a x š	-	-	-
+enwikt:ine-pro:*h₁rebʰ-yo-m	enwikt:ine-pro:*h₁rebʰ-	train	train	h₁ r e bʰ - y o - m	-	-	-	-	-	-	-	-	-	-	-	r i b b	-	r i b b i
+enwikt:ine-pro:*h₁rewdʰós	enwikt:ine-pro:*h₁rewdʰós	train	train	h₁ r e w dʰ ó s	-	-	-	-	-	-	-	-	-	-	-	r e o d	r j ó ð r	-
+enwikt:ine-pro:*h₁rh̥₁-s-nó-m	enwikt:ine-pro:*h₁rh̥₁-s-nó-m	test	test	h₁ r h̥₁ - s - n ó - m	-	-	-	r a z n	-	-	-	-	-	-	-	r æ s n	r a n n	-
+enwikt:ine-pro:*h₁roh₁-weh₂	enwikt:ine-pro:*h₁reh₁-@rest	train	train	h₁ r o h₁ - w e h₂	-	-	-	-	-	-	-	-	-	-	-	r o	r ó	r u o w a
+enwikt:ine-pro:*h₁rowdʰós	enwikt:ine-pro:*h₁rewdʰ-@red	train	test	h₁ r o w dʰ ó s	-	-	-	r a u þ s	-	-	-	-	-	-	-	r e a d	r a u ð r	r o t
+enwikt:ine-pro:*h₁rudʰrós	enwikt:ine-pro:*h₁rewdʰ-@red	train	train	h₁ r u dʰ r ó s	-	e r u t h r ó s	r u d h i r á	-	r ĭ d ĭ r ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁rudʰéh₁ti	enwikt:ine-pro:*h₁rewdʰ-@red	train	dev	h₁ r u dʰ é h₁ t i	-	-	-	-	-	-	-	-	-	-	-	r u d i a n	-	r ō t e n
+enwikt:ine-pro:*h₁régʷos	enwikt:ine-pro:*h₁regʷ-@dark	train	train	h₁ r é gʷ o s	-	é r e b o s	r á j a s	r i q i s	-	-	-	-	e r e k	-	-	-	r ø k k r	-
+enwikt:ine-pro:*h₁rém-e-ti	enwikt:ine-pro:*h₁rem-	dev	test	h₁ r é m - e - t i	-	-	r á m a t e	-	-	-	-	-	-	-	r a m aⁱ t i	-	-	-
+enwikt:ine-pro:*h₁sn̥t-yó-s	enwikt:ine-pro:*h₁es-@be	train	train	h₁ s n̥ t - y ó - s	-	-	s a t y á	-	-	-	-	-	-	-	h aⁱ θ i i a	-	-	-
+enwikt:ine-pro:*h₁sumenesyéti	enwikt:ine-pro:*h₁sumenesyéti	train	train	h₁ s u m e n e s y é t i	-	e u m e n é ō	s u m a n a s y á t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁sumenēs	enwikt:ine-pro:*h₁su-@good	train	train	h₁ s u m e n ē s	-	e u m e n ḗ s	s u m á n a s	-	-	-	-	-	-	-	h u m a n a h	-	-	-
+enwikt:ine-pro:*h₁sónts	enwikt:ine-pro:*h₁es-	test	train	h₁ s ó n t s	s o n s	ṓ n	s a t ī́	-	-	o s	-	a - š a - a - a n - z a	-	-	-	s o þ	s a n n r	-
+enwikt:ine-pro:*h₁widʰéwh₂	enwikt:ine-pro:*h₁weydʰh₁-	train	train	h₁ w i dʰ é w h₂	-	ē ĭ̈́ t h e o s	v i d h á v ā	w i d u w ō	v ŭ d o v a	f e d b	-	-	-	-	-	w i d u w e	-	w i t u w a
+enwikt:ine-pro:*h₁wih₁ḱm̥ti	enwikt:ine-pro:*h₁wih₁ḱm̥ti	train	train	h₁ w i h₁ ḱ m̥ t i	-	-	v i ṃ ś a t í	-	-	-	-	-	-	-	v ī s aⁱ t i	-	-	-
+enwikt:ine-pro:*h₁wérus	enwikt:ine-pro:*h₁wer-	test	train	h₁ w é r u s	-	e u r ŭ́ s	u r ú	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁wésus	enwikt:ine-pro:*h₁wes-	train	train	h₁ w é s u s	-	-	v á s u	-	-	f í u	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁yaǵ-nós	enwikt:ine-pro:*h₁yaǵ-@sacrifice	train	test	h₁ y a ǵ - n ó s	-	-	y a j ñ á	-	-	-	-	-	-	-	y a s n a	-	-	-
+enwikt:ine-pro:*h₁yaǵ-tōr	enwikt:ine-pro:*h₁yaǵ-	dev	train	h₁ y a ǵ - t ō r	-	-	y a ṣ ṭ ṛ́	-	-	-	-	-	-	-	y a š t a r	-	-	-
+enwikt:ine-pro:*h₁yénh₂tēr	enwikt:ine-pro:*h₁yénh₂tēr	train	train	h₁ y é n h₂ t ē r	-	e n ắ t ē r	-	-	-	-	-	-	n ē r	-	-	-	-	-
+enwikt:ine-pro:*h₁éd-tōr	enwikt:ine-pro:*h₁ed-	train	dev	h₁ é d - t ō r	e s o r	-	a t t ṛ́	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁édti	enwikt:ine-pro:*h₁ed-	train	dev	h₁ é d t i	e d o	-	-	i t a n	j a s t i	-	-	-	-	-	-	e t a n	e t a	e z z a n
+enwikt:ine-pro:*h₁élem	enwikt:ine-pro:*h₁élem	train	train	h₁ é l e m	u l m u s	-	-	-	-	l e m	-	-	-	-	-	e l m	a l m r	e l m
+enwikt:ine-pro:*h₁élḱis	enwikt:ine-pro:*h₁élḱis	dev	dev	h₁ é l ḱ i s	-	-	-	-	-	-	-	-	-	-	-	e o l c	e l g r	e l h o
+enwikt:ine-pro:*h₁élḱos	enwikt:ine-pro:*h₁élḱos	train	train	h₁ é l ḱ o s	u l c u s	h é l k o s	á r ś a s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁én	enwikt:ine-pro:*h₁én	train	train	h₁ é n	-	-	-	i n	-	i	-	-	i	-	-	i n	i n n	n i d a r
+enwikt:ine-pro:*h₁én@in	enwikt:ine-pro:*h₁én@in	train	train	h₁ é n	e n	e n	n í	-	v ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁énteros	enwikt:ine-pro:*h₂en-	train	train	h₁ é n t e r o s	-	-	á n t a r a	-	-	-	-	-	ə n d e r kʻ	-	a ṇ t a r a	-	-	-
+enwikt:ine-pro:*h₁épi	enwikt:ine-pro:*h₁éps	test	train	h₁ é p i	-	e p í	-	-	-	-	-	-	-	-	-	-	a p t a n n	ā v a n d
+enwikt:ine-pro:*h₁ésh₂r̥	enwikt:ine-pro:*h₁ésh₂r̥	test	test	h₁ é s h₂ r̥	-	é ă r	-	-	-	-	-	e - e š - ḫ a r	-	-	-	-	-	-
+enwikt:ine-pro:*h₁ésh₂r̥@blood	enwikt:ine-pro:*h₁ésh₂r̥@blood	train	train	h₁ é s h₂ r̥	s a n g u e n	-	á s ṛ j	-	-	-	-	-	a r i w n	y a s a r	-	-	-	-
+enwikt:ine-pro:*h₁ésmi	enwikt:ine-pro:*h₁ésmi	train	train	h₁ é s m i	e s s e	-	-	-	-	-	-	-	e m	-	-	e a m	e m	-
+enwikt:ine-pro:*h₁ésti	enwikt:ine-pro:*h₁es-@be	train	train	h₁ é s t i	s u m	e i m ĭ́	á s t i	-	-	i s	-	e - e š - z i	ē	-	a s t ī	-	-	-
+enwikt:ine-pro:*h₁éwHdʰr̥	enwikt:ine-pro:*h₁éwHdʰr̥	train	train	h₁ é w H dʰ r̥	-	-	-	-	-	-	-	-	-	-	-	u d e r	-	ū t a r
+enwikt:ine-pro:*h₁éwseti	enwikt:ine-pro:*h₁ews-@burn	train	train	h₁ é w s e t i	u r o	h e ú ō	ó ṣ a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁éyti	enwikt:ine-pro:*h₁ey-@go	train	test	h₁ é y t i	e o	e î m ĭ	é t i	-	i t i	-	e i t i	-	-	-	a ē t ī	-	-	-
+enwikt:ine-pro:*h₁éǵʰerom	enwikt:ine-pro:*h₁éǵʰerom	train	train	h₁ é ǵʰ e r o m	-	-	-	-	j e z e r o	-	e ž e r a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁éǵʰs	enwikt:ine-pro:*h₁éǵʰs	train	train	h₁ é ǵʰ s	e x	e k	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁éḱweh₂	enwikt:ine-pro:*h₁eḱ-	train	train	h₁ é ḱ w e h₂	-	-	á ś v ā	-	-	-	a š v a	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁éḱwos	enwikt:ine-pro:*h₁eḱ-	train	train	h₁ é ḱ w o s	e q u u s	h í p p o s	-	-	-	e c h	-	𒀲 𒆳 𒊏 𒍑	ē š	y a k w e	a s p a	e o h	-	-
+enwikt:ine-pro:*h₁ógʷʰis	enwikt:ine-pro:*h₁ógʷʰis	train	train	h₁ ó gʷʰ i s	-	ó p h i s	á h i	-	-	-	-	-	-	a u k	a ž i	-	-	-
+enwikt:ine-pro:*h₁óh₃s	enwikt:ine-pro:*h₁óh₃s	train	train	h₁ ó h₃ s	o s	-	ā́ s	-	-	á	u o s t a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁ólos	enwikt:ine-pro:*h₁ólos	train	train	h₁ ó l o s	-	-	-	-	-	-	-	-	-	-	-	æ l	a l r	ā l a
+enwikt:ine-pro:*h₁óngʷl̥	enwikt:ine-pro:*h₁engʷ-@burn	train	test	h₁ ó n gʷ l̥	-	-	á ṅ g ā r a	-	ǫ g l ĭ	-	a n g l i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₁órsos	enwikt:ine-pro:*h₁órsos	dev	dev	h₁ ó r s o s	-	ó r r h o s	-	-	-	-	-	a r - r a - a š	-	-	-	e a r s	a r s	a r s
+enwikt:ine-pro:*h₁ówHdʰr̥	enwikt:ine-pro:*h₁ówHdʰr̥	train	train	h₁ ó w H dʰ r̥	u b e r	o û t h ă r	ū́ d h a r	-	-	-	-	-	-	-	-	-	j ú g r	-
+enwikt:ine-pro:*h₁óynos	enwikt:ine-pro:*h₁óynos	train	train	h₁ ó y n o s	o e n o s	-	-	a i n s	-	ó e n	v i e n a s	a - a n - k i	-	-	-	a n	e i n n	e i n
+enwikt:ine-pro:*h₁ēdiyos	enwikt:ine-pro:*h₁ed-	train	train	h₁ ē d i y o s	-	-	ā d y à	-	-	-	-	-	-	-	-	-	æ t r	-
+enwikt:ine-pro:*h₂eh₂ógʰe	enwikt:ine-pro:*h₂egʰ-	train	train	h₂ e h₂ ó gʰ e	-	-	-	ō g a n	-	-	-	-	-	-	-	-	a g n	-
+enwikt:ine-pro:*h₂eh₂óyḱe	enwikt:ine-pro:*h₂eyḱ-@obtain	train	train	h₂ e h₂ ó y ḱ e	-	-	ī́ ṣ ṭ e	a i g a n	-	-	-	-	-	-	-	a g a n	e i g a	-
+enwikt:ine-pro:*h₂eh₃mós	enwikt:ine-pro:*h₂eh₃-	train	train	h₂ e h₃ m ó s	-	-	a m l a	-	-	o m	-	-	h u m	-	-	-	-	-
+enwikt:ine-pro:*h₂eltós	enwikt:ine-pro:*h₂el-@grow	train	train	h₂ e l t ó s	a l t u s	-	-	a l þ e i s	-	-	-	-	-	-	-	a l d	-	a l t
+enwikt:ine-pro:*h₂en	enwikt:ine-pro:*h₂en	train	train	h₂ e n	a n	-	-	-	o n ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂endʰ-ó-s	enwikt:ine-pro:*h₂endʰ-ó-s	test	test	h₂ e n dʰ - ó - s	-	-	a n d h á	-	-	-	-	-	-	-	a ṇ d a	-	-	-
+enwikt:ine-pro:*h₂enh₁-dʰō	enwikt:ine-pro:*h₂enh₁-	train	test	h₂ e n h₁ - dʰ ō	-	-	-	-	-	-	-	-	-	-	-	a n d a	a n d i	a n t o
+enwikt:ine-pro:*h₂enh₁mos	enwikt:ine-pro:*h₂enh₁-@to breath	train	train	h₂ e n h₁ m o s	-	á n e m o s	-	-	-	-	-	-	h o ł m	-	-	-	-	-
+enwikt:ine-pro:*h₂entíos	enwikt:ine-pro:*h₂ent-	test	train	h₂ e n t í o s	-	a n t í o n	-	a n d e i s	-	-	-	-	-	-	-	e n d e	e n d i	e n t i
+enwikt:ine-pro:*h₂epyéh₂	enwikt:ine-pro:*h₂epyéh₂	train	train	h₂ e p y é h₂	-	-	-	-	-	-	-	-	-	-	-	e b b a	e f j a	-
+enwikt:ine-pro:*h₂epó	enwikt:ine-pro:*h₂ep	train	dev	h₂ e p ó	a b	ắ p s	-	a f	-	-	-	a - a p - p a	-	-	-	-	a f	a b
+enwikt:ine-pro:*h₂epóteros	enwikt:ine-pro:*h₂epóteros	train	train	h₂ e p ó t e r o s	-	-	-	a f t r a	-	-	-	-	-	-	-	-	a p t r	-
+enwikt:ine-pro:*h₂ew	enwikt:ine-pro:*h₂ew	train	train	h₂ e w	-	a û t h i s	-	-	o v ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂ew@away from	enwikt:ine-pro:*h₂ew@away from	train	train	h₂ e w	-	-	á v a	a u k	u	ó	-	-	-	-	a u u a	e a c	a u k	o u h
+enwikt:ine-pro:*h₂ewlós	enwikt:ine-pro:*h₂el-@grow	train	train	h₂ e w l ó s	-	a u l ó s	-	-	-	-	-	-	a w ł	-	-	-	-	-
+enwikt:ine-pro:*h₂eḱs-(i)l-eh₂	enwikt:ine-pro:*h₂eḱs-	train	train	h₂ e ḱ s - ( i ) l - e h₂	-	-	-	-	-	-	-	-	-	-	-	e a x l	ǫ x l	a h s a l a
+enwikt:ine-pro:*h₂eḱs-i-s	enwikt:ine-pro:*h₂eḱs-@axle	train	train	h₂ e ḱ s - i - s	a x i s	-	-	-	-	-	a š i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂isḱéti	enwikt:ine-pro:*h₂eys-@wish	train	test	h₂ i s ḱ é t i	-	-	i c c h á t i	-	i s k a t i	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂leytos	enwikt:ine-pro:*h₂leyt-	train	train	h₂ l e y t o s	-	-	-	-	-	-	-	-	-	-	-	l a þ	l e i ð r	l e i d
+enwikt:ine-pro:*h₂linéHti	enwikt:ine-pro:*h₂leyH-@smear	train	train	h₂ l i n é H t i	l i n o	h ắ l ĭ́ n ō	-	-	-	l e n a i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂léh₁wr̥	enwikt:ine-pro:*h₂elh₁-@grind	dev	dev	h₂ l é h₁ w r̥	-	ắ l e u r o n	-	-	-	-	-	-	a l i w r	-	-	-	-	-
+enwikt:ine-pro:*h₂m̥bʰi@around	enwikt:ine-pro:*h₂m̥bʰi@around	dev	dev	h₂ m̥ bʰ i	-	ă m p h ĭ́ s	a b h í	-	-	-	-	-	a m b o ł ǰ	-	aⁱ b ī	y m b	u m	u m b i
+enwikt:ine-pro:*h₂m̥bʰikʷolós	enwikt:ine-pro:*kʷel-	train	train	h₂ m̥ bʰ i kʷ o l ó s	a n c u l u s	a m p h í p o l o s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂nḗr@man	enwikt:ine-pro:*h₂nḗr@man	train	train	h₂ n ḗ r	-	ā̆ n ḗ r	n á r y a	-	-	-	-	-	-	-	n a r	-	-	-
+enwikt:ine-pro:*h₂oldʰeh₂	enwikt:ine-pro:*h₂oldʰeh₂	train	train	h₂ o l dʰ e h₂	-	-	-	-	a l ŭ d i i	-	e l d i j a	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂oyd-ro-m	enwikt:ine-pro:*h₂eyd-	test	train	h₂ o y d - r o - m	-	-	-	-	-	-	-	-	-	-	-	a t o r	e i t r	e i t a r
+enwikt:ine-pro:*h₂oys-éh₂	enwikt:ine-pro:*h₂eys-	train	train	h₂ o y s - é h₂	-	-	-	-	-	-	-	-	-	-	-	a r	-	e r a
+enwikt:ine-pro:*h₂roh₁dʰéyeti	enwikt:ine-pro:*Hreh₁dʰ-	train	train	h₂ r o h₁ dʰ é y e t i	-	-	-	r ō d j a n	-	-	r o d y t i	-	-	-	-	-	r ǿ ð a	-
+enwikt:ine-pro:*h₂r̥-tós	enwikt:ine-pro:*h₂er-@to fit	train	train	h₂ r̥ - t ó s	-	-	ṛ t á	-	-	-	-	-	-	-	a ṣ̌ a	-	-	-
+enwikt:ine-pro:*h₂r̥téh₂-went-s	enwikt:ine-pro:*h₂r̥téh₂-went-s	train	train	h₂ r̥ t é h₂ - w e n t - s	-	-	ṛ t ā́ v a n	-	-	-	-	-	-	-	a ṣ̌ a u u a n	-	-	-
+enwikt:ine-pro:*h₂stḗr	enwikt:ine-pro:*h₂eh₁s-	train	train	h₂ s t ḗ r	-	a s t ḗ r	t ṛ́	s t a i r n ō	-	-	-	𒄩 𒀸 𒋼 𒅕 𒍝	a s t ł	-	s t a r	-	s t j a r n a	-
+enwikt:ine-pro:*h₂ug-ró-s	enwikt:ine-pro:*h₂ewg-	train	train	h₂ u g - r ó - s	-	-	u g r á	-	-	-	-	-	-	-	u g r a	-	-	-
+enwikt:ine-pro:*h₂upélos	enwikt:ine-pro:*h₂upélos	train	train	h₂ u p é l o s	-	-	-	u b i l s	-	-	-	-	-	-	-	y f e l	-	u b i l
+enwikt:ine-pro:*h₂wl̥h₁néh₂	enwikt:ine-pro:*h₂welh₁-@wool	dev	train	h₂ w l̥ h₁ n é h₂	-	-	-	w u l l a	-	-	-	-	-	-	-	w u l l	u l l	-
+enwikt:ine-pro:*h₂wéh₁-n̥t-os	enwikt:ine-pro:*h₂weh₁-	train	train	h₂ w é h₁ - n̥ t - o s	-	-	v ā́ t a	-	-	-	-	-	-	-	v ā t a	-	-	-
+enwikt:ine-pro:*h₂wéh₁n̥tos	enwikt:ine-pro:*h₂wéh₁n̥tos	train	train	h₂ w é h₁ n̥ t o s	-	-	-	w i n t r u s	-	-	-	-	-	-	-	w i n t e r	v i n t r	w i n t a r
+enwikt:ine-pro:*h₂wéh₁n̥ts	enwikt:ine-pro:*h₂weh₁-	train	train	h₂ w é h₁ n̥ t s	v e n t u s	-	-	w i n d s	-	-	-	ḫ u - u - w a - a n - z a	-	y e n t e	-	w i n d	v i n d r	w i n t
+enwikt:ine-pro:*h₂wóstu	enwikt:ine-pro:*h₂wes-@dwell	train	train	h₂ w ó s t u	-	á s t u	v ā́ s t u	-	-	-	-	-	-	o s t	-	-	-	-
+enwikt:ine-pro:*h₂wĺ̥h₁neh₂	enwikt:ine-pro:*h₂welh₁-@wool	dev	train	h₂ w ĺ̥ h₁ n e h₂	-	-	ū r ṇ ā	-	v l ĭ n a	o l a n n	v i l n a	S Í G - a š	-	-	-	-	-	-
+enwikt:ine-pro:*h₂wḗh₁ti	enwikt:ine-pro:*h₂weh₁-	train	test	h₂ w ḗ h₁ t i	-	ắ ē m ĭ	v ā́ t i	w a i a n	v ě j a t i	-	-	-	-	-	-	w a w a n	-	-
+enwikt:ine-pro:*h₂yu-Hn̥-tí-s	enwikt:ine-pro:*h₂ey-@life	train	train	h₂ y u - H n̥ - t í - s	-	-	y u v a t í	-	-	-	-	-	-	-	-	g e o g u þ	-	j u g u n d
+enwikt:ine-pro:*h₂yuHn̥ḱós	enwikt:ine-pro:*h₂ey-@life	train	train	h₂ y u H n̥ ḱ ó s	i u v e n c u s	-	y u v a ś á	j u g g s	-	ó c	-	-	-	-	-	g e o n g	u n g r	j u n g
+enwikt:ine-pro:*h₂yéwh₁n-o-s	enwikt:ine-pro:*h₂yéwh₁n-o-s	train	train	h₂ y é w h₁ n - o - s	-	-	-	-	j u n ŭ	-	j a u n a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂éHsh₂	enwikt:ine-pro:*h₂eHs-@to be dry, to burn	train	train	h₂ é H s h₂	a s a	-	-	-	-	-	-	ḫ a - a š - š a - a - a š	-	-	-	-	-	-
+enwikt:ine-pro:*h₂ébōl	enwikt:ine-pro:*h₂ébōl	test	test	h₂ é b ō l	-	-	-	-	-	u b u l l	-	-	-	-	-	-	e p l i	-
+enwikt:ine-pro:*h₂éd	enwikt:ine-pro:*h₂éd	train	train	h₂ é d	-	-	ā́	-	-	-	-	-	-	-	ā	-	-	-
+enwikt:ine-pro:*h₂éd@at	enwikt:ine-pro:*h₂éd@at	test	test	h₂ é d	a d	-	-	a t	-	-	-	-	-	-	-	æ t	a t	-
+enwikt:ine-pro:*h₂égos	enwikt:ine-pro:*h₂égos	train	train	h₂ é g o s	-	ắ g o s	ā́ g a s	-	-	-	-	-	-	-	-	a c a n	-	-
+enwikt:ine-pro:*h₂égʰos	enwikt:ine-pro:*h₂egʰ-	train	train	h₂ é gʰ o s	-	-	-	a g i s	-	-	-	-	-	-	-	e g e	a g i	-
+enwikt:ine-pro:*h₂ékʷeh₂	enwikt:ine-pro:*h₂ékʷeh₂	train	train	h₂ é kʷ e h₂	a q u a	-	-	a ƕ a	-	-	-	-	-	-	-	e a	á	-
+enwikt:ine-pro:*h₂életi	enwikt:ine-pro:*h₂el-@grow	train	train	h₂ é l e t i	a l o	-	-	a l a n	-	a i l i d	-	-	-	-	-	a l a n	a l a	-
+enwikt:ine-pro:*h₂élyos	enwikt:ine-pro:*h₂el-@other	test	test	h₂ é l y o s	a l i u s	ă l l ắ	-	a l j i s	-	a i l e	-	-	a y l	-	-	e l l e s	e l l a	-
+enwikt:ine-pro:*h₂émsus	enwikt:ine-pro:*h₂ems-@beget	test	train	h₂ é m s u s	-	-	-	-	-	-	-	-	-	-	-	o s	á s s	a n s
+enwikt:ine-pro:*h₂éndʰos	enwikt:ine-pro:*h₂endʰ-	train	train	h₂ é n dʰ o s	-	á n t h o s	á n d h a s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂éngʷʰis	enwikt:ine-pro:*h₂éngʷʰis	test	test	h₂ é n gʷʰ i s	a n g u i s	-	-	-	-	-	a n g i s	-	ō j	-	-	-	-	-
+enwikt:ine-pro:*h₂énh₁ti	enwikt:ine-pro:*h₂enh₁-	train	train	h₂ é n h₁ t i	-	-	á n i t i	-	-	a n a i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂énh₂ts@duck	enwikt:ine-pro:*h₂énh₂ts@duck	test	test	h₂ é n h₂ t s	a n a s	-	-	-	-	-	-	-	-	-	-	e n e d	ǫ n d	a n u t
+enwikt:ine-pro:*h₂énk-ō	enwikt:ine-pro:*h₂enk-@curve	train	train	h₂ é n k - ō	-	-	-	-	-	-	-	-	-	-	-	a n g a	-	a n g o
+enwikt:ine-pro:*h₂énkos	enwikt:ine-pro:*h₂enk-@curve	train	train	h₂ é n k o s	-	ắ n k o s	-	-	-	-	-	-	a n k i w n	-	-	-	-	-
+enwikt:ine-pro:*h₂énteros	enwikt:ine-pro:*h₂en	train	train	h₂ é n t e r o s	a n t e r i o r	-	-	a n þ a r	-	-	a n t r a s	-	-	-	-	o þ e r	a n n a r r	a n d a r
+enwikt:ine-pro:*h₂énti	enwikt:ine-pro:*h₂ent-@front	dev	dev	h₂ é n t i	a n t e	-	á n t i	-	-	-	-	-	-	-	-	a n d	e n n	u n t i
+enwikt:ine-pro:*h₂énǵʰus	enwikt:ine-pro:*h₂enǵʰ-	train	train	h₂ é n ǵʰ u s	a n g i p o r t u s	-	a ṃ h ú	a g g w u s	-	-	-	-	a n j u k	-	-	a n g e	ǫ n g r	a n g i
+enwikt:ine-pro:*h₂époh₃kʷos	enwikt:ine-pro:*h₂époh₃kʷos	train	train	h₂ é p o h₃ kʷ o s	-	-	-	i b u k s	-	-	-	-	-	-	-	-	ǫ f u g r	a b u h
+enwikt:ine-pro:*h₂érh₃trom	enwikt:ine-pro:*h₂erh₃-@plough	dev	train	h₂ é r h₃ t r o m	-	ắ r o t r o n	-	-	r a l o	-	a r k l a s	-	a r ō r	-	-	-	a r ð r	-
+enwikt:ine-pro:*h₂érmos	enwikt:ine-pro:*h₂érmos	train	train	h₂ é r m o s	-	-	-	-	-	-	-	-	-	-	-	e a r m	a r m r	-
+enwikt:ine-pro:*h₂éryeti	enwikt:ine-pro:*h₂erh₃-@plough	dev	dev	h₂ é r y e t i	a r o	-	-	a r j a n	-	a i r i d	-	-	-	-	-	e r i a n	e r j a	-
+enwikt:ine-pro:*h₂éw-tu-s	enwikt:ine-pro:*h₂éw-tu-s	test	test	h₂ é w - t u - s	-	-	-	-	-	-	-	-	-	-	-	i e þ e	-	o d i
+enwikt:ine-pro:*h₂éwg-e-ti	enwikt:ine-pro:*h₂ewg-	train	dev	h₂ é w g - e - t i	-	-	-	a u k a n	-	-	-	-	-	-	-	e a c a n	a u k a	-
+enwikt:ine-pro:*h₂éwh₂os	enwikt:ine-pro:*h₂éwh₂os	dev	dev	h₂ é w h₂ o s	a v u s	-	-	-	-	-	-	ḫ u - u ḫ - ḫ a - a š	h a w	ā w e	-	-	-	-
+enwikt:ine-pro:*h₂éwis	enwikt:ine-pro:*h₂ew-@dress	dev	train	h₂ é w i s	a v i s	-	v í	-	-	-	-	-	h a w	-	-	-	-	-
+enwikt:ine-pro:*h₂éwsteros	enwikt:ine-pro:*h₂ews-@dawn	train	train	h₂ é w s t e r o s	a u s t e r	-	-	-	-	-	-	-	-	-	-	e a s t	-	o s t a r
+enwikt:ine-pro:*h₂éwsōs	enwikt:ine-pro:*h₂ews-@dawn	train	train	h₂ é w s ō s	-	-	u ṣ á s	-	-	-	-	-	a ṙ a w ō t	-	-	-	-	-
+enwikt:ine-pro:*h₂éyeri	enwikt:ine-pro:*h₂ey-@day	dev	train	h₂ é y e r i	-	-	-	a i r	-	-	-	-	-	-	-	-	á r	e r
+enwikt:ine-pro:*h₂éyos	enwikt:ine-pro:*h₂éyos	train	train	h₂ é y o s	-	-	á y a s	-	-	-	-	-	-	-	a i i a h	-	-	-
+enwikt:ine-pro:*h₂éǵ-tro-m	enwikt:ine-pro:*h₂eǵ-@drive	train	train	h₂ é ǵ - t r o - m	-	-	á ṣ ṭ r ā	-	-	-	-	-	-	-	a š t r ā	-	-	-
+enwikt:ine-pro:*h₂éǵeti	enwikt:ine-pro:*h₂eǵ-@drive	train	train	h₂ é ǵ e t i	a g o	ắ g ō	á j a t i	-	-	a i g i d	-	-	-	-	-	-	a k a	-
+enwikt:ine-pro:*h₂éǵmn̥	enwikt:ine-pro:*h₂eǵ-@drive	train	dev	h₂ é ǵ m n̥	a g m e n	-	á j m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂éǵros	enwikt:ine-pro:*h₂eǵ-@drive	train	train	h₂ é ǵ r o s	a g e r	ă g r ó s	á j r a	a k r s	-	-	-	-	a r t	-	-	æ c e r	a k r	a c k a r
+enwikt:ine-pro:*h₂éǵr̥yos	enwikt:ine-pro:*h₂eǵ-@drive	train	train	h₂ é ǵ r̥ y o s	-	ắ g r ĭ o s	a j r y à	-	-	-	-	-	a r t i	-	-	-	-	-
+enwikt:ine-pro:*h₂éḱmō	enwikt:ine-pro:*h₂eḱ-@sharp	train	train	h₂ é ḱ m ō	-	ắ k m ō n	á ś m a n	h i m i n s	k a m y	-	a k m u o	-	-	-	-	-	h i m i n n	h i m i l
+enwikt:ine-pro:*h₂éḱos	enwikt:ine-pro:*h₂eḱ-@sharp	train	train	h₂ é ḱ o s	a c u s	-	-	-	-	-	-	-	-	-	-	e a r	-	e h i r
+enwikt:ine-pro:*h₂ónkos	enwikt:ine-pro:*h₂enk-@curve	train	train	h₂ ó n k o s	u n c u s	ó n k o s	a ṅ k á	-	-	-	a n k a	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂ówis	enwikt:ine-pro:*h₂ówis	train	train	h₂ ó w i s	o v i s	o î s	á v i	-	-	o í	a v i s	-	-	a w i	-	e o w u	á	a w i
+enwikt:ine-pro:*h₂óyu	enwikt:ine-pro:*h₂ey-@life	train	train	h₂ ó y u	-	-	ā́ y u	a i w s	-	-	-	-	-	-	-	-	-	e o
+enwikt:ine-pro:*h₂óǵmos	enwikt:ine-pro:*h₂eǵ-@drive	train	train	h₂ ó ǵ m o s	-	ó g m o s	á j m a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂óḱets	enwikt:ine-pro:*h₂eḱ-	train	train	h₂ ó ḱ e t s	-	-	-	-	-	-	-	-	-	-	-	e g e þ e	-	e g i d a
+enwikt:ine-pro:*h₂óḱris	enwikt:ine-pro:*h₂eḱ-@sharp	train	train	h₂ ó ḱ r i s	o c r i s	ó k r ĭ s	á ś r i	-	-	o c h a i r	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₂ń̻Hteh₂	enwikt:ine-pro:*h₂ń̻Hteh₂	train	train	h₂ ń̻ H t e h₂	-	-	ā́ t ā	-	-	-	-	-	-	-	ą i θ i i ā	-	-	-
+enwikt:ine-pro:*h₂ōwyóm	enwikt:ine-pro:*h₂ew-@dress	dev	train	h₂ ō w y ó m	o v u m	-	-	-	-	-	-	-	j u	-	-	æ g	e g g	e i
+enwikt:ine-pro:*h₂ŕ̥tḱos	enwikt:ine-pro:*h₂retḱ-	train	train	h₂ ŕ̥ t ḱ o s	u r s u s	ắ r k t o s	ṛ́ k ṣ a	-	-	-	-	-	a r ǰ	-	a r ṣ̌ a	-	-	-
+enwikt:ine-pro:*h₂ŕ̥ǵn̥tom	enwikt:ine-pro:*h₂erǵ-@white	train	train	h₂ ŕ̥ ǵ n̥ t o m	a r g e n t u m	-	-	-	-	a r g a t	-	-	a r c a tʻ	-	𐬆 𐬭 𐬆 𐬰 𐬀 𐬙 𐬀	-	-	-
+enwikt:ine-pro:*h₂ḱh₂owsyéti	enwikt:ine-pro:*h₂eḱ-@sharp	train	train	h₂ ḱ h₂ o w s y é t i	-	ă k o ú ō	-	h a u s j a n	-	-	-	-	-	-	-	h e r a n	h e y r a	h o r e n
+enwikt:ine-pro:*h₂ḿ̥suros	enwikt:ine-pro:*h₂ḿ̥suros	train	train	h₂ ḿ̥ s u r o s	-	-	á s u r a	-	-	-	-	-	-	-	a h u r a	-	-	-
+enwikt:ine-pro:*h₂ṓp-s	enwikt:ine-pro:*h₂ep-@water	train	dev	h₂ ṓ p - s	-	-	á p	-	-	-	-	-	-	-	a p	-	-	-
+enwikt:ine-pro:*h₂ṓws	enwikt:ine-pro:*h₂ew-@perceive	train	train	h₂ ṓ w s	a u r i s	o û s	u ṣ a s	a u s ō	-	á u	-	-	-	-	-	e a r e	e y r a	o r a
+enwikt:ine-pro:*h₃bʰrúHs	enwikt:ine-pro:*h₃bʰrúHs	train	train	h₃ bʰ r ú H s	-	o p h r ū́ s	b h r ū́	-	-	-	-	-	-	p ä r w ā n e	-	-	-	-
+enwikt:ine-pro:*h₃dónts	enwikt:ine-pro:*h₃ed-@bite	train	train	h₃ d ó n t s	-	o d o ú s	d á t	t u n þ u s	-	d é t	-	-	a t a m n	-	-	t o þ	t ǫ n n	z a n
+enwikt:ine-pro:*h₃moygʰ-ó-s	enwikt:ine-pro:*h₃meygʰ-@fog	train	train	h₃ m o y gʰ - ó - s	-	-	m e g h á	-	-	-	-	-	-	-	m a ē γ a	-	-	-
+enwikt:ine-pro:*h₃méyǵʰeti	enwikt:ine-pro:*h₃meyǵʰ-	test	train	h₃ m é y ǵʰ e t i	-	-	m é h a t i	-	-	-	-	-	-	-	-	m i g a n	m í g a	-
+enwikt:ine-pro:*h₃mígʰleh₂	enwikt:ine-pro:*h₃meygʰ-@fog	train	train	h₃ m í gʰ l e h₂	-	o m ĭ́ k h l ē	-	-	m ĭ g l a	-	m i g l a	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃nóbʰol-ō	enwikt:ine-pro:*h₃nóbʰol-ō	train	train	h₃ n ó bʰ o l - ō	-	-	-	-	-	-	-	-	-	-	-	-	n a f l i	n a b a l o
+enwikt:ine-pro:*h₃n̥néh₂ti	enwikt:ine-pro:*h₃neh₂-	train	test	h₃ n̥ n é h₂ t i	-	-	-	-	-	-	-	-	-	-	-	u n n a n	u n n a	-
+enwikt:ine-pro:*h₃nṓgʰs@nail	enwikt:ine-pro:*h₃negʰ-	train	train	h₃ n ṓ gʰ s	-	-	-	-	n o g a	-	n a g a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃orbʰ-yo-m	enwikt:ine-pro:*h₃erbʰ-@turn	train	train	h₃ o r bʰ - y o - m	-	-	-	a r b i	-	-	-	-	-	-	-	i e r f e	-	e r b i
+enwikt:ine-pro:*h₃reǵtós	enwikt:ine-pro:*h₃reǵ-@to straighten	dev	train	h₃ r e ǵ t ó s	-	o r e k t ó s	-	r a i h t s	-	-	-	-	-	-	-	r e h t	r é t t r	r e h t
+enwikt:ine-pro:*h₃ri-né-H-ti	enwikt:ine-pro:*h₃reyH-	train	train	h₃ r i - n é - H - t i	-	-	r i ṇ ā́ t i	-	r i n ǫ t i	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃roǵéyeti	enwikt:ine-pro:*h₃reǵ-@to straighten	dev	train	h₃ r o ǵ é y e t i	-	-	-	-	-	r o g a i d	-	-	-	-	-	r e c c a n	r e k j a	r e c c h e n
+enwikt:ine-pro:*h₃réydʰh₁eti	enwikt:ine-pro:*Hreydʰ-	train	train	h₃ r é y dʰ h₁ e t i	-	-	-	-	-	-	-	-	-	-	-	r i d a n	r í ð a	r i t a n
+enwikt:ine-pro:*h₃réǵeti	enwikt:ine-pro:*h₃reǵ-@to straighten	dev	test	h₃ r é ǵ e t i	r e g o	o r é g ō	-	r i k a n	-	r i g i d	-	-	-	-	-	r e c a n	-	r e h h a n
+enwikt:ine-pro:*h₃r̥néwti	enwikt:ine-pro:*h₃er-	train	train	h₃ r̥ n é w t i	-	-	ṛ ṇ ó t i	-	-	-	-	a r - n u - u z - z i	-	-	-	-	-	-
+enwikt:ine-pro:*h₃r̥ǵ-ú-s	enwikt:ine-pro:*h₃reǵ-	train	train	h₃ r̥ ǵ - ú - s	-	-	ṛ j ú	-	-	-	-	-	-	-	𐬆 𐬭 𐬆 𐬰 𐬎	-	-	-
+enwikt:ine-pro:*h₃rḗǵnih₂	enwikt:ine-pro:*h₃reǵ-@to straighten	dev	train	h₃ r ḗ ǵ n i h₂	-	-	r ā́ j ñ ī	-	-	r í g a i n	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃rḗǵs	enwikt:ine-pro:*h₃reǵ-@to straighten	dev	train	h₃ r ḗ ǵ s	r e x	-	r ā j a n	-	-	-	r i k i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃sléydʰ-e-ti	enwikt:ine-pro:*h₃sleydʰ-	train	train	h₃ s l é y dʰ - e - t i	-	-	s r é d h a t i	-	-	-	-	-	-	-	-	s l i d a n	-	-
+enwikt:ine-pro:*h₃wéyg-we-ti@curve	enwikt:ine-pro:*weyk-	train	train	h₃ w é y g - w e - t i	-	-	-	-	-	-	-	-	-	-	-	w i c a n	v í k j a	w ī h h a n
+enwikt:ine-pro:*h₃émsos	enwikt:ine-pro:*h₃émsos	train	train	h₃ é m s o s	-	-	-	a m s	-	-	-	-	u s	-	-	-	á s s	-
+enwikt:ine-pro:*h₃éngʷn̥	enwikt:ine-pro:*h₃engʷ-@smear	dev	train	h₃ é n gʷ n̥	u n g u e n	-	-	-	-	i m b	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃épos	enwikt:ine-pro:*h₃ep-@work	train	dev	h₃ é p o s	o p u s	-	á p a s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*h₃érō	enwikt:ine-pro:*h₃er-	train	dev	h₃ é r ō	-	-	-	a r a	o r ĭ l ŭ	-	e r e l i s	ḫ ā r a s	-	-	-	-	a r i	a r o
+enwikt:ine-pro:*h₃ésth₁@bone	enwikt:ine-pro:*h₃ésth₁@bone	train	train	h₃ é s t h₁	-	-	a s t h á n	-	-	-	-	ḫ a - a š - t a - i	-	-	-	-	-	-
+enwikt:ine-pro:*h₃ókʷs	enwikt:ine-pro:*h₃ekʷ-@see	train	train	h₃ ó kʷ s	-	ṓ p s	á k ṣ i	-	-	-	-	-	-	e k	-	-	-	-
+enwikt:ine-pro:*h₃órbʰos	enwikt:ine-pro:*h₃erbʰ-@turn	train	test	h₃ ó r bʰ o s	o r b u s	o r p h a n ó s	a r b h a	a r b a i þ s	r a b ŭ	-	-	-	o r b	-	-	-	a r f r	-
+enwikt:ine-pro:*h₃ósdos	enwikt:ine-pro:*h₃ósdos	train	train	h₃ ó s d o s	-	ó z o s	-	a s t s	-	-	-	-	o s t	-	-	-	-	a s t
+enwikt:ine-pro:*ish₁rós	enwikt:ine-pro:*ish₁rós	train	train	i s h₁ r ó s	-	h i e r ó s	i ṣ i r á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kagʰyóm	enwikt:ine-pro:*kagʰ-	train	train	k a gʰ y ó m	-	-	-	-	-	-	-	-	-	-	-	h e c g	-	h e g g a
+enwikt:ine-pro:*kapyéti	enwikt:ine-pro:*kap-@seize	train	train	k a p y é t i	k a p i o	k ắ p t ō	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*keHid-o-s	enwikt:ine-pro:*keHy-	train	train	k e H i d - o - s	-	-	-	-	-	-	-	-	-	-	-	h a t	h e i t r	h e i z
+enwikt:ine-pro:*kh₂ewl-o-s	enwikt:ine-pro:*kh₂ewl-o-s	test	test	k h₂ e w l - o - s	-	-	-	-	-	-	-	-	-	-	-	h e a l a	h a u l l	-
+enwikt:ine-pro:*kh₂néti	enwikt:ine-pro:*keh₂n-@sing	train	test	k h₂ n é t i	c a n o	-	-	-	-	c a n a i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kh₂ptós	enwikt:ine-pro:*keh₂p-	train	train	k h₂ p t ó s	-	-	-	h a f t s	-	c a c h t	-	-	-	-	-	h æ f t	-	-
+enwikt:ine-pro:*kl̥Hnís	enwikt:ine-pro:*kelH-	train	train	k l̥ H n í s	c o l l i s	-	-	-	-	-	-	-	-	-	-	h y l l	-	-
+enwikt:ine-pro:*kort-ús	enwikt:ine-pro:*(s)ker-@cut	dev	train	k o r t - ú s	-	-	-	h a r d u s	-	-	-	-	-	-	-	h e a r d	h a r ð r	h a r t
+enwikt:ine-pro:*koyt-ús	enwikt:ine-pro:*koyt-ús	train	train	k o y t - ú s	-	-	-	h a i d u s	-	-	-	-	-	-	-	h a d	h e i ð r	-
+enwikt:ine-pro:*krewp-o-s	enwikt:ine-pro:*krewp-o-s	test	test	k r e w p - o - s	-	-	-	-	-	-	-	-	-	-	-	h r e o f	h r j ú f r	-
+enwikt:ine-pro:*kros-néh₂	enwikt:ine-pro:*kres-	test	train	k r o s - n é h₂	-	-	-	-	-	-	-	-	-	-	-	h r æ n	h r ǫ n n	-
+enwikt:ine-pro:*kréwh₂s	enwikt:ine-pro:*krewh₂-	train	train	k r é w h₂ s	-	k r é ă s	k r a v í s	-	k r y	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kréys-o-m	enwikt:ine-pro:*kréys-o-m	train	train	k r é y s - o - m	-	-	-	-	-	-	-	-	-	-	-	h r i s	h r í s	r ī s
+enwikt:ine-pro:*kr̥snós	enwikt:ine-pro:*kers-	train	test	k r̥ s n ó s	-	-	k ṛ ṣ ṇ á	-	č r ĭ n ŭ	-	k i r s n a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*ksu-ró-s	enwikt:ine-pro:*ksu-ró-s	train	train	k s u - r ó - s	-	x ŭ r ó n	k ṣ u r á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kswéybʰ-e-ti	enwikt:ine-pro:*kswéybʰ-e-ti	train	train	k s w é y bʰ - e - t i	-	-	-	s w e i b a n	-	-	-	-	-	-	-	s w i f a n	s v í f a	-
+enwikt:ine-pro:*ksēros	enwikt:ine-pro:*ksēros	train	train	k s ē r o s	s e r e s c o	-	k ṣ ā r a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kápros	enwikt:ine-pro:*kápros	train	train	k á p r o s	c a p e r	k á p r o s	-	-	-	g a b o r	-	-	-	-	-	h æ f e r	h a f r	-
+enwikt:ine-pro:*kéh₂ikos	enwikt:ine-pro:*kéh₂ikos	train	train	k é h₂ i k o s	c a e c u s	-	-	h a i h s	-	c á e c h	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kéh₂ilos	enwikt:ine-pro:*kéh₂ilos	train	train	k é h₂ i l o s	c a e l u m	-	-	h a i l s	c ě l ŭ	-	-	-	-	-	-	h a l	h e i l l	h e i l
+enwikt:ine-pro:*kéh₂ros	enwikt:ine-pro:*keh₂-	train	train	k é h₂ r o s	c a r u s	-	-	h ō r s	-	-	-	-	-	-	-	h o r e	h ó r a	-
+enwikt:ine-pro:*kéh₂upos	enwikt:ine-pro:*kéh₂upos	train	train	k é h₂ u p o s	-	-	-	-	k u p ŭ	-	k a u p a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*kéywelos	enwikt:ine-pro:*kéywelos	train	train	k é y w e l o s	c a e l e b s	-	k é v a l a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kóh₂mos	enwikt:ine-pro:*keh₂-@desire	train	train	k ó h₂ m o s	-	-	k ā́ m a	-	-	-	-	-	-	-	k ā m a	-	-	-
+enwikt:ine-pro:*kólsos	enwikt:ine-pro:*kólsos	train	train	k ó l s o s	-	-	-	h a l s	-	-	-	-	-	-	-	h e a l s	h a l s	h a l s
+enwikt:ine-pro:*kónh₂m	enwikt:ine-pro:*kónh₂m	train	train	k ó n h₂ m	-	k n ḗ m ē	-	-	-	c n á i m	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kóryos	enwikt:ine-pro:*ker-	train	train	k ó r y o s	-	-	-	h a r j i s	-	-	-	-	-	-	-	h e r e	-	h e r i
+enwikt:ine-pro:*kóslos	enwikt:ine-pro:*kóslos	test	test	k ó s l o s	c o r y l u s	-	-	-	-	c o l l	-	-	-	-	-	h æ s l	h a s l	h a s a l
+enwikt:ine-pro:*kówk-o-s	enwikt:ine-pro:*kewk-	train	train	k ó w k - o - s	-	-	-	h a u h s	-	-	-	-	-	-	-	h e a h	h á r	h o h
+enwikt:ine-pro:*kóyd-ti-s	enwikt:ine-pro:*kóyd-ti-s	train	train	k ó y d - t i - s	-	-	-	h a i t i	-	-	-	-	-	-	-	h æ s	-	-
+enwikt:ine-pro:*kóḱseh₂	enwikt:ine-pro:*koḱs-	train	train	k ó ḱ s e h₂	c o x a	-	-	-	-	c o s	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kúdʰe	enwikt:ine-pro:*kú	train	test	k ú dʰ e	-	-	k ú h a	-	k ŭ d e	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kʷetwr̥h₁ḱomt	enwikt:ine-pro:*kʷetwr̥h₁ḱomt	train	train	kʷ e t w r̥ h₁ ḱ o m t	-	-	c a t v ā r i ṃ ś á t	-	-	-	-	-	-	-	𐬗 𐬀 𐬚 𐬡 𐬀 𐬭 𐬆 𐬯 𐬀 𐬙	-	-	-
+enwikt:ine-pro:*kʷetwr̥tós	enwikt:ine-pro:*kʷetwr̥-	train	train	kʷ e t w r̥ t ó s	q u a r t u s	-	-	-	č e t v r ĭ t ŭ	-	k e t v i r t a s	-	-	-	-	-	f j ó r ð i	-
+enwikt:ine-pro:*kʷetwóres	enwikt:ine-pro:*kʷetwóres	train	train	kʷ e t w ó r e s	-	-	c a t v ā́ r i	-	-	-	-	-	-	ś t w e r	c a θ β a r	-	-	-
+enwikt:ine-pro:*kʷetwóres@four	enwikt:ine-pro:*kʷetwóres@four	train	train	kʷ e t w ó r e s	-	t é s s a r e s	-	f i d w ō r	-	-	-	-	čʻ o r kʻ	-	-	f e o w e r	f j ó r i r	f i o r
+enwikt:ine-pro:*kʷh₁dtós	enwikt:ine-pro:*kʷh₁dtós	train	train	kʷ h₁ d t ó s	-	-	-	-	-	-	-	-	-	-	-	h w æ s	h v a s s	-
+enwikt:ine-pro:*kʷid	enwikt:ine-pro:*kʷid	train	train	kʷ i d	q u i d	-	c i d	-	-	c i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kʷos	enwikt:ine-pro:*kʷ-@interrogative root	train	train	kʷ o s	q u e i	-	-	ƕ a s	-	-	-	-	-	-	-	h u	-	w e r
+enwikt:ine-pro:*kʷoynéh₂	enwikt:ine-pro:*kʷey-@pay	test	train	kʷ o y n é h₂	-	p o i n ḗ	-	-	c ě n a	-	k a i n a	-	kʻ ē n	-	-	-	-	-
+enwikt:ine-pro:*kʷrinéh₂ti	enwikt:ine-pro:*kʷreyh₂-@buy	train	train	kʷ r i n é h₂ t i	-	-	k r ī ṇ ā́ t i	-	-	c r e n a i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kʷr̥-néw-ti	enwikt:ine-pro:*kʷer-	train	train	kʷ r̥ - n é w - t i	-	-	k ṛ ṇ ó t i	-	-	-	-	-	-	-	𐬐 𐬆 𐬭 𐬆 𐬥 𐬀 𐬊 𐬌 𐬙 𐬌	-	-	-
+enwikt:ine-pro:*kʷr̥s-ti-s	enwikt:ine-pro:*kʷres-	train	train	kʷ r̥ s - t i - s	-	-	-	-	-	-	-	-	-	-	-	h y r s t	-	h u r s t
+enwikt:ine-pro:*kʷséps@night	enwikt:ine-pro:*kʷséps@night	train	train	kʷ s é p s	-	-	k ṣ á p	-	-	-	-	-	-	-	x ṣ̌ a p	-	-	-
+enwikt:ine-pro:*kʷékʷlos	enwikt:ine-pro:*kʷel-	train	train	kʷ é kʷ l o s	-	k ú k l o s	c a k r a	-	-	-	-	-	-	k o k a l e	c a x r a	h w e o w o l	h v é l	-
+enwikt:ine-pro:*kʷékʷléh₂	enwikt:ine-pro:*kʷékʷléh₂	train	train	kʷ é kʷ l é h₂	-	-	-	-	-	-	-	-	-	-	-	h w e o l	h j ó l	-
+enwikt:ine-pro:*kʷélh₁-e-ti	enwikt:ine-pro:*kʷel-	train	dev	kʷ é l h₁ - e - t i	c o l o	-	c á r a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*kʷéyt-ti-s	enwikt:ine-pro:*kʷeyt-@notice	train	train	kʷ é y t - t i - s	-	-	c í t t i	-	-	-	-	-	-	-	c i s t i	-	-	-
+enwikt:ine-pro:*kʷíh₁	enwikt:ine-pro:*kʷí-	train	train	kʷ í h₁	q u i	-	-	-	-	-	-	-	-	-	-	-	h v í	-
+enwikt:ine-pro:*kʷís	enwikt:ine-pro:*kʷ-@interrogative root	train	train	kʷ í s	q u a m	p ē l ĭ́ k o s	k í s	ƕ ē	-	c o	-	k u - w a - p í	o	-	-	-	h v é	-
+enwikt:ine-pro:*kʷód	enwikt:ine-pro:*kʷ-	train	train	kʷ ó d	-	-	-	-	-	-	-	-	-	-	-	h w æ t	h v a t	w a z
+enwikt:ine-pro:*kʷós	enwikt:ine-pro:*kʷós	train	train	kʷ ó s	-	-	k a t h ā	-	-	-	-	-	-	-	k a	-	-	-
+enwikt:ine-pro:*kʷóteros	enwikt:ine-pro:*kʷ-@interrogative root	train	train	kʷ ó t e r o s	u t e r	p ó t e r o s	k a t a r á	ƕ a þ a r	k o t e r y i	-	-	-	-	-	-	h w e þ e r	h v a ð a r r	w e d a r
+enwikt:ine-pro:*kʷŕ̥mis	enwikt:ine-pro:*kʷŕ̥mis	train	train	kʷ ŕ̥ m i s	-	-	-	-	č r ĭ v ĭ	c r u i m	k i r m i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*ledʰ-u-s	enwikt:ine-pro:*ledʰ-u-s	train	train	l e dʰ - u - s	-	-	-	-	l e d ŭ	-	l e d a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*leh₂iwos	enwikt:ine-pro:*leh₂iwos	train	train	l e h₂ i w o s	-	l a i ó s	-	-	l ě v ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*lentéh₂	enwikt:ine-pro:*lentéh₂	dev	dev	l e n t é h₂	-	-	-	-	-	-	-	-	-	-	-	l i n d	l i n d	l i n t a
+enwikt:ine-pro:*linékʷti	enwikt:ine-pro:*leykʷ-@leave	train	train	l i n é kʷ t i	l i n q u o	-	r i ṇ á k t i	-	-	l é i c i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*logʰéyeti	enwikt:ine-pro:*legʰ-@to lie	train	dev	l o gʰ é y e t i	-	-	-	l a g j a n	-	-	-	-	-	-	-	l e c g a n	l e g g j a	l e g e n
+enwikt:ine-pro:*lowkéyeti	enwikt:ine-pro:*lewk-@bright	train	train	l o w k é y e t i	l u c e o	-	r o c á y a t i	-	l u č i t i	-	-	-	-	-	r a o c a i i eⁱ t i	-	-	-
+enwikt:ine-pro:*lowkós	enwikt:ine-pro:*lewk-@bright	train	train	l o w k ó s	l o u c o s	-	l o k á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*loyp-éye-ti	enwikt:ine-pro:*leyp-	train	train	l o y p - é y e - t i	-	-	-	-	-	-	-	-	-	-	-	l æ f a n	l e i f a	l e i b e n
+enwikt:ine-pro:*loystos	enwikt:ine-pro:*leys-	train	train	l o y s t o s	-	-	-	-	-	-	-	-	-	-	-	l a s t	l e i s t r	l e i s t
+enwikt:ine-pro:*légʰyeti	enwikt:ine-pro:*legʰ-@to lie	train	train	l é gʰ y e t i	-	-	-	l i g a n	-	-	-	-	-	-	-	l i c g a n	l i g g j a	l i g a n
+enwikt:ine-pro:*léwk-mn̥	enwikt:ine-pro:*lewk-	train	train	l é w k - m n̥	-	-	-	-	-	-	-	-	-	-	-	l e o m a	l j ó m i	-
+enwikt:ine-pro:*léwks	enwikt:ine-pro:*lewk-@bright	train	dev	l é w k s	l u x	-	r ú c	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*léyH-tu	enwikt:ine-pro:*léyH-tu	train	train	l é y H - t u	-	-	-	l e i þ u	-	-	-	-	-	-	-	l i þ	l í ð	-
+enwikt:ine-pro:*léykʷt	enwikt:ine-pro:*leykʷ-	train	dev	l é y kʷ t	-	-	-	l e i ƕ a n	-	-	-	-	-	-	-	l e o n	l j á	l ī h a n
+enwikt:ine-pro:*léyǵʰti	enwikt:ine-pro:*leyǵʰ-	train	train	l é y ǵʰ t i	-	-	r é ḷ h i	-	-	l i g i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*lókus	enwikt:ine-pro:*lókus	train	train	l ó k u s	l a c u s	l ắ k k o s	-	-	l o k y	l o c h	-	-	-	-	-	l a g u	l ǫ g r	-
+enwikt:ine-pro:*lówh₃trom	enwikt:ine-pro:*lewh₃-@wash	train	train	l ó w h₃ t r o m	-	l o u t r ó n	-	-	-	l o a t h a r	-	-	-	-	-	l e a þ o r	l a u ð r	-
+enwikt:ine-pro:*lówk-o-s	enwikt:ine-pro:*lewk-	train	train	l ó w k - o - s	-	-	-	-	-	-	-	-	-	-	-	l e a h	-	l o h
+enwikt:ine-pro:*lówksneh₂	enwikt:ine-pro:*lewk-@bright	train	train	l ó w k s n e h₂	l u n a	-	-	-	l u n a	-	-	-	l u s i n	-	-	-	-	-
+enwikt:ine-pro:*lóyseh₂	enwikt:ine-pro:*leys-@trace	train	train	l ó y s e h₂	l i r a	-	-	-	l ě x a	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*m(e)iH-lo-s	enwikt:ine-pro:*meyh₁-	train	train	m ( e ) i H - l o - s	-	-	-	-	m i l ŭ	-	m i e l a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*mat-ḗn	enwikt:ine-pro:*mat-ḗn	train	train	m a t - ḗ n	-	-	-	m a þ a	-	-	-	-	-	-	-	m a þ u	m o t t i	m a d o
+enwikt:ine-pro:*medʰyeh₂	enwikt:ine-pro:*me	train	train	m e dʰ y e h₂	-	-	-	-	m e ž d a	-	m e d i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*memóne	enwikt:ine-pro:*men-@think	train	train	m e m ó n e	m e m i n i	m é m o n ă	-	m u n a n	-	-	-	-	-	-	-	m u n a n	m u n a	m u n a n
+enwikt:ine-pro:*meyH-ró-s	enwikt:ine-pro:*meyH-ró-s	train	train	m e y H - r ó - s	-	-	-	-	m i r ŭ	-	m i e r a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*mh₂-nt-éh₂	enwikt:ine-pro:*mh₂-nt-éh₂	train	train	m h₂ - n t - é h₂	-	-	-	-	-	-	-	-	-	-	-	m u n d	m u n d	m u n t
+enwikt:ine-pro:*mh₂ḱrós	enwikt:ine-pro:*meh₂ḱ-@long	train	train	m h₂ ḱ r ó s	-	m a k r ó n	-	-	-	-	-	-	-	-	-	m æ g e r	m a g r	m a g a r
+enwikt:ine-pro:*mi-tró-s	enwikt:ine-pro:*mi-tró-s	train	train	m i - t r ó - s	-	-	m i t r á	-	-	-	-	-	-	-	m i θ r a	-	-	-
+enwikt:ine-pro:*misdʰós	enwikt:ine-pro:*mey-@change	train	train	m i s dʰ ó s	-	m i s t h ó s	m ī ḍ h á	m i z d ō	-	-	-	-	-	-	-	m e d	-	m i e t a
+enwikt:ine-pro:*miḱsḱéti	enwikt:ine-pro:*meyḱ-@mix	train	train	m i ḱ s ḱ é t i	m i s c	-	m i c c h á t i	-	-	m e s c a i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ml̥dus	enwikt:ine-pro:*(s)meld-@melt	train	train	m l̥ d u s	m o l l i s	ă m b l ŭ́ s	m ṛ d ú	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ml̥h₂-téh₂	enwikt:ine-pro:*melh₂-@grind	train	train	m l̥ h₂ - t é h₂	-	-	-	m u l d a	-	-	-	-	-	-	-	m o l d e	m o l d	m o l t a
+enwikt:ine-pro:*mn̥-tó-s	enwikt:ine-pro:*men-@stand out	train	train	m n̥ - t ó - s	-	-	-	m u n þ s	-	-	-	-	-	-	-	m u þ	m u n n r	m u n d
+enwikt:ine-pro:*mn̥sdʰh₁-éh₂	enwikt:ine-pro:*mn̥sdʰh₁-éh₂	test	test	m n̥ s dʰ h₁ - é h₂	-	-	m e d h ā́	-	-	-	-	-	-	-	m a z d ā	-	-	-
+enwikt:ine-pro:*mn̥yétor	enwikt:ine-pro:*men-@think	train	test	m n̥ y é t o r	-	m a í n o m a i	m á n y a t e	-	-	m u i n e t h a r	-	-	-	-	m aⁱ n i i e t e	-	-	-
+enwikt:ine-pro:*mogʰus	enwikt:ine-pro:*mogʰus	train	train	m o gʰ u s	-	-	-	m a g u s	-	m u g	-	-	-	-	-	m a g u	m ǫ g r	-
+enwikt:ine-pro:*moldʰ-éye-ti	enwikt:ine-pro:*moldʰ-éye-ti	train	train	m o l dʰ - é y e - t i	-	-	-	-	m o l i t i	-	m a l d y t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*mondʰh₁ros	enwikt:ine-pro:*mondʰh₁ros	train	train	m o n dʰ h₁ r o s	-	-	-	-	m ǫ d r ŭ	-	m a n d r a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*monk-éye-ti	enwikt:ine-pro:*menk-	train	train	m o n k - é y e - t i	-	-	-	-	-	-	-	-	-	-	-	m e n g a n	-	m e n g e n
+enwikt:ine-pro:*monéyeti	enwikt:ine-pro:*men-@think	train	train	m o n é y e t i	-	-	-	-	-	-	m a n y t i	-	-	-	m ā n a i i eⁱ t ī	-	-	-
+enwikt:ine-pro:*morh₂-éye-ti	enwikt:ine-pro:*morh₂-éye-ti	train	train	m o r h₂ - é y e - t i	-	-	-	-	-	-	-	-	-	-	-	m e r i a n	m e r j a	-
+enwikt:ine-pro:*mosgʰós	enwikt:ine-pro:*mosgʰós	train	train	m o s gʰ ó s	-	-	-	-	-	-	-	-	-	-	-	m e a r g	m e r g r	m a r g
+enwikt:ine-pro:*moysíh₂	enwikt:ine-pro:*moysíh₂	train	train	m o y s í h₂	-	-	m e ṣ ī́	-	-	-	-	-	-	-	m a ē š ī	-	-	-
+enwikt:ine-pro:*moysós	enwikt:ine-pro:*moysós	train	train	m o y s ó s	-	-	-	-	m ě x ŭ	-	m a i š a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*moḱs	enwikt:ine-pro:*moḱs	train	train	m o ḱ s	m o x	-	m a k ṣ ū́	-	-	m o s	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*mr̥twós	enwikt:ine-pro:*mer-@die	train	train	m r̥ t w ó s	m o r t u u s	-	-	-	m r ĭ t v ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*mr̥tós	enwikt:ine-pro:*mer-@die	train	train	m r̥ t ó s	-	b r o t ó s	-	-	-	m a r b	-	-	m a r d	-	𐬨 𐬆 𐬭 𐬆 𐬙 𐬀	m o r þ	m o r ð	m o r d
+enwikt:ine-pro:*mr̥yétor	enwikt:ine-pro:*mer-@die	train	train	m r̥ y é t o r	m o r i o r	-	m r i y á t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*mu	enwikt:ine-pro:*mu	train	train	m u	-	-	-	-	-	-	-	-	-	-	-	m y c g e	-	m u c k a
+enwikt:ine-pro:*márkos	enwikt:ine-pro:*márkos	train	train	m á r k o s	-	-	-	-	-	m a r c	-	-	-	-	-	m e a r h	m a r r	-
+enwikt:ine-pro:*médʰu	enwikt:ine-pro:*médʰu	train	train	m é dʰ u	-	m é t h ŭ	m a d h v á d	-	m e d ŭ	m i d	m e d u s	-	-	m o t	-	m e d u	m j ǫ ð r	m e t u
+enwikt:ine-pro:*médʰyos	enwikt:ine-pro:*me	train	dev	m é dʰ y o s	-	m é s o s	m á d h y a	m i d j i s	-	m i d e	-	-	-	-	-	-	m i ð r	m i t t i
+enwikt:ine-pro:*méh₁	enwikt:ine-pro:*méh₁	test	test	m é h₁	-	m ḗ	m ā́	-	-	-	-	-	m i	m ā	-	-	-	-
+enwikt:ine-pro:*méh₂tēr	enwikt:ine-pro:*méh₂tēr	train	train	m é h₂ t ē r	m a t e r	m ḗ t ē r	m ā t ṛ́	-	m a t i	m á t h i r	m o t i n a	-	m a y r	m ā c e r	m ā t a r	m o d o r	m ó ð i r	m u a t a r
+enwikt:ine-pro:*mélit	enwikt:ine-pro:*mélit	train	train	m é l i t	m e l	m e l í ā	-	m i l i þ	-	-	-	-	m e ł r	-	-	m e l s c	-	-
+enwikt:ine-pro:*ménos	enwikt:ine-pro:*men-@think	train	train	m é n o s	-	m é n o s	m a n a s	-	-	-	-	-	-	-	m a n a h	-	-	-
+enwikt:ine-pro:*méntis	enwikt:ine-pro:*men-@think	train	train	m é n t i s	m e n s	-	m a t i	-	-	-	-	-	-	-	-	m y n d	m y n d	-
+enwikt:ine-pro:*mértis	enwikt:ine-pro:*mer-@die	train	train	m é r t i s	m o r s	-	m ṛ t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*més	enwikt:ine-pro:*més	test	test	m é s	-	-	-	-	m y	-	m e s	-	-	-	-	-	-	-
+enwikt:ine-pro:*méws-ti-s	enwikt:ine-pro:*méws-ti-s	test	test	m é w s - t i - s	-	-	m u ṣ ṭ í	-	-	-	-	-	-	-	m u š t i	-	-	-
+enwikt:ine-pro:*méǵh₂s	enwikt:ine-pro:*méǵh₂s	train	train	m é ǵ h₂ s	-	-	m á h	-	-	-	-	-	m e c	m ā k a	m a z	-	-	-
+enwikt:ine-pro:*méǵh₂s@big	enwikt:ine-pro:*méǵh₂s@big	train	train	m é ǵ h₂ s	-	m é g a s	m a h ā n	-	-	-	-	-	-	-	m a z a	-	-	-
+enwikt:ine-pro:*méǵʰ(s)ri	enwikt:ine-pro:*méǵʰ(s)ri	train	train	m é ǵʰ ( s ) r i	-	m é k h r ĭ	-	-	-	-	-	-	m e r j	-	-	-	-	-
+enwikt:ine-pro:*mór-ti-os	enwikt:ine-pro:*mór-ti-os	train	train	m ó r - t i - o s	-	-	m á r t y a	-	-	-	-	-	-	-	m a ṣ̌ i i a	-	-	-
+enwikt:ine-pro:*móri	enwikt:ine-pro:*mer-@sea	train	train	m ó r i	m a r e	-	-	m a r e i	m o rʹ e	-	-	-	-	-	-	m e r e	m a r r	m e r i
+enwikt:ine-pro:*mórǵs	enwikt:ine-pro:*mórǵs	train	train	m ó r ǵ s	-	-	-	m a r k a	-	b r ú	-	-	-	-	-	m e a r c	m ǫ r k	m a r k a
+enwikt:ine-pro:*múHs	enwikt:ine-pro:*múHs	train	train	m ú H s	-	-	m ū ṣ a	-	-	-	-	-	-	-	m ū š	-	-	-
+enwikt:ine-pro:*múHs@mouse	enwikt:ine-pro:*múHs@mouse	train	train	m ú H s	m u s	m û s	m ū́ ṣ	-	m y š ĭ	-	-	-	-	-	-	m u s	m ú s	m u s
+enwikt:ine-pro:*mēǵeyos	enwikt:cau-nec-pro:*miqᶜV	dev	train	m ē ǵ e y o s	-	-	-	m ē k e i s	-	-	-	-	-	-	-	m æ c e	m æ k i r	-
+enwikt:ine-pro:*mḗh₁n̥s	enwikt:ine-pro:*meh₁-@measure	train	train	m ḗ h₁ n̥ s	m e n s i s	m ḗ n	m ā́ s	-	-	m í	-	-	a m i s	m e ñ e	m å ŋ h a	-	-	-
+enwikt:ine-pro:*mḗms	enwikt:ine-pro:*mems-@meat	train	train	m ḗ m s	-	-	m ā ṃ s	-	m ę s o	m í r	m ė s a	-	m i s	m i s a	-	-	-	-
+enwikt:ine-pro:*negʷʰrós	enwikt:ine-pro:*negʷʰrós	train	train	n e gʷʰ r ó s	n e b r u n d i n e s	n e p h r ó s	-	-	-	-	-	-	-	-	-	-	n ý r a	n i o r o
+enwikt:ine-pro:*ney@neither	enwikt:ine-pro:*ney@neither	test	test	n e y	-	-	-	-	n i	-	n e i	-	-	-	-	-	-	-
+enwikt:ine-pro:*nh̥₂w-i-s	enwikt:ine-pro:*neh₂w-	dev	train	n h̥₂ w - i - s	-	-	-	n a u s	-	-	-	-	-	-	-	n e o	n á r	-
+enwikt:ine-pro:*nisdós	enwikt:ine-pro:*ní	train	dev	n i s d ó s	n i d u s	-	n ī ḍ á	-	g n ě z d o	n e t	-	-	n i s t	-	-	n e s t	-	n ë s t
+enwikt:ine-pro:*nogʷós	enwikt:ine-pro:*negʷ-	train	train	n o gʷ ó s	-	-	n ā g a	-	n a g ŭ	-	n u o g a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*nu	enwikt:ine-pro:*nu	train	train	n u	-	-	n ú	n u	n ŭ	-	-	n u	-	ñ u	n ū	n u	n ú	-
+enwikt:ine-pro:*nu-kʷe	enwikt:ine-pro:*nu-kʷe	train	train	n u - kʷ e	-	-	-	n a u h	-	n o c h	-	-	-	-	-	-	-	n o h
+enwikt:ine-pro:*né	enwikt:ine-pro:*né	train	train	n é	-	-	n a h í	n i	-	n á	-	-	-	-	-	n e	n e i	n i
+enwikt:ine-pro:*né@not	enwikt:ine-pro:*né@not	train	train	n é	-	-	n a	-	n e	-	n e	-	-	-	-	-	-	-
+enwikt:ine-pro:*nébʰos	enwikt:ine-pro:*nebʰ-@become cloudy	train	dev	n é bʰ o s	-	n e p h é l ē	n á b h a s	-	n e b o	n e m	-	n ē p i s	-	-	-	-	-	-
+enwikt:ine-pro:*néh₂s@nose	enwikt:ine-pro:*néh₂s@nose	train	train	n é h₂ s	-	-	n á s	-	-	-	-	-	-	-	-	n æ s	n e s	n a s a
+enwikt:ine-pro:*néh₂us	enwikt:ine-pro:*(s)neh₂-@to swim	test	train	n é h₂ u s	-	n a û s	n ā v ā	-	-	n a u	-	-	n a w	-	-	-	-	-
+enwikt:ine-pro:*nékʷe	enwikt:ine-pro:*né@not	train	test	n é kʷ e	-	-	-	n i h	-	-	-	-	-	-	-	-	n é	-
+enwikt:ine-pro:*némos	enwikt:ine-pro:*nem-@to bend	train	train	n é m o s	n e m u s	-	n a m a s k ā r y a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*néptih₂	enwikt:ine-pro:*népōts@grandson	test	train	n é p t i h₂	-	-	n a p t ī́	-	-	-	-	-	-	-	-	n i f t	n i p t	-
+enwikt:ine-pro:*népōts	enwikt:ine-pro:*népōts	dev	dev	n é p ō t s	n e p o s	-	-	-	-	n i a	-	-	-	-	-	n e f a	n e f i	n e v o
+enwikt:ine-pro:*nésetor	enwikt:ine-pro:*nes-@return home	train	train	n é s e t o r	-	n é o m a i	-	-	-	-	-	-	-	-	-	n e s a n	-	n e s a n
+enwikt:ine-pro:*néwos	enwikt:ine-pro:*new-@new	train	train	n é w o s	n o v u s	n é o n	n á v a	-	n o v ŭ	n u a e	-	G I B I L - a š	-	ñ u w e	-	-	-	-
+enwikt:ine-pro:*néwyos	enwikt:ine-pro:*new-@new	train	train	n é w y o s	-	-	n á v i y a	n i u j i s	-	-	-	-	-	-	-	n e o w e	-	n i u w i
+enwikt:ine-pro:*néḱ-ye-ti	enwikt:ine-pro:*neḱ-@perish	test	train	n é ḱ - y e - t i	-	-	n á ś y a t i	-	-	-	-	-	-	-	n a s i i eⁱ t i	-	-	-
+enwikt:ine-pro:*nítyos	enwikt:ine-pro:*nítyos	train	train	n í t y o s	-	-	n í t y a	n i þ j i s	-	-	-	-	-	-	-	-	n i ð r	-
+enwikt:ine-pro:*nókʷts	enwikt:ine-pro:*negʷ-	train	test	n ó kʷ t s	n o x	n ŭ́ x	n á k t	n a h t s	n o š t ĭ	-	n a k t i s	-	-	-	n a x t u	n i h t	n á t t	n a h t
+enwikt:ine-pro:*n̥-dʰgʷʰi-tós	enwikt:ine-pro:*dʰgʷʰey-	train	train	n̥ - dʰ gʷʰ i - t ó s	-	á p h t h ĭ t o s	á k ṣ i t a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*n̥bʰrós	enwikt:ine-pro:*nebʰ-@become cloudy	train	train	n̥ bʰ r ó s	i m b e r	a p h r ó s	a b h r á	-	-	-	-	-	-	-	a β r a	-	-	-
+enwikt:ine-pro:*n̥mr̥tós	enwikt:ine-pro:*n̥-	train	train	n̥ m r̥ t ó s	-	ắ m b r o t o s	a m ṛ t a	-	-	-	-	-	-	-	a m ə ṣ̌ a	-	-	-
+enwikt:ine-pro:*n̥smé	enwikt:ine-pro:*n̥smé	train	train	n̥ s m é	-	-	a s m á	-	-	-	-	-	-	-	a h m a	-	-	-
+enwikt:ine-pro:*oktōḱomt	enwikt:ine-pro:*oktōḱomt	train	train	o k t ō ḱ o m t	o c t a g i n t a	o g d o ḗ k o n t ă	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*oynokós	enwikt:ine-pro:*oynokós	dev	dev	o y n o k ó s	-	-	-	a i n a h s	-	-	-	-	-	-	-	æ n i g	e i n i g r	e i n a g
+enwikt:ine-pro:*oḱtowós	enwikt:ine-pro:*oḱtowós	train	train	o ḱ t o w ó s	-	-	-	a h t u d a	-	-	-	-	-	-	-	e a h t o þ a	á t t i	a h t o d o
+enwikt:ine-pro:*oḱtódḱomt	enwikt:ine-pro:*oḱtódḱomt	train	train	o ḱ t ó d ḱ o m t	o c t o g i n t a	-	a ś ī t í	-	-	-	-	-	u tʻ s u n	-	-	-	-	-
+enwikt:ine-pro:*oḱtṓw	enwikt:ine-pro:*oḱtṓw	train	train	o ḱ t ṓ w	-	o k t ṓ	-	-	-	o c h t	-	-	u tʻ	o k t	-	-	-	-
+enwikt:ine-pro:*oḱtṓw@eight	enwikt:ine-pro:*oḱtṓw@eight	test	test	o ḱ t ṓ w	o c t o	-	a ṣ ṭ á	a h t a u	o s m ĭ	-	-	-	-	-	a š t a	e a h t a	á t t a	a h t o
+enwikt:ine-pro:*oḱtṓwos	enwikt:ine-pro:*oḱtṓwos	train	train	o ḱ t ṓ w o s	o c t a v u s	ó g d o o s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pedóm	enwikt:ine-pro:*ped-	train	train	p e d ó m	-	-	-	-	-	-	-	-	h e t	-	-	-	f e t	-
+enwikt:ine-pro:*penkʷ-ró-s	enwikt:ine-pro:*penkʷ-ró-s	dev	dev	p e n kʷ - r ó - s	-	-	-	f i g g r s	-	-	-	-	-	-	-	f i n g e r	f i n g r	f i n g a r
+enwikt:ine-pro:*penkʷtós	enwikt:ine-pro:*penkʷ-	train	train	p e n kʷ t ó s	-	-	-	-	p ę t ŭ	-	p e n k t a s	-	-	-	-	f i f t a	f i m m t i	f i m f t o
+enwikt:ine-pro:*per-nóy	enwikt:ine-pro:*per-@fare	dev	train	p e r - n ó y	-	-	-	f a i r r a	-	-	-	-	-	-	-	-	f j a r r i	f e r
+enwikt:ine-pro:*ph₂tr̥wyos	enwikt:ine-pro:*ph₂tr̥wyos	dev	dev	p h₂ t r̥ w y o s	p a t r u u s	-	-	-	-	-	-	-	-	-	-	f æ d e r a	-	-
+enwikt:ine-pro:*ph₂tḗr	enwikt:ine-pro:*peh₂-@protect	train	dev	p h₂ t ḗ r	p a t e r	-	p i t ṛ	f a d a r	-	-	-	-	y ō r a y	p ā c e r	p i t a r	f a d e r	f a ð i r	f a t e r
+enwikt:ine-pro:*ph₃tós	enwikt:ine-pro:*peh₃-@drink	train	train	p h₃ t ó s	p o t u s	p o t ó n	p ī t á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pi-né-s-ti	enwikt:ine-pro:*peys-	train	train	p i - n é - s - t i	p i n s o	-	p i n á ṣ ṭ i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pl(e)h₂géh₂	enwikt:ine-pro:*pel-@drive	train	train	p l ( e ) h₂ g é h₂	p l a g a	p l ē g ḗ	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pleh₂ros	enwikt:ine-pro:*pleh₂-@flat	train	train	p l e h₂ r o s	-	-	-	-	-	-	-	-	-	-	-	f l o r	f l ó r r	f l u o r
+enwikt:ine-pro:*ploh₃tús	enwikt:ine-pro:*ploh₃tús	dev	dev	p l o h₃ t ú s	-	-	-	f l ō d u s	-	-	-	-	-	-	-	-	f l ó ð	f l u o t
+enwikt:ine-pro:*pléth₂os	enwikt:ine-pro:*pleth₂-@flat	train	train	p l é t h₂ o s	-	p l ắ t o s	p r á t h a s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pléth₂us	enwikt:ine-pro:*pleth₂-@flat	train	dev	p l é t h₂ u s	-	p l a t ú s	p ṛ t h ú	-	-	-	p l a t u s	-	y a ł tʻ	-	𐬞 𐬆 𐬭 𐬆 𐬚 𐬎	-	-	-
+enwikt:ine-pro:*pléw-e-ti	enwikt:ine-pro:*plew-	train	train	p l é w - e - t i	-	p l é ō	p l á v a t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pléwmō	enwikt:ine-pro:*plew-@fly	train	test	p l é w m ō	p u l m o	p l e ú m ō n	k l ó m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pl̥h₁-ú-s	enwikt:ine-pro:*pelh₁-	train	train	p l̥ h₁ - ú - s	-	-	p u r ú	-	-	-	p i l v a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*pl̥h₁nós	enwikt:ine-pro:*pleh₁-	train	train	p l̥ h₁ n ó s	-	-	p ū r ṇ á	f u l l s	p l ĭ n ŭ	l á n	p i l n a s	-	-	-	-	f u l	f u l l r	f o l l
+enwikt:ine-pro:*pl̥h₂meh₂	enwikt:ine-pro:*pleh₂-@flat	train	train	p l̥ h₂ m e h₂	p a l m a	-	-	-	-	l á m	-	-	-	-	-	f o l m	-	-
+enwikt:ine-pro:*pn̥tstós	enwikt:ine-pro:*pent-	test	dev	p n̥ t s t ó s	-	-	-	-	-	-	-	-	-	-	-	f u s	f ú s s	-
+enwikt:ine-pro:*polHwós	enwikt:ine-pro:*pelH-	train	train	p o l H w ó s	p u l l u s	-	-	-	-	-	-	-	-	-	-	f e a l u	f ǫ l r	-
+enwikt:ine-pro:*polḱ-éh₂	enwikt:ine-pro:*polḱ-éh₂	train	train	p o l ḱ - é h₂	-	-	-	-	-	-	-	-	-	-	-	f e a l g	-	f e l g a
+enwikt:ine-pro:*pornóm	enwikt:ine-pro:*p(t)erH-	train	train	p o r n ó m	-	-	p a r ṇ á	-	-	-	s p a r n a s	-	-	-	-	f e a r n	-	f a r n
+enwikt:ine-pro:*poyh₂d-o-s	enwikt:ine-pro:*deh₃-@give	train	train	p o y h₂ d - o - s	-	-	-	-	-	-	-	-	-	-	-	f æ t	f e i t r	-
+enwikt:ine-pro:*poḱsom	enwikt:ine-pro:*peḱ-@pluck	train	train	p o ḱ s o m	-	-	-	-	-	-	-	-	-	-	-	f e a x	f a x	-
+enwikt:ine-pro:*priHós	enwikt:ine-pro:*preyH-	train	train	p r i H ó s	-	-	p r i y á	f r e i s	-	-	-	-	-	-	f r i i a	-	-	f r i
+enwikt:ine-pro:*pro-tm̥mó-s	enwikt:ine-pro:*pro-tm̥mó-s	dev	dev	p r o - t m̥ m ó - s	-	-	p r a t h a m á	-	-	-	-	-	-	-	f r a t ə m a	-	-	-
+enwikt:ine-pro:*proḱ-éye-ti	enwikt:ine-pro:*preḱ-	train	train	p r o ḱ - é y e - t i	-	-	-	-	p r o s i t i	-	p r a š y t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*prugʰ-ḱó-s	enwikt:ine-pro:*prew-	test	train	p r u gʰ - ḱ ó - s	-	-	-	-	-	-	-	-	-	-	-	f r o s c	f r o s k r	f r o s c
+enwikt:ine-pro:*prustós	enwikt:ine-pro:*prews-	train	train	p r u s t ó s	-	-	-	-	-	-	-	-	-	-	-	f o r s t	-	f r o s t
+enwikt:ine-pro:*préy	enwikt:ine-pro:*per-@before	train	test	p r é y	-	-	-	-	p r i	-	p r i e	-	-	-	-	-	-	-
+enwikt:ine-pro:*pró	enwikt:ine-pro:*pró	train	train	p r ó	-	-	-	-	-	r ó	-	p a r ā	-	-	-	-	-	-
+enwikt:ine-pro:*prónepōts	enwikt:ine-pro:*prónepōts	train	train	p r ó n e p ō t s	p r o n e p o s	-	p r á ṇ a p ā t	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pr̥h₂-éy	enwikt:ine-pro:*pr̥h₂-éy	dev	dev	p r̥ h₂ - é y	-	-	-	f a u r a	-	-	-	-	-	-	-	-	-	f o r a
+enwikt:ine-pro:*pr̥h₂wós	enwikt:ine-pro:*preh₂-	train	train	p r̥ h₂ w ó s	-	-	p ū́ r v a	-	p r ĭ v ŭ	-	-	-	-	p a r w e	p aᵘ r u u a	-	-	-
+enwikt:ine-pro:*pr̥sḱéti	enwikt:ine-pro:*preḱ-@to ask	dev	train	p r̥ s ḱ é t i	p o s c o	-	p ṛ c c h á t i	-	-	a r c u	-	-	h a r cʻ a n e m	-	𐬞 𐬆 𐬭 𐬆 𐬯 𐬀 𐬌 𐬙 𐬌	-	-	-
+enwikt:ine-pro:*pr̥ḱ-n-éh₂	enwikt:ine-pro:*perḱ-@colored	train	train	p r̥ ḱ - n - é h₂	-	-	-	-	-	-	-	-	-	-	-	f o r n	-	f o r h a n a
+enwikt:ine-pro:*pstén-o-s	enwikt:ine-pro:*pstén-o-s	train	train	p s t é n - o - s	-	-	s t á n a	-	-	-	-	-	-	-	-	-	s p e n i	-
+enwikt:ine-pro:*putlós@son	enwikt:ine-pro:*peh₂w-	train	train	p u t l ó s	-	-	p u t r á	-	-	-	-	-	-	-	p u θ r a	-	-	-
+enwikt:ine-pro:*péh₂sti	enwikt:ine-pro:*peh₂-@protect	train	train	p é h₂ s t i	p a s c o	-	-	-	p a s t i	-	-	p a - a ḫ - š a - r i	-	-	-	-	-	-
+enwikt:ine-pro:*péh₂wr̥	enwikt:ine-pro:*péh₂wr̥	train	train	p é h₂ w r̥	p a p a v e r	-	-	f ō n	-	-	-	p a - a ḫ - ḫ u r	-	p u w a r	-	f y r	f u n i	f i u r
+enwikt:ine-pro:*péh₃-tlo-m	enwikt:ine-pro:*peh₃-@drink	train	train	p é h₃ - t l o - m	p o c u l u m	-	p ā́ t r a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pékʷeti	enwikt:ine-pro:*pekʷ-@cook	test	train	p é kʷ e t i	c o q u o	-	p á c a t i	-	p e š t i	-	k e p t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*pélh₁us	enwikt:ine-pro:*pelh₁-	train	train	p é l h₁ u s	-	-	-	f i l u	-	i l	-	-	-	-	-	f e l a	f j ǫ l	f i l u
+enwikt:ine-pro:*pénkʷe	enwikt:ine-pro:*penkʷ-	train	train	p é n kʷ e	q u i n q u e	p é m p e	-	-	-	c ó i c	p e n k i	-	h i n g	p i ś	-	-	-	-
+enwikt:ine-pro:*pénkʷe@five	enwikt:ine-pro:*pénkʷe@five	test	test	p é n kʷ e	-	-	p á ñ c a	f i m f	-	-	-	-	-	-	p a ṇ c a	f i f	f i m m	f i m f
+enwikt:ine-pro:*pérdetor	enwikt:ine-pro:*perd-	train	train	p é r d e t o r	-	p é r d o m a i	p á r d a t e	-	-	-	p e r s t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*pérkus	enwikt:ine-pro:*perkʷ-	train	dev	p é r k u s	-	-	-	f a i r ƕ u s	-	-	-	-	-	-	-	f e o r h	f j ǫ r r	f e r a h
+enwikt:ine-pro:*pértus	enwikt:ine-pro:*per-@fare	dev	dev	p é r t u s	-	-	-	-	-	-	-	-	-	-	-	f o r d	f j ǫ r ð r	f u r t
+enwikt:ine-pro:*péruti	enwikt:ine-pro:*per	train	test	p é r u t i	-	p é r ŭ s ĭ	p a r u t	-	-	u r a i d	-	-	h e r u	-	-	-	-	-
+enwikt:ine-pro:*pérwn̥-to-s	enwikt:ine-pro:*pérwn̥-to-s	train	train	p é r w n̥ - t o - s	-	-	p á r v a t a	-	-	-	-	-	-	-	p aᵘ r u u a t ā	-	-	-
+enwikt:ine-pro:*pérwn̥-yo-m	enwikt:ine-pro:*pérwn̥-yo-m	test	test	p é r w n̥ - y o - m	-	-	-	f a i r g u n i	-	-	-	-	-	-	-	f i e r g e n	f j ǫ r g y n	-
+enwikt:ine-pro:*pérwr̥	enwikt:ine-pro:*per-@fare	dev	train	p é r w r̥	-	p e î r ă r	p á r v a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pérḱus@chest	enwikt:ine-pro:*pérḱus@chest	test	test	p é r ḱ u s	-	-	p á r ś u	-	p r ĭ s i	-	p i r š y s	-	-	-	-	-	-	-
+enwikt:ine-pro:*péth₂eti	enwikt:ine-pro:*peth₂-@spread out	train	dev	p é t h₂ e t i	p e t o	-	p á t a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*péth₂r̥	enwikt:ine-pro:*peth₂-@spread out	train	train	p é t h₂ r̥	-	-	-	-	-	é n	-	-	-	-	-	f e þ e r	f j ǫ ð r	f e d a r a
+enwikt:ine-pro:*péysks	enwikt:ine-pro:*péysks	train	train	p é y s k s	p i s c i s	-	-	f i s k s	-	-	-	-	-	-	-	f i s c	f i s k r	f i s c
+enwikt:ine-pro:*péḱu	enwikt:ine-pro:*peḱ-@livestock	train	train	p é ḱ u	p e c u	-	p a ś u	f a i h u	-	-	-	-	-	-	p a s u	f e o h	f é	f i h u
+enwikt:ine-pro:*píph₃eti	enwikt:ine-pro:*peh₃-	train	dev	p í p h₃ e t i	b i b o	-	p í b a t i	-	-	i b i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pólh₁-e	enwikt:ine-pro:*pólh₁-e	train	train	p ó l h₁ - e	-	-	-	-	-	-	-	-	-	-	-	f e l a n	-	f u o l e n
+enwikt:ine-pro:*póntoh₁s	enwikt:ine-pro:*pent-@pass	train	train	p ó n t o h₁ s	p o n s	p ó n t o s	p a n t h ā	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pórmos	enwikt:ine-pro:*per-@fare	dev	train	p ó r m o s	-	-	-	-	-	-	-	-	-	-	-	f e a r m	f a r m r	f a r m
+enwikt:ine-pro:*pórḱos	enwikt:ine-pro:*perḱ-@dig	train	train	p ó r ḱ o s	p o r c u s	-	-	-	-	o r c	-	-	-	-	-	f e a r h	-	f a r a h
+enwikt:ine-pro:*pósti	enwikt:ine-pro:*pós@post	train	train	p ó s t i	p o n e	-	-	-	-	-	-	-	ə s t	-	-	-	-	-
+enwikt:ine-pro:*pótis@master	enwikt:ine-pro:*pótis@master	test	test	p ó t i s	p o t i s	-	p á t i	-	-	-	p a t s	-	-	-	p aⁱ t i	-	-	-
+enwikt:ine-pro:*pótnih₂	enwikt:ine-pro:*pótis@master	test	train	p ó t n i h₂	-	p ó t n ĭ ă	v i ś p á t n ī	-	-	-	p a t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*póyḱos	enwikt:ine-pro:*póyḱos	train	train	p ó y ḱ o s	-	-	-	-	-	-	-	-	-	-	-	f a g	-	f ē h
+enwikt:ine-pro:*púḱsos@?	enwikt:ine-pro:*púḱsos@?	train	train	p ú ḱ s o s	-	-	-	-	-	-	-	-	-	-	-	f o x	-	f u h s
+enwikt:ine-pro:*pḱtḗn	enwikt:ine-pro:*peḱt-	train	train	p ḱ t ḗ n	p e c t e n	k t e í s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*pḱór-mo-s	enwikt:ine-pro:*pḱór-mo-s	train	train	p ḱ ó r - m o - s	-	-	-	-	-	-	-	-	-	-	-	h e a r m	h a r m r	h a r m
+enwikt:ine-pro:*pṓds	enwikt:ine-pro:*ped-@walk	dev	train	p ṓ d s	p e s	-	p á d	f ō t u s	-	-	-	G Ì R - a š	-	p a i y y e	p a d	f o t	f ó t r	f u o z
+enwikt:ine-pro:*réwgʰmn̥	enwikt:ine-pro:*rew-	train	test	r é w gʰ m n̥	-	-	-	-	-	-	-	-	-	-	-	r e a m	r j ú m i	r o u m
+enwikt:ine-pro:*sed-éh₁-ye-ti	enwikt:ine-pro:*sed-@to sit	train	train	s e d - é h₁ - y e - t i	s e d e o	-	-	-	s ě d ě t i	-	s ė d ė t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*sedtós	enwikt:ine-pro:*sed-@to sit	train	train	s e d t ó s	-	-	s a t t á	-	-	-	-	-	-	-	-	s e s s	s e s s	-
+enwikt:ine-pro:*seh₂i-l-eh₂	enwikt:ine-pro:*seh₂i-l-eh₂	train	train	s e h₂ i - l - e h₂	-	-	-	-	s i l a	-	s i e l a	-	-	-	-	-	-	-
+enwikt:ine-pro:*sem-h₃ér-en-o-m	enwikt:ine-pro:*sem-h₃ér-en-o-m	train	train	s e m - h₃ é r - e n - o - m	-	-	s a m á r a ṇ a	-	-	-	-	-	-	-	𐬵 𐬀 𐬨 𐬀 𐬭 𐬆 𐬥 𐬀	-	-	-
+enwikt:ine-pro:*septm̥-th₂ó-s	enwikt:ine-pro:*septm̥-th₂ó-s	dev	dev	s e p t m̥ - t h₂ ó - s	-	-	s a p t á t h a	-	-	-	-	-	-	-	h a p t a θ a	-	-	-
+enwikt:ine-pro:*septm̥mós	enwikt:ine-pro:*septḿ̥	train	train	s e p t m̥ m ó s	-	h é b d o m o s	s a p t a m á	-	-	-	-	-	-	-	-	s e o f o þ a	s j a u n d i	s i b u n t o
+enwikt:ine-pro:*septḿ̥	enwikt:ine-pro:*septḿ̥	train	train	s e p t ḿ̥	s e p t e m	h e p t á	s a p t á	s i b u n	s e d m ĭ	s e c h t	s e p t y n i	-	e ō tʻ n	ṣ u k t	h a p t a	s e o f o n	s j a u	s i b u n
+enwikt:ine-pro:*septḿ̥dḱomt@seventy	enwikt:ine-pro:*septḿ̥dḱomt@seventy	train	train	s e p t ḿ̥ d ḱ o m t	s e p t u a g i n t a	-	s a p t a t í	s i b u n t ē h u n d	-	-	-	-	-	-	-	h u n d s e o f o n t i g	-	s i b u n z u g
+enwikt:ine-pro:*sewyós	enwikt:ine-pro:*sewyós	train	train	s e w y ó s	-	-	s a v y á	-	š u i	-	-	-	-	-	h a u u i i a	-	-	-
+enwikt:ine-pro:*sh₂imṓ	enwikt:ine-pro:*sh₂ey-	train	train	s h₂ i m ṓ	-	-	s ī m á n	-	-	-	-	-	-	-	-	s i m a	s í m a	-
+enwikt:ine-pro:*sh₂éy-ōl	enwikt:ine-pro:*sh₂éy-ōl	train	train	s h₂ é y - ō l	-	-	-	-	-	-	-	-	-	-	-	s a l	-	s e i l
+enwikt:ine-pro:*skidtós	enwikt:ine-pro:*skeyd-@split	train	test	s k i d t ó s	-	s k h ĭ s t ó s	-	-	č i s t ŭ	-	s k y s t a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*skinédti	enwikt:ine-pro:*skeyd-@split	train	train	s k i n é d t i	s c i n d o	-	c h i n á t t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*skol-yeh₂	enwikt:ine-pro:*(s)kelH-	train	train	s k o l - y e h₂	-	-	-	s k a l j a	-	-	-	-	-	-	-	s c e l	s k e l	z o l l a
+enwikt:ine-pro:*skolH-eh₂	enwikt:ine-pro:*skolH-eh₂	test	test	s k o l H - e h₂	-	-	-	-	-	-	-	-	-	-	-	s c e a l u	s k á l	s c a l a
+enwikt:ine-pro:*skomtéh₂	enwikt:ine-pro:*(s)ḱeh₃-	dev	train	s k o m t é h₂	-	-	-	s k a n d a	-	-	-	-	-	-	-	s c a n d	-	s k a n t a
+enwikt:ine-pro:*skéydt	enwikt:ine-pro:*skeyd-@split	train	train	s k é y d t	-	-	c h é d i	-	-	-	-	-	-	-	-	s c i t a n	s k í t a	s c h ī z e n
+enwikt:ine-pro:*slogos	enwikt:ine-pro:*slogos	train	train	s l o g o s	-	-	-	-	-	-	-	-	-	-	-	s l e a c	s l a k r	-
+enwikt:ine-pro:*smóḱwr̥	enwikt:ine-pro:*smeḱ-	train	train	s m ó ḱ w r̥	-	-	-	-	-	-	-	z a - m a - a n - k u r	m ō r u kʻ	-	-	-	-	-
+enwikt:ine-pro:*sm̥-ǵʰéslom	enwikt:ine-pro:*ǵʰes-	train	train	s m̥ - ǵʰ é s l o m	-	-	s a h á s r a	-	-	-	-	-	-	-	h a z a ŋ r a	-	-	-
+enwikt:ine-pro:*snusós	enwikt:ine-pro:*snusós	train	train	s n u s ó s	n u r u s	n ŭ ó s	-	-	-	-	-	-	n u	-	-	-	-	-
+enwikt:ine-pro:*snusós@daughter-in-law	enwikt:ine-pro:*snusós@daughter-in-law	train	train	s n u s ó s	-	-	s n u ṣ ā́	-	-	-	-	-	-	-	-	s n o r u	s n o r	s n u r a
+enwikt:ine-pro:*snéh₁wr̥	enwikt:ine-pro:*(s)neh₁-@spin	train	train	s n é h₁ w r̥	-	-	s n ā́ v a n	-	-	-	-	-	-	ṣ ñ o r	-	-	-	-
+enwikt:ine-pro:*snéygʷʰeti	enwikt:ine-pro:*sneygʷʰ-@snow	train	dev	s n é y gʷʰ e t i	n i v i t	n e í p h ō	-	-	-	-	-	-	-	-	-	s n i w a n	s n j ó v a	s n i w a n
+enwikt:ine-pro:*snóygʷʰos	enwikt:ine-pro:*sneygʷʰ-@snow	train	train	s n ó y gʷʰ o s	-	-	s n é h a	s n a i w s	s n ě g ŭ	-	s n a i g ė	-	-	-	-	s n a w	s n j ó r	s n e o
+enwikt:ine-pro:*sn̥Htros	enwikt:ine-pro:*senH-	train	train	s n̥ H t r o s	-	-	-	-	-	-	-	-	-	-	-	s u n d o r	s u n d r	s u n t a r
+enwikt:ine-pro:*sodéyeti	enwikt:ine-pro:*sed-@to sit	train	train	s o d é y e t i	-	-	s ā d á y a t i	s a t j a n	s a d i t i	-	s o d i n t i	-	-	-	-	s e t t a n	-	s e z z e n
+enwikt:ine-pro:*sok-éh₂	enwikt:ine-pro:*sek-	train	train	s o k - é h₂	-	-	-	-	-	-	-	-	-	-	-	s a g a	s ǫ g	-
+enwikt:ine-pro:*sokʷ-éye-ti	enwikt:ine-pro:*sekʷ-@say	train	train	s o kʷ - é y e - t i	-	-	-	-	-	-	-	-	-	-	-	s æ g e n	s e g j a	s a g e n
+enwikt:ine-pro:*solh₂-wós	enwikt:ine-pro:*solh₂-	train	train	s o l h₂ - w ó s	-	o û l o s	s á r v a	-	-	-	-	-	-	-	h aᵘ r u u a	-	-	-
+enwikt:ine-pro:*solp-éh₂	enwikt:ine-pro:*selp-	train	train	s o l p - é h₂	-	-	-	-	-	-	-	-	-	-	-	s e a l f	-	s a l b a
+enwikt:ine-pro:*somHós	enwikt:ine-pro:*sem-@together	train	train	s o m H ó s	-	h o m ó s	s a m á	s a m a	s a m ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*speh₂-tleh₂	enwikt:ine-pro:*speh₂-tleh₂	train	train	s p e h₂ - t l e h₂	-	-	-	-	-	-	-	-	-	-	-	-	s p ó l a	s p u o l a
+enwikt:ine-pro:*spéḱs	enwikt:ine-pro:*speḱ-@see	train	train	s p é ḱ s	-	-	s p á ś	-	-	-	-	-	-	-	s p a s	-	-	-
+enwikt:ine-pro:*spéḱyeti	enwikt:ine-pro:*speḱ-@see	train	train	s p é ḱ y e t i	s p e c i o	-	p á ś y a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*spḗr	enwikt:ine-pro:*spḗr	test	test	s p ḗ r	-	-	-	s p a r w a	-	-	-	-	-	-	-	s p e a r w a	s p ǫ r r	s p a r o
+enwikt:ine-pro:*srobʰéyeti	enwikt:ine-pro:*srebʰ-@sip	train	train	s r o bʰ é y e t i	s o r b e o	r h o p h é ō	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*srow-mo-s	enwikt:ine-pro:*srew-@flow	train	train	s r o w - m o - s	-	-	-	-	-	-	-	-	-	-	-	s t r e a m	-	s t r o u m
+enwikt:ine-pro:*sréweti	enwikt:ine-pro:*srew-@flow	train	dev	s r é w e t i	-	r h é ō	s r á v a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*srówos	enwikt:ine-pro:*srówos	test	test	s r ó w o s	-	r h ó o s	s r a v a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*sr̥ǵos	enwikt:ine-pro:*sr̥ǵos	train	train	s r̥ ǵ o s	-	-	-	-	-	-	-	-	-	-	-	s t o r c	s t o r k r	s t o r h
+enwikt:ine-pro:*steh₂-r-os	enwikt:ine-pro:*steh₂-	train	train	s t e h₂ - r - o s	-	-	-	-	-	-	-	-	-	-	-	s t o r	s t ó r r	-
+enwikt:ine-pro:*ster(h₃)-no-m	enwikt:ine-pro:*ster(h₃)-no-m	train	train	s t e r ( h₃ ) - n o - m	-	-	-	-	-	-	-	-	-	-	-	s t e o r n	-	s t i r n a
+enwikt:ine-pro:*sth₂-o-lo-m	enwikt:ine-pro:*steh₂-	train	train	s t h₂ - o - l o - m	-	-	-	-	s t o l ŭ	-	s t a l a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*sth₂dʰlóm	enwikt:ine-pro:*steh₂-	train	train	s t h₂ dʰ l ó m	-	-	-	-	-	-	-	-	-	-	-	s t e a l l	s t a l l r	s t a l
+enwikt:ine-pro:*sth₂tós	enwikt:ine-pro:*steh₂-@to stand	train	train	s t h₂ t ó s	s t a t u s	-	s t h i t á	-	-	-	-	-	-	-	-	-	s t a ð r	-
+enwikt:ine-pro:*sth₂éh₁yeti	enwikt:ine-pro:*steh₂-	train	train	s t h₂ é h₁ y e t i	-	-	-	-	s t o j a t i	t á	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*stoh₂los	enwikt:ine-pro:*steh₂-@to stand	train	train	s t o h₂ l o s	-	-	-	s t ō l s	-	-	-	-	-	-	-	s t o l	s t ó l l	s t u o l
+enwikt:ine-pro:*stoh₂éyeti	enwikt:ine-pro:*steh₂-	train	dev	s t o h₂ é y e t i	-	-	-	s t ō j a n	-	-	-	-	-	-	-	s t o w i a n	-	-
+enwikt:ine-pro:*strowéyeti	enwikt:ine-pro:*strew-@to spread	train	test	s t r o w é y e t i	-	-	-	s t r a u j a n	-	-	-	-	-	-	-	s t r e a w i a n	-	s t r e w e n
+enwikt:ine-pro:*stréy-dʰe-ti	enwikt:ine-pro:*stréy-dʰe-ti	train	train	s t r é y - dʰ e - t i	-	-	-	-	-	-	-	-	-	-	-	s t r i d a n	s t r í ð a	s t r i t a n
+enwikt:ine-pro:*str̥néh₃ti	enwikt:ine-pro:*sterh₃-@strewn	train	train	s t r̥ n é h₃ t i	-	s t ó r n ū m i	s t ṛ ṇ ā́ t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*stéh₂mn̥	enwikt:ine-pro:*steh₂-	train	train	s t é h₂ m n̥	s t a m e n	-	s t h ā́ m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*stéh₂tis	enwikt:ine-pro:*steh₂-@to stand	train	train	s t é h₂ t i s	s t a t i m	s t ắ s ĭ s	s t h í t i	s t a þ s	-	-	s t o t i s	-	-	-	-	s t e d e	s t a ð r	s t a t
+enwikt:ine-pro:*stérh₃mn̥	enwikt:ine-pro:*sterh₃-@strewn	train	train	s t é r h₃ m n̥	-	s t r ô m ă	-	-	-	-	-	-	-	-	𐬯 𐬙 𐬆 𐬭 𐬆 𐬨 𐬀	-	-	-
+enwikt:ine-pro:*stéw-tōr	enwikt:ine-pro:*stéw-tōr	train	train	s t é w - t ō r	-	-	s t o t ṛ́	-	-	-	-	-	-	-	s t a o t a r	-	-	-
+enwikt:ine-pro:*stéygʰeti	enwikt:ine-pro:*steygʰ-	train	test	s t é y gʰ e t i	-	-	-	s t e i g a n	-	t é i t	-	-	-	-	-	s t i g a n	s t í g a	s t i g a n
+enwikt:ine-pro:*stísteh₂ti	enwikt:ine-pro:*steh₂-@to stand	train	train	s t í s t e h₂ t i	s i s t o	h ĭ́ s t ē m ĭ	t í ṣ ṭ h a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*stóbʰ-o-s	enwikt:ine-pro:*stebʰ-	train	train	s t ó bʰ - o - s	-	-	-	s t a f s	-	-	-	-	-	-	-	s t æ f	s t a f r	s t a b
+enwikt:ine-pro:*suHnús	enwikt:ine-pro:*sewH-@give birth	train	train	s u H n ú s	-	-	s ū n ú	s u n u s	s y n ŭ	-	s ū n u s	-	-	-	h u n u	s u n u	s o n r	s u n
+enwikt:ine-pro:*suHyús	enwikt:ine-pro:*syewH-	train	dev	s u H y ú s	-	-	-	-	-	-	-	-	u s t r	s o y	-	-	-	-
+enwikt:ine-pro:*supnós	enwikt:ine-pro:*swep-	train	dev	s u p n ó s	-	h ú p n o s	-	-	s ŭ n ŭ	s ú a n	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*sweḱrúh₂	enwikt:ine-pro:*swéḱuros@father-in-law	train	test	s w e ḱ r ú h₂	-	-	-	s w a i h r ō	s v e k r y	-	-	-	-	-	-	s w e g e r	-	s w i g a r
+enwikt:ine-pro:*swop-éye-ti	enwikt:ine-pro:*swop-éye-ti	train	train	s w o p - é y e - t i	-	-	s v ā p á y a t i	-	-	-	-	-	-	-	-	s w e b b a n	s v e f j a	-
+enwikt:ine-pro:*swé	enwikt:ine-pro:*swé	test	test	s w é	s e	h o û	-	s w ē	s ę	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*swéh₂dus	enwikt:ine-pro:*sweh₂d-	train	train	s w é h₂ d u s	-	h ē d ŭ́ s	s v ā d ú	-	-	-	-	-	-	-	-	s w e t e	s ǿ t r	s u o z i
+enwikt:ine-pro:*swéld-e-ti	enwikt:ine-pro:*swéld-e-ti	train	train	s w é l d - e - t i	-	-	-	s w i l t a n	-	-	-	-	-	-	-	s w e l t a n	s v e l t a	-
+enwikt:ine-pro:*swépnos	enwikt:ine-pro:*swep-@sleep	dev	train	s w é p n o s	s o m n u s	-	s v á p n a	-	-	-	s a p n a s	-	-	ṣ p a n e	xᵛ a f ə n a	s w e f n	s v e f n	-
+enwikt:ine-pro:*swésōr	enwikt:ine-pro:*swésōr	train	train	s w é s ō r	s o r o r	é o r	s v á s ṛ	s w i s t a r	s e s t r a	s i u r	s e s u o	-	kʻ o y r	ṣ e r	xᵛ a ŋ h a r	s w e o s t o r	s y s t i r	s w e s t e r
+enwikt:ine-pro:*swéḱs	enwikt:ine-pro:*swéḱs	train	train	s w é ḱ s	-	-	ṣ á ṣ	-	š e s t ĭ	s é	š e š i	-	v e cʻ	ṣ k a s	x ṣ̌ u u a š	-	-	-
+enwikt:ine-pro:*swéḱs@six	enwikt:ine-pro:*swéḱs@six	train	train	s w é ḱ s	s e x	h é x	-	s a i h s	-	-	-	-	-	-	-	s i x	s e x	s e h s
+enwikt:ine-pro:*swéḱstos	enwikt:ine-pro:*swéḱs	train	train	s w é ḱ s t o s	s e x t u s	-	ṣ a ṣ ṭ h á	-	-	-	-	-	-	-	-	-	s é t t i	-
+enwikt:ine-pro:*swéḱuros@father-in-law	enwikt:ine-pro:*swéḱuros@father-in-law	train	train	s w é ḱ u r o s	s o c e r	-	ś v á ś u r a	s w a i h r a	-	-	-	-	-	-	xᵛ a s u r a	s w e o r	-	s w e h u r
+enwikt:ine-pro:*swós	enwikt:ine-pro:*swós	train	train	s w ó s	-	h ó s	s v á	-	-	-	-	-	-	-	xᵛ a	-	-	-
+enwikt:ine-pro:*swóyd-o-s	enwikt:ine-pro:*sweyd-	train	dev	s w ó y d - o - s	-	-	s v é d a	-	-	-	-	-	-	-	xᵛ a ē δ a	-	-	-
+enwikt:ine-pro:*swēdʰh₁-s-os	enwikt:ine-pro:*swēdʰh₁-s-os	test	test	s w ē dʰ h₁ - s - o s	-	-	-	s w ē s	-	-	-	-	-	-	-	s w æ s	s v á s s	s w a s
+enwikt:ine-pro:*sédyeti	enwikt:ine-pro:*sed-@to sit	train	train	s é d y e t i	-	h é z o m a i	-	s i t a n	-	-	-	-	-	-	-	s i t t a n	s i t j a	s i t z e n
+enwikt:ine-pro:*séh₁-ye-ti	enwikt:ine-pro:*séh₁-ye-ti	train	train	s é h₁ - y e - t i	-	-	-	-	s ě t i	-	s ė t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*séh₁mn̥	enwikt:ine-pro:*seh₁-@sow	train	dev	s é h₁ m n̥	s e m e n	-	-	-	s ě m ę	-	-	-	-	-	-	-	-	s a m o
+enwikt:ine-pro:*séh₂	enwikt:ine-pro:*séh₂	train	train	s é h₂	-	-	-	-	-	-	-	-	-	-	h ā	-	s ú	-
+enwikt:ine-pro:*séh₂gyeti	enwikt:ine-pro:*seh₂g-	train	train	s é h₂ g y e t i	s a g i o	-	-	s ō k j a n	-	-	-	š a - a - k i - e z - z i	-	-	-	s e c a n	s ǿ k j a	s u o h h e n
+enwikt:ine-pro:*sékʷetor	enwikt:ine-pro:*sekʷ-@follow	train	train	s é kʷ e t o r	s e q u o r	-	s á c a t e	-	-	s e i c h i t h i r	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*sélos	enwikt:ine-pro:*sel-@root	train	train	s é l o s	-	-	s á r a s	-	-	-	-	-	e ł t i w r	-	-	-	-	-
+enwikt:ine-pro:*séngʷʰ-e-ti	enwikt:ine-pro:*sengʷʰ-	train	train	s é n gʷʰ - e - t i	-	-	-	s i g g w a n	-	-	-	-	-	-	-	s i n g a n	s y n g j a	s i n g a n
+enwikt:ine-pro:*sénos	enwikt:ine-pro:*sénos	dev	dev	s é n o s	-	h é n o s	s á n a	-	-	s e n	-	-	h i n	-	-	-	-	-
+enwikt:ine-pro:*sérpeti	enwikt:ine-pro:*serp-@creep	train	train	s é r p e t i	-	h é r p ō	s á r p a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*sésti	enwikt:ine-pro:*ses-@rest	train	train	s é s t i	-	-	s á s t i	-	-	-	-	š e - e š - z i	-	-	-	-	-	-
+enwikt:ine-pro:*séynos	enwikt:ine-pro:*séynos	train	train	s é y n o s	-	-	-	s e i n s	-	-	-	-	-	-	-	s i n	s í n n	s ī n
+enwikt:ine-pro:*séǵʰeti	enwikt:ine-pro:*seǵʰ-@overpower	dev	train	s é ǵʰ e t i	-	é k h ō	s á h a t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*séǵʰos	enwikt:ine-pro:*seǵʰ-@overpower	dev	train	s é ǵʰ o s	-	-	s á h a s	s i g i s	-	-	-	-	-	-	-	s i g o r	s i g r	s i g u
+enwikt:ine-pro:*síh₂	enwikt:ine-pro:*síh₂	train	train	s í h₂	-	h ī́	-	s i	-	s í	-	-	-	-	-	-	-	s i u
+enwikt:ine-pro:*sísdeti	enwikt:ine-pro:*sed-@to sit	train	train	s í s d e t i	s i d o	h ĭ́ z ō	s ī́ d a t i	-	-	-	-	-	n s t i m	-	-	-	-	-
+enwikt:ine-pro:*só	enwikt:ine-pro:*só	train	train	s ó	s u m	t é ō s	t ā́ t	s a	-	s o	t o k s	-	-	-	-	s e	s á	-
+enwikt:ine-pro:*só@this	enwikt:ine-pro:*só@this	test	test	s ó	-	-	t á d	-	t ŭ	-	t a s	-	-	-	t a	-	-	-
+enwikt:ine-pro:*sóh₂wl̥	enwikt:ine-pro:*sóh₂wl̥	train	train	s ó h₂ w l̥	s o l	-	s ū́ r a	s a u i l	-	s ú i l	-	-	-	s w ā ñ c o	xᵛ a n	s w e g e l	-	-
+enwikt:ine-pro:*sów-mo-s	enwikt:ine-pro:*sów-mo-s	train	train	s ó w - m o - s	-	-	s ó m a	-	-	-	-	-	-	-	h a o m a	-	-	-
+enwikt:ine-pro:*súHros	enwikt:ine-pro:*súHros	train	train	s ú H r o s	-	-	-	-	-	-	s ū r i s	-	-	-	-	s u r	s ú r r	s u r
+enwikt:ine-pro:*súh₂el	enwikt:ine-pro:*súh₂el	train	train	s ú h₂ e l	-	-	s v à r	-	-	-	-	-	-	-	𐬵 𐬎 𐬎 𐬀 𐬭 𐬆	-	-	-
+enwikt:ine-pro:*sūl	enwikt:ine-pro:*sūl	train	train	s ū l	-	-	s u r ā	-	-	-	-	-	-	-	h u r ā	-	-	-
+enwikt:ine-pro:*sḗh₂l	enwikt:ine-pro:*seh₂l-	train	train	s ḗ h₂ l	s a l	h á l s	-	-	s o l ĭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*sḗm	enwikt:ine-pro:*sem-@together	train	train	s ḗ m	-	-	-	-	-	-	-	𒁹 𒅖	-	ṣ e	-	-	-	-
+enwikt:ine-pro:*tek-yé-ti	enwikt:ine-pro:*tek-@receive	dev	train	t e k - y é - t i	-	-	-	-	-	-	-	-	-	-	-	þ i c g a n	þ i g g j a	-
+enwikt:ine-pro:*telh₂-o-m	enwikt:ine-pro:*telh₂-o-m	train	train	t e l h₂ - o - m	-	-	-	-	-	-	-	-	-	-	-	þ e l	þ e l	-
+enwikt:ine-pro:*tengʰs(e)leh₂	enwikt:ine-pro:*tengʰs(e)leh₂	dev	dev	t e n gʰ s ( e ) l e h₂	-	-	-	-	-	-	-	-	-	-	-	þ i x l	-	t h ī h s a l a
+enwikt:ine-pro:*tenúh₂s	enwikt:ine-pro:*ten-	train	train	t e n ú h₂ s	-	-	t a n ū́	-	-	-	-	-	-	-	t a n u	-	-	-
+enwikt:ine-pro:*tetórpe	enwikt:ine-pro:*terp-	train	dev	t e t ó r p e	-	-	-	þ a u r b a n	-	-	-	-	-	-	-	þ u r f a n	þ u r f a	t h u r f a n
+enwikt:ine-pro:*tewtéh₂	enwikt:ine-pro:*tewtéh₂	train	train	t e w t é h₂	-	-	-	þ i u d a	-	t ú a t h	t a u t a	t u z z i š	-	-	-	þ e o d	þ j ó ð	d i o t
+enwikt:ine-pro:*tn̥h₂wús	enwikt:ine-pro:*tenh₂-	train	train	t n̥ h₂ w ú s	-	-	-	-	-	-	-	-	-	-	-	þ y n n e	þ u n n r	d u n n i
+enwikt:ine-pro:*tn̥néwti	enwikt:ine-pro:*ten-@stretch	train	train	t n̥ n é w t i	-	t ă n ŭ́ ō	t a n ó t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*tokʷos	enwikt:ine-pro:*tekʷ-	train	train	t o kʷ o s	-	-	-	-	t o k ŭ	-	t a k a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*tonéyeti	enwikt:ine-pro:*ten-@stretch	train	train	t o n é y e t i	-	-	t ā n a y a t i	-	-	-	-	-	-	-	-	þ e n i a n	þ e n j a	t h e n e n
+enwikt:ine-pro:*topéyeti	enwikt:ine-pro:*tep-@be warm	train	train	t o p é y e t i	-	-	t ā p á y a t i	-	-	-	-	-	-	-	t ā p a i i eⁱ t i	-	-	-
+enwikt:ine-pro:*torp-éh₂	enwikt:ine-pro:*terp-	train	train	t o r p - é h₂	-	-	-	þ a r b a	-	-	-	-	-	-	-	þ e a r f	þ ǫ r f	d a r b a
+enwikt:ine-pro:*torséyeti	enwikt:ine-pro:*ters-@dry	train	test	t o r s é y e t i	t o r r e o	-	-	-	-	-	-	-	-	-	-	-	þ e r r a	d e r r e n
+enwikt:ine-pro:*tpḗrsneh₂	enwikt:ine-pro:*tpḗrsneh₂	train	train	t p ḗ r s n e h₂	p e r n a	p t é r n ē	p ā́ r ṣ ṇ i	f a i r z n a	-	-	-	-	-	-	-	-	-	f e r s a n a
+enwikt:ine-pro:*tridḱómt	enwikt:ine-pro:*tridḱómt	train	train	t r i d ḱ ó m t	-	t r ĭ ā́ k o n t ă	-	-	-	t r í c h o	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*tridḱómth₂	enwikt:ine-pro:*tri-@three	train	train	t r i d ḱ ó m t h₂	-	-	t r i ṃ ś á t	-	-	-	-	-	-	-	θ r i s a t	-	-	-
+enwikt:ine-pro:*trowH-eh₂-ti	enwikt:ine-pro:*trowH-eh₂-ti	train	train	t r o w H - e h₂ - t i	-	-	-	-	-	-	-	-	-	-	-	þ r a w u	þ r á	-
+enwikt:ine-pro:*tréh₁-e-ti	enwikt:ine-pro:*terh₁-	test	train	t r é h₁ - e - t i	-	-	-	-	-	-	-	-	-	-	-	þ r a w a n	-	d r a e n
+enwikt:ine-pro:*tréyes	enwikt:ine-pro:*tréyes	train	train	t r é y e s	-	-	-	-	-	t r í	-	𒐈 𒂊 𒌍	e r e kʻ	t r a i	-	-	-	-
+enwikt:ine-pro:*tréyes@three	enwikt:ine-pro:*tréyes@three	train	train	t r é y e s	t r e s	t r e î s	t r i	þ r e i s	t r ĭ p ę s t ŭ k ŭ	-	t r y s	-	-	-	-	þ r i	-	d r i
+enwikt:ine-pro:*trís	enwikt:ine-pro:*tréyes@three	train	train	t r í s	t e r	t r ĭ́ s	t r í s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*tr̥h₂és	enwikt:ine-pro:*terh₂-	train	train	t r̥ h₂ é s	-	-	t i r á s	-	-	t a r	-	-	-	-	t a r ō	-	-	-
+enwikt:ine-pro:*tr̥nós	enwikt:ine-pro:*tr̥nós	train	train	t r̥ n ó s	-	-	-	þ a u r n u s	t r ŭ n ŭ	-	-	-	-	-	-	þ o r n	þ o r n	d o r n
+enwikt:ine-pro:*tr̥syéti	enwikt:ine-pro:*ters-@dry	train	test	t r̥ s y é t i	-	-	t ṛ́ ṣ y a t i	þ a u r s j a n	-	-	-	-	-	-	-	þ y r r a n	-	-
+enwikt:ine-pro:*tus-sḱ-yós	enwikt:ine-pro:*tews-@empty	dev	train	t u s - s ḱ - y ó s	-	-	t u c c h y á	-	t ŭ š t ĭ	-	t u š č i a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*tworHos	enwikt:ine-pro:*twerH-@to enclose	train	train	t w o r H o s	-	s o r ó s	-	-	t v o r ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*twéys-e-ti	enwikt:ine-pro:*tweys-	train	train	t w é y s - e - t i	-	s e í ō	t v é ṣ a t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*twós	enwikt:sqj-pro:*twā	train	train	t w ó s	-	s ó s	t v á	-	-	-	-	-	-	-	𐬚 𐬡 𐬀	-	-	-
+enwikt:ine-pro:*táwros	enwikt:ine-pro:*táwros	train	train	t á w r o s	t a u r u s	t a û r o s	-	s t i u r	-	t a r b	-	-	-	-	-	s t e o r	þ j ó r r	s t i o r
+enwikt:ine-pro:*tégus	enwikt:ine-pro:*teg-	train	train	t é g u s	-	-	-	-	-	t i u g	-	-	-	-	-	þ i c c e	þ y k k r	d i c c h i
+enwikt:ine-pro:*témHos	enwikt:ine-pro:*temH-@dark	train	train	t é m H o s	-	-	t a m a s á	-	-	t e m e l	-	-	-	-	t ə m a ŋ h a	-	-	-
+enwikt:ine-pro:*ténd-e-ti	enwikt:ine-pro:*tend-@stretch	train	train	t é n d - e - t i	t e n d o	-	t á n d a t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ténh₂us	enwikt:ine-pro:*tenh₂-	train	train	t é n h₂ u s	t e n u i s	-	t a n ú	-	-	t a n a e	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ténos	enwikt:ine-pro:*ten-@stretch	train	train	t é n o s	t e n u s	-	t á n a s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*térh₁trom	enwikt:ine-pro:*terh₁-	test	train	t é r h₁ t r o m	-	t é r e t r o n	-	-	-	t a r a t h a r	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*térs-tu-s	enwikt:ine-pro:*ters-	train	train	t é r s - t u - s	-	-	-	þ a u r s t e i	-	t a r t	-	-	-	-	-	þ u r s t	þ o r s t i	t h u r s t
+enwikt:ine-pro:*térs-u-s	enwikt:ine-pro:*ters-	train	test	t é r s - u - s	-	-	-	þ a u r s u s	-	-	-	-	-	-	-	þ y r r e	þ u r r	d u r r i
+enwikt:ine-pro:*tétḱō	enwikt:ine-pro:*tetḱ-@create	train	train	t é t ḱ ō	-	t é k t ō n	t á k ṣ a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*téynos	enwikt:ine-pro:*téynos	train	train	t é y n o s	-	-	-	þ e i n s	-	-	-	-	-	-	-	þ i n	þ í n n	d i n
+enwikt:ine-pro:*tód	enwikt:ine-pro:*tód	train	train	t ó d	-	-	-	-	-	-	-	-	-	-	-	þ e	a t	d a t
+enwikt:ine-pro:*tóm	enwikt:ine-pro:*tóna	train	train	t ó m	-	-	-	þ a n	-	-	-	-	-	-	-	-	a n	d e n n e
+enwikt:ine-pro:*tóng-o-s	enwikt:ine-pro:*teng-@think	train	train	t ó n g - o - s	-	-	-	þ a g k s	-	-	-	-	-	-	-	þ a n c	-	d a n c
+enwikt:ine-pro:*tónos	enwikt:ine-pro:*ten-@stretch	train	train	t ó n o s	-	t ó n o s	t ā́ n a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*tórmos	enwikt:ine-pro:*ter-	test	train	t ó r m o s	-	-	-	-	-	-	-	-	-	-	-	þ e a r m	þ a r m r	-
+enwikt:ine-pro:*tóy@they	enwikt:ine-pro:*tóy@they	train	train	t ó y	-	-	-	-	-	-	-	-	-	-	-	þ a	þ e i r	-
+enwikt:ine-pro:*túh₂	enwikt:sqj-pro:*twā	train	train	t ú h₂	-	s ŭ́	y u v á	-	-	t ú	t u	-	-	t u w e	-	-	-	-
+enwikt:ine-pro:*túh₂@thou	enwikt:ine-pro:*túh₂@thou	train	train	t ú h₂	-	-	t v á	þ ū	t y	-	-	-	-	-	-	þ u	þ ú	d u
+enwikt:ine-pro:*udréh₂	enwikt:ine-pro:*wed-@water	train	train	u d r é h₂	l u t r a	h ŭ́ d r ā	-	-	-	-	ū d r a	-	-	-	-	-	-	-
+enwikt:ine-pro:*udrós	enwikt:ine-pro:*wed-@water	train	train	u d r ó s	-	h ŭ́ d r o s	u d r á	-	-	o d u r	-	-	-	-	u d r a	o t o r	o t r	o t t a r
+enwikt:ine-pro:*uksḗn	enwikt:ine-pro:*uksḗn	train	train	u k s ḗ n	-	-	u k ṣ á n	a u h s a	-	-	-	-	-	o k s o	-	o x a	o x i	o h s o
+enwikt:ine-pro:*upér	enwikt:ine-pro:*úp	train	train	u p é r	s u p e r	h ŭ p é r	u p á r i	u f a r	-	f o r	-	-	h u p	-	u p aⁱ r i	-	o f	o b a r
+enwikt:ine-pro:*upéri	enwikt:ine-pro:*úp	train	train	u p é r i	-	-	-	-	-	-	-	-	v e r	-	-	-	-	u b a r i
+enwikt:ine-pro:*upó	enwikt:ine-pro:*upó	train	train	u p ó	s u b	h u p ó	ú p a	u f	-	f o	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wadʰom	enwikt:ine-pro:*weh₂dʰ-	train	train	w a dʰ o m	-	-	-	-	-	-	-	-	-	-	-	w æ d	-	w a t
+enwikt:ine-pro:*weh₁ros	enwikt:ine-pro:*weh₁-	train	dev	w e h₁ r o s	v e r u s	-	-	-	-	f í r	-	-	-	-	-	w æ r	-	w a r
+enwikt:ine-pro:*werdʰom	enwikt:ine-pro:*werh₁-	train	train	w e r dʰ o m	v e r b u m	-	-	w a u r d	-	-	-	-	-	-	-	w o r d	o r ð	w o r t
+enwikt:ine-pro:*weyd-s-ós	enwikt:ine-pro:*weyd-	train	train	w e y d - s - ó s	-	-	-	-	-	-	-	-	-	-	-	w i s	v í s s	w i s
+enwikt:ine-pro:*wiHrós	enwikt:ine-pro:*weyh₁-	train	train	w i H r ó s	v i r	-	v ī r á	w a i r	-	-	v y r a s	-	-	-	v ī r a	w e r	v e r r	w e r
+enwikt:ine-pro:*wisós	enwikt:ine-pro:*weys-@flow	train	train	w i s ó s	-	ī ó s	v i ṣ a	-	-	-	-	-	-	w a s e	-	-	-	-
+enwikt:ine-pro:*wiḱpótis	enwikt:ine-pro:*weyḱ-	train	train	w i ḱ p ó t i s	-	-	v i ś p á t i	-	-	-	-	-	-	-	v ī s p aⁱ t i	-	-	-
+enwikt:ine-pro:*wl̥g-nó-s	enwikt:ine-pro:*wl̥g-nó-s	train	train	w l̥ g - n ó - s	-	-	-	-	-	-	-	-	-	-	-	w o l c e n	-	w o l k a n
+enwikt:ine-pro:*wl̥kʷíh₂s	enwikt:ine-pro:*wl̥kʷós	train	train	w l̥ kʷ í h₂ s	-	-	v ṛ k ī́	-	-	-	v i l k ė	-	-	-	-	-	y l g r	-
+enwikt:ine-pro:*wl̥p-íh₂	enwikt:ine-pro:*wl̥p-íh₂	train	train	w l̥ p - í h₂	-	-	-	-	-	-	-	-	-	-	-	w y l f	y l f a	-
+enwikt:ine-pro:*wodʰ-yo-m	enwikt:ine-pro:*wedʰ-@bind	train	train	w o dʰ - y o - m	-	-	-	w a d i	-	-	-	-	-	-	-	w e d d	v e ð	w e t t i
+enwikt:ine-pro:*wol-yeh₂	enwikt:ine-pro:*wol-yeh₂	train	train	w o l - y e h₂	-	-	-	-	v o l j a	-	v a l i a	-	-	-	-	-	-	-
+enwikt:ine-pro:*wor-wos	enwikt:ine-pro:*wer-@burn	test	train	w o r - w o s	-	-	-	-	v r a n ŭ	-	v a r n a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*wortéyeti	enwikt:ine-pro:*wert-@turn	test	train	w o r t é y e t i	o p o r t e t	-	v a r t á y a t i	-	v r a t i t i	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*worós	enwikt:ine-pro:*wer-@heed	test	dev	w o r ó s	-	-	-	w a r s	-	-	-	-	-	-	-	w æ r	v a r r	w a r a
+enwikt:ine-pro:*woséyeti	enwikt:ine-pro:*wes-@dress	dev	train	w o s é y e t i	-	-	-	w a s j a n	-	-	-	-	-	-	-	w e r i a n	v e r j a	-
+enwikt:ine-pro:*woydéyeti	enwikt:ine-pro:*weyd-@see	train	train	w o y d é y e t i	-	-	v e d á y a t i	-	-	f o í d i d	-	-	-	-	-	-	v e i t a	-
+enwikt:ine-pro:*woǵʰéyeti	enwikt:ine-pro:*weǵʰ-@bring	train	train	w o ǵʰ é y e t i	-	o k h é ō	-	-	v o z i t i	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wréh₂ds	enwikt:ine-pro:*wréh₂ds	train	train	w r é h₂ d s	r a d i x	-	-	-	-	-	-	-	-	-	-	w y r t	r ó t	w u r z
+enwikt:ine-pro:*wr̥h₁ḗn	enwikt:ine-pro:*wr̥h₁ḗn	test	test	w r̥ h₁ ḗ n	-	ă r ḗ n	ú r a ṇ a	-	-	-	-	-	g a ṙ n	y r ī y e	-	-	-	-
+enwikt:ine-pro:*wr̥mis	enwikt:ine-pro:*wr̥mis	train	train	w r̥ m i s	v e r m i s	r h ó m o s	-	w a u r m s	-	-	-	-	-	-	-	w e o r m	o r m r	w u r m
+enwikt:ine-pro:*wr̥ǵyéti	enwikt:ine-pro:*werǵ-@to make	train	test	w r̥ ǵ y é t i	-	é r d ō	-	w a u r k j a n	-	-	-	-	-	-	𐬬 𐬆 𐬭 𐬆 𐬰 𐬌 𐬌 𐬈 𐬌 𐬙 𐬌	w y r c a n	-	-
+enwikt:ine-pro:*wáy	enwikt:ine-pro:*wáy	train	train	w á y	v a e	-	-	w a i	-	f a e	-	-	-	-	-	w a	v æ l a	w ē
+enwikt:ine-pro:*wédōr	enwikt:ine-pro:*wed-	train	train	w é d ō r	-	-	-	w a t ō	v o d a	-	-	-	-	-	-	w æ t e r	v a t n	w a z z a r
+enwikt:ine-pro:*wédʰeti	enwikt:ine-pro:*wedʰ-@lead	train	train	w é dʰ e t i	-	-	-	-	v e s t i	f e i d i d	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wéh₁imn̥	enwikt:ine-pro:*weh₁y-@twist	train	train	w é h₁ i m n̥	v i m e n	-	v é m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wéh₁y-u-s	enwikt:ine-pro:*wéh₁y-u-s	train	train	w é h₁ y - u - s	-	-	-	-	-	-	-	-	-	-	-	w æ g	v e g g r	-
+enwikt:ine-pro:*wékʷ-o-s	enwikt:ine-pro:*wekʷ-	train	train	w é kʷ - o - s	-	-	v á c a s	-	-	-	-	-	-	-	v a c a h	-	-	-
+enwikt:ine-pro:*wékʷtis	enwikt:ine-pro:*wékʷtis	train	train	w é kʷ t i s	-	-	-	w a i h t s	-	-	-	-	-	-	-	w i h t	v e t t r	w i h t
+enwikt:ine-pro:*wél-ti-s	enwikt:ine-pro:*wél-ti-s	train	train	w é l - t i - s	-	-	-	w l i t s	-	-	-	-	-	-	-	w l i t e	l i t r	-
+enwikt:ine-pro:*wémh₁ti	enwikt:ine-pro:*wemh₁-	train	train	w é m h₁ t i	v o m o	e m é ō	-	-	-	-	v e m t i	-	-	-	-	-	-	-
+enwikt:ine-pro:*wénh₁-e-ti	enwikt:ine-pro:*wenh₁-	train	dev	w é n h₁ - e - t i	-	-	-	w ē n s	-	-	-	-	-	-	-	w e n	v á n	w ā n
+enwikt:ine-pro:*wénh₁-ih₂	enwikt:ine-pro:*wenh₁-	train	train	w é n h₁ - i h₂	-	-	-	-	-	-	-	-	-	-	-	w y n n	y n d i	w u n n a
+enwikt:ine-pro:*wérsēn	enwikt:ine-pro:*wers-@rise	train	dev	w é r s ē n	-	-	v ṛ́ ṣ a n	-	-	-	v e r š i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*wértetor	enwikt:ine-pro:*wert-@turn	test	test	w é r t e t o r	v e r t o	-	-	w a i r þ a n	-	-	-	-	-	-	-	w e o r þ a n	v e r ð a	w e r d a n
+enwikt:ine-pro:*wérǵom	enwikt:ine-pro:*werǵ-@to make	train	train	w é r ǵ o m	-	é r g o n	-	-	-	-	-	-	g o r c	-	-	w o r c	v e r k	w e r c
+enwikt:ine-pro:*wés-h₂nos	enwikt:ine-pro:*wes-	train	train	w é s - h₂ n o s	-	-	v á s a n a	-	-	-	-	-	-	-	v a ŋ h a n a	-	-	-
+enwikt:ine-pro:*wés-tro-m	enwikt:ine-pro:*wes-@dress	dev	train	w é s - t r o - m	-	-	v á s t r a	-	-	-	-	-	-	-	v a s t r a	-	-	-
+enwikt:ine-pro:*wésmn̥	enwikt:ine-pro:*wes-@dress	dev	test	w é s m n̥	-	h e î m a	v á s m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wésr̥	enwikt:ine-pro:*wésr̥	train	train	w é s r̥	-	-	-	-	v e s n a	-	v a s a r a	-	g a r u n	-	-	-	-	-
+enwikt:ine-pro:*wétos	enwikt:ine-pro:*wet-	train	train	w é t o s	v e t u s	é t o s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wéy	enwikt:ine-pro:*wéy	train	train	w é y	-	n ṓ	-	u n s a r	-	-	-	-	-	w e s	v a ē m	u s e r	v á r r	u n s ē r
+enwikt:ine-pro:*wéyd-e-ti	enwikt:ine-pro:*weyd-	train	train	w é y d - e - t i	-	-	-	-	-	-	-	-	-	-	-	w i t a n	v í t a	-
+enwikt:ine-pro:*wéydos	enwikt:ine-pro:*weyd-@see	train	train	w é y d o s	-	e î d o s	v é d a s	-	v i d ŭ	-	v e i d a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*wéydtōr	enwikt:ine-pro:*weyd-@see	train	train	w é y d t ō r	-	h ĭ́ s t ō r	v e t t ṛ	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wéyk-o-s	enwikt:ine-pro:*wéyk-o-s	train	train	w é y k - o - s	-	-	-	w e i h s	-	-	-	-	-	-	-	w e o h	-	-
+enwikt:ine-pro:*wéǵʰeti	enwikt:ine-pro:*weǵʰ-@bring	train	train	w é ǵʰ e t i	v e h o	w é k h ō	v á h a t i	-	-	-	-	-	-	-	v a z aⁱ t i	w e g a n	v e g a	b i w e g a n
+enwikt:ine-pro:*wídḱm̥ti	enwikt:ine-pro:*dwi-@two	test	train	w í d ḱ m̥ t i	v i g i n t i	e í k o s ĭ	-	-	-	-	-	-	kʻ s a n	-	-	-	-	-
+enwikt:ine-pro:*wíterom	enwikt:ine-pro:*wíterom	train	train	w í t e r o m	-	-	-	w i þ r a	-	-	-	-	-	-	-	w i þ e r	-	w i d a r
+enwikt:ine-pro:*wóbʰseh₂	enwikt:ine-pro:*webʰ-@weave	train	train	w ó bʰ s e h₂	-	-	-	-	-	-	v a p s v a	-	-	-	v a β ž a k a	w æ f s	-	w e f s a
+enwikt:ine-pro:*wódr̥	enwikt:ine-pro:*wed-@water	train	test	w ó d r̥	-	h ú d ō r	u d á n	-	-	-	-	w a - a - t a r	-	w a r	-	-	-	-
+enwikt:ine-pro:*wósn̥	enwikt:ine-pro:*wes-@sell	train	train	w ó s n̥	-	-	v a s n a y á t i	-	-	-	-	-	g i n	-	-	-	-	-
+enwikt:ine-pro:*wósr̥	enwikt:ine-pro:*wósr̥	train	train	w ó s r̥	v e r	é ă r	v a s a n t á	-	-	-	-	-	-	-	v a ŋ h a r	-	v á r	-
+enwikt:ine-pro:*wóyde	enwikt:ine-pro:*weyd-@see	train	test	w ó y d e	-	o î d ă	-	w i t a n	-	-	-	-	g i t e m	-	-	w i t a n	v i t a	w i z z a n
+enwikt:ine-pro:*wóǵʰnos	enwikt:ine-pro:*weǵʰ-@bring	train	train	w ó ǵʰ n o s	-	-	-	-	-	-	-	-	-	-	-	w æ g n	v a g n	w a g a n
+enwikt:ine-pro:*wóǵʰos	enwikt:ine-pro:*weǵʰ-@bring	train	train	w ó ǵʰ o s	-	ó k h o s	-	-	v o z ŭ	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*wĺ̥kʷos	enwikt:ine-pro:*wl̥kʷós	train	train	w ĺ̥ kʷ o s	-	l ú k o s	v ṛ́ k a	w u l f s	v l ĭ k ŭ	o l c	v i l k a s	-	-	w a l k w e	v ə h r k a	w u l f	-	w o l f
+enwikt:ine-pro:*wṓkʷs	enwikt:ine-pro:*wekʷ-	train	train	w ṓ kʷ s	-	ó p s	v ā́ c	-	-	-	-	-	-	w e k	-	-	-	-
+enwikt:ine-pro:*yemHós	enwikt:ine-pro:*yemH-	train	train	y e m H ó s	-	-	y a m á	-	-	-	-	-	-	-	y ə̄ m a	-	-	-
+enwikt:ine-pro:*yugtós	enwikt:ine-pro:*yewg-@join	train	train	y u g t ó s	-	-	y u k t á	-	-	-	-	-	-	-	-	g e i h t	-	-
+enwikt:ine-pro:*yugóm	enwikt:ine-pro:*yewg-@join	train	train	y u g ó m	-	z ŭ g ó n	y u g a	j u k	i g o	-	j u n g a s	i - ú - k a n	l u c	-	-	g e o c	o k	j o h
+enwikt:ine-pro:*yunégti	enwikt:ine-pro:*yewg-@join	train	train	y u n é g t i	i u n g o	-	y u n á k t i	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*yéwHs	enwikt:ine-pro:*yéwHs	train	train	y é w H s	i u s	-	y ū́ s	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*yéwgos	enwikt:ine-pro:*yewg-@join	train	train	y é w g o s	i u g e r u m	z e û g o s	-	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*yéwos	enwikt:ine-pro:*yew-	train	train	y é w o s	-	z e i á	y á v a	-	-	-	j a v a s	-	ǰ o v	-	-	-	-	-
+enwikt:ine-pro:*yókʷr̥	enwikt:ine-pro:*Hyekʷ-	train	train	y ó kʷ r̥	-	h ê p a r	y á k ṛ t	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*átta	enwikt:ine-pro:*átta	train	train	á t t a	-	ắ t t ă	-	-	-	a i t e	-	a t - t a - a š	-	-	-	-	-	-
+enwikt:ine-pro:*énu	enwikt:ine-pro:*énu	test	test	é n u	-	-	á n u	-	-	-	-	-	-	-	-	-	á n	ā n a
+enwikt:ine-pro:*éti	enwikt:ine-pro:*ís	train	train	é t i	-	é t ĭ	á t i	i þ	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*éy	enwikt:ine-pro:*éy	train	train	é y	-	-	i h á	-	-	-	-	i - w a - a r	-	-	-	-	-	-
+enwikt:ine-pro:*éǵh₂	enwikt:ine-pro:*éǵh₂	train	train	é ǵ h₂	-	e g ṓ	m á	-	-	m é	-	ú - u k	e s	-	a z ə̄ m	-	-	-
+enwikt:ine-pro:*ís	enwikt:ine-pro:*ís	train	train	í s	e m	-	í d	e i	i	é	-	-	-	-	-	-	e r	e r
+enwikt:ine-pro:*ís@demonstrative	enwikt:ine-pro:*ís@demonstrative	train	train	í s	-	-	-	-	i	-	j i	-	-	-	-	-	-	-
+enwikt:ine-pro:*úd	enwikt:ine-pro:*úd-	train	train	ú d	-	-	-	ū t	-	-	-	-	-	-	-	u t	ú t	ū ʒ
+enwikt:ine-pro:*úd-s	enwikt:ine-pro:*úd-s	train	train	ú d - s	-	-	-	u s	-	-	-	-	-	-	-	-	ó r	-
+enwikt:ine-pro:*úderos	enwikt:ine-pro:*úd-	train	train	ú d e r o s	u t e r u s	-	u d á r a	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*úǵtr-o-s	enwikt:ine-pro:*úǵtr-o-s	train	train	ú ǵ t r - o - s	-	-	ú ṣ ṭ r a	-	-	-	-	-	-	-	u š t r a	-	-	-
+enwikt:ine-pro:*ō	enwikt:ine-pro:*ō	test	test	ō	-	ṓ	-	ō	-	a	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵl̥h₂ōws	enwikt:ine-pro:*ǵl̥h₂ōws	train	train	ǵ l̥ h₂ ō w s	g l i s	-	g i r i	-	-	-	-	-	t a l	-	-	-	-	-
+enwikt:ine-pro:*ǵnoh₁-slo-m	enwikt:ine-pro:*ǵenh₁-	train	train	ǵ n o h₁ - s l o - m	-	-	-	-	-	-	-	-	-	-	-	c n o s l	-	k n u o s a l
+enwikt:ine-pro:*ǵnéw-o-m	enwikt:ine-pro:*ǵónu@knee	train	train	ǵ n é w - o - m	-	-	-	k n i u	-	-	-	-	-	-	-	c n e o	k n é	c h n i u
+enwikt:ine-pro:*ǵn̥h₁-yó-m	enwikt:ine-pro:*ǵenh₁-	train	train	ǵ n̥ h₁ - y ó - m	-	-	-	k u n i	-	-	-	-	-	-	-	-	k y n	k u n n i
+enwikt:ine-pro:*ǵn̥h₁tós	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ n̥ h₁ t ó s	n a t u s	-	j ā t á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵn̥h₃rós	enwikt:ine-pro:*ǵneh₃-@know	train	train	ǵ n̥ h₃ r ó s	g n a r u s	-	j ā r á	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵn̥h₃sḱéti	enwikt:ine-pro:*ǵneh₃-@know	train	train	ǵ n̥ h₃ s ḱ é t i	g n o s c o	-	-	-	-	-	-	-	č a n a čʻ e m	-	-	-	-	-
+enwikt:ine-pro:*ǵn̥h₃tós	enwikt:ine-pro:*ǵneh₃-@know	train	train	ǵ n̥ h₃ t ó s	-	g n ō t ó s	j ñ ā t á	-	-	g n á t h	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵn̥néh₃ti	enwikt:ine-pro:*ǵneh₃-@know	train	train	ǵ n̥ n é h₃ t i	-	-	j ā n ā́ t i	k u n n a n	-	g n i n	-	-	-	-	z ā n aⁱ t i	c u n n a n	k u n n a	k u n n a n
+enwikt:ine-pro:*ǵorh₂éyeti	enwikt:ine-pro:*ǵerh₂-@grow old	train	train	ǵ o r h₂ é y e t i	-	-	j a r á y a t i	-	s ŭ z o r i t i	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵróyt-s	enwikt:ine-pro:*ǵróyt-s	test	test	ǵ r ó y t - s	-	-	j r á y a s	-	-	-	-	-	-	-	z r a i i a ŋ h	-	-	-
+enwikt:ine-pro:*ǵr̥h₂nóm	enwikt:ine-pro:*ǵerh₂-	train	train	ǵ r̥ h₂ n ó m	g r a n u m	-	-	k a u r n	z r ĭ n o	-	ž i r n i s	-	-	-	-	c o r n	k o r n	k o r n
+enwikt:ine-pro:*ǵénh₁mn̥	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ é n h₁ m n̥	g e n i m e n	-	j á n i m a n	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵénh₁os	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ é n h₁ o s	g e n u s	g é n o s	j á n a	-	-	-	-	-	c i n	-	-	-	-	-
+enwikt:ine-pro:*ǵénh₁tis	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ é n h₁ t i s	g e n s	g é n e s i s	j ā t i	-	-	-	-	-	-	-	-	c y n d	k i n d	-
+enwikt:ine-pro:*ǵénh₁trih₂	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ é n h₁ t r i h₂	g e n e t r i x	-	j á n i t r ī	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵénh₁tōr	enwikt:ine-pro:*ǵenh₁-@produce	train	train	ǵ é n h₁ t ō r	-	g e n é t ō r	j a n i t ṛ́	-	-	-	-	-	-	-	z ą θ a r	-	-	-
+enwikt:ine-pro:*ǵénus	enwikt:ine-pro:*ǵneh₃-	train	train	ǵ é n u s	-	-	-	k i n n u s	-	g i u n	-	-	-	-	-	c i n n	k i n n	k i n n i
+enwikt:ine-pro:*ǵénus@cheek	enwikt:ine-pro:*ǵénus@cheek	test	test	ǵ é n u s	-	-	h á n u	-	-	g i n a c h	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵérh₂onts	enwikt:ine-pro:*ǵerh₂-@grow old	train	train	ǵ é r h₂ o n t s	-	g é r ō n	j á r a t	-	-	-	-	-	c e r u n	-	-	-	-	-
+enwikt:ine-pro:*ǵéws-o-s	enwikt:ine-pro:*ǵéws-o-s	train	train	ǵ é w s - o - s	-	-	j ó ṣ a	-	-	-	-	-	-	-	z a o š a	-	-	-
+enwikt:ine-pro:*ǵéwstus	enwikt:ine-pro:*ǵews-	train	test	ǵ é w s t u s	g u s t u s	-	-	k u s t u s	-	g u s	-	-	-	-	-	-	k o s t r	-
+enwikt:ine-pro:*ǵómbʰos	enwikt:ine-pro:*ǵembʰ-	test	train	ǵ ó m bʰ o s	-	g ó m p h o s	j á m b h a	-	z ǫ b ŭ	-	ž a m b a s	-	-	-	-	c a m b	k a m b r	c h a m b
+enwikt:ine-pro:*ǵónu	enwikt:ine-pro:*ǵónu	train	train	ǵ ó n u	g e n u	-	-	-	-	g l ú n	-	g e - n u	-	k e n i	-	-	-	-
+enwikt:ine-pro:*ǵónu@knee	enwikt:ine-pro:*ǵónu@knee	train	train	ǵ ó n u	-	g ó n ŭ	j ā́ n u	-	-	-	-	-	c u n r	-	z ā n u	-	-	-
+enwikt:ine-pro:*ǵʰelh₃wós	enwikt:ine-pro:*ǵʰelh₃-@green	test	train	ǵʰ e l h₃ w ó s	-	-	-	-	-	-	-	-	-	-	-	g e o l o	-	g e l o
+enwikt:ine-pro:*ǵʰerH-no-s	enwikt:ine-pro:*gʰer-@yearn	train	train	ǵʰ e r H - n o - s	-	-	-	-	-	-	-	-	-	-	-	g e o r n	g j a r n	g e r n
+enwikt:ine-pro:*ǵʰh₂éns	enwikt:ine-pro:*ǵʰh₂éns	train	train	ǵʰ h₂ é n s	a n s e r	k h ḗ n	h a ṃ s a	-	-	g é i s s	ž ą s i s	-	-	-	-	g o s	g á s	g a n s
+enwikt:ine-pro:*ǵʰlóh₁-e-ti	enwikt:ine-pro:*ǵʰleh₁-	train	train	ǵʰ l ó h₁ - e - t i	-	-	-	-	-	-	-	-	-	-	-	g l o w a n	-	g l u o e n
+enwikt:ine-pro:*ǵʰl̥h₃-tós	enwikt:ine-pro:*ǵʰelh₃-	train	train	ǵʰ l̥ h₃ - t ó s	-	-	-	-	ž l ŭ t ŭ	-	g e l t a s	-	-	-	-	-	-	-
+enwikt:ine-pro:*ǵʰmṓ	enwikt:ine-pro:*ǵʰmṓ	train	train	ǵʰ m ṓ	-	-	-	g u m a	-	-	-	-	-	-	-	g u m a	g u m i	g o m o
+enwikt:ine-pro:*ǵʰoysós	enwikt:ine-pro:*ǵʰeys-	train	train	ǵʰ o y s ó s	-	-	h é ṣ a s	-	-	-	-	-	-	-	-	g a r	g e i r r	g e r
+enwikt:ine-pro:*ǵʰutós	enwikt:ine-pro:*ǵʰew-@pour	train	train	ǵʰ u t ó s	-	k h ŭ t ó s	h u t á	g u þ	-	-	-	-	-	-	-	g o d	g o ð	g o t
+enwikt:ine-pro:*ǵʰésōr	enwikt:ine-pro:*ǵʰes-@hand	train	train	ǵʰ é s ō r	-	k h e í r	-	-	-	-	-	-	-	ṣ a r	-	-	-	-
+enwikt:ine-pro:*ǵʰéymn̥	enwikt:ine-pro:*ǵʰey-@winter	train	train	ǵʰ é y m n̥	-	k h e î m ă	h é m a n	-	-	-	-	𒄀 𒈠 𒀭	-	-	-	-	-	-
+enwikt:ine-pro:*ǵʰéyos	enwikt:ine-pro:*ǵʰey-@drive	train	train	ǵʰ é y o s	-	-	h á y a	-	-	-	-	-	j i	-	-	-	-	-
+enwikt:ine-pro:*ǵʰéysd-os	enwikt:ine-pro:*ǵʰéysd-os	dev	dev	ǵʰ é y s d - o s	-	-	h é ḷ a	-	-	-	-	-	-	-	z a ē š a	g a s t	-	g e i s t
+enwikt:ine-pro:*ǵʰéyōm	enwikt:ine-pro:*ǵʰey-@winter	train	train	ǵʰ é y ō m	-	k h ī̆ ṓ n	-	-	-	-	-	-	j i w n	-	-	-	-	-
+enwikt:ine-pro:*ǵʰóngʰ-os	enwikt:ine-pro:*ǵʰengʰ-@walk	dev	train	ǵʰ ó n gʰ - o s	-	-	-	-	-	-	-	-	-	-	-	g a n g	g a n g r	g a n g
+enwikt:ine-pro:*ǵʰós-to-s	enwikt:ine-pro:*ǵʰes-@hand	train	train	ǵʰ ó s - t o - s	-	-	h á s t a	-	-	-	p a ž a s t i s	-	-	-	z a s t a	-	-	-
+enwikt:ine-pro:*ḱe@here	enwikt:ine-pro:*ḱe@here	train	train	ḱ e	c e d o	-	-	-	-	-	-	-	-	-	-	-	-	i r a
+enwikt:ine-pro:*ḱelmos	enwikt:ine-pro:*ḱel-@cover	train	train	ḱ e l m o s	-	-	-	h i l m s	-	-	-	-	-	-	-	h e l m	h j a l m r	h e l m
+enwikt:ine-pro:*ḱh₁s-ié	enwikt:ine-pro:*ḱh₁s-ié	dev	dev	ḱ h₁ s - i é	-	-	-	h a z j a n	-	-	-	-	-	-	-	h e r i a n	-	-
+enwikt:ine-pro:*ḱk-í-s	enwikt:ine-pro:*ḱk-í-s	train	train	ḱ k - í - s	-	-	-	h u g s	-	-	-	-	-	-	-	-	h u g r	h u g u
+enwikt:ine-pro:*ḱlitóm	enwikt:ine-pro:*ḱley-@cover	train	dev	ḱ l i t ó m	-	-	-	-	-	-	-	-	-	-	-	h l i d	h l i ð	h l i t
+enwikt:ine-pro:*ḱloy-wo-m	enwikt:ine-pro:*ḱley-@incline	train	train	ḱ l o y - w o - m	-	-	-	h l a i w	-	-	-	-	-	-	-	h l a w	h l é	-
+enwikt:ine-pro:*ḱlutós	enwikt:ine-pro:*ḱlew-@hear	dev	train	ḱ l u t ó s	-	k l ŭ t ó s	ś r u t á	-	-	c l o t h	-	-	l u	-	-	h l u d	-	l u t
+enwikt:ine-pro:*ḱléwos	enwikt:ine-pro:*ḱlew-@hear	dev	train	ḱ l é w o s	-	k l é o s	ś r á v a s	-	s l o v o	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ḱlównis	enwikt:ine-pro:*ḱlównis	test	test	ḱ l ó w n i s	c l u n i s	-	ś r ó ṇ i	-	-	-	š l a u n i s	-	-	-	-	-	-	-
+enwikt:ine-pro:*ḱl̥-tó-s	enwikt:ine-pro:*ḱel-@incline	train	train	ḱ l̥ - t ó - s	-	-	-	h u l þ s	-	-	-	-	-	-	-	h e a l d	h o l l r	h o l d
+enwikt:ine-pro:*ḱm̥tóm	enwikt:ine-pro:*déḱm̥	train	train	ḱ m̥ t ó m	c e n t u m	-	ś a t á	h u n d	s ŭ t o	c é t	-	-	-	k a n t e	s a t a	-	-	-
+enwikt:ine-pro:*ḱolh₂mos	enwikt:ine-pro:*ḱelh₂-	train	train	ḱ o l h₂ m o s	-	-	-	-	-	-	-	-	-	-	-	h e a l m	h a l m r	h a l m
+enwikt:ine-pro:*ḱoph₂ós	enwikt:ine-pro:*ḱoph₂ós	train	train	ḱ o p h₂ ó s	-	-	ś a p h á	-	-	-	-	-	-	-	s a f a	h o f	h ó f r	h u o f
+enwikt:ine-pro:*ḱormō	enwikt:ine-pro:*ḱormō	dev	dev	ḱ o r m ō	-	-	-	-	-	-	-	-	-	-	-	h e a r m a	-	h a r m o
+enwikt:ine-pro:*ḱr̥h₂-nó-m	enwikt:ine-pro:*ḱerh₂-@head	train	dev	ḱ r̥ h₂ - n ó - m	c o r n u m	-	-	h a u r n	-	-	-	-	-	-	-	h o r n	h o r n	h o r n
+enwikt:ine-pro:*ḱuh₁r-ó-s	enwikt:ine-pro:*ḱuh₁r-ó-s	test	test	ḱ u h₁ r - ó - s	-	-	ś ū́ r a	-	-	-	-	-	-	-	s ū r a	-	-	-
+enwikt:ine-pro:*ḱweytós	enwikt:ine-pro:*ḱweyt-@shine	train	train	ḱ w e y t ó s	-	-	ś v e t á	-	-	-	-	-	-	-	s p a ē t a	-	-	-
+enwikt:ine-pro:*ḱweytōr	enwikt:ine-pro:*ḱweyt-@shine	train	train	ḱ w e y t ō r	-	-	-	ƕ e i t s	-	-	-	-	-	-	-	h w i t	h v í t r	w i z
+enwikt:ine-pro:*ḱwṓ	enwikt:ine-pro:*ḱwṓ	train	train	ḱ w ṓ	-	k ŭ́ ō n	-	-	-	c ú	š u o	-	š u n	k u	s p a n	-	-	-
+enwikt:ine-pro:*ḱy-ey-nó-s	enwikt:ine-pro:*ḱy-ey-nó-s	train	train	ḱ y - e y - n ó - s	-	-	ś y e n á	-	-	-	-	-	-	-	s a ē n a	-	-	-
+enwikt:ine-pro:*ḱéleti	enwikt:ine-pro:*ḱel-@cover	train	train	ḱ é l e t i	-	-	-	-	-	c e i l i d	-	-	-	-	-	h e l a n	-	-
+enwikt:ine-pro:*ḱéntrom	enwikt:ine-pro:*ḱen-	train	train	ḱ é n t r o m	-	k é n t r o n	-	-	-	-	-	-	s a n t r	-	-	-	-	-
+enwikt:ine-pro:*ḱérd	enwikt:ine-pro:*ḱerd-	train	train	ḱ é r d	-	-	-	h a i r t ō	-	-	-	-	-	-	-	h e o r t e	h j a r t a	h e r z a
+enwikt:ine-pro:*ḱérh₂sō	enwikt:ine-pro:*ḱerh₂-@head	train	train	ḱ é r h₂ s ō	-	k á r ā	ś ī r ṣ á	-	-	-	-	-	-	-	-	h æ r n	h j a r n i	-
+enwikt:ine-pro:*ḱérus	enwikt:ine-pro:*ḱérus	train	train	ḱ é r u s	-	-	ś á r u	h a i r u s	-	-	-	-	-	-	-	h e o r u	h j ǫ r r	-
+enwikt:ine-pro:*ḱéytor	enwikt:ine-pro:*ḱey-	train	test	ḱ é y t o r	-	k e î m a i	ś é t e	-	-	-	-	-	-	-	-	-	-	-
+enwikt:ine-pro:*ḱís	enwikt:ine-pro:*ḱe-	train	dev	ḱ í s	c i s	k í d n ă m a i	-	-	-	-	š i s	-	-	-	-	h e	h i n n	h e r
+enwikt:ine-pro:*ḱóm	enwikt:ine-pro:*ḱóm	train	train	ḱ ó m	-	-	-	-	-	c o	s u	k a t - t a	-	-	-	-	-	-
+enwikt:ine-pro:*ḱóymos	enwikt:ine-pro:*ḱey-@lie	train	train	ḱ ó y m o s	-	-	-	h a i m s	-	c ó e m	k a i m a s	-	-	-	-	h a m	h e i m r	h e i m
+enwikt:ine-pro:*ḱŕ̥h₂-os	enwikt:ine-pro:*ḱerh₂-@head	train	train	ḱ ŕ̥ h₂ - o s	-	-	ś í r a s	-	-	-	-	-	-	-	s ā r a	-	-	-
+enwikt:ine-pro:*ḱḗr	enwikt:ine-pro:*ḱerd-@heart	train	train	ḱ ḗ r	-	k ê r	h ṛ́ d	-	-	-	š i r d i s	k e - e r	-	-	z ə r ə d	-	-	-

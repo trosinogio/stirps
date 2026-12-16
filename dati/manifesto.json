@@ -1,0 +1,224 @@
+{
+ "compiti": {
+  "germanico": {
+   "attestata": false,
+   "famiglie": 1522,
+   "figlie": [
+    "got",
+    "non",
+    "ang",
+    "goh",
+    "osx"
+   ],
+   "figlie_per_lingua": {
+    "ang": 2214,
+    "goh": 1724,
+    "got": 1008,
+    "non": 1705,
+    "osx": 1077
+   },
+   "ipa": false,
+   "pareggi": {
+    "ang": 243,
+    "goh": 402,
+    "got": 4,
+    "non": 158,
+    "osx": 114
+   },
+   "parti": {
+    "casuale": {
+     "dev": 274,
+     "test": 252,
+     "train": 2049
+    },
+    "famiglia": {
+     "dev": 251,
+     "test": 254,
+     "train": 2070
+    }
+   },
+   "profondita": 5,
+   "proto": "gem-pro",
+   "serie": 2575
+  },
+  "indoeuropeo": {
+   "attestata": false,
+   "famiglie": 719,
+   "figlie": [
+    "la",
+    "grc",
+    "sa",
+    "got",
+    "cu",
+    "sga",
+    "lt",
+    "hit",
+    "xcl",
+    "txb",
+    "ae",
+    "ang",
+    "non",
+    "goh"
+   ],
+   "figlie_per_lingua": {
+    "ae": 169,
+    "ang": 408,
+    "cu": 155,
+    "goh": 344,
+    "got": 237,
+    "grc": 255,
+    "hit": 49,
+    "la": 249,
+    "lt": 130,
+    "non": 363,
+    "sa": 419,
+    "sga": 143,
+    "txb": 64,
+    "xcl": 111
+   },
+   "ipa": false,
+   "pareggi": {
+    "ae": 6,
+    "ang": 59,
+    "cu": 11,
+    "goh": 94,
+    "got": 4,
+    "grc": 14,
+    "la": 25,
+    "lt": 3,
+    "non": 51,
+    "sa": 35,
+    "sga": 10,
+    "txb": 2,
+    "xcl": 3
+   },
+   "parti": {
+    "casuale": {
+     "dev": 76,
+     "test": 88,
+     "train": 738
+    },
+    "famiglia": {
+     "dev": 74,
+     "test": 78,
+     "train": 750
+    }
+   },
+   "profondita": 7,
+   "proto": "ine-pro",
+   "serie": 902
+  },
+  "latino": {
+   "attestata": true,
+   "famiglie": 1163,
+   "figlie": [
+    "ro",
+    "fr",
+    "it",
+    "es",
+    "pt"
+   ],
+   "figlie_per_lingua": {
+    "es": 1528,
+    "fr": 1160,
+    "it": 1785,
+    "pt": 1386,
+    "ro": 1028
+   },
+   "ipa": true,
+   "pareggi": {
+    "es": 59,
+    "fr": 38,
+    "it": 133,
+    "pt": 40,
+    "ro": 111
+   },
+   "parti": {
+    "casuale": {
+     "dev": 252,
+     "test": 211,
+     "train": 1845
+    },
+    "famiglia": {
+     "dev": 234,
+     "test": 244,
+     "train": 1830
+    }
+   },
+   "parti_ipa": {
+    "casuale": {
+     "dev": 184,
+     "test": 159,
+     "train": 1367
+    },
+    "famiglia": {
+     "dev": 161,
+     "test": 182,
+     "train": 1367
+    }
+   },
+   "profondita": 5,
+   "proto": "la",
+   "serie": 2308,
+   "serie_ipa": 1710
+  },
+  "slavo": {
+   "attestata": false,
+   "famiglie": 2707,
+   "figlie": [
+    "cu",
+    "ru",
+    "uk",
+    "pl",
+    "cs",
+    "sh",
+    "bg",
+    "sl"
+   ],
+   "figlie_per_lingua": {
+    "bg": 1948,
+    "cs": 1994,
+    "cu": 1358,
+    "pl": 2602,
+    "ru": 2752,
+    "sh": 2583,
+    "sl": 1243,
+    "uk": 2159
+   },
+   "ipa": false,
+   "pareggi": {
+    "bg": 49,
+    "cs": 66,
+    "cu": 72,
+    "pl": 76,
+    "ru": 69,
+    "sh": 3055,
+    "sl": 22,
+    "uk": 107
+   },
+   "parti": {
+    "casuale": {
+     "dev": 427,
+     "test": 388,
+     "train": 3435
+    },
+    "famiglia": {
+     "dev": 397,
+     "test": 422,
+     "train": 3431
+    }
+   },
+   "profondita": 5,
+   "proto": "sla-pro",
+   "serie": 4250
+  }
+ },
+ "impronte": {
+  "ipotesi.tsv.gz": "15e2aa163cf6f4a1ce1b25d45090eb707821641a78c6760a53f1d3d219e3a6c0",
+  "lessemi.tsv.gz": "82907a0f8b7e82ae7b5a3048fe4d8cd25d18e4713befb957004a805eb08790dc",
+  "pronunce.tsv.gz": "9df8d69618624ce224bca2e1fd0a3385aa828847dcc78b23cb0958499d5059e6",
+  "relazioni.tsv.gz": "4e230201f42cd7dfa9b11a25789d70e592ed496bfff0a01c1340713872216ce3"
+ },
+ "minimo_figlie": 2,
+ "stirps_commit": "00e1f6e46e85dffca7d80fa19f88e5731ef83989"
+}
