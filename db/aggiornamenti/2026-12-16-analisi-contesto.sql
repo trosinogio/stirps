@@ -44,7 +44,7 @@ language sql stable as $$
 with
 forme as (
   select distinct lower(u.f) as forma, u.p as pos
-    from unnest(p_forme, coalesce(p_pos, array_fill(null::text, array[cardinality(p_forme)]))) as u(f, p)
+    from unnest(p_forme, coalesce(p_pos, array_fill(null::text, array[coalesce(cardinality(p_forme), 0)]))) as u(f, p)
    where u.f is not null and btrim(u.f) <> ''),
 lemmi as (
   select x.forma, fl.lemma from (select distinct f.forma from forme f) x
@@ -102,7 +102,7 @@ returns jsonb language sql stable as $$
 with recursive
 forme as (
   select lower(u.f) as forma, u.p as pos, sum(coalesce(u.c, 1))::numeric as n
-    from unnest(p_forme, p_conteggi, coalesce(p_pos, array_fill(null::text, array[cardinality(p_forme)]))) as u(f, c, p)
+    from unnest(p_forme, p_conteggi, coalesce(p_pos, array_fill(null::text, array[coalesce(cardinality(p_forme), 0)]))) as u(f, c, p)
    where u.f is not null and btrim(u.f) <> ''
    group by 1, 2),
 voci as (

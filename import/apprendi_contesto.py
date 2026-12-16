@@ -454,23 +454,36 @@ def comando_misura(a):
                     parole.append((p[0].replace('’', "'").lower(), p[1], t, td, p[2]))
                     giuste[0] += classe(t) == classe(p[1])
                     giuste[1] += classe(td) == classe(p[1])
+        # le voci di ogni lemma d'oro: l'omografo giusto è la voce del lemma giusto compatibile con l'etichetta d'oro, o,
+        # se il lemma non ne ha (una voce di Wiktionary ha una sola parte del discorso: uno «num.», come «avv.»), tutte
+        lemmi_oro = sorted({l for x in parole for l in x[4]} | {v for x in parole for l in x[4] for v in ARTICOLI.get(l, ())})
+        del_lemma = defaultdict(list)
+        for i, lemma, pv in sql(a.pgurl, f"""select id, lemma, coalesce(pos, '') from lessema
+                where lingua = 'it' and not ricostruito and lemma = any(({arr(lemmi_oro)})::text[])"""):
+            del_lemma[lemma].append((int(i), pv))
+
+        def voci_giuste(x):
+            tutte = [(i, pv) for l in x[4] for v in sorted({l} | ARTICOLI.get(l, set())) for i, pv in del_lemma.get(v, [])]
+            comp = {i for i, pv in tutte if pv and compatibile(pv, x[1])}
+            return comp or {i for i, _ in tutte}
         modi = [('senza contesto', lambda x: None), ('etichetta d’oro', lambda x: x[1])]
         if et:
             modi += [('modello', lambda x: x[2]), ('modello e dizionario', lambda x: x[3])]
         for nome, scegli in modi:
             coppie = sorted({(x[0], scegli(x)) for x in parole}, key=lambda y: (y[0], y[1] or ''))
             voci = defaultdict(list)
-            for forma, pos, lemma, pos_voce, quota in sql(a.pgurl, f"""select forma, coalesce(pos, ''), lemma, coalesce(pos_voce, ''), quota
+            for forma, pos, i, lemma, pos_voce, quota in sql(a.pgurl, f"""select forma, coalesce(pos, ''), id, lemma, coalesce(pos_voce, ''), quota
                     from voci_analisi('it', {arr([c[0] for c in coppie])}, {arr([c[1] for c in coppie])}, false)"""):
-                voci[(forma, pos or None)].append((lemma, pos_voce, float(quota)))
+                voci[(forma, pos or None)].append((lemma, int(i), float(quota)))
             ric = lem = omo = 0.0
             for x in parole:
                 v = voci.get((x[0], scegli(x)), [])
                 if not v:
                     continue
                 ric += 1
-                lem += sum(q for l, pv, q in v if lemma_giusto(l, x[4]))
-                omo += sum(q for l, pv, q in v if lemma_giusto(l, x[4]) and pv and compatibile(pv, x[1]))
+                lem += sum(q for l, i, q in v if lemma_giusto(l, x[4]))
+                g = voci_giuste(x)
+                omo += sum(q for l, i, q in v if i in g)
             conta = Counter((x[0], scegli(x)) for x in parole)
             ch = sorted(conta, key=lambda y: (y[0], y[1] or ''))
             r = json.loads(sql(a.pgurl, f"""select analizza_testo('it', {arr([c[0] for c in ch])},
