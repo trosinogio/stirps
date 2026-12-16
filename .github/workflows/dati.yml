@@ -101,7 +101,7 @@ jobs:
       # esempi grezzi dei modelli italiani che il filtro non legge ancora, nel registro (filtra.py), per imparare a leggerli
       DIAGNOSI_MODELLI: internationalism,it-verb-verb,m+,clq
       # i modelli grezzi di alcune parole, per capire perché la loro etimologia non si legge (le cime greche del 13 novembre)
-      DIAGNOSI_PAROLE: ὀφθαλμός,αἶθοψ,ὄψ
+      DIAGNOSI_PAROLE: ὀφθαλμός,αἶθοψ,ὄψ,avere,essere,fare,portare,ha,porta,era,fatto
       # le glosse con cui le pagine citano le radici ricostruite, per il controllo delle radici omografe
       GLOSSE_RADICI: /tmp/glosse_radici.tsv
     steps:
@@ -295,6 +295,19 @@ jobs:
           cat /tmp/confronto.txt
           echo "::notice title=Voci per lingua (prima, dopo)::$(tr '\n' ';' < /tmp/confronto.txt)"
           ls -la dati/
+
+      - name: Forme per l'analisi (ramo di servizio)
+        continue-on-error: true
+        run: |
+          # le righe grezze di forme_analisi.tsv (filtra.py) e i lemmi di forme_frequenti.py, per misurarle da una sessione di
+          # Claude, che non scarica gli artefatti: le forme verbali che sono anche lemmi (ha, porta, fatto) non hanno il verbo
+          rm -rf /tmp/misure && mkdir /tmp/misure
+          gzip -9 -n -c import/dati/it/forme_analisi.tsv > /tmp/misure/forme_analisi.tsv.gz
+          gzip -9 -n -c import/dati/it/forme.tsv > /tmp/misure/forme.tsv.gz
+          cut -f3 import/dati/it/forme_analisi.tsv | sort | uniq -c | tee /tmp/misure/conti.txt
+          echo "::notice title=Forme per l'analisi::$(tr '\n' ' ' < /tmp/misure/conti.txt)"
+          cd /tmp/misure && git init -q && git add -A && git -c user.name=dati -c user.email=dati@users.noreply.github.com commit -qm "Forme per l'analisi: le righe grezze"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/misure-forme
 
       - name: Analizzatore etimologico (conteggio)
         continue-on-error: true

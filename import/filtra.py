@@ -758,6 +758,13 @@ if __name__ == '__main__':
                                              'sensi': [(s.get('glosses') or [''])[0][:60] for s in sensi][:3],
                                              'discendenti': list(discendenti(v))[:12]}, ensure_ascii=False)[:2500],
                   file=sys.stderr)
+            # le forme della tavola e le righe per l'analisi (perché le coniugazioni di avere ed essere non arrivano?)
+            fs = v.get('forms') or []
+            print('  parola, forme ' + json.dumps({'parola': v.get('word'), 'pos': v.get('pos'), 'flessa': forma_flessa(v),
+                                                    'forme': len(fs), 'fonti': sorted({f.get('source') or '' for f in fs}),
+                                                    'esempi': [(f.get('form'), f.get('tags')) for f in fs[:25]],
+                                                    'analisi': Counter(r[2] for r in forme_per_analisi(v))},
+                                                   ensure_ascii=False)[:3000], file=sys.stderr)
         for t in tpl:
             if t.get('name') in diagnosi and esempi_diagnosi[t['name']] < 10:
                 esempi_diagnosi[t['name']] += 1
