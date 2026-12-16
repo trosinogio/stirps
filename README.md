@@ -5,8 +5,8 @@ La ricostruzione automatica delle protoforme dalle serie di parole affini: dato 
 etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di Wiktionary), e il confronto con lo stato
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
-**Stato (16 dicembre 2026):** dati, divisioni, misure e modelli di base. I modelli neurali sono il prossimo passo
-(vedi il piano).
+**Stato (16 dicembre 2026):** dati, divisioni, misure e modelli di base; i modelli neurali (fase 2) sono scritti e
+provati su CPU, e gli allenamenti con 20 semi girano sulla GPU (RunPod).
 
 ## Il metodo, in breve
 
@@ -73,6 +73,30 @@ allenamenti; da confermare sulle tabelle dell’articolo, che da qui non si ragg
 I modelli di base di qui (`rapporti/basi.md`) danno su WikiHan 0% di ACC e 3,30 di TED: copiare una varietà moderna non
 basta mai.
 
+## I modelli neurali (fase 2)
+
+`ricostruzione/neurale.py`, rifatti da zero dalla descrizione degli articoli: un codificatore-decodificatore GRU con
+attenzione (Meloni et al. 2021) e un Transformer (Kim et al. 2023). L’ingresso è lo stesso: le forme delle figlie una
+dopo l’altra, ciascuna con il segno della sua lingua e un separatore, e l’embedding della lingua su ogni segmento.
+Gli iperparametri vengono dai lavori di riferimento (`conf/transformer_kim.json`: Kim et al. per il cinese;
+`conf/gru_lu.json`: il GRU di Lu et al. per WikiHan). Il modello si sceglie sullo sviluppo (la distanza di edit media
+più bassa), la prova si calcola una volta sola. Su CPU un’epoca su WikiHan costa circa 14 secondi per il Transformer
+(200 epoche) e 4 per il GRU (576): un allenamento intero è meno di un’ora, 20 semi vogliono la GPU.
+
+Su CPU due allenamenti con lo stesso seme danno lo stesso modello; su GPU possono differire di poco, per le operazioni
+non deterministiche di CUDA: per questo si riportano media e deviazione standard su 20 semi, come Lu et al.
+
+**Su RunPod.** Il pod con l’immagine PyTorch ha già PyTorch e CUDA. Dal terminale del pod:
+
+```bash
+git clone <questo repository> /workspace/stirps-ricostruzione && cd /workspace/stirps-ricostruzione
+bash scripts/runpod.sh wikihan:ufficiale 0-19 4     # 20 semi per modello, 4 insieme sulla GPU
+bash scripts/runpod.sh latino:famiglia,latino:casuale,germanico:famiglia,slavo:famiglia,indoeuropeo:famiglia 0-19 4
+```
+
+Gli allenamenti già fatti non si rifanno; la tabella finisce in `rapporti/fase2.md`. In alternativa, con Claude Code e
+`claude remote-control` sul pod, una sessione di Claude li lancia da sé.
+
 ## Come si rifà
 
 ```bash
@@ -81,7 +105,9 @@ python -m ricostruzione wikihan --sorgente ../reranked-reconstruction   # WikiHa
 pip install -r requirements.txt                              # PanPhon e LingRex, per FER e BCFS
 python -m ricostruzione basi --rapporto rapporti/basi.md     # i modelli di base su tutti i banchi
 python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv
-python -m unittest discover -s test                          # il collaudo
+python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
+python -m ricostruzione riassumi                             # media e deviazione standard sui semi
+python -m unittest discover -s test                          # il collaudo (i test dei modelli neurali vogliono PyTorch)
 ```
 
 Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segmenti separati da spazi.

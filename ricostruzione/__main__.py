@@ -4,6 +4,8 @@
     python -m ricostruzione wikihan --sorgente ../reranked-reconstruction
     python -m ricostruzione basi [--banchi wikihan,latino,…] [--rapporto rapporti/basi.md]
     python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv [--parte test]
+    python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
+    python -m ricostruzione riassumi [--risultati risultati]
 """
 import argparse
 import os
@@ -56,6 +58,40 @@ def comando_valuta(a):
         print(f'senza previsione: {mancanti} serie (contano come forma vuota)', file=sys.stderr)
 
 
+def semi(testo):
+    """0-19 o 0,3,7: i semi degli allenamenti."""
+    out = []
+    for parte in testo.split(','):
+        a, _, b = parte.partition('-')
+        out += list(range(int(a), int(b) + 1)) if b else [int(a)]
+    return out
+
+
+def comando_allena(a):
+    import json
+    if a.dispositivo == 'cuda' or a.dispositivo == 'auto':
+        os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')   # perché CUDA sia deterministico dove può
+    import torch
+    from . import neurale
+    if a.fili:
+        torch.set_num_threads(a.fili)
+    dispositivo = ('cuda' if torch.cuda.is_available() else 'cpu') if a.dispositivo == 'auto' else a.dispositivo
+    conf = json.load(open(a.conf, encoding='utf-8'))
+    if a.epoche:
+        conf['allenamento']['epoche'] = a.epoche
+    for seme in semi(a.semi):
+        uscita = os.path.join(a.risultati, a.banco, a.divisione, conf['nome'], f'seme{seme}')
+        if os.path.exists(os.path.join(uscita, 'risultati.json')) and not a.rifai:
+            print(f'{uscita}: già fatto', file=sys.stderr)
+            continue
+        print(f'{a.banco}/{a.divisione} {conf["nome"]} seme {seme} su {dispositivo}', file=sys.stderr)
+        r = neurale.allena(conf, a.banco, a.divisione, seme, a.dati, uscita, dispositivo,
+                           registro=lambda x: print(x, file=sys.stderr))
+        t = r['misure']['test']
+        print(f'  prova: ACC {t["ACC"]:.4f} TED {t["TED"]:.4f} TER {t["TER"]:.4f} (epoca {r["epoca_migliore"]}, '
+              f'{r["secondi"]} s, {r["parametri"]} parametri)', file=sys.stderr)
+
+
 def main():
     p = argparse.ArgumentParser(prog='python -m ricostruzione')
     s = p.add_subparsers(dest='comando', required=True)
@@ -76,6 +112,19 @@ def main():
     v.add_argument('--previsioni', required=True)
     v.add_argument('--parte', default='test')
     v.add_argument('--dati', default=DATI)
+    t = s.add_parser('allena', help='allena un modello neurale con uno o più semi')
+    t.add_argument('--banco', required=True, choices=list(dati.BANCHI))
+    t.add_argument('--divisione', required=True)
+    t.add_argument('--conf', required=True)
+    t.add_argument('--semi', default='0')
+    t.add_argument('--epoche', type=int, help='al posto di quelle della configurazione (per una prova veloce)')
+    t.add_argument('--dispositivo', default='auto', help='auto, cpu, cuda')
+    t.add_argument('--fili', type=int, help='i fili di calcolo su CPU')
+    t.add_argument('--rifai', action='store_true', help='rifà anche gli allenamenti già fatti')
+    t.add_argument('--dati', default=DATI)
+    t.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
+    r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     a = p.parse_args()
     if a.comando == 'costruisci':
         m = serie.costruisci_tutto(a.stirps, a.uscita, a.compiti.split(','))
@@ -86,6 +135,11 @@ def main():
         print(f'wikihan: {wikihan.converti(a.sorgente, a.uscita)} serie')
     elif a.comando == 'basi':
         comando_basi(a)
+    elif a.comando == 'allena':
+        comando_allena(a)
+    elif a.comando == 'riassumi':
+        from . import neurale
+        print(neurale.riassumi(a.risultati))
     else:
         comando_valuta(a)
 
