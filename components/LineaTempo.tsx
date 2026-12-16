@@ -13,6 +13,7 @@ export interface NodoTempo {
   attestata: { anno_da: number; anno_a: number | null; precisione: string } | null;
   principale?: boolean;
   generazione: number;   // distanza massima dalla parola della voce: l'etimo sta sempre sopra i discendenti
+  funzione?: string | null;   // per le forme ricostruite in fila della stessa protolingua: radice, forma verbale, derivato…
 }
 export interface ArcoTempo { da: number; a: number; tipo: string; etichetta?: string | null }
 
@@ -128,6 +129,7 @@ export default function LineaTempo({ lang, nodi, archi, t }: { lang: Lang; nodi:
                   <text x={destra ? ax - 7 : ax + 7} y={yb - 12} textAnchor={destra ? 'end' : 'start'} className="lt-testo">
                     <tspan className="lt-lemma">{n.etichetta}</tspan>
                     <tspan className="lt-sigla" dx={5}>{n.sigla}</tspan>
+                    {n.funzione && <tspan className="lt-funzione" dx={6}>{n.funzione}</tspan>}
                     {data && <tspan className="lt-data" dx={7}>{data}</tspan>}
                   </text>
                 </a>

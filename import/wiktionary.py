@@ -27,9 +27,59 @@ OMOGRAFI_PER_GLOSSA = (50, 0.9)
 OMOGRAFE_PER_CAMPO = (50, 0.9)
 # Le parole omografe precisate dal campo della radice da cui ciascuna viene (ὄψ² < *h₃ekʷ- «eye, face, look»)
 OMOGRAFI_PER_CAMPO = (50, 0.9)
-from controlla_sensi import legate, parole
+# Le parole omografe precisate dai «Derived terms» che la pagina elenca per etimologia (boil², il verbo, elenca boiler):
+# la stessa misura. Le regole sugli omografi si misurano solo sugli archi in cui l'omografo l'ha deciso un identificativo o
+# un numero dichiarato dalla citazione (BANCO_OMOGRAFI), non la scelta per difetto o le forme di risolvi()
+OMOGRAFI_PER_DERIVATI = (50, 0.9)
+BANCO_OMOGRAFI = ('identificativo', 'numero')
+# Le parole omografe precisate dai sensi del derivato (devolo «to fly down» < volo² «to fly», non volo «to want»): un arco
+# di derivazione o composizione passa all'omografo con più parole piene in comune con la glossa e i sensi del derivato.
+# La stessa misura, a parte per l'inglese e per le altre lingue (la lingua della base); per l'inglese la regola resta
+# spenta anche se la misura passasse: l'audit del 16 dicembre 2026 la dava giusta nel 92% dei cambi fuori dall'inglese
+# (it 14/15, la 13/15, grc 9/10, altre 24/25) e nel 65% in inglese
+OMOGRAFI_PER_DERIVATO = (50, 0.9)
+OMOGRAFI_PER_DERIVATO_SPENTA = frozenset({'en'})
+from controlla_sensi import legate, parole, radice, VUOTE
+from filtra import LINGUE_TITOLI, glossa_di_titolo
 from array import array
 from collections import Counter, defaultdict
+from functools import lru_cache
+
+# parole che nelle glosse dei derivati non dicono il senso della base («one who», «capable of», «small»)
+VUOTE_DERIVATO = VUOTE | set('''various one any contain containing resembling capable full instance small little again agent
+practice able other given male female use used when has have been similar'''.split())
+
+
+@lru_cache(maxsize=1 << 18)
+def radice_piena(w):
+    """La riduzione delle desinenze ripetuta finché cambia: wandering e wander, boilers e boil. Con una cache: la regola
+    dei sensi del derivato la chiede per ogni parola di ogni glossa e per i due lemmi di ogni arco."""
+    while True:
+        x = radice(w)
+        if x == w:
+            return w
+        w = x
+
+
+def parole_piene(glossa):
+    """Le parole piene di una glossa inglese, ridotte (radice_piena), senza le parentesi e senza VUOTE_DERIVATO."""
+    g = re.sub(r'\([^)]*\)', ' ', (glossa or '').lower())
+    return {radice_piena(w) for w in re.findall(r"[a-z]+", g) if w not in VUOTE_DERIVATO and len(w) >= 3}
+
+
+def simile_al_lemma(w, lemma):
+    """Una parola della glossa che è il lemma stesso, o quasi (prefisso comune lungo almeno la lunghezza meno 1, e
+    almeno 3): «boil» nella glossa di boiler, «fly» no in quella di devolo."""
+    l = radice_piena((lemma or '').lower().strip('-'))
+    if len(l) < 3:
+        return w == l
+    n = 0
+    for a, b in zip(w, l):
+        if a != b:
+            break
+        n += 1
+    return n >= max(3, min(len(w), len(l)) - 1)
+
 
 def campi_radici(percorso=None):
     """Il campo di senso di ogni radice (*kap-@head «head, cap, hat, cloak, cover», *kap-@seize «seize, grasp, take»):
@@ -70,11 +120,105 @@ PROBABILE = re.compile(r'\b(probably|likely)\b', re.I)
 INTERROMPE = re.compile(r'\b(or|compare|cf|cognates?|related|see|akin|influenced|contamination|alongside|versus|vs)\b', re.I)
 PROSEGUE = re.compile(r'\b(from|via|through|ultimately)\b', re.I)
 # le altre ipotesi di un'etimologia discussa: «or maybe from French page», «Alternatively from Latin patiēns» (pazzo)
-ALTERNATIVA = re.compile(r'\b(or|alternatively|otherwise|another|others|other\s+(?:scholars|sources|theor\w+|views?|hypothes\w+))\b', re.I)
+ALTERNATIVA = re.compile(r'\b(or|alternatively|otherwise|another|others|other\s+(?:scholars|sources|theor\w+|views?|hypothes\w+)|'
+                         r'alternative\s+(?:theor\w+|etymolog\w+|explanations?|hypothes\w+|derivations?|views?|proposals?|origins?))\b', re.I)
+# un'altra ipotesi dichiarata come tale («De Vaan offers an alternative etymology where portiō would instead be a
+# … compound of prō + ratiō»): vale anche quando l'ipotesi principale è scritta solo a parole
+ALTERNATIVA_FORTE = re.compile(r'\b(?:alternatively|alternative\s+(?:theor|etymolog|explanation|hypothes|derivation|view|proposal|origin)\w*|'
+                               r'another\s+(?:theor|etymolog|explanation|hypothes|view|possibilit|suggestion|proposal)\w*|'
+                               r'other\s+(?:scholars|sources|theor\w+|views?|hypothes\w+)|according\s+to\s+others)\b', re.I)
+# le parole che fanno di una frase un'ipotesi sull'origine («perhaps an alteration of newie», «related to … pars»)
+IPOTESI = re.compile(r'\b(?:from|related|alteration|blend|compound|derived?|derivation|borrow\w*|shortening|clipping|'
+                     r'variant|connected|connection|akin|root|reflex\w*)\b', re.I)
+# l'etimologia discussa: la pagina elenca proposte diverse, nessuna accolta («Of uncertain origin; proposed derivations
+# include: * … * …», laedo; «Etymology proposals * Pinault … * Szemerényi …», *bʰréh₂tēr)
+PROPOSTE = re.compile(r'\bproposed\s+(?:derivations?|etymolog(?:y|ies)|explanations?|origins?|sources?|connections?)\s+include|'
+                      r'\betymolog(?:y|ical)\s+proposals?\b|\b(?:proposals|theories|hypotheses|suggestions|explanations)\s+include\b|'
+                      r'\b(?:multiple|several|various|numerous|competing)\s+(?:attempts|proposals|theories|etymologies|hypotheses|'
+                      r'explanations|suggestions)\b', re.I)
+# «none of the speculation regarding its origin is convincing»: nessuna proposta vale più di «incerta»
+NESSUNA_CONVINCE = re.compile(r'\bnone\s+of\s+the\b[^.]{0,120}?\b(?:is|are|seems?|appears?)\s+(?:entirely\s+|wholly\s+|fully\s+|very\s+)?'
+                              r'(?:convincing|satisfactory|compelling|certain|generally\s+accepted)|'
+                              r'\bno\s+(?:convincing|satisfactory|generally\s+accepted)\s+(?:etymology|explanation|proposal|derivation)', re.I)
+# la coda di un composto che spiega un etimo più lontano: «from Latin chamūlcus, from χαμουλκός, from χθών + ἑλκέω»
+# (camion), «*deh₂y-dʰeh₁-e/o-, a compound of *deh₂y- + *dʰeh₁-» (laedo), «*prōrāre < *prō ōrāre, i.e. from prō + ōrō»
+CODA_LONTANA = re.compile(r'(?:,\s*(?:(?:ultimately|probably|possibly|perhaps|itself)\s+)?(?:from|(?:a\s+)?(?:compound|blend|univerbation|'
+                          r'combination)\s+of)|\bi\.\s?e\.,?\s*(?:from|(?:a\s+)?(?:compound|blend)\s+of)?|<)\s*$', re.I)
+SEGNO_LISTA = re.compile(r'(?:^|(?<=\s))\*\s')
 DERIVA = re.compile(r'\b(from|borrow\w*|deriv\w*|loan\w*)\b', re.I)
 CONFRONTO = re.compile(r'\b(compare|cf|cognates?|related|akin|see|influenced|contamination|alongside|versus|vs|parallel)\b', re.I)
 # «First element con- derives from cum…»: da qui il testo spiega le parti del composto, non la parola
 ELEMENTI = re.compile(r'\b(elements?|components?|constituents?)\b|\b(first|second|third|latter|former)\s+(part|member|half)\b', re.I)
+
+
+def senza_incisi(s):
+    """Il testo senza le glosse tra virgolette e senza le parentesi (anche annidate)."""
+    s = re.sub(r'[“"‘][^”"’]*[”"’]', ' ', s)
+    while re.search(r'\([^()]*\)', s):
+        s = re.sub(r'\([^()]*\)', ' ', s)
+    return s
+
+
+def inizio_frase(testo, pos):
+    """Dove comincia la frase (o la voce di elenco, o la proposizione dopo un punto e virgola) che contiene pos. Un
+    punto chiude una frase solo se dopo viene una maiuscola o una forma ricostruita: «i.e. from» non la chiude."""
+    inizio = 0
+    for m in re.finditer(r'\n|;|(?:^|(?<=\s))\*\s|\.\s+(?=[*“"]|[^\W\d_])', testo[:pos]):
+        if m.group().startswith('.'):
+            dopo = testo[m.end():m.end() + 1]
+            if dopo and dopo not in '*“"' and not dopo.isupper():
+                continue
+        inizio = m.end()
+    return inizio
+
+
+def spiega_un_etimo_lontano(testo, pos, stessa_lingua=False):
+    """Il composto (o la derivazione in affissi) che comincia in pos spiega un etimo più lontano della parola, non la
+    parola: «… or from Latin chamūlcus, from Ancient Greek χαμουλκός, from χθών + ἑλκέω» (camion), «From *deh₂y-dʰeh₁-e/o-,
+    a compound of *deh₂y- + *dʰeh₁-» (laedo), «The form *bʰréh₂ would itself derive from *bʰer- + *-éh₂» (*bʰréh₂tēr).
+    «Recorded since 1579, from quag + mire» e «From out + doors» restano composti della parola. Con le parti nella lingua
+    della parola (stessa_lingua) la coda «…, from A + B» non basta: «Calque of English tourist trap, from toeristen + val»,
+    «From earlier Feldweibel, a compound of Feld + Weibel», «Alteration of doughnut, from dough + nut» analizzano la parola
+    o una sua forma più antica, e la famiglia è quella giusta (sulla copia del 16 dicembre 2026 erano 245 dei 305
+    composti accolti con quella coda); restano lontani solo con «itself», «i.e.» o «<» (ploro)."""
+    s = senza_incisi(testo[inizio_frase(testo, pos):pos])
+    s = re.sub(r'\b[Oo]f\s+(?:uncertain|unknown|obscure|unclear|disputed)\s+(?:origin|etymology)\b', ' ', s)
+    if re.search(r'\b(?:equivalent|equal|surface|analy[sz]\w*|literally)\b[^,;]*$', s, re.I):
+        return False                    # «…, equivalent to A + B»: un'altra analisi della parola stessa
+    if re.search(r'\bitself\b', s, re.I):
+        return True
+    m = CODA_LONTANA.search(s)
+    if not m or not re.search(r'(?:\bfrom\b|\bof\b|<)\s*\S', s[:m.start()], re.I):
+        return False
+    return not stessa_lingua or bool(re.search(r'\bi\.\s?e\.|<', m.group(), re.I))
+
+
+def solo_suffissi(parti):
+    """Un «composto» fatto di soli suffissi (*-nos + *-yos, ānniyos) non è un composto della parola."""
+    return len(parti) >= 2 and all(p.lstrip('*').startswith('-') for p, _ in parti)
+
+
+def seconda_ipotesi(testo, pos, connettore, espansione=''):
+    """Il primo etimo che il parser legge è già un'ipotesi alternativa, perché quella principale è scritta solo a
+    parole: «Traditionally related to … pars, possibly from *perh₂- … De Vaan offers an alternative etymology where portiō
+    would instead be a … compound of prō + ratiō» (portio), o due ipotesi dubbie in fila, «perhaps an alteration of newie
+    …; possibly a blend of newborn + baby» (newbie). Restituisce il segnale ('esplicita', 'dubbia') o None.
+    Una seconda ipotesi dubbia che precisa la prima non è un'altra ipotesi: «probably from Germanic …. Perhaps from Old
+    High German falco» (falco), «Probably from a Germanic language; perhaps from Proto-Germanic *gastiz» (gueste): la
+    lingua dell'etimo (espansione) è già nominata prima, e l'etimo resta l'ipotesi principale."""
+    inizio = inizio_frase(testo, pos)
+    m = ALTERNATIVA_FORTE.search(senza_incisi(testo[inizio:pos]))
+    if m and IPOTESI.search(senza_incisi(testo[:inizio]) + ' ' + senza_incisi(testo[inizio:pos])[:m.start()]):
+        return 'esplicita'
+    proposizioni = [x for x in re.split(r';|\.\s+(?=[A-Z*])', senza_incisi(connettore)) if x.strip()]
+    if len(proposizioni) >= 2 and re.match(r'\s*(?:(?:or|and)\s+)?(?:perhaps|possibly|maybe|alternatively)\b', proposizioni[-1], re.I):
+        dubbie = [x for x in proposizioni[:-1] if (DUBBIO.search(x) or PROBABILE.search(x)) and IPOTESI.search(x)]
+        # i nomi con la maiuscola nelle ipotesi di prima (non la prima parola della proposizione: «Probably»)
+        nominate = {w.lower()[:6] for x in dubbie for w in re.findall(r'(?<=[\s-])[A-Z]\w{3,}', x.strip())}
+        lingua_etimo = {w.lower()[:6] for w in re.findall(r'[A-Z][\w]{3,}', re.split(r'[*(“]', espansione)[0])}
+        if dubbie and not (nominate & lingua_etimo):
+            return 'dubbia'
+    return None
 
 # Lingue più frequenti nelle etimologie italiane: nome e sigla in italiano e inglese, genealogia, luogo indicativo.
 # Le altre vengono create con il nome inglese ricavato dalle espansioni, da rivedere.
@@ -686,6 +830,18 @@ def chiave(lingua, termine, omografo=1):
     return f'enwikt:{lingua}:{termine}' + (f':{omografo}' if omografo and omografo != 1 else '')
 
 
+ANCORA_ETIMOLOGIA = re.compile(r'#Etymology[ _]([0-9]+)$')
+
+
+def ancora_etimologia(termine):
+    """«boil#Etymology 2», «inclavo#Etymology_2»: la citazione dichiara il numero dell'etimologia (l'omografo). Il termine
+    senza l'ancora e il numero, o il termine com'è e None. Prima l'ancora restava nel lemma (43 voci come la-vul/inclavo#…)."""
+    m = ANCORA_ETIMOLOGIA.search(termine or '')
+    if m and m.start() > 0:
+        return termine[:m.start()], int(m.group(1))
+    return termine, None
+
+
 def esc(v):
     if v is None:
         return r'\N'
@@ -760,6 +916,11 @@ class Importatore:
         self.id_proprio = {}         # voce → l'identificativo che la sua pagina si dà ({{etymon|gem-pro|id=three}})
         self.con_ident = defaultdict(set)   # chiave senza identificativo → le chiavi con (*þrīz → *þrīz@three)
         self.ident_citato = {}       # (esito, etimo attestato) → l'identificativo della citazione (ὄψις < ὄψ<id:eye>)
+        self.scelta_omografo = {}    # (esito, etimo) → come si è scelto l'omografo dell'etimo, se non per difetto: 'numero'
+                                     # (boil#Etymology 2), 'forme' o 'radice' (risolvi), 'identificativo', o la regola che
+                                     # l'ha spostato (precisa_omografi_parole)
+        self.ultima_scelta = 'difetto'   # come risolvi() ha scelto l'omografo del suo ultimo termine
+        self.termini_derivati = []   # --termini-derivati en=termini_derivati.tsv: i «Derived terms» per etimologia (filtra.py)
         self.senza_nomi = set()      # lingue intere senza nomi propri né locuzioni (--senza-nomi he)
         self.con_etimologia = set()  # lingue di chiusura di cui entrano tutte le voci con un'etimologia, ma non i lemmi
                                      # senza (--con-etimologia en): l'inglese ha centinaia di migliaia di lemmi vuoti
@@ -814,6 +975,47 @@ class Importatore:
             l['pos'] = pos
         return k
 
+    def aggiungi_sensi(self, k, pos, se):
+        """I sensi di una sezione della pagina (una parte del discorso di un'etimologia) nella voce. La prima sezione dà la
+        riga delle forme e i sensi; una sezione della stessa etimologia con un'altra parte del discorso aggiunge i suoi
+        (fino a otto, come la prima), e allora ogni senso porta come terzo elemento la sua parte del discorso (quella di
+        Kaikki: noun, verb), e la voce l'elenco delle sue parti del discorso ('p'). Prima la seconda sezione usciva come
+        voce duplicata: en/boil² senza i sensi del verbo, es/naranja senza il frutto. La glossa della voce non cambia:
+        scegli_glossa() non legge i sensi."""
+        l = self.lessemi[k]
+        pos = sys.intern(pos) if pos else ''
+        prima = l.get('sensi')
+        gia = prima.get('p') if prima else None
+        if prima and (not pos or not gia or pos == gia or (isinstance(gia, list) and pos in gia)):
+            return                      # la stessa sezione letta di nuovo, o una sezione senza parte del discorso
+        if isinstance(se, str):         # il JSON di glosse.tsv, letto solo quando serve
+            se = json.loads(se) if se else None
+        if not prima:
+            if se:
+                if pos:
+                    se['p'] = pos       # una parte del discorso sola: una stringa, che sensi.tsv non scrive
+                l['sensi'] = se
+            return
+        if not se:
+            return
+        nuovi = [list(x[:2]) + [pos] for x in (se.get('s') or [])[:8]]
+        if not nuovi:
+            return                      # una sezione con la sola riga delle forme: la voce non cambia
+        gia = [gia] if isinstance(gia, str) else list(gia)
+        if len(gia) == 1:
+            prima['s'] = [list(x[:2]) + [gia[0]] for x in prima.get('s') or []]
+        prima['s'] = (prima.get('s') or []) + nuovi
+        prima['p'] = gia + [pos]
+        self.stat['sensi_di_altre_parti_del_discorso'] += len(nuovi)
+        self.stat['voci_con_più_parti_del_discorso'] += len(gia) == 1
+
+    def segna_scelta(self, esito, etimo, scelta=None):
+        """Come si è scelto l'omografo dell'etimo di questo arco (self.scelta_omografo): l'ultima scelta di risolvi(), se
+        non è per difetto. Il banco delle regole sugli omografi sono gli archi decisi da un numero o da un identificativo."""
+        scelta = scelta or self.ultima_scelta
+        if scelta != 'difetto':
+            self.scelta_omografo.setdefault((esito, etimo), scelta)
+
     def chiave_di(self, lingua, termine):
         """La chiave che lessema() darebbe a questo termine, senza crearlo."""
         lingua = codice_lingua(lingua)
@@ -853,8 +1055,7 @@ class Importatore:
                           translit=v.get('r') or None)
         if v.get('pr') and not self.lessemi[k0].get('pronuncia'):
             self.lessemi[k0]['pronuncia'] = v['pr']
-        if v.get('se') and not self.lessemi[k0].get('sensi'):
-            self.lessemi[k0]['sensi'] = v['se']
+        self.aggiungi_sensi(k0, v.get('p'), v.get('se'))
         if glossa:
             self.lessemi[k0].setdefault('propria', glossa[:200])   # la glossa della sua voce, non di una menzione
         if v.get('gf'):                 # la prima glossa della pagina, una forma: resta se è quella pubblicata
@@ -886,8 +1087,15 @@ class Importatore:
         prec = k0
         catena_attiva = True
         primo = True
-        alternative = []                # le altre ipotesi del testo, un etimo ciascuna, con certezza al massimo 2
+        alternative = []                # le altre ipotesi del testo, ciascuna una lista di archi, con certezza al massimo 2
         in_attesa = None                # «{{af|ro|a-}} + {{inh|ro|la-vul|*accaptiāre}}»: il prefisso aspetta la base
+        # le proposte elencate (laedo, *bʰréh₂tēr): da dove cominciano, e se riguardano la parola (None: non ancora deciso)
+        m_proposte = min(filter(None, (PROPOSTE.search(testo), NESSUNA_CONVINCE.search(testo))), key=lambda m: m.start(), default=None)
+        nessuna_convince = bool(NESSUNA_CONVINCE.search(testo))
+        modo_proposte, proposte_fatte, numero_libero = None, set(), 0
+        elenco_proposte = bool(m_proposte) and bool(SEGNO_LISTA.search(testo, m_proposte.end()))
+        principale_chiusa = False       # il primo etimo letto era già un'ipotesi alternativa (portio, newbie)
+        fermo_lontano = None            # la catena si è fermata su un composto che spiega un etimo più lontano (camion)
         for t in tpl:
             n, a, e = t['n'], t['a'], t.get('e') or ''
             pos_t = testo.find(e, cursore) if e else -1
@@ -926,16 +1134,76 @@ class Importatore:
                 if n == 'unk':
                     origine = 'ignota'
                 continue
-            if n in CATENA and not primo and ALTERNATIVA.search(connettore) and DERIVA.search(connettore) \
-                    and not CONFRONTO.search(connettore) and '+' not in connettore \
-                    and connettore.count('(') <= connettore.count(')'):
-                kt = self.etimo_alternativo(a, lingua_voce, k0, archi, alternative)
-                if kt:
-                    conf_alt = 1 if DUBBIO_FORTE.search(connettore) else 2
-                    alternative.append({'etimo': kt, 'esito': k0, 'tipo': CATENA[n], 'ordine': 1, 'affisso': None,
-                                        'conf': conf_alt, 'forma': None})
+            pos_eff = pos_t if pos_t >= 0 else cursore
+            etimologico = n in CATENA or n in AFFISSI
+            if etimologico and m_proposte and pos_eff >= m_proposte.start():
+                if modo_proposte is None:
+                    # le proposte riguardano la parola solo se prima non c'è già il suo etimo: «From Proto-Italic *X.
+                    # Further origin uncertain; proposals include …» discute *X, e la catena si ferma lì
+                    frase_p = senza_incisi(testo[inizio_frase(testo, m_proposte.start()):m_proposte.end()])
+                    if primo and not archi:
+                        modo_proposte = 'parola'
+                        conf_voce = min(conf_voce, 1 if nessuna_convince else 2)
+                        self.stat['voci_con_proposte' + ('_non_convincenti' if nessuna_convince else '')] += 1
+                    elif re.search(r'\b(?:alternative|other|another)\b', frase_p, re.I) and not ELEMENTI.search(frase_p) \
+                            and not re.search(r'\b(?:further|ultimate\w*|first|second|part)\b', frase_p, re.I):
+                        # «Probably from Arabic فَرْد. Alternative theories include Arabic فَرْض and Latin fartus»
+                        # (fardo): altre ipotesi sulla parola, accanto alla principale che resta
+                        modo_proposte = 'altre'
+                        self.stat['voci_con_altre_proposte'] += 1
+                        catena_attiva = False
+                    else:
+                        modo_proposte = False
+                        self.stat['catene_ferme_alle_proposte'] += 1
+                        catena_attiva = False
+                if modo_proposte:
+                    # una proposta per voce di elenco (o per frase, senza elenco): il suo primo etimo è l'ipotesi
+                    tratto = testo[m_proposte.end():pos_eff]
+                    if elenco_proposte:
+                        numero = len(SEGNO_LISTA.findall(tratto))
+                    else:
+                        # senza elenco ogni etimo è una proposta («include Arabic فَرْض and Latin fartus»), tranne
+                        # quello che prosegue la catena della proposta precedente («…, from …»)
+                        if not proposte_fatte or not re.match(r'\s*[,;]?\s*(?:ultimately\s+|itself\s+|in\s+turn\s+)?(?:from|via|through|<)\b',
+                                                                senza_incisi(connettore), re.I):
+                            numero_libero += 1
+                        numero = numero_libero
+                    if numero not in proposte_fatte:
+                        conf_p = 1 if nessuna_convince or DUBBIO_FORTE.search(senza_incisi(testo[inizio_frase(testo, pos_eff):pos_eff])) else 2
+                        archi_p = self.ipotesi_alternativa(n, a, k0, lingua_voce, archi, alternative, conf_p, testo, pos_eff, v)
+                        if archi_p is not None:
+                            proposte_fatte.add(numero)
+                            if archi_p:
+                                alternative.append(archi_p)
+                                self.stat['alternative_dalle_proposte'] += 1
+                continue
+            alt_dopo = (not primo or principale_chiusa) and ALTERNATIVA.search(connettore) \
+                and (DERIVA.search(connettore) or n in AFFISSI) and not CONFRONTO.search(connettore) \
+                and '+' not in connettore and connettore.count('(') <= connettore.count(')')
+            if etimologico and alt_dopo:
+                conf_alt = 1 if DUBBIO_FORTE.search(connettore) else 2
+                archi_a = self.ipotesi_alternativa(n, a, k0, lingua_voce, archi, alternative, conf_alt, testo, pos_eff, v)
+                if archi_a:
+                    alternative.append(archi_a)
+                    if n in AFFISSI:
+                        self.stat['alternative_composte_dopo_un_alternativa'] += 1
                 catena_attiva = False      # la catena dell'ipotesi principale finisce qui
                 continue
+            if etimologico and primo and not principale_chiusa and catena_attiva:
+                segnale = seconda_ipotesi(testo, pos_eff, connettore, e)
+                if segnale:
+                    # l'ipotesi principale è scritta solo a parole: questo etimo è un'altra ipotesi, non la principale
+                    conf_alt = 1 if DUBBIO_FORTE.search(connettore) else 2
+                    archi_a = self.ipotesi_alternativa(n, a, k0, lingua_voce, archi, alternative, conf_alt, testo, pos_eff, v)
+                    if archi_a:
+                        alternative.append(archi_a)
+                        self.stat[f'alternative_seconda_ipotesi_{segnale}'] += 1
+                        principale_chiusa, catena_attiva = True, False
+                        continue
+            if fermo_lontano is not None and primo and not principale_chiusa and inizio_frase(testo, pos_eff) > fermo_lontano:
+                # dopo il composto di un etimo lontano, una frase nuova è un'altra ipotesi sulla parola («… appears
+                # strange and unlikely. Perhaps from *pleh₃(w)-», ploro)
+                catena_attiva, fermo_lontano = True, None
             if not catena_attiva:
                 continue
             if n in AFFISSI:
@@ -943,55 +1211,28 @@ class Importatore:
                     catena_attiva = False
                     continue
                 parti = self.parti_affissi(n, a)
+                testa_v = (v.get('w') or '').strip().lstrip('*')
+                if solo_suffissi(parti) and not (testa_v.startswith('-') or testa_v.endswith('-')):
+                    self.stat['composti_di_soli_suffissi'] += 1     # *-nos + *-yos non è un composto di ānniyos
+                    continue
+                if spiega_un_etimo_lontano(testo, pos_eff, self.parti_nella_lingua(a, parti, lingua_voce)):
+                    # «from χαμουλκός, from χθών + ἑλκέω»: il composto è di χαμουλκός, non di camion; la catena si ferma
+                    self.stat['composti_di_un_etimo_lontano'] += 1
+                    catena_attiva, fermo_lontano = False, inizio_frase(testo, pos_eff)
+                    continue
                 basi = [p for p, _ in parti if not e_affisso(p)]
                 if any(e_affisso(p) and not p.lstrip('*').startswith('-') for p, _ in parti) or len(basi) >= 2:
                     self.formazioni_ambigue.add(k0)
-                basi = [p for p in parti if not e_affisso(p[0])]
-                affissi = [p[0] for p in parti if e_affisso(p[0])]
-                if not basi and len(parti) >= 2:
-                    basi, affissi = parti, []        # fotografia = foto- + -grafia: i due elementi sono gli etimi
+                nuovi, affissi, elementi = self.archi_affissi(a, parti, k0, lingua_voce, 3)
+                if elementi:
                     self.stat['composti_di_elementi'] += 1
-                if not basi:
+                if nuovi is None:
                     self.stat['solo_affissi'] += 1
                     # un prefisso senza base (agăța = a- + *accaptiāre): l'etimo dopo il «+» è la base, e la catena
                     # non si ferma; senza un «+» dopo, si ferma come prima
                     in_attesa = affissi
                     continue
-                tipo = 'derivazione' if len(basi) == 1 else 'composizione'
-                # le glosse degli elementi ({{af|grc|ὄψ|-σις|t1=eye}}): tN o glossN, per la posizione del termine
-                glosse_el, ident_el = {}, {}
-                for j in range(1, 12):
-                    termine_j = (a.get(str(j + 1)) or '').strip()
-                    # l'omografo che l'elemento cita: id1 o «ὄψ<id:eye>» (ὄψ², che si dà id=eye, non ὄψ «voce»)
-                    m_id = re.search(r'<id:([^<>]+)>', termine_j)
-                    id_j = (a.get(f'id{j}') or (m_id.group(1) if m_id else '')).strip()
-                    if termine_j and id_j:
-                        ident_el[pulisci_parte(termine_j)[0]] = id_j
-                    g_j = (a.get(f't{j}') or a.get(f'gloss{j}') or '').strip()
-                    if not g_j:
-                        # la sintassi di {{ety}} porta la glossa nel termine: «ὄψ<t:eye>» (ὄψις, ὀφθαλμός)
-                        m_t = re.search(r'<(?:t|gloss):([^<>]+)>', termine_j)
-                        g_j = m_t.group(1).strip() if m_t else ''
-                    if termine_j and g_j:
-                        glosse_el[pulisci_parte(termine_j)[0]] = g_j[:80]
-                for i, (b, lb) in enumerate(basi, 1):
-                    lingua_b, forma_b = lb or codice_lingua(a.get('1')) or lingua_voce, None
-                    fx = None
-                    if not b.startswith('*'):
-                        # un elemento che è una forma flessa va al suo lemma, come forma citata (quattrocchi < occhio,
-                        # «occhi»); le altre forme e i participi li lega poi collega_participi()
-                        lr, pr, omo_r, fx = self.risolvi(lingua_b, b, None)
-                    if fx:
-                        kb, forma_b = self.lessema(lr, pr, omografo=omo_r), fx
-                    else:
-                        kb = self.lessema(lingua_b, b, ident=ident_el.get(b))
-                        if ident_el.get(b) and not b.startswith('*'):
-                            self.ident_citato.setdefault((k0, kb), ident_el[b])
-                    if kb != k0:
-                        archi.append({'etimo': kb, 'esito': k0, 'tipo': tipo, 'ordine': i,
-                                      'affisso': ' '.join(affissi) or None, 'conf': 3, 'forma': forma_b})
-                        if glosse_el.get(b):
-                            self.glossa_arco.setdefault((k0, kb), glosse_el[b])
+                archi.extend(nuovi)
                 primo = False
                 prec = None             # la catena non prosegue oltre l'analisi in affissi
                 continue
@@ -1009,6 +1250,7 @@ class Importatore:
                     # la parola di cui è variante, con la sua grafia di pagina (ὄνομᾰ → ὄνομα) e l'omografo giusto
                     lingua_b, pagina_b, omo_b, _ = self.risolvi(lb or codice_lingua(a.get('1')) or lingua_voce, b, None)
                     kb = self.lessema(lingua_b, pagina_b, omografo=omo_b)
+                    self.segna_scelta(k0, kb)
                     if kb != k0:
                         archi.append({'etimo': kb, 'esito': k0, 'tipo': 'variante', 'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
                         self.stat['varianti_legate_al_lemma'] += 1
@@ -1071,6 +1313,7 @@ class Importatore:
                 lingua, termine, omo_t, forma_extra = self.risolvi(lingua, termine, mostra)
                 mostra = mostra or forma_extra
                 kt = self.lessema(lingua, termine, glossa=glossa_t, translit=tr, omografo=omo_t, ident=(a.get('id') or '').strip() or None)
+                scelta_t = self.ultima_scelta
                 if (a.get('id') or '').strip() and not termine.startswith('*'):
                     self.ident_citato.setdefault((k0, kt), a['id'].strip())
                 if glossa_t and termine.startswith('*') and termine.endswith('-'):
@@ -1093,6 +1336,7 @@ class Importatore:
                     self.stat['primi_anelli_alternativi'] += 1
                 if primo:
                     if kt != k0:
+                        self.segna_scelta(k0, kt, scelta_t)
                         archi.append({'etimo': kt, 'esito': k0, 'tipo': tipo, 'ordine': 1,
                                       'affisso': ' '.join(in_attesa) if in_attesa else None,
                                       'conf': min(conf, conf_voce), 'forma': mostra})
@@ -1126,6 +1370,7 @@ class Importatore:
                         tipo = 'generico'      # terrassa < terra: la forma più recente aggiunge un suffisso, è un derivato
                         self.stat['eredita_declassate_derivati'] += 1
                 if kt != prec:
+                    self.segna_scelta(prec, kt, scelta_t)
                     self.intermedi[prec][(kt, tipo, conf, mostra)] += 1
                     self.stat['anelli_intermedi'] += 1
                     if glossa_t:
@@ -1137,14 +1382,17 @@ class Importatore:
                 self.attestazioni[k0] = d
                 self.stat['date_dalla_prosa'] += 1
         conf = min([x['conf'] for x in archi] + [conf_voce]) if archi else conf_voce
-        for i, x in enumerate(alternative, 1):
+        for i, alt in enumerate(alternative, 1):
             kh = f'{k0}#wikt-o{i}'
             self.ipotesi[kh] = {'chiave': kh, 'esito': k0, 'etichetta': f'Wiktionary (altra ipotesi {i})', 'stato': 'alternativa',
-                                'confidenza': min(x['conf'], conf_voce, 2), 'origine': 'etimo', 'nota': None}
-            self.relazioni.append({**x, 'ipotesi': kh, 'chiave': kh + '#0'})
+                                'confidenza': min([x['conf'] for x in alt] + [conf_voce, 2]), 'origine': 'etimo', 'nota': None}
+            for j, x in enumerate(alt):
+                self.relazioni.append({**x, 'ipotesi': kh, 'chiave': f'{kh}#{j}'})
             self.stat['ipotesi_alternative_dal_testo'] += 1
         if not archi and origine == 'etimo':
-            if conf_voce == 1:
+            # con le proposte elencate sulla parola nessuna è l'ipotesi principale: se l'ipotesi della voce mancasse,
+            # promuovi_alternative() accoglierebbe la prima dell'elenco, una scelta che la pagina non fa
+            if conf_voce == 1 or modo_proposte == 'parola':
                 origine = 'ignota'
             else:
                 self.stat['senza_archi'] += 1
@@ -1157,6 +1405,89 @@ class Importatore:
             x['chiave'] = f'{k0}#wikt#{i}'
             self.relazioni.append(x)
 
+    def archi_affissi(self, a, parti, k0, lingua_voce, conf):
+        """Gli archi di un'analisi in affissi ({{af}}, {{compound}}…): le basi sono gli etimi, gli affissi l'etichetta.
+        Restituisce (archi, affissi, elementi): archi None se non c'è una base (un prefisso che aspetta la sua base),
+        elementi vero se gli etimi sono due elementi di composizione (fotografia = foto- + -grafia)."""
+        basi = [p for p in parti if not e_affisso(p[0])]
+        affissi = [p[0] for p in parti if e_affisso(p[0])]
+        elementi = False
+        if not basi and len(parti) >= 2:
+            basi, affissi, elementi = parti, [], True     # fotografia = foto- + -grafia: i due elementi sono gli etimi
+        if not basi:
+            return None, affissi, elementi
+        nuovi = []
+        tipo = 'derivazione' if len(basi) == 1 else 'composizione'
+        # le glosse degli elementi ({{af|grc|ὄψ|-σις|t1=eye}}): tN o glossN, per la posizione del termine
+        glosse_el, ident_el = {}, {}
+        for j in range(1, 12):
+            termine_j = (a.get(str(j + 1)) or '').strip()
+            # l'omografo che l'elemento cita: id1 o «ὄψ<id:eye>» (ὄψ², che si dà id=eye, non ὄψ «voce»)
+            m_id = re.search(r'<id:([^<>]+)>', termine_j)
+            id_j = (a.get(f'id{j}') or (m_id.group(1) if m_id else '')).strip()
+            if termine_j and id_j:
+                ident_el[pulisci_parte(termine_j)[0]] = id_j
+            g_j = (a.get(f't{j}') or a.get(f'gloss{j}') or '').strip()
+            if not g_j:
+                # la sintassi di {{ety}} porta la glossa nel termine: «ὄψ<t:eye>» (ὄψις, ὀφθαλμός)
+                m_t = re.search(r'<(?:t|gloss):([^<>]+)>', termine_j)
+                g_j = m_t.group(1).strip() if m_t else ''
+            if termine_j and g_j:
+                glosse_el[pulisci_parte(termine_j)[0]] = g_j[:80]
+        for i, (b, lb) in enumerate(basi, 1):
+            lingua_b, forma_b = lb or codice_lingua(a.get('1')) or lingua_voce, None
+            fx = None
+            if not b.startswith('*'):
+                # un elemento che è una forma flessa va al suo lemma, come forma citata (quattrocchi < occhio,
+                # «occhi»); le altre forme e i participi li lega poi collega_participi()
+                lr, pr, omo_r, fx = self.risolvi(lingua_b, b, None)
+            if fx or (not b.startswith('*') and self.ultima_scelta == 'numero'):
+                # anche un elemento che dichiara il suo omografo (boil#Etymology 2); le forme che distinguono gli
+                # omografi qui non contano, come prima
+                kb, forma_b = self.lessema(lr, pr, omografo=omo_r), fx
+                self.segna_scelta(k0, kb)
+            else:
+                # senza l'ancora anche quando il numero non è della pagina (risolvi): «#Etymology 2» non resta nel lemma
+                kb = self.lessema(lingua_b, ancora_etimologia(b)[0], ident=ident_el.get(b))
+                if ident_el.get(b) and not b.startswith('*'):
+                    self.ident_citato.setdefault((k0, kb), ident_el[b])
+            if kb != k0:
+                nuovi.append({'etimo': kb, 'esito': k0, 'tipo': tipo, 'ordine': i,
+                              'affisso': ' '.join(affissi) or None, 'conf': conf, 'forma': forma_b})
+                if glosse_el.get(b):
+                    self.glossa_arco.setdefault((k0, kb), glosse_el[b])
+        return nuovi, affissi, elementi
+
+    @staticmethod
+    def parti_nella_lingua(a, parti, lingua_voce):
+        """Le parti di un'analisi in affissi sono tutte nella lingua della parola (kellgowser = kell + kowser, cornico),
+        non nella lingua di un etimo più lontano (camion < … χαμουλκός < χθών + ἑλκέω)."""
+        return all((l or codice_lingua(a.get('1')) or lingua_voce) == lingua_voce for _, l in parti)
+
+    def ipotesi_alternativa(self, n, a, k0, lingua_voce, archi, alternative, conf, testo, pos, v):
+        """Gli archi di un'altra ipotesi del testo (una proposta, «Alternatively, from outdoor + -s», «or from Latin
+        patiēns»), con la certezza data. None se il modello non dà un'ipotesi; [] se la dà ma spiega un etimo più
+        lontano (il composto di *deh₂y-dʰeh₁-e/o- nella proposta di laedo), e allora la proposta è comunque letta."""
+        if n in CATENA:
+            kt = self.etimo_alternativo(a, lingua_voce, k0, archi, alternative)
+            return [{'etimo': kt, 'esito': k0, 'tipo': CATENA[n], 'ordine': 1, 'affisso': None, 'conf': conf,
+                     'forma': None}] if kt else None
+        if n not in AFFISSI:
+            return None
+        parti = self.parti_affissi(n, a)
+        testa_v = (v.get('w') or '').strip().lstrip('*')
+        if solo_suffissi(parti) and not (testa_v.startswith('-') or testa_v.endswith('-')):
+            self.stat['composti_di_soli_suffissi'] += 1
+            return None
+        if spiega_un_etimo_lontano(testo, pos, self.parti_nella_lingua(a, parti, lingua_voce)):
+            self.stat['composti_di_un_etimo_lontano'] += 1
+            return []
+        nuovi, _, _ = self.archi_affissi(a, parti, k0, lingua_voce, conf)
+        gia = {x['etimo'] for x in archi} | {x['etimo'] for alt in alternative for x in alt}
+        if not nuovi or {x['etimo'] for x in nuovi} <= gia:
+            return None
+        return nuovi
+
     def etimo_alternativo(self, a, lingua_voce, k0, archi, alternative):
         """La voce dell'etimo di un'ipotesi alternativa ({{der|it|la|patiēns}} dopo «Alternatively from»), o None."""
         lingua, termine = codice_lingua(a.get('2')), (a.get('3') or a.get('4') or '').strip()
@@ -1168,8 +1499,9 @@ class Importatore:
         lingua, termine, omo_t, _ = self.risolvi(lingua, termine, (a.get('4') or a.get('alt') or '').strip() or None)
         glossa_t = (a.get('5') or a.get('t') or a.get('gloss') or '').strip() or None
         kt = self.lessema(lingua, termine, glossa=glossa_t, omografo=omo_t, ident=(a.get('id') or '').strip() or None)
-        if kt == k0 or any(x['etimo'] == kt for x in archi + alternative):
+        if kt == k0 or any(x['etimo'] == kt for x in archi + [y for alt in alternative for y in alt]):
             return None
+        self.segna_scelta(k0, kt)
         if (a.get('id') or '').strip() and not termine.startswith('*'):
             self.ident_citato.setdefault((k0, kt), a['id'].strip())
         return kt
@@ -1217,6 +1549,15 @@ class Importatore:
             if len(per_omo) > 1:
                 idx['omografi'][pagina] = [(o, f) for o, f in sorted(per_omo.items())]
         idx['omografi'] = {p: c for p, c in idx['omografi'].items() if len(c) > 1}
+        # le pagine con un solo lemma che non è l'etimologia 1 (l'1 è una forma flessa): il numero che una citazione
+        # dichiara si confronta con quelli che la pagina ha (risolvi)
+        idx['omo_unico'] = {}
+        for pagine_numeri in (per_pagina, forme_omografi):
+            for pagina, numeri_p in pagine_numeri.items():
+                if pagina not in idx['omografi'] and pagina not in idx['omo_unico'] and 1 not in numeri_p:
+                    numeri = set(per_pagina.get(pagina, ())) | set(forme_omografi.get(pagina, ()))
+                    if len(numeri) == 1:
+                        idx['omo_unico'][pagina] = next(iter(numeri))
         # una pagina con più etimologie di cui una sola è una radice (वा: la congiunzione «o» e la radice «soffiare»): un
         # etimo citato senza altri indizi è la radice, perché sono le radici che si citano come etimi (vāná < वा)
         for pagina, per_omo in pos_omografi.items():
@@ -1250,14 +1591,20 @@ class Importatore:
         self.stat[f'chiusura_{lingua}_voci_disponibili'] = len(voci)
 
     def risolvi(self, lingua, termine, mostra):
-        """Lingua, pagina e omografo di un etimo citato; più la forma da conservare come citata."""
+        """Lingua, pagina e omografo di un etimo citato; più la forma da conservare come citata. In self.ultima_scelta come
+        si è scelto l'omografo: 'numero' (la citazione lo dichiara: boil#Etymology 2), 'forme' (le forme che distinguono
+        gli omografi), 'radice' (il solo omografo che è una radice), 'difetto' (il primo)."""
         lingua = codice_lingua(lingua)
+        termine, numero = ancora_etimologia(termine)
+        self.ultima_scelta = 'numero' if numero else 'difetto'
+        if numero:
+            self.stat['omografi_numero_dichiarato'] += 1
         ric = termine.startswith('*')
         if not ric and lingua in VARIETA_ATTESTATE:
             lingua = VARIETA_ATTESTATE[lingua]
         idx = self.chiusura.get(lingua)
         if not idx or ric:
-            return lingua, termine, 1, None
+            return lingua, termine, numero or 1, None
         originale = termine
         pagina = nome_pagina(lingua, termine)
         forma_extra = None
@@ -1271,8 +1618,17 @@ class Importatore:
             self.participi.add((lingua, pagina, 'participi'))
         elif pagina not in idx['lemmi'] and pagina in idx['flesse']:
             self.participi.add((lingua, pagina, 'flesse'))
-        omo = 1
-        if pagina in idx['omografi']:
+        if numero and (forma_extra or pagina not in idx['lemmi'] or numero not in (
+                {o for o, _ in idx['omografi'][pagina]} if pagina in idx['omografi'] else {idx['omo_unico'].get(pagina, 1)})):
+            # il numero è di un'altra pagina (la forma flessa citata: noctem#Etymology 2 non è nox²), di una pagina che in
+            # questa lingua non ha lemmi (un participio: collega_participi() lo cerca come omografo 1), o di un'etimologia
+            # che la pagina in questa lingua non ha (l'ancora #Etymology_2 è della pagina intera, anche di un'altra
+            # lingua): non dichiara niente, e non fa una voce che non c'è
+            numero = None
+            self.ultima_scelta = 'difetto'
+            self.stat['omografi_numero_non_della_pagina'] += 1
+        omo = numero or 1
+        if not numero and pagina in idx['omografi']:
             cercate = {unicodedata.normalize('NFC', x.lower().lstrip('*')) for x in (originale, mostra, lemma_macron) if x}
             punti = [(len(forme & cercate), o) for o, forme in idx['omografi'][pagina]]
             migliore = max(punti)[0] if punti else 0
@@ -1280,9 +1636,11 @@ class Importatore:
             if scelti:
                 omo = scelti[0]                 # a parità vince l'etimologia principale, la prima                 # mālum «mela», non malum «male»; fundere, non fundāre
                 self.stat[f'omografi_distinti_{lingua}'] += 1
-        if omo == 1 and pagina in idx.get('omo_radice', {}):
+                self.ultima_scelta = 'forme'
+        if not numero and omo == 1 and pagina in idx.get('omo_radice', {}):
             omo = idx['omo_radice'][pagina]
             self.stat[f'omografi_radice_{lingua}'] += 1
+            self.ultima_scelta = 'radice'
         return lingua, pagina, omo, forma_extra
 
     def scegli_glossa(self, l):
@@ -1296,7 +1654,11 @@ class Importatore:
         prima = self.glosse_precedenti.get(l['chiave'])
         # anche la prima glossa della pagina quando è una forma (audzināt, «second-person plural … of audzināt»), che ora
         # cede al primo senso lessicale: le glosse pubblicate non cambiano
-        if prima and (prima in l['glosse'] or prima == l.get('ident') or prima == l.get('glossa_forma')):
+        # tranne, in inglese, un titolo di sottosensi («Of shape:», «Senses relating to…»): non è mai stato una glossa, e
+        # ora la voce ha quella del sottosenso (filtra.glossa_senso)
+        if prima and l['lingua'] in LINGUE_TITOLI and glossa_di_titolo(prima):
+            self.stat['glosse_di_titolo_pubblicate_non_tenute'] += 1
+        elif prima and (prima in l['glosse'] or prima == l.get('ident') or prima == l.get('glossa_forma')):
             return prima
         if l.get('propria') and l['glosse'].get(l['propria']):
             return l['propria']
@@ -1465,6 +1827,8 @@ class Importatore:
             omo = int(etimn) if etimn.isdigit() else 1
             pagina = nome_pagina(lingua, parola)
             if chiave(lingua, pagina, omo) in self.lessemi:
+                if c[7] and self.lessemi[chiave(lingua, pagina, omo)].get('sensi'):
+                    self.aggiungi_sensi(chiave(lingua, pagina, omo), pos, c[7])    # un'altra sezione della stessa etimologia
                 continue
             kl = self.lessema(lingua, pagina, glossa=glossa[:200] if glossa else None,
                               pos=POS.get(pos) or ('s.' if pos == 'noun' else None), omografo=omo)
@@ -1475,8 +1839,9 @@ class Importatore:
             if c[6] and not self.lessemi[kl].get('pronuncia'):
                 self.lessemi[kl]['pronuncia'] = json.loads(c[6])
             if c[7] and not self.lessemi[kl].get('sensi'):
-                self.lessemi[kl]['sensi'] = json.loads(c[7])
                 self.stat[f'lemmi_interi_{lingua}'] += 1
+            if c[7]:
+                self.aggiungi_sensi(kl, pos, c[7])
 
     def collega_participi(self):
         """Le forme citate come etimi si legano al loro lemma: il participio (aperto < apertus < aperiō) per
@@ -1490,6 +1855,7 @@ class Importatore:
             kv = self.lessema(lingua, pv, omografo=omo_v)
             if kv == k:
                 continue
+            self.segna_scelta(k, kv)
             kh = k + '#wikt'
             self.ipotesi[k] = {'chiave': kh, 'esito': k, 'etichetta': 'Wiktionary', 'stato': 'accolta', 'confidenza': 3,
                                'origine': 'etimo', 'nota': None}
@@ -1728,13 +2094,45 @@ class Importatore:
                         print(f"  omografa per campo: {r['esito']} < {r['etimo']} → {k}", file=sys.stderr)
                     r['etimo'] = k
 
+    def derivati_dichiarati(self, gruppi):
+        """I «Derived terms» che le pagine elencano per etimologia (filtra.py con TERMINI_DERIVATI, --termini-derivati):
+        (lingua, pagina della base) → parola derivata → i numeri d'etimologia che la elencano. Solo le basi che nel
+        dizionario hanno omografi (gruppi): il file ha le pagine con più etimologie di tutte le lingue lette."""
+        out = defaultdict(dict)
+        righe = 0
+        for lingua_f, percorso in self.termini_derivati:
+            if not percorso or not os.path.exists(percorso):
+                continue
+            lingua = codice_lingua(lingua_f)
+            lingua = VARIETA_ATTESTATE.get(lingua, lingua)
+            for riga in open(percorso, encoding='utf-8'):
+                c = riga.rstrip('\n').split('\t')
+                if len(c) < 3 or not c[1].isdigit() or not c[2]:
+                    continue
+                pagina = nome_pagina(lingua, c[0])
+                if (lingua, pagina) not in gruppi:
+                    continue
+                d = nome_pagina(lingua, c[2])
+                gia = out[(lingua, pagina)].get(d, ())
+                if int(c[1]) not in gia:
+                    out[(lingua, pagina)][d] = gia + (int(c[1]),)
+                    righe += 1
+        self.stat['omografi_derivati_righe_caricate'] = righe
+        self.stat['omografi_derivati_basi_con_elenco'] = len(out)
+        return out
+
     def precisa_omografi_parole(self):
         """ὄψις «From ὄψ (óps, “eye”) + -σῐς»: Wiktionary cita la parola senza dire quale degli omografi (ὄψ «voce»,
         ὄψ² «occhio»), e il parser prendeva il primo: ὄψις, -οψία, *autopsia*, ὀπτικός finivano sotto *wekʷ- «parlare».
-        Se la glossa della citazione ha una linea di senso con uno solo degli omografi, e non con quello scelto, l'arco
-        passa a quello. Prima di usarla la regola si misura sugli archi che citano già l'omografo preciso (con il
-        numero dell'etimologia o l'identificativo): vale solo se concorda nove volte su dieci, su almeno 50 archi
-        (OMOGRAFI_PER_GLOSSA)."""
+        Prima vale l'identificativo che la citazione dichiara. Poi tre regole, nell'ordine: la parola che cita è tra i
+        «Derived terms» di uno solo degli omografi (boiler sotto boil², il verbo; OMOGRAFI_PER_DERIVATI); la glossa della
+        citazione ha una linea di senso con uno solo degli omografi (OMOGRAFI_PER_GLOSSA); i sensi del derivato hanno più
+        parole piene in comune con quelli di un omografo (devolo < volo² «to fly»; OMOGRAFI_PER_DERIVATO, misurata a parte
+        per l'inglese, dove resta spenta); o la glossa ha una linea di senso con il campo della radice da cui ciascuno
+        viene (OMOGRAFI_PER_CAMPO). Ogni regola si misura sul banco pulito, gli archi in cui l'omografo l'ha
+        deciso un identificativo o un numero dichiarato (BANCO_OMOGRAFI, self.scelta_omografo), e vale solo se concorda
+        nove volte su dieci, su almeno 50 archi. Una regola sposta solo un arco verso l'omografo 1 scelto per difetto o
+        dalle forme di risolvi(), mai contro un identificativo o un numero dichiarato."""
         gruppi = defaultdict(list)
         for k, l in self.lessemi.items():
             if not l.get('ricostruito'):
@@ -1742,6 +2140,7 @@ class Importatore:
         gruppo_di = {k: ks for ks in gruppi.values() if len(ks) > 1 for k in ks}
         if not gruppo_di:
             return
+        gruppi = {g for g, ks in gruppi.items() if len(ks) > 1}
         # la glossa della pagina di ogni omografo, non quelle delle citazioni: ὄψ «voice» aveva raccolto anche «eye» da
         # tutte le pagine che lo citavano per ὄψ², e la regola vedeva due omografi compatibili
         sensi = {k: [p for p in (parole(x) for x in ([self.lessemi[k]['propria']] if self.lessemi[k].get('propria')
@@ -1756,6 +2155,9 @@ class Importatore:
 
         def generica(k):
             return k == chiave(self.lessemi[k]['lingua'], self.lessemi[k]['lemma'], 1)
+
+        def modo(r):
+            return self.scelta_omografo.get((r['esito'], r['etimo']), 'difetto')
 
         # l'omografo che la citazione dichiara con il suo identificativo (ὄψις: «ὄψ<id:eye>», e ὄψ² si dà id=eye) è
         # quello: è Wiktionary che lo dice, non una somiglianza di glosse
@@ -1776,6 +2178,36 @@ class Importatore:
                 self.stat['omografi_identificativo_gia_giusto'] += 1
             else:
                 self.stat['omografi_identificativo_senza_pagina'] += 1
+            # un identificativo che nessun omografo si dà resta una dichiarazione: nessuna regola gli va contro
+            self.scelta_omografo[(r['esito'], s or r['etimo'])] = 'identificativo' if s else 'identificativo_senza_pagina'
+
+        # La regola dei derivati dichiarati: la pagina di boil elenca boiler tra i derivati dell'etimologia 2 (il verbo
+        # bollire), non dell'1 (il foruncolo). Mai verso l'esito stesso, mai verso un omografo che viene dall'esito
+        derivati = self.derivati_dichiarati(gruppi) if self.termini_derivati else {}
+        etimi_di = defaultdict(set)
+        if derivati:
+            for x in self.relazioni:
+                if x['esito'] in gruppo_di:
+                    etimi_di[x['esito']].add(x['etimo'])
+
+        def scelta_derivati(r):
+            le, lb = self.lessemi[r['esito']], self.lessemi[r['etimo']]
+            if le['lingua'] != lb['lingua'] or le.get('ricostruito'):
+                return None
+            omo = (derivati.get((lb['lingua'], lb['lemma'])) or {}).get(le['lemma'])
+            if not omo:
+                return None
+            if len(omo) > 1:
+                self.stat['omografi_derivati_sotto_piu_omografi'] += 1
+                return None             # elencato sotto due omografi: nessuna scelta
+            k = chiave(lb['lingua'], lb['lemma'], omo[0])
+            if k not in gruppo_di[r['etimo']]:
+                self.stat['omografi_derivati_omografo_assente'] += 1
+                return None             # l'omografo dichiarato non è una voce del dizionario
+            if k == r['esito'] or r['esito'] in etimi_di.get(k, ()):
+                self.stat['omografi_derivati_circolari'] += 1
+                return None
+            return k
 
         # La seconda regola: la glossa della citazione contro il senso di ogni omografo allargato al campo della radice
         # da cui viene (αἶθοψ «face, appearance»: ὄψ² < *h₃ekʷ- «eye, face, look, sight», non ὄψ < *wekʷ- «speak,
@@ -1813,32 +2245,149 @@ class Importatore:
             legati = [k for k in membri if any(legate(pg, x) for x in allargati[k])]
             return legati[0] if len(legati) == 1 else None
 
+        # La terza regola: i sensi del derivato contro i sensi di ogni omografo (devolo «to fly down»: volo² «to fly», non
+        # volo «to want»), con tutti i sensi della voce (le sezioni di ogni parte del discorso, aggiungi_sensi). Vince
+        # l'omografo con più parole piene in comune, con un massimo unico, almeno una parola e un distacco di almeno una;
+        # prima si tolgono le parole simili al lemma della base e del derivato, e nei composti le parole delle glosse
+        # degli altri elementi. Mai un affisso, mai l'esito stesso o un omografo che viene dall'esito, mai un omografo
+        # senza sensi; e se l'omografo attuale ha un'etimologia ma non ha sensi, il confronto non si fa
+        pp_cache = {}
+
+        def parole_voce(k):
+            # la glossa della pagina (o, senza pagina, la più citata) e tutti i sensi
+            c = pp_cache.get(k)
+            if c is None:
+                l = self.lessemi.get(k) or {}
+                testi = [x[0] for x in ((l.get('sensi') or {}).get('s') or []) if x and isinstance(x[0], str)]
+                testi.append(l.get('propria') or (l['glosse'].most_common(1)[0][0] if l.get('glosse') else ''))
+                c = pp_cache[k] = set().union(*(parole_piene(t) for t in testi))
+            return c
+
+        def con_sensi(k):
+            return bool(((self.lessemi.get(k) or {}).get('sensi') or {}).get('s'))
+        esiti_con_etimo = {x['esito'] for x in self.relazioni}
+        lemmi_etimi = defaultdict(set)
+        altri_elementi = defaultdict(list)
+        for x in self.relazioni:
+            if x['esito'] in gruppo_di:
+                lx = self.lessemi.get(x['etimo']) or {}
+                lemmi_etimi[x['esito']].add((lx.get('lingua'), lx.get('lemma')))
+            if x['tipo'] == 'composizione':
+                altri_elementi[x['ipotesi']].append(x['etimo'])
+
+        def affisso(k):
+            l = self.lessemi[k]
+            return (l.get('pos') in ('suff.', 'pref.') or (l.get('lemma') or '').startswith('-')
+                    or (l.get('lemma') or '').endswith('-'))
+
+        def scelta_sensi(r):
+            if r['tipo'] not in ('derivazione', 'composizione'):
+                return None
+            le, lb = self.lessemi[r['esito']], self.lessemi[r['etimo']]
+            if le.get('ricostruito') or affisso(r['etimo']):
+                return None
+            if not con_sensi(r['etimo']) and r['etimo'] in esiti_con_etimo:
+                return None             # l'omografo attuale ha una pagina con un'etimologia ma senza sensi
+            fonte = (le['lingua'], le['lemma'])
+            candidati = [k for k in sorted(gruppo_di[r['etimo']]) if k != r['esito'] and con_sensi(k)
+                         and fonte not in lemmi_etimi.get(k, ())]
+            if not candidati:
+                return None
+            lemmi = (le['lemma'], lb['lemma'])
+
+            def piene(ps):
+                return {w for w in ps if not any(simile_al_lemma(w, x) for x in lemmi)}
+            pe = piene(parole_voce(r['esito']))
+            if r['tipo'] == 'composizione':
+                for k in altri_elementi.get(r['ipotesi'], ()):
+                    if k != r['etimo']:
+                        pe -= parole_voce(k)
+                        pe -= parole_piene(self.glossa_arco.get((r['esito'], k)) or '')
+            if not pe:
+                return None
+            punti = {k: len(pe & piene(parole_voce(k))) for k in candidati}
+            punti.setdefault(r['etimo'], 0)
+            ordinati = sorted(punti.values(), reverse=True)
+            migliore = ordinati[0]
+            primi = [k for k, n in punti.items() if n == migliore]
+            if migliore < 1 or len(primi) != 1 or migliore - (ordinati[1] if len(ordinati) > 1 else 0) < 1:
+                return None
+            return primi[0]
+
+        def gruppo_sensi(r):
+            # si misura a parte per l'inglese, la lingua della base
+            return 'sensi_en' if base_lingua(self.lessemi[r['etimo']]['lingua']) == 'en' else 'sensi_altre'
+
         cambi = []
+        modi = Counter()
         for r in self.relazioni:
             if r['etimo'] not in gruppo_di:
                 continue
-            s, regola = scelta(r), 'glossa'
-            if s is None:
-                s, regola = scelta_campo(r), 'campo'
-            if s is None:
-                continue
-            if not generica(r['etimo']):
-                self.stat[f'omografi_{regola}_concorde' if s == r['etimo'] else f'omografi_{regola}_discorde'] += 1
-            elif s != r['etimo']:
-                cambi.append((r, s, regola))
+            m = modo(r)
+            modi[m] += 1
+            if m not in BANCO_OMOGRAFI and not (m in ('difetto', 'forme') and generica(r['etimo'])):
+                continue                # un omografo dichiarato senza pagina, o scelto dalle forme o dalla radice
+            if m not in BANCO_OMOGRAFI:
+                self.stat['omografi_citazioni_generiche'] += 1
+            d = scelta_derivati(r) if derivati else None
+            g = scelta(r)
+            s_ = scelta_sensi(r)
+            c = scelta_campo(r) if g is None else None
+            proposte = [(x, n) for x, n in ((d, 'derivati'), (g, 'glossa'), (s_, gruppo_sensi(r)), (c, 'campo'))
+                        if x is not None]
+            if m in BANCO_OMOGRAFI:
+                for x, n in proposte:
+                    self.stat[f'omografi_{n}_concorde' if x == r['etimo'] else f'omografi_{n}_discorde'] += 1
+            elif proposte:
+                if d is not None:
+                    self.stat['omografi_derivati_decidono'] += 1
+                cambi.append((r, proposte))
+        for m, n in modi.items():
+            self.stat[f'omografi_scelti_{m}'] = n
+        self.stat['omografi_banco_pulito'] = sum(modi[m] for m in BANCO_OMOGRAFI)
         vale = {}
-        for regola, soglia in (('glossa', OMOGRAFI_PER_GLOSSA), ('campo', OMOGRAFI_PER_CAMPO)):
+        for regola, soglia in (('derivati', OMOGRAFI_PER_DERIVATI), ('glossa', OMOGRAFI_PER_GLOSSA), ('campo', OMOGRAFI_PER_CAMPO),
+                               ('sensi_altre', OMOGRAFI_PER_DERIVATO), ('sensi_en', OMOGRAFI_PER_DERIVATO)):
             prove = self.stat[f'omografi_{regola}_concorde'] + self.stat[f'omografi_{regola}_discorde']
             vale[regola] = prove >= soglia[0] and self.stat[f'omografi_{regola}_concorde'] >= soglia[1] * prove
-        for r, s, regola in cambi:
-            if self.stat[f'omografi_{regola}_esempi'] < 30:
-                self.stat[f'omografi_{regola}_esempi'] += 1
-                print(f"  omografo per {regola} ({'vale' if vale[regola] else 'in attesa'}): {r['esito']} < {r['etimo']} → {s} "
-                      f"(«{self.glossa_arco.get((r['esito'], r['etimo']))}»)", file=sys.stderr)
-            self.stat[f'omografi_{regola}_' + ('precisati' if vale[regola] else 'in_attesa')] += 1
-            if vale[regola]:
-                self.glossa_arco[(r['esito'], s)] = self.glossa_arco.get((r['esito'], r['etimo']))
-                r['etimo'] = s
+        misurata = dict(vale)
+        if 'en' in OMOGRAFI_PER_DERIVATO_SPENTA:
+            vale['sensi_en'] = False    # spenta in inglese: si misura e basta
+        for r, proposte in cambi:
+            # decide la prima regola che vale; quelle in attesa si contano, con qualche esempio nel registro
+            for x, n in proposte:
+                if x != r['etimo'] and self.stat[f'omografi_{n}_esempi'] < 30:
+                    self.stat[f'omografi_{n}_esempi'] += 1
+                    g_ = self.glossa_arco.get((r['esito'], r['etimo']))
+                    print(f"  omografo per {n} ({'vale' if vale[n] else 'in attesa'}): {r['esito']} < {r['etimo']} → {x}"
+                          + (f" («{g_}»)" if g_ else ''), file=sys.stderr)
+            decisa = next(((x, n) for x, n in proposte if vale[n] and not (
+                n.startswith('sensi') and base_lingua(self.lessemi[r['etimo']]['lingua']) in OMOGRAFI_PER_DERIVATO_SPENTA)), None)
+            if decisa is None:
+                for x, n in proposte:
+                    self.stat[f'omografi_{n}_in_attesa'] += x != r['etimo']
+                continue
+            x, n = decisa
+            if x == r['etimo']:
+                self.stat[f'omografi_{n}_confermati'] += 1
+                continue
+            self.stat[f'omografi_{n}_precisati'] += 1
+            self.glossa_arco[(r['esito'], x)] = self.glossa_arco.get((r['esito'], r['etimo']))
+            self.scelta_omografo[(r['esito'], x)] = n
+            r['etimo'] = x
+
+        nomi = {'sensi_altre': 'sensi del derivato (altre lingue)', 'sensi_en': 'sensi del derivato (inglese)'}
+
+        def misura(n):
+            c_, d_ = self.stat[f'omografi_{n}_concorde'], self.stat[f'omografi_{n}_discorde']
+            stato = 'vale' if vale[n] else 'spenta, la misura passerebbe' if misurata[n] else 'spenta' if n == 'sensi_en' \
+                and 'en' in OMOGRAFI_PER_DERIVATO_SPENTA else 'ferma'
+            return f"{nomi.get(n, n)} {c_} su {c_ + d_}" + (f" ({100 * c_ / (c_ + d_):.0f}%)" if c_ + d_ else '') + \
+                f", {stato}, precisati {self.stat[f'omografi_{n}_precisati']}, in attesa {self.stat[f'omografi_{n}_in_attesa']}"
+        print(f"  omografi delle parole: banco pulito {self.stat['omografi_banco_pulito']} archi "
+              f"(identificativo {modi['identificativo']}, numero {modi['numero']}); scelte {dict(modi)}; citazioni generiche "
+              f"{self.stat['omografi_citazioni_generiche']}, decise dai derivati {self.stat['omografi_derivati_decidono']}; "
+              + '; '.join(misura(n) for n in ('derivati', 'glossa', 'sensi_altre', 'sensi_en', 'campo')), file=sys.stderr)
 
     def togli_archi_impossibili(self):
         """Ultimo controllo su tutti gli archi (arco_impossibile): quelli che non possono stare escono, e con loro le
@@ -2378,7 +2927,9 @@ class Importatore:
         with open(os.path.join(cartella, 'sensi.tsv'), 'w', encoding='utf-8') as f:
             for l in self.lessemi.values():
                 if l.get('sensi'):
-                    f.write(l['chiave'] + '\t' + esc(json.dumps(l['sensi'], ensure_ascii=False)) + '\n')
+                    # 'p' solo con più parti del discorso: con una sola il pacchetto non cambia
+                    se = l['sensi'] if not isinstance(l['sensi'].get('p'), str) else {x: y for x, y in l['sensi'].items() if x != 'p'}
+                    f.write(l['chiave'] + '\t' + esc(json.dumps(se, ensure_ascii=False)) + '\n')
                     self.stat['sensi'] += 1
         with open(os.path.join(cartella, 'ipotesi.tsv'), 'w', encoding='utf-8') as f:
             for h in self.ipotesi.values():
@@ -2407,12 +2958,14 @@ def completa_glosse(imp, percorso, lingua=None):
     lingua = lingua or LINGUA
     """Glosse e parti del discorso dei lemmi senza etimologia: servono alle basi delle derivazioni (virus in
     retrovirus), e una parte del discorso dice che Haus, in tedesco, è un nome comune e non un nome proprio."""
-    gl, cat, pr, se, gf = {}, {}, {}, {}, {}
+    gl, cat, pr, gf, sezioni = {}, {}, {}, {}, defaultdict(list)
     for riga in open(percorso, encoding='utf-8'):
         c = riga.rstrip('\n').split('\t') + [''] * 9
         parola, etimn, pos, g = c[:4]
         omo = int(etimn) if etimn.isdigit() else 1
         k = chiave(lingua, nome_pagina(lingua, parola), omo)
+        if k not in imp.lessemi:        # servono solo le voci che ci sono: la memoria non cresce con il dump
+            continue
         if g:
             gl.setdefault(k, g)
         if c[8]:                        # la prima glossa della pagina, una forma (fiori, «plural of fiore»)
@@ -2421,8 +2974,8 @@ def completa_glosse(imp, percorso, lingua=None):
             cat.setdefault(k, POS.get(pos) or ('s.' if pos == 'noun' else None))
         if c[6]:
             pr.setdefault(k, c[6])
-        if c[7]:
-            se.setdefault(k, c[7])
+        if c[7]:                        # tutte le sezioni della stessa etimologia, ciascuna con la sua parte del discorso
+            sezioni[k].append((pos, c[7]))
     n = np_ = 0
     for k, l in imp.lessemi.items():
         if l['lingua'] != lingua:
@@ -2437,8 +2990,10 @@ def completa_glosse(imp, percorso, lingua=None):
             np_ += 1
         if not l.get('pronuncia') and k in pr:
             l['pronuncia'] = json.loads(pr[k])
-        if not l.get('sensi') and k in se:
-            l['sensi'] = json.loads(se[k])
+        # le sezioni della pagina nell'ordine della pagina: aggiungi_sensi() salta quelle già lette (anche dalla voce, che
+        # può avere letto solo il verbo, se il nome non ha un'etimologia nei modelli) e legge il JSON solo quando serve
+        for pos_s, js in sezioni.get(k, ()):
+            imp.aggiungi_sensi(k, pos_s, js)
     imp.stat[f'glosse_completate_{lingua}'] = n
     imp.stat[f'categorie_completate_{lingua}'] = np_
 
@@ -2447,6 +3002,7 @@ if __name__ == '__main__':
     # wiktionary.py lemmi.jsonl uscita/ [glosse.tsv] [--chiudi la=lemmi.jsonl,glosse.tsv,forme.tsv]… [--passi N]
     #               [--forme-base it=forme.tsv]
     #               [--discendenti la=discendenti.tsv]…
+    #               [--termini-derivati en=termini_derivati.tsv]…
     #               [--semina-discendenti ine-pro,grk-pro,grc,gem-pro,sla-pro] [--risali hit,xcl,ae]
     #               [--intere la,grc] [--con-etimologia en] [--senza-nomi he] [--elenco en=../dati/frequenze_en.tsv.gz] [--esterni en]
     #               [--glosse-precedenti ../dati/lessemi.tsv.gz]
@@ -2457,6 +3013,8 @@ if __name__ == '__main__':
     risali = set()      # --risali hit,xcl: lingue antiche di cui entrano i lemmi con un etimo già nel dizionario
     semina = set()      # --semina-discendenti ine-pro,grc: sotto le voci di queste lingue entrano anche le parole nuove
     discendenti = []    # --discendenti la=discendenti.tsv: gli alberi dei discendenti dichiarati (filtra.py con DISCENDENTI)
+    termini_derivati = []   # --termini-derivati en=termini_derivati.tsv: i «Derived terms» per etimologia (filtra.py con
+                            # TERMINI_DERIVATI), per scegliere l'omografo della base (precisa_omografi_parole)
     forme_base = None   # --forme-base it=forme.tsv: le forme flesse della lingua di partenza (filtra.py con FORME)
     it_ = iter(sys.argv[1:])
     for x in it_:
@@ -2489,6 +3047,8 @@ if __name__ == '__main__':
             risali = {c for c in next(it_).split(',') if c}
         elif x == '--discendenti':
             discendenti.append(tuple(next(it_).split('=', 1)))
+        elif x == '--termini-derivati':
+            termini_derivati.append(tuple(next(it_).split('=', 1)))
         elif x == '--forme-base':
             forme_base = next(it_)
         elif x == '--senza-nomi':
@@ -2513,6 +3073,7 @@ if __name__ == '__main__':
     imp.comuni = comuni
     imp.esterni = esterni
     imp.glosse_precedenti = precedenti
+    imp.termini_derivati = termini_derivati
     for c in chiusure:
         lingua, percorsi = c.split('=', 1)
         p = percorsi.split(',') + ['', '', '']

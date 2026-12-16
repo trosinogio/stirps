@@ -746,6 +746,12 @@ select jsonb_build_object(
       'tipo', c.tipi[c.profondita],
       'tipo_etichetta', etichetta_in('tipo_relazione', c.tipi[c.profondita], p_lingua, 'breve'),
       'confidenza_catena', c.confidenza,
+      -- la parte del discorso del nodo: la pagina dà una funzione alle forme ricostruite in fila della stessa
+      -- protolingua (radice, forma verbale, derivato, tema), che altrimenti sembrano radici diverse
+      'pos', (select x.pos from lessema x where x.id = c.lessema_id),
+      -- la certezza dell'ipotesi a cui appartiene il passaggio (può essere più bassa di quella dell'arco): con 1 la
+      -- pagina dice «origine incerta» invece di elencare i capostipiti come se fossero tutti veri
+      'confidenza_ipotesi', (select h.confidenza from ipotesi h where h.id = c.ipotesi[c.profondita]),
       -- la prima attestazione del nodo: le date entrano nella catena
       'attestata', (select jsonb_build_object('anno_da', a.anno_da, 'anno_a', a.anno_a, 'precisione', a.precisione, 'stima', a.stima)
                       from attestazione a where a.lessema_id = c.lessema_id and visibile(a.stato_editoriale, p_anteprima)

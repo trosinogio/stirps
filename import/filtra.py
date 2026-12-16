@@ -329,6 +329,19 @@ TESTA_FORMA = re.compile(r'\b(?:first|second|third)-person\b|\binflection of\b',
 NON_PAROLE = {'abbrev', 'symbol', 'character', 'punct'}
 
 
+def termini_derivati(v):
+    """I «Derived terms» di una voce (Kaikki: derived, anche dentro i sensi), solo le parole: niente locuzioni, niente
+    note, niente pagine di servizio (Thesaurus:…), non la voce stessa. Servono a scegliere l'omografo della base
+    (boiler è tra i derivati di boil², il verbo): si scrivono solo per le pagine con più etimologie (etymology_number)."""
+    out = []
+    for d in (v.get('derived') or []) + [d for s in (v.get('senses') or []) for d in (s.get('derived') or [])]:
+        w = ((d or {}).get('word') or '').strip() if isinstance(d, dict) else ''
+        if not w or w == v.get('word') or any(c in w for c in ' \t\n:/') or w != w.strip('()[]') or w in out:
+            continue
+        out.append(w)
+    return out
+
+
 # I discendenti che la pagina dichiara (sezione «Descendants»): l'albero ramo per ramo, dalla radice o dalla parola
 # antica alle lingue di oggi. Kaikki li dà in due forme: una riga per discendente con la profondità e i modelli
 # ({{desc|la|aqua|bor=1}}), oppure nodi annidati con lingua, parola ed etichette.
@@ -446,6 +459,29 @@ def marcata(v):
         return True
     sensi = v.get('senses') or []
     return bool(sensi) and all(s.get('form_of') or 'form-of' in (s.get('tags') or []) for s in sensi)
+
+
+# le lingue in cui una glossa che finisce con «:» è il titolo di un gruppo di sottosensi: in inglese circa 250 glosse
+# pubblicate («Of shape:», «One who quits, as:», «A mammal of the family Canidae:»). Altrove è spesso una glossa vera
+# seguita da sottosensi più stretti («To weigh (to measure the weight of):», medio inglese) o una forma («inflection of
+# hispidus:»): 1.683 glosse pubblicate in tutte le lingue
+LINGUE_TITOLI = {'en'}
+
+
+def glossa_di_titolo(g):
+    '''Una glossa che è il titolo di un gruppo di sottosensi, non un senso: «Of shape:», «One who quits, as:», «Senses
+    relating to the body». Il senso vero è il sottosenso (l'ultima delle glosses di Kaikki).'''
+    g = (g or '').strip()
+    return g.endswith(':') or g.startswith('Senses relating')
+
+
+def glossa_senso(s, lingua=None):
+    '''La glossa di un senso: la prima delle sue glosses, o in inglese il sottosenso (l'ultima) se la prima è un titolo e il
+    senso non è una forma. dati_scheda() prende già l'ultima.'''
+    g = s.get('glosses') or ['']
+    if len(g) > 1 and (lingua or LINGUA) in LINGUE_TITOLI and glossa_di_titolo(g[0]) and not senso_forma(s):
+        return g[-1]
+    return g[0]
 
 
 def senso_forma(s):
@@ -705,7 +741,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = dalle_radici = 0
+    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = dalle_radici = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -728,6 +764,11 @@ if __name__ == '__main__':
     # MEMBRI_RADICE: parola e radice che la pagina dichiara, anche quando ha un etimo storico (كَلْب: *kalb- e ك ل ب)
     membri_f = open(os.environ['MEMBRI_RADICE'], 'w', encoding='utf-8') if os.environ.get('MEMBRI_RADICE') else None
     righe_discendenti = pagine_discendenti = 0
+    # TERMINI_DERIVATI: i «Derived terms» delle pagine con più etimologie, una riga «parola, numero dell'etimologia,
+    # derivato»: il parser sceglie con loro l'omografo della base (boiler < boil², il verbo; --termini-derivati)
+    derivati_f = open(os.environ['TERMINI_DERIVATI'], 'w', encoding='utf-8') if os.environ.get('TERMINI_DERIVATI') else None
+    righe_derivati = voci_derivati = 0
+    ultima_derivati, scritti_derivati = None, set()
     # DIAGNOSI_MODELLI=ety,etymon: alcuni esempi grezzi di quei modelli nel registro, per imparare a leggerli
     diagnosi = set(filter(None, os.environ.get('DIAGNOSI_MODELLI', '').split(',')))
     esempi_diagnosi = Counter()
@@ -809,13 +850,34 @@ if __name__ == '__main__':
             if forme and lf:
                 forme.write(f"{v['word']}\t{lf[0]}\t{','.join(lf[1])}\n")
             continue
+        # i «Derived terms» per etimologia: parola, numero dell'etimologia, derivato (solo le pagine con più etimologie)
+        if derivati_f and v.get('etymology_number') and not (v.get('original_title') or '').startswith('Reconstruction:'):
+            chiave_d = (v.get('word'), v['etymology_number'])
+            if chiave_d != ultima_derivati:
+                ultima_derivati, scritti_derivati = chiave_d, set()
+            nuovi = [w for w in termini_derivati(v) if w not in scritti_derivati]
+            for w in nuovi:
+                derivati_f.write(f"{v['word']}\t{v['etymology_number']}\t{w}\n")
+            scritti_derivati.update(nuovi)
+            righe_derivati += len(nuovi)
+            voci_derivati += bool(nuovi)
         # la glossa della voce è il primo senso che non è una forma: nella pagina di audzināt «second-person plural present
         # indicative of audzināt» (le due forme coincidono) viene prima di «to raise, bring up». La prima glossa, se è
         # un'altra, va nel record (gf): una glossa già pubblicata resta (scegli_glossa), con le definizioni nate da lei
+        # Un titolo di sottosensi («Of shape:») non è una glossa: vale il sottosenso, e un titolo senza sottosensi viene
+        # dopo gli altri sensi lessicali
         con_glossa = [s for s in sensi if s.get('glosses')]
-        g = [s['glosses'][0] for s in [s for s in con_glossa if not senso_forma(s)] + [s for s in con_glossa if senso_forma(s)]][:2]
-        gf = con_glossa[0]['glosses'][0] if con_glossa and con_glossa[0]['glosses'][0] != g[0] else ''
+        titolo = lambda s: LINGUA in LINGUE_TITOLI and glossa_di_titolo(glossa_senso(s))
+        ordinati = ([s for s in con_glossa if not senso_forma(s) and not titolo(s)] + [s for s in con_glossa if not senso_forma(s) and titolo(s)]
+                    + [s for s in con_glossa if senso_forma(s)])
+        g = [glossa_senso(s) for s in ordinati][:2]
+        gf = glossa_senso(con_glossa[0]) if con_glossa and glossa_senso(con_glossa[0]) != g[0] else ''
+        gf = '' if LINGUA in LINGUE_TITOLI and glossa_di_titolo(gf) else gf
         glosse_lessicali += bool(gf)
+        # quante glosse di voce cambiano per i titoli: la glossa di prima era la prima delle glosses del primo senso
+        # lessicale (o della prima forma)
+        vecchia = next((s['glosses'][0] for s in [s for s in con_glossa if not senso_forma(s)] + [s for s in con_glossa if senso_forma(s)]), None)
+        glosse_di_titolo += bool(g) and g[0] != vecchia
         # tutti i lemmi, con le forme che distinguono gli omografi: canonica, infinito, genitivo (fundō: fundere o fundāre)
         testa = ((v.get('head_templates') or [{}])[0].get('expansion') or '')
         distintive = [next((f['form'] for f in (v.get('forms') or []) if 'canonical' in (f.get('tags') or [])), None) or testa.split(' (')[0].split(' ')[0]]
@@ -907,10 +969,12 @@ if __name__ == '__main__':
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
     print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
-          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, '
+          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:
         print(f'  discendenti dichiarati: {pagine_discendenti} pagine, {righe_discendenti} righe', file=sys.stderr)
+    if derivati_f:
+        print(f'  termini derivati delle pagine con più etimologie: {voci_derivati} voci, {righe_derivati} righe', file=sys.stderr)
     if varianti_f:
         print(f'  ricostruzioni alternative: {dict(varianti)}', file=sys.stderr)
     if analisi_f:

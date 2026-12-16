@@ -12,6 +12,7 @@ import Pronuncia from '@/components/Pronuncia';
 import InBreve from '@/components/InBreve';
 import LineaTempo, { type NodoTempo } from '@/components/LineaTempo';
 import type { Attestazione, NodoCatena, Relazione, Rimando, Scheda } from '@/lib/tipi';
+import { funzione, mappeCatena, nodiInTratti, origineIncerta, tratto } from '@/lib/tratti';
 
 export const revalidate = 300;
 // nessuna pagina in fase di build: si generano alla prima visita e restano in cache (ISR)
@@ -31,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-function Sezione({ titolo, children }: { titolo: string; children: React.ReactNode }) {
-  return <section className="sez"><h2>{titolo}</h2>{children}</section>;
+function Sezione({ titolo, id, children }: { titolo: string; id?: string; children: React.ReactNode }) {
+  return <section className="sez" id={id}><h2>{titolo}</h2>{children}</section>;
 }
 
 // Le note di redazione sono scritte in una lingua: se non è quella dell'interfaccia, lo diciamo
@@ -86,12 +87,22 @@ function Origine({ sc, t, lang }: { sc: Scheda; t: Testi; lang: Lang }) {
     else testo = t.etimologiaAssente;
     return <Sezione titolo={t.sezioni.origine}><p>{testo}</p></Sezione>;
   }
-  const sopra = new Map<number, NodoCatena[]>();
-  for (const c of cat) {
-    if (!sopra.has(c.esito)) sopra.set(c.esito, []);
-    if (!sopra.get(c.esito)!.some((x) => x.id === c.id)) sopra.get(c.esito)!.push(c);
-  }
+  const mappe = mappeCatena(cat);
+  const { sopra } = mappe;
   const visti = new Set<number>();
+  // una riga della scala: la parola, il tipo del passaggio verso la parola sotto, le date, la glossa; la radice ha il suo segno
+  const riga = (c: NodoCatena) => (
+    <>
+      <div className="passo-1">
+        {c.ricostruito && funzione(c) === 'radice' && <span className="segno-radice" title={t.funzioni.segnoRadice} aria-hidden="true">√</span>}
+        <VoceLink n={c} lang={lang} />
+        {/* due date diverse: quella del passaggio accanto al tipo, la prima attestazione accanto alla parola */}
+        <span className="tp">{c.tipo_etichetta ?? c.tipo}{c.passaggio_data && <>, <span title={t.dataPassaggio}>{datazione(c.passaggio_data as Attestazione, t)}</span></>}</span>
+        {c.attestata && <span className="data-catena" title={(c.attestata as Attestazione).stima ? t.stimaNota : t.primaAttestazione}>{(c.attestata as Attestazione).stima ? t.almenoDal(datazione(c.attestata as Attestazione, t)) : datazione(c.attestata as Attestazione, t)}</span>}
+      </div>
+      {c.glossa && <div className="gl">{c.glossa_automatica && <Automatica lang={lang} />}{G(c.glossa, lang)}</div>}
+    </>
+  );
   const gradino = (id: number): React.ReactNode => {
     const lista = sopra.get(id) ?? [];
     if (!lista.length) return null;
@@ -99,27 +110,45 @@ function Origine({ sc, t, lang }: { sc: Scheda; t: Testi; lang: Lang }) {
       <ol className="ascendenza">
         {lista.map((c) => {
           const nuovo = !visti.has(c.id);
-          visti.add(c.id);
+          // le forme ricostruite in fila della stessa protolingua stanno in un solo gradino, ciascuna con la sua funzione:
+          // «*h₂wéh₁n̥ts, derivato di *h₂wḗh₁ti, forma verbale della radice *h₂weh₁-»
+          const fila = nuovo ? tratto(c, mappe) : [c];
+          for (const x of fila) visti.add(x.id);
+          const ultimo = fila[fila.length - 1];
           return (
             <li key={c.id + '-' + id}>
-              <div className={`passo ${classeRamo(c.ramo)}`}>
+              <div className={`passo ${classeRamo(c.ramo)}${fila.length > 1 ? ' passo-tratto' : ''}`}>
                 <span className="lt" aria-hidden="true">&lt;</span>
                 <div>
-                  {/* due date diverse: quella del passaggio accanto al tipo, la prima attestazione accanto alla parola */}
-                  <div className="passo-1"><VoceLink n={c} lang={lang} /><span className="tp">{c.tipo_etichetta ?? c.tipo}{c.passaggio_data && <>, <span title={t.dataPassaggio}>{datazione(c.passaggio_data as Attestazione, t)}</span></>}</span>{c.attestata && <span className="data-catena" title={(c.attestata as Attestazione).stima ? t.stimaNota : t.primaAttestazione}>{(c.attestata as Attestazione).stima ? t.almenoDal(datazione(c.attestata as Attestazione, t)) : datazione(c.attestata as Attestazione, t)}</span>}</div>
-                  {c.glossa && <div className="gl">{c.glossa_automatica && <Automatica lang={lang} />}{G(c.glossa, lang)}</div>}
+                  {fila.map((x, k) => (
+                    <div key={x.id} className={k > 0 ? 'tratto-forma' : undefined}>
+                      {/* il legame tra le due forme: una variante (x.tipo è il passaggio da x alla forma sotto) non è un derivato */}
+                      {k > 0 && <div className="funzione">{x.tipo === 'variante' ? t.funzioni.variante : t.funzioni.di(funzione(fila[k - 1]), funzione(x) === 'radice')}</div>}
+                      {riga(x)}
+                      {fila.length > 1 && k === fila.length - 1 && funzione(x) !== 'radice' && <div className="funzione">{t.funzioni.nomi[funzione(x)]}</div>}
+                    </div>
+                  ))}
                 </div>
               </div>
-              {nuovo && gradino(c.id)}
+              {nuovo && gradino(ultimo.id)}
             </li>
           );
         })}
       </ol>
     );
   };
-  const minimo = Math.min(...cat.map((c) => c.confidenza_catena ?? 3));
   const prima = [...sc.attestazioni].sort((a, b) => a.anno_da - b.anno_da)[0];
   const cima = nodiUnici(cat.filter((c) => !(sopra.get(c.id) ?? []).length));
+  // la catena vale quanto il suo anello più debole, contando anche la certezza delle ipotesi; con certezza 1 e altre
+  // strade (ipotesi alternative, più capostipiti) l'origine è incerta, e la pagina lo dice invece di elencare le radici
+  // come se fossero tutte vere
+  const { minimo, alternative, dubbi, incerta } = origineIncerta(sc, cima.length);
+  // gli etimi di un'ipotesi, senza gli influssi (un incrocio non è un elemento del composto)
+  const etimi = (rel: Relazione[]) => intercala(nodiUnici(rel.filter((r) => r.categoria !== 'influsso').map((r) => r.etimo)).map((e) => <VoceLink key={e.id} n={e} lang={lang} />), (i) => <span key={'p' + i}> + </span>);
+  const accolta = sc.ipotesi.find((i) => i.stato === 'accolta');
+  // le ipotesi da mettere a confronto: almeno due con un etimo, altrimenti la riga direbbe «Le ipotesi: X» e basta
+  const strade = accolta ? [accolta, ...alternative].filter((i) => i.relazioni.some((r) => r.categoria !== 'influsso')) : [];
+  const dubbio = [...dubbi].filter((d) => d !== L.id).map((d) => cat.find((c) => c.id === d)).find((c): c is NodoCatena => !!c);
   return (
     <Sezione titolo={t.sezioni.origine}>
       <div className="scala">
@@ -127,10 +156,32 @@ function Origine({ sc, t, lang }: { sc: Scheda; t: Testi; lang: Lang }) {
         {gradino(L.id)}
       </div>
       <p className="certezza">{t.certezzaCatena} <Fiducia n={minimo} /> {t.fiducia[minimo]}. {t.anelloDebole}</p>
-      <p className="radici-di">
-        {cima.length > 1 ? t.capostipiti : t.capostipite}{' '}
-        {intercala(cima.map((c) => <VoceLink key={c.id} n={c} lang={lang} radice />), (i) => <span key={'s' + i}>, </span>)}
-      </p>
+      {incerta ? (
+        // una riga per cosa, senza punti dopo le sigle delle lingue
+        <>
+          <p className="radici-di incerta">
+            <strong>{t.incerta.origine}</strong>{' '}
+            {alternative.length > 0 || dubbi.has(L.id) || !dubbio
+              ? <a href="#ipotesi">{t.incerta.vediIpotesi}</a>
+              : <>{t.incerta.vediIpotesiDi} <Link href={`/${lang}/w/${dubbio.slug}#ipotesi`} prefetch={false}><i>{fmt(dubbio)}</i></Link></>}
+          </p>
+          {strade.length > 1 && (
+            <p className="radici-di">
+              {t.incerta.alternative}{' '}
+              {intercala(strade.map((i) => <span key={i.id}>{etimi(i.relazioni)}</span>), (i) => <span key={'o' + i}> {t.incerta.oppure} </span>)}
+            </p>
+          )}
+          <p className="radici-di">
+            {t.incerta.capostipitiPossibili(cima.length)}{' '}
+            {intercala(cima.map((c) => <VoceLink key={c.id} n={c} lang={lang} radice />), (i) => <span key={'s' + i}>, </span>)}
+          </p>
+        </>
+      ) : (
+        <p className="radici-di">
+          {cima.length > 1 ? t.capostipiti : t.capostipite}{' '}
+          {intercala(cima.map((c) => <VoceLink key={c.id} n={c} lang={lang} radice />), (i) => <span key={'s' + i}>, </span>)}
+        </p>
+      )}
       <p className="nota-sez suggerimento">{t.toccaCapo(cima.length)}</p>
     </Sezione>
   );
@@ -153,6 +204,7 @@ export default async function Voce({ params }: { params: Promise<{ lang: string;
   // la linea del tempo: i nodi della catena con il periodo della loro lingua e la prima attestazione
   const periodi = sc.catena.length ? await periodiLingue([...new Set(nodiViaggio.map((n) => n.lingua))]) : new Map();
   const primaAtt = [...sc.attestazioni].sort((a, b) => a.anno_da - b.anno_da)[0];
+  const inTratti = nodiInTratti(sc.catena);
   const generazione = new Map<number, number>([[L.id, 0]]);
   for (const c of sc.catena) generazione.set(c.id, Math.max(generazione.get(c.id) ?? 0, c.profondita));
   const nodiTempo: NodoTempo[] = nodiViaggio.map((n, i) => {
@@ -165,6 +217,8 @@ export default async function Voce({ params }: { params: Promise<{ lang: string;
       attestata: att ? { anno_da: att.anno_da, anno_a: att.anno_a ?? null, precisione: att.precisione } : null,
       principale: i === 0,
       generazione: generazione.get(n.id) ?? 0,
+      // le forme ricostruite in fila si distinguono per la funzione, come nella scala
+      funzione: i > 0 && inTratti.has(n.id) ? t.funzioni.nomi[funzione(n as NodoCatena)] : null,
     };
   });
   const perCod = new Map(geo.map((g) => [g.codice, g]));
@@ -232,7 +286,7 @@ export default async function Voce({ params }: { params: Promise<{ lang: string;
       <Origine sc={sc} t={t} lang={lang} />
 
       {sc.ipotesi.length > 0 && (
-        <Sezione titolo={sc.ipotesi.length > 1 ? t.sezioni.ipotesi : t.sezioni.ipotesiFonti}>
+        <Sezione titolo={sc.ipotesi.length > 1 ? t.sezioni.ipotesi : t.sezioni.ipotesiFonti} id="ipotesi">
           {sc.ipotesi.map((i) => (
             <div key={i.id} className={`ipotesi${i.stato === 'respinta' ? ' respinta' : ''}`}>
               <div className="ip-testa">
