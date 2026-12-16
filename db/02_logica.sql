@@ -937,35 +937,116 @@ end $$;
 -- la catena accolta finché resta nella lingua del testo (o in una sua varietà: l'italiano antico è italiano), e la prima
 -- lingua diversa è l'origine, raggruppata per lingua madre (il latino volgare sotto il latino). La via d'ingresso viene
 -- dal tipo di quel passaggio: popolare (eredità), dotta (prestito dotto, semidotto), prestito, altro. Una forma con più
--- lemmi possibili conta per ciascuno in parti uguali; un lemma senza un'origine nota va a parte. Una forma che è solo una
+-- voci possibili conta per ciascuna in parti uguali; un lemma senza un'origine nota va a parte. Una forma che è solo una
 -- riduzione o una grafia senza accento (dalla = da + la, piu = più: forma_lemma.sostituisce) conta per i lemmi a cui
 -- rimanda e non per la voce omonima; e una voce omonima senza etimologia non conta quando la forma ha un lemma (ha: avere).
-create function analizza_testo(p_lingua text, p_forme text[], p_conteggi int[], p_lang text default 'it',
-                               p_anteprima boolean default false)
+-- Dal 16 dicembre 2026 la parola può arrivare con la sua parte del discorso nel contesto (etichette UD, dall'etichettatore
+-- di lib/contesto.ts, allenato da import/apprendi_contesto.py): voci_analisi() sceglie le voci che le corrispondono.
+
+-- La parte del discorso di una voce (lessema.pos) e un'etichetta UD (NOUN, ADP+DET per una parola composta, della) sono
+-- compatibili? Ausiliare e verbo, articolo e pronome, nome comune e proprio sono la stessa scelta (le voci di Wiktionary
+-- mettono l'articolo la tra i pronomi, e il dizionario non separa l'ausiliare dal verbo)
+create or replace function pos_compatibile(p_pos text, p_upos text) returns boolean
+language sql immutable parallel safe as $$
+  select p_pos is not null and p_upos is not null and exists (
+    select 1 from unnest(string_to_array(p_upos, '+')) as u(t)
+     where case u.t
+             when 'NOUN' then p_pos like 's.%'
+             when 'PROPN' then p_pos = 'np' or p_pos like 's.%'
+             when 'VERB' then p_pos = 'v.'
+             when 'AUX' then p_pos = 'v.'
+             when 'ADJ' then p_pos = 'agg.'
+             when 'ADV' then p_pos = 'avv.'
+             when 'ADP' then p_pos = 'prep.'
+             when 'CCONJ' then p_pos = 'cong.'
+             when 'SCONJ' then p_pos = 'cong.'
+             when 'PRON' then p_pos in ('pron.', 'det.')
+             when 'DET' then p_pos in ('det.', 'pron.', 'agg.')
+             when 'NUM' then p_pos in ('num.', 'agg.')
+             when 'INTJ' then p_pos = 'inter.'
+             else false end)
+$$;
+comment on function pos_compatibile(text, text) is
+  'La parte del discorso di una voce e un''etichetta UD (anche composta, ADP+DET) sono compatibili? Per voci_analisi().';
+
+-- Le voci di ogni forma di un testo, con la parte del peso della forma che va a ciascuna (quota). Le voci sono quelle dei
+-- lemmi della forma (forma_lemma, e la forma stessa); se la forma ha un'etichetta UD (p_pos, parallelo a p_forme), contano
+-- solo le voci compatibili, quando ce n'è almeno una (la articolo non è la nota; da preposizione non è da² «grafia
+-- errata di dà»); e fra quelle rimaste una voce senza etimologia accolta non conta quando un'altra ce l'ha (16 dicembre
+-- 2026: da² e e³ «grafia errata», la lettera a, mi³ «lettera greca mu» si prendevano metà del peso).
+create or replace function voci_analisi(p_lingua text, p_forme text[], p_pos text[] default null,
+                                        p_anteprima boolean default false)
+returns table (forma text, pos text, id bigint, lemma text, slug text, pos_voce text, quota numeric)
+language sql stable as $$
+with
+forme as (
+  select distinct lower(u.f) as forma, u.p as pos
+    from unnest(p_forme, coalesce(p_pos, array_fill(null::text, array[cardinality(p_forme)]))) as u(f, p)
+   where u.f is not null and btrim(u.f) <> ''),
+lemmi as (
+  select x.forma, fl.lemma from (select distinct f.forma from forme f) x
+    join forma_lemma fl on fl.lingua = p_lingua and fl.forma = x.forma
+  union
+  select x.forma, x.forma from (select distinct f.forma from forme f) x
+   where not exists (select 1 from forma_lemma fl where fl.lingua = p_lingua and fl.forma = x.forma and fl.sostituisce)
+     -- una voce omonima senza etimologia non ruba peso al lemma della forma (ha: avere, non la voce ha; sono: essere)
+     and (not exists (select 1 from forma_lemma fl where fl.lingua = p_lingua and fl.forma = x.forma)
+          or exists (select 1 from lessema l join ipotesi h on h.esito_id = l.id and h.stato = 'accolta'
+                      where l.lingua = p_lingua and l.lemma = x.forma and not l.ricostruito))),
+candidati as (
+  select f.forma, f.pos, l.id, l.lemma, l.slug, l.pos as pos_voce,
+         exists (select 1 from ipotesi h where h.esito_id = l.id and h.stato = 'accolta') as con_etimo,
+         pos_compatibile(l.pos, f.pos) as compatibile
+    from forme f
+    join lemmi x on x.forma = f.forma
+    join lessema l on l.lingua = p_lingua and l.lemma = x.lemma and not l.ricostruito
+                  and visibile(l.stato_editoriale, p_anteprima)),
+per_pos as (
+  select c.* from candidati c
+   where c.compatibile
+      or not exists (select 1 from candidati d where d.forma = c.forma and d.pos is not distinct from c.pos and d.compatibile)),
+scelte as (
+  select p.* from per_pos p
+   where p.con_etimo
+      or not exists (select 1 from per_pos q where q.forma = p.forma and q.pos is not distinct from p.pos and q.con_etimo))
+select s.forma, s.pos, s.id, s.lemma, s.slug, s.pos_voce,
+       1.0 / count(*) over (partition by s.forma, s.pos) as quota
+  from scelte s
+$$;
+comment on function voci_analisi(text, text[], text[], boolean) is
+  'Le voci di ogni forma di un testo e la quota del suo peso, con la parte del discorso se c''è (analizza_testo()).';
+
+-- Le parti del discorso delle voci che una forma può essere, tutte, per l'etichettatore (lib/contesto.ts): una parola che
+-- il modello non ha visto nell'allenamento prende le etichette compatibili con le sue voci
+create or replace function classi_forme(p_lingua text, p_forme text[])
+returns table (forma text, pos text[])
+language sql stable as $$
+  with forme as (select distinct lower(f) as forma from unnest(p_forme) as u(f) where f is not null and btrim(f) <> ''),
+  lemmi as (
+    select f.forma, fl.lemma from forme f join forma_lemma fl on fl.lingua = p_lingua and fl.forma = f.forma
+    union
+    select f.forma, f.forma from forme f)
+  select x.forma, array_agg(distinct l.pos order by l.pos)
+    from lemmi x join lessema l on l.lingua = p_lingua and l.lemma = x.lemma and not l.ricostruito and l.pos is not null
+   group by x.forma
+$$;
+comment on function classi_forme(text, text[]) is
+  'Le parti del discorso delle voci di ogni forma, per l''etichettatore del contesto (lib/contesto.ts).';
+
+create or replace function analizza_testo(p_lingua text, p_forme text[], p_conteggi int[], p_lang text default 'it',
+                                          p_anteprima boolean default false, p_pos text[] default null)
 returns jsonb language sql stable as $$
 with recursive
 forme as (
-  select lower(f) as forma, sum(coalesce(c, 1))::numeric as n
-    from unnest(p_forme, p_conteggi) as u(f, c)
-   where f is not null and btrim(f) <> ''
-   group by 1),
-lemmi as (
-  select f.forma, fl.lemma from forme f join forma_lemma fl on fl.lingua = p_lingua and fl.forma = f.forma
-  union
-  select f.forma, f.forma from forme f
-   where not exists (select 1 from forma_lemma fl where fl.lingua = p_lingua and fl.forma = f.forma and fl.sostituisce)
-     -- una voce omonima senza etimologia non ruba peso al lemma della forma (ha: avere, non la voce ha; sono: essere)
-     and (not exists (select 1 from forma_lemma fl where fl.lingua = p_lingua and fl.forma = f.forma)
-          or exists (select 1 from lessema l join ipotesi h on h.esito_id = l.id and h.stato = 'accolta'
-                      where l.lingua = p_lingua and l.lemma = f.forma and not l.ricostruito))),
+  select lower(u.f) as forma, u.p as pos, sum(coalesce(u.c, 1))::numeric as n
+    from unnest(p_forme, p_conteggi, coalesce(p_pos, array_fill(null::text, array[cardinality(p_forme)]))) as u(f, c, p)
+   where u.f is not null and btrim(u.f) <> ''
+   group by 1, 2),
 voci as (
-  select x.forma, l.id, l.lemma, l.slug
-    from lemmi x
-    join lessema l on l.lingua = p_lingua and l.lemma = x.lemma and not l.ricostruito
-                  and visibile(l.stato_editoriale, p_anteprima)),
+  select * from voci_analisi(p_lingua, p_forme, p_pos, p_anteprima)),
 pesi as (
-  select v.id, v.lemma, v.slug, sum(f.n / (select count(*) from voci w where w.forma = v.forma)) as peso
-    from voci v join forme f on f.forma = v.forma
+  select v.id, v.lemma, v.slug, sum(f.n * v.quota) as peso
+    from voci v join forme f on f.forma = v.forma and f.pos is not distinct from v.pos
    group by v.id, v.lemma, v.slug),
 salita (voce, id, prof, lingua, tipo) as (
   select p.id, p.id, 0, p_lingua, null::text from pesi p
@@ -995,11 +1076,15 @@ per_lingua as (
          (select jsonb_agg(jsonb_build_object('lemma', e.lemma, 'slug', e.slug, 'peso', round(e.peso, 2)) order by e.peso desc, e.lemma)
             from (select * from classi d where d.lingua is not distinct from c.lingua order by d.peso desc, d.lemma limit 8) e) as esempi
     from classi c
-   group by c.lingua)
+   group by c.lingua),
+note as (
+  select f.forma, sum(f.n) as n, bool_or(exists (select 1 from voci v where v.forma = f.forma and v.pos is not distinct from f.pos)) as nota
+    from forme f group by f.forma)
 select jsonb_build_object(
-  'occorrenze', (select coalesce(sum(n), 0) from forme),
-  'forme', (select count(*) from forme),
-  'riconosciute', (select coalesce(sum(f.n), 0) from forme f where exists (select 1 from voci v where v.forma = f.forma)),
+  'occorrenze', (select coalesce(sum(n), 0) from note),
+  'forme', (select count(*) from note),
+  'riconosciute', (select coalesce(sum(f.n), 0) from forme f
+                    where exists (select 1 from voci v where v.forma = f.forma and v.pos is not distinct from f.pos)),
   'lemmi', (select count(*) from pesi),
   'origini', coalesce((
      select jsonb_agg(jsonb_build_object('codice', p.lingua, 'nome', coalesce(etichetta_in('lingua', p.lingua, p_lang), g.nome),
@@ -1011,10 +1096,9 @@ select jsonb_build_object(
        from per_lingua p where p.lingua is null), jsonb_build_object('peso', 0, 'lemmi', 0, 'esempi', '[]'::jsonb)),
   'sconosciute', coalesce((
      select jsonb_agg(x.forma order by x.n desc, x.forma)
-       from (select f.forma, f.n from forme f where not exists (select 1 from voci v where v.forma = f.forma)
-              order by f.n desc, f.forma limit 40) x), '[]'::jsonb));
+       from (select forma, n from note where not nota order by n desc, forma limit 40) x), '[]'::jsonb));
 $$;
-comment on function analizza_testo(text, text[], int[], text, boolean) is
+comment on function analizza_testo(text, text[], int[], text, boolean, text[]) is
   'Le parole di un testo per lingua d''origine e via d''ingresso, risalendo le catene accolte (pagina «Analizza un testo»).';
 
 -- L'indice delle radici per area di significato (8 novembre 2026): le forme ricostruite in cima a una famiglia, di una

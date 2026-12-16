@@ -118,9 +118,16 @@ export async function radiciELingueMappa(): Promise<{ radici: string[]; lingue: 
 }
 
 // L'analisi di un testo italiano: forme distinte e quante volte compaiono (la pagina «Analizza un testo»)
-export async function analizzaTesto(forme: string[], conteggi: number[], lang: Lang): Promise<AnalisiTesto> {
-  const r = await query<{ r: AnalisiTesto }>('select analizza_testo($1, $2, $3, $4, $5) as r', ['it', forme, conteggi, lang, ANTEPRIMA]);
+export async function analizzaTesto(forme: string[], conteggi: number[], lang: Lang, pos: string[] | null = null): Promise<AnalisiTesto> {
+  const r = await query<{ r: AnalisiTesto }>('select analizza_testo($1, $2, $3, $4, $5, $6) as r',
+    ['it', forme, conteggi, lang, ANTEPRIMA, pos]);
   return r[0].r;
+}
+
+// Le parti del discorso delle voci di ogni forma (classi_forme()), per l'etichettatore del contesto
+export async function classiForme(forme: string[]): Promise<Map<string, string[]>> {
+  const r = await query<{ forma: string; pos: string[] }>('select forma, pos from classi_forme($1, $2)', ['it', forme]);
+  return new Map(r.map((x) => [x.forma, x.pos]));
 }
 
 // L'indice delle radici ricostruite di una protolingua: per area, o dentro un'area in ordine alfabetico ('' = senza area)

@@ -513,6 +513,36 @@ select pg_temp.verifica(
   'una voce omonima senza etimologia non ruba peso al lemma della forma (ha: avere)');
 delete from lessema where lingua = 'it' and lemma = 'zzomonimo';
 delete from forma_lemma where lingua = 'it' and forma in ('notti', 'piedi', 'madre', 'zzomonimo');
+-- l'analisi nel contesto (16 dicembre 2026): un omografo senza etimologia, e la parte del discorso
+insert into lessema (lingua, lemma, omografo, pos, stato_editoriale) values ('it', 'madre', 9, 'inter.', 'importato');
+select pg_temp.verifica(
+  (select (r->>'lemmi')::int = 1 and r->'origini'->0->'esempi'->0->>'lemma' = 'madre'
+          and (r->'senza_origine'->>'peso')::numeric = 0
+     from (select analizza_testo('it', array['madre'], array[2], 'it', true) as r) x),
+  'una voce senza etimologia non conta quando un altro omografo della forma ce l''ha (da² «grafia errata di dà»)');
+select pg_temp.verifica(
+  (select count(*) = 1 and min(v.pos_voce) = 'inter.' and min(v.quota) = 1
+     from voci_analisi('it', array['madre'], array['INTJ'], true) v),
+  'con la parte del discorso contano le voci compatibili, anche senza etimologia (madre interiezione)');
+select pg_temp.verifica(
+  (select count(*) = 1 and min(v.pos_voce) = 's.f.'
+     from voci_analisi('it', array['madre'], array['NOUN'], true) v)
+  and (select count(*) = 1 and min(v.pos_voce) = 's.f.'
+     from voci_analisi('it', array['madre'], array['ADP'], true) v),
+  'il nome sceglie il nome; un''etichetta senza voci compatibili lascia la scelta senza contesto');
+select pg_temp.verifica(
+  (select (r->>'riconosciute')::numeric = 3 and (r->'senza_origine'->>'peso')::numeric = 1
+          and (r->'origini'->0->>'peso')::numeric = 2
+     from (select analizza_testo('it', array['madre', 'madre'], array[2, 1], 'it', true, array['NOUN', 'INTJ']) as r) x),
+  'analizza_testo conta ogni forma con la sua etichetta: due volte il nome, una l''interiezione senza origine');
+select pg_temp.verifica(
+  pos_compatibile('prep.', 'ADP+DET') and pos_compatibile('pron.', 'DET') and pos_compatibile('v.', 'AUX')
+  and not pos_compatibile('s.f.', 'VERB') and not pos_compatibile(null, 'NOUN') and not pos_compatibile('v.', null),
+  'pos_compatibile: le etichette composte (della: ADP+DET), l''articolo tra i pronomi, l''ausiliare tra i verbi');
+select pg_temp.verifica(
+  (select c.pos = array['inter.', 's.f.'] from classi_forme('it', array['Madre']) c),
+  'classi_forme dà all''etichettatore tutte le parti del discorso delle voci di una forma');
+delete from lessema where lingua = 'it' and lemma = 'madre' and omografo = 9;
 
 \echo '— indice delle radici per area'
 insert into area_radice (lessema_id, area, provenienza) values (lx('ine-pro/ped'), 'corpo', 'redazione'),
