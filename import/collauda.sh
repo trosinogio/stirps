@@ -386,6 +386,14 @@ assert _ops == [imp_i.chiave_di('grc', 'ὄψ') + ':2'], ('l\'omografo dell\'ide
 from apprendi_derivati import regole_della_coppia as rdc
 assert ('S', 'ition', 'ish') in rdc('abolition', 'abolish') and ('P', 're') in rdc('reaeration', 'aeration'), rdc('abolition', 'abolish')
 assert not rdc('cane', 'gatto'), 'senza una parte comune nessuna regola'
+# le scritture abugida: una parola hindi è una parola (le vocali e il virama sono segni combinanti, non lettere), e il
+# virama non si toglie come un accento; a pari merito tra due regole decide la base, non l'ordine di un insieme
+from apprendi_derivati import parola as pdv, nudo as ndv, migliore
+assert pdv('पानी') and pdv('भक्त') and pdv('ਪਾਣੀ') and pdv('ސަލާމް') and not pdv('Roma') and not pdv('a-b'), 'abugida'
+assert ndv('भक्त') == 'भक्त' and ndv('rôle') == 'role'
+_r = ('S', 'tion', 'te')
+assert migliore([(0.95, 4, _r, 'zeta'), (0.95, 4, _r, 'alfa')]) == migliore([(0.95, 4, _r, 'alfa'), (0.95, 4, _r, 'zeta')]) == (_r, 'alfa')
+assert migliore([(0.91, 4, _r, 'alfa'), (0.95, 2, ('S', 'on', 'e'), 'zeta')]) == (('S', 'on', 'e'), 'zeta') and migliore([]) is None
 # --in-famiglia en=elenco: entra una voce inglese dell'elenco di stima_derivati.py (primo etimo nel pacchetto), non
 # ogni voce con un etimo nel dizionario (292 mila voci il 28 novembre 2026)
 imp_f = Importatore()
@@ -468,6 +476,11 @@ assert preverbio('τερπω') is None and preverbio('διαταξισ') is None
 mv = Modello({'λυω': {'λύω'}, 'αλυω': {'ἀλύω'}, 'ταξισ': {'τάξις'}}, {})
 assert mv.scatti('καταλυω', 'καταλύω') == [(('V', 'preverbio'), ('λύω',))], 'κατα- + λύω, non κατ- + ἀλύω'
 assert mv.scatti('διαταξισ', 'διάταξις') == [], 'un nome non è un verbo composto'
+# una regola piccola deve fare il 90%, una con almeno 100 casi l'85%; e tutte insieme, sulla prova, l'85% su almeno 30
+from apprendi_greco import regola_buona, prova_superata
+assert not regola_buona(10, 8, 6) and regola_buona(10, 9, 6) and regola_buona(809, 712, 671), 'precisione secondo i casi'
+assert not regola_buona(4, 4, 4) and not regola_buona(20, 20, 9), 'pochi casi o poche esatte'
+assert prova_superata(282, 248) and not prova_superata(328, 275) and not prova_superata(20, 20)
 # ricostruzioni alternative: *gʰeh₁bʰ- è una variante di *gʰebʰ- (Wiktionary lo dice), e habeō e give stanno in una
 # famiglia; il passaggio resta anche se la variante è una radice. *ker- e *ḱer- non si toccano
 from filtra import ricostruzioni_alternative as ra
