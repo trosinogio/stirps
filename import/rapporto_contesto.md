@@ -28,7 +28,7 @@ l’etichettatore non vede mai.
 
 Per ogni parola del testo di prova, la quota del suo peso che l’analisi dà:
 
-- **lemma giusto**: a una voce con il lemma di UD (per gli articoli *il* vale anche *la*, *i*, *gli*…);
+- **lemma giusto**: a una voce con il lemma di UD (per gli articoli *il* vale anche *la*, *i*, *gli*…, per *ed* vale *e*);
 - **omografo giusto**: alla voce giusta, cioè una voce del lemma giusto con una parte del discorso compatibile con quella
   di UD (`pos_compatibile()`); se il lemma non ne ha una compatibile (una voce di Wiktionary porta una sola parte del
   discorso: *uno* «num.», *come* «avv.»), tutte le sue voci;
@@ -47,45 +47,45 @@ Le configurazioni:
 
 | prova | parole | oggi | regola 1 | regola 1 e forme | + modello compatibile | + modello non commerciale | tetto: etichetta d’oro |
 |---|---|---|---|---|---|---|---|
-| MarkIT | 8662 | 73,6% | 76,3% | 77,4% | 91,4% | 91,9% | 93,6% |
-| TWITTIRO | 2150 | 66,6% | 69,3% | 71,2% | 86,6% | 87,3% | 88,2% |
-| Valico | 5698 | 61,2% | 64,1% | 72,3% | 85,9% | 86,5% | 87,6% |
-| ISDT | 8358 | 71,4% | 74,3% | 74,5% | 90,0% | 91,2% | 92,1% |
-| VIT | 21057 | 70,8% | 73,7% | 74,6% | 89,6% | 90,5% | 91,6% |
-| ParTUT | 3001 | 73,1% | 75,7% | 74,9% | 90,8% | 92,2% | 92,9% |
-| PoSTWITA | 9307 | 67,6% | 70,3% | 70,5% | 85,9% | 86,7% | 87,6% |
+| MarkIT | 8662 | 73,8% | 76,5% | 77,0% | 91,5% | 91,9% | 93,6% |
+| TWITTIRO | 2150 | 66,6% | 69,3% | 71,2% | 86,7% | 87,5% | 88,3% |
+| Valico | 5698 | 61,2% | 64,1% | 72,5% | 86,2% | 86,7% | 87,8% |
+| ISDT | 8358 | 71,4% | 74,3% | 74,6% | 90,2% | 91,4% | 92,3% |
+| VIT | 21057 | 70,8% | 73,7% | 74,7% | 89,8% | 90,7% | 91,8% |
+| ParTUT | 3001 | 73,1% | 75,7% | 75,0% | 91,1% | 92,5% | 93,1% |
+| PoSTWITA | 9307 | 67,6% | 70,3% | 70,5% | 86,0% | 86,8% | 87,7% |
 
 **Lemma giusto**
 
 | prova | parole | oggi | regola 1 | regola 1 e forme | + modello compatibile | + modello non commerciale | tetto: etichetta d’oro |
 |---|---|---|---|---|---|---|---|
-| MarkIT | 8662 | 88,0% | 88,4% | 89,5% | 93,5% | 93,9% | 94,1% |
-| TWITTIRO | 2150 | 81,3% | 81,8% | 83,6% | 88,8% | 89,2% | 89,5% |
-| Valico | 5698 | 74,1% | 74,3% | 82,3% | 86,7% | 87,0% | 87,6% |
-| ISDT | 8358 | 86,8% | 87,2% | 87,4% | 91,9% | 92,7% | 93,1% |
-| VIT | 21057 | 85,9% | 86,3% | 87,1% | 91,6% | 92,3% | 92,8% |
-| ParTUT | 3001 | 87,2% | 87,9% | 86,9% | 92,4% | 93,4% | 93,8% |
-| PoSTWITA | 9307 | 81,4% | 81,9% | 82,1% | 87,7% | 88,3% | 88,7% |
+| MarkIT | 8662 | 88,5% | 88,9% | 89,5% | 93,5% | 93,9% | 94,1% |
+| TWITTIRO | 2150 | 81,3% | 81,8% | 83,7% | 88,9% | 89,3% | 89,6% |
+| Valico | 5698 | 74,1% | 74,3% | 82,5% | 86,9% | 87,3% | 87,8% |
+| ISDT | 8358 | 86,8% | 87,2% | 87,6% | 92,1% | 92,9% | 93,3% |
+| VIT | 21057 | 85,9% | 86,3% | 87,3% | 91,8% | 92,5% | 93,0% |
+| ParTUT | 3001 | 87,2% | 87,9% | 87,1% | 92,7% | 93,6% | 94,0% |
+| PoSTWITA | 9307 | 81,4% | 81,9% | 82,2% | 87,8% | 88,3% | 88,8% |
 
 **Senza origine**
 
 | prova | parole | oggi | regola 1 | regola 1 e forme | + modello compatibile | + modello non commerciale | tetto: etichetta d’oro |
 |---|---|---|---|---|---|---|---|
-| MarkIT | 8662 | 8,9% | 2,5% | 2,4% | 3,1% | 3,1% | 3,1% |
-| TWITTIRO | 2150 | 10,9% | 4,6% | 3,3% | 3,6% | 3,6% | 3,7% |
-| Valico | 5698 | 11,6% | 5,0% | 2,2% | 2,4% | 2,3% | 2,6% |
-| ISDT | 8358 | 8,8% | 3,2% | 2,2% | 2,5% | 2,5% | 2,5% |
-| VIT | 21057 | 9,5% | 3,5% | 2,6% | 3,0% | 3,0% | 3,0% |
-| ParTUT | 3001 | 8,4% | 2,9% | 2,0% | 2,2% | 2,2% | 2,1% |
-| PoSTWITA | 9307 | 10,3% | 3,8% | 3,0% | 3,6% | 3,7% | 3,7% |
-
+| MarkIT | 8662 | 8,9% | 2,5% | 1,9% | 2,6% | 2,6% | 2,6% |
+| TWITTIRO | 2150 | 10,9% | 4,6% | 3,2% | 3,5% | 3,5% | 3,7% |
+| Valico | 5698 | 11,6% | 5,0% | 2,0% | 2,1% | 2,1% | 2,4% |
+| ISDT | 8358 | 8,8% | 3,2% | 2,1% | 2,5% | 2,4% | 2,4% |
+| VIT | 21057 | 9,5% | 3,5% | 2,5% | 2,9% | 2,9% | 2,9% |
+| ParTUT | 3001 | 8,4% | 2,9% | 1,9% | 2,1% | 2,1% | 2,1% |
+| PoSTWITA | 9307 | 10,3% | 3,8% | 2,9% | 3,5% | 3,6% | 3,6% |
 Sulle 300 forme più frequenti del lessico di frequenza (`dati/frequenze_it.tsv.gz`), pesate per frequenza, la parte
-senza origine è 13,5% oggi, 3,9% con la regola 1, 2,3% con la regola 1 e le forme nuove; restano *ci*² «us», le
-interiezioni (*oh*, *beh*, *ehi*), *cosare* (perché *cosa* è una voce del seme pilota in bozza, che senza anteprima
-non si vede) ed *ed*.
+senza origine è 13,5% oggi, 3,9% con la regola 1, 2,1% con la regola 1 e le forme nuove; restano *ci*² «us», le
+interiezioni (*oh*, *beh*, *ehi*) e *cosare* (perché *cosa* è una voce del seme pilota in bozza, che senza anteprima
+non si vede).
 
 Con il contesto la parte senza origine cresce di qualche decimo: la voce giusta, a volte, è quella che non ha ancora
-un’etimologia (*ed*, che non va più alla congiunzione *e*).
+un’etimologia, e senza contesto metà del suo peso andava a un omografo che ce l’ha (*e* congiunzione e la lettera *e*).
+Il lemma di UD delle forme eufoniche (*ed*, *ad*, *od*) vale come *e*, *a*, *o*: l’analisi le conta così.
 
 ## L’etichettatore
 
@@ -124,7 +124,9 @@ Le classi del dizionario per le parole che il modello non ha visto (`classi_form
 Il modello compatibile pesa 1,9 MB in JSON (420 KB compresso), quello con i treebank non commerciali 8,4 MB (1,9 MB):
 in TypeScript (`lib/contesto.ts`) il primo si carica in 35 ms e etichetta un testo di 20.000 caratteri (3.785 segni)
 in 50 ms. `scripts/collauda-contesto.mjs` controlla che Python e TypeScript diano le stesse etichette (0 frasi diverse
-su 200 e su 600).
+su 200 e su 600). Con `next build` e `next start` in locale e il modello compatibile nella cartella, la route
+risponde in 175 ms alla prima richiesta (con il caricamento del modello), in 10 ms a una frase, in 258 ms a 20.000
+caratteri; il file del modello va con la funzione (`outputFileTracingIncludes`).
 
 ## Il senso
 

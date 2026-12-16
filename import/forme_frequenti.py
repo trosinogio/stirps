@@ -23,7 +23,8 @@ arcaiche, poetiche o alternative (su non è suo, ne non è in). Le tavole delle 
 
 Misura del 16 dicembre 2026 sulle frasi di prova dei treebank UD (import/apprendi_contesto.py misura, ISDT): per le
 forme che sono anche lemmi, con la sola tavola il lemma giusto senza contesto scendeva dall'87,2% all'83,8%, con la sola
-pagina all'86,6%, con tutte e due resta all'87,4%; con la parte del discorso nel contesto sale dall'89,3% al 91,9%.
+pagina all'86,6%, con tutte e due restava all'86,9%. Con tutte le regole di qui il lemma giusto è 87,6% senza contesto
+e 92,1% con la parte del discorso nel contesto (import/rapporto_contesto.md).
 
     python3 forme_frequenti.py ../dati/frequenze_it.tsv.gz dati/it/forme.tsv dati/it/tsv/lessemi.tsv \
         [dati/it/forme_analisi.tsv] > forme_it.tsv

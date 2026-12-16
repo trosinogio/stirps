@@ -408,12 +408,15 @@ def scrivi_prova(et, m, nomi, cache, percorso):
 
 # ---- la misura dell'analisi del database ----
 
-ARTICOLI = {'il': {'il', 'lo', 'la', 'i', 'gli', 'le', "l'"}, 'uno': {'un', 'uno', 'una', "un'"}}
+# i lemmi di UD che il dizionario conta come un'altra voce: gli articoli (UD: il, uno) e le forme eufoniche, che UD tiene
+# come lemmi (ed, ad, od) e l'analisi conta per e, a, o (stessa parola, stessa origine: latino et, ad, aut)
+EQUIVALENTI = {'il': {'il', 'lo', 'la', 'i', 'gli', 'le', "l'"}, 'uno': {'un', 'uno', 'una', "un'"},
+               'ed': {'e'}, 'ad': {'a'}, 'od': {'o'}}
 
 
 def lemma_giusto(lemma_voce, lemmi_oro):
     for l in lemmi_oro:
-        if lemma_voce == l or lemma_voce in ARTICOLI.get(l, ()):
+        if lemma_voce == l or lemma_voce in EQUIVALENTI.get(l, ()):
             return True
     return False
 
@@ -456,14 +459,14 @@ def comando_misura(a):
                     giuste[1] += classe(td) == classe(p[1])
         # le voci di ogni lemma d'oro: l'omografo giusto è la voce del lemma giusto compatibile con l'etichetta d'oro, o,
         # se il lemma non ne ha (una voce di Wiktionary ha una sola parte del discorso: uno «num.», come «avv.»), tutte
-        lemmi_oro = sorted({l for x in parole for l in x[4]} | {v for x in parole for l in x[4] for v in ARTICOLI.get(l, ())})
+        lemmi_oro = sorted({l for x in parole for l in x[4]} | {v for x in parole for l in x[4] for v in EQUIVALENTI.get(l, ())})
         del_lemma = defaultdict(list)
         for i, lemma, pv in sql(a.pgurl, f"""select id, lemma, coalesce(pos, '') from lessema
                 where lingua = 'it' and not ricostruito and lemma = any(({arr(lemmi_oro)})::text[])"""):
             del_lemma[lemma].append((int(i), pv))
 
         def voci_giuste(x):
-            tutte = [(i, pv) for l in x[4] for v in sorted({l} | ARTICOLI.get(l, set())) for i, pv in del_lemma.get(v, [])]
+            tutte = [(i, pv) for l in x[4] for v in sorted({l} | EQUIVALENTI.get(l, set())) for i, pv in del_lemma.get(v, [])]
             comp = {i for i, pv in tutte if pv and compatibile(pv, x[1])}
             return comp or {i for i, _ in tutte}
         modi = [('senza contesto', lambda x: None), ('etichetta d’oro', lambda x: x[1])]
