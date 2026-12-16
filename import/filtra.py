@@ -795,9 +795,9 @@ if __name__ == '__main__':
                                             ensure_ascii=False)[:1500], file=sys.stderr)
         if v.get('word') in parole_diagnosi:
             print('  parola ' + json.dumps({'parola': v.get('word'), 'pos': v.get('pos'), 'modelli': tpl,
-                                             'testo': (v.get('etymology_text') or '')[:300],
+                                             'testo': (v.get('etymology_text') or '')[:1500],
                                              'sensi': [(s.get('glosses') or [''])[0][:60] for s in sensi][:3],
-                                             'discendenti': list(discendenti(v))[:12]}, ensure_ascii=False)[:2500],
+                                             'discendenti': list(discendenti(v))[:12]}, ensure_ascii=False)[:8000],
                   file=sys.stderr)
         for t in tpl:
             if t.get('name') in diagnosi and esempi_diagnosi[t['name']] < 10:
