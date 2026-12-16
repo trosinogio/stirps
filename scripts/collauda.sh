@@ -16,4 +16,6 @@ psql "$BASE/stirps_seme" -q -v ON_ERROR_STOP=1 -f db/04_test.sql 2>&1 | grep -cE
 echo '== test dell’import'
 crea stirps_import db/01_schema.sql db/02_logica.sql db/03_seed_pilota.sql db/05_import_wiktionary.sql
 DATABASE_URL="$BASE/stirps_import" TEST_SQL="$PWD/db/06_test_import.sql" import/collauda.sh 2>&1 | grep -cE 'NOTICE: +OK' | sed 's/^/superati: /'
+echo '== etichettatore del contesto (Python e TypeScript)'
+node scripts/collauda-contesto.mjs 2> /dev/null
 echo 'collaudo completato'

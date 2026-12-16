@@ -124,12 +124,6 @@ export async function analizzaTesto(forme: string[], conteggi: number[], lang: L
   return r[0].r;
 }
 
-// Le parti del discorso delle voci di ogni forma (classi_forme()), per l'etichettatore del contesto
-export async function classiForme(forme: string[]): Promise<Map<string, string[]>> {
-  const r = await query<{ forma: string; pos: string[] }>('select forma, pos from classi_forme($1, $2)', ['it', forme]);
-  return new Map(r.map((x) => [x.forma, x.pos]));
-}
-
 // L'indice delle radici ricostruite di una protolingua: per area, o dentro un'area in ordine alfabetico ('' = senza area)
 export const PER_PAGINA_AREA = 200;
 export async function indiceRadici(lang: Lang, capoLingua: string, area: string | null, pagina = 1): Promise<IndiceRadici> {

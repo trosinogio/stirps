@@ -12,14 +12,18 @@ senza apostrofo o senza accento si legge con l'apostrofo (po → po' → poco) o
 potere, perchè → perché). Una forma che è anche un lemma (era, porta) non ha bisogno di una riga per sé: l'analisi prova
 sempre anche la forma stessa; gli altri lemmi li prende solo se li danno insieme la tavola delle forme del lemma e un
 senso «forma di» della pagina della forma (era → essere, porta → portare; nato → nascere, non natare, che la pagina di
-nato non nomina), mai da una variante accentata (la non è là, se non è sé). Le tavole delle coniugazioni segnano
-l'accento tonico (sóno, pòrta, portàvo): grafia() le porta alla grafia corrente. Misura del 16 dicembre 2026 sulle frasi
-di prova dei treebank UD (import/apprendi_contesto.py misura): con la sola tavola il lemma giusto senza contesto
-scendeva dall'87,2% all'83,8% (ISDT), con la sola pagina all'86,6%, con tutte e due resta all'86,9%, e con la parte
-del discorso nel contesto sale dall'89,3% al 91,7%. Se quel
-lemma è solo una riduzione (dalla, l'), la quarta colonna (t) dice all'analisi di contare i lemmi a cui rimanda e non la
-voce. Dove forme_analisi.tsv ha i sensi «forma di» di una forma, quelli di forme.tsv non servono: forme_analisi.tsv
-lascia fuori i sensi arcaici e poetici (po' → poi).
+nato non nomina), mai da una variante accentata (la non è là, se non è sé). Se quel lemma è solo una riduzione (dalla,
+l'), la quarta colonna (t) dice all'analisi di contare i lemmi a cui rimanda e non la voce. Le altre forme prendono i
+lemmi della loro pagina, e quelli delle tavole solo se la pagina non nomina una voce (le tavole dei verbi arcaici hanno
+le forme di oggi: va è di andare, non di gire); una forma che ha solo righe delle tavole prova prima l'apostrofo e
+l'accento (po → po' → poco, non pò di potere). Dove forme_analisi.tsv ha i sensi «forma di» di una forma, quelli di
+forme.tsv non servono: forme_analisi.tsv lascia fuori i sensi arcaici e poetici (po' → poi), e le tavole le forme
+arcaiche, poetiche o alternative (su non è suo, ne non è in). Le tavole delle coniugazioni segnano l'accento tonico
+(sóno, pòrta, portàvo): grafia() le porta alla grafia corrente.
+
+Misura del 16 dicembre 2026 sulle frasi di prova dei treebank UD (import/apprendi_contesto.py misura, ISDT): per le
+forme che sono anche lemmi, con la sola tavola il lemma giusto senza contesto scendeva dall'87,2% all'83,8%, con la sola
+pagina all'86,6%, con tutte e due resta all'87,4%; con la parte del discorso nel contesto sale dall'89,3% al 91,9%.
 
     python3 forme_frequenti.py ../dati/frequenze_it.tsv.gz dati/it/forme.tsv dati/it/tsv/lessemi.tsv \
         [dati/it/forme_analisi.tsv] > forme_it.tsv
@@ -83,13 +87,22 @@ def main():
             if c[2] == 'riduzione':
                 riduzioni.add(c[0].lower())
     rimandi = defaultdict(set)      # forma → lemmi (voci o altre forme)
+    solo_tavole = set()             # le forme che non hanno una pagina, solo righe delle tavole (gia, po)
     for f in set(da_forme) | set(da_sensi) | set(da_tavole):
         if f in voci_min and f not in riduzioni:
             # una forma che è anche un lemma prende un altro lemma solo se lo danno la tavola e la pagina della forma
             # (porta → portare: pòrta nella tavola e «third-person singular … of portare»; nato → nascere, non natare)
             rimandi[f] = set(da_tavole.get(f, ())) & set(da_sensi.get(f, ()))
         else:
-            rimandi[f] = set(da_sensi.get(f) or da_forme.get(f, ())) | da_tavole.get(f, set())
+            # le altre forme: i lemmi della loro pagina; le tavole solo se la pagina non nomina una voce (le tavole dei
+            # verbi arcaici hanno le forme di oggi: va è di andare, non anche di gire)
+            pagina = set(da_sensi.get(f) or da_forme.get(f, ()))
+            if pagina & voci or any(l.endswith("'") for l in pagina):
+                rimandi[f] = pagina
+            else:
+                rimandi[f] = pagina | da_tavole.get(f, set())
+                if not pagina:
+                    solo_tavole.add(f)
 
     def risolvi(forma, prof=0):
         """Le voci a cui una forma rimanda. Si passa per un'altra forma solo se è elisa (dell' → l' → lo): una grafia
@@ -147,6 +160,13 @@ def main():
         lemmi, sostituisce = risolvi(forma), forma in riduzioni
         if forma in voci_min and not sostituisce:
             lemmi.discard(voci_min[forma])
+        # una forma senza pagina che i sottotitoli scrivono senza apostrofo o senza accento è quella parola (po → po' →
+        # poco, gia → già), non una forma delle tavole (pò di potere, gìa di gire)
+        if forma in solo_tavole and forma not in voci_min:
+            c = completa(forma)
+            if c:
+                lemmi, sostituisce = c, True
+                conti['completate dalle tavole'] += 1
         if not lemmi and (forma not in voci_min or forma in riduzioni):     # la resta la, non là
             lemmi = completa(forma)
             if lemmi:

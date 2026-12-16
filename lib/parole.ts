@@ -15,7 +15,7 @@ export function contaForme(testo: string): { forme: string[]; conteggi: number[]
   return { forme: voci.map(([f]) => f), conteggi: voci.map(([, n]) => n) };
 }
 
-// Le forme di un testo diviso in frasi (lib/contesto.ts), per chiedere al database le loro classi (classi_forme())
+// Le frasi di un testo (lib/contesto.ts) e le sue forme
 export function formeDelTesto(testo: string): { frasi: string[][]; forme: string[] } {
   const fr = frasi(testo.slice(0, MAX_CARATTERI));
   const forme = [...new Set(fr.flat().filter(parola).map((f) => f.toLowerCase()))];
@@ -24,7 +24,7 @@ export function formeDelTesto(testo: string): { frasi: string[][]; forme: string
 
 // Le parole contate per forma e parte del discorso nel contesto (sono: AUX; la: DET o PRON): la stessa forma con due
 // etichette sono due righe, e il database sceglie per ciascuna le voci compatibili (voci_analisi())
-export function contaFormeNelContesto(fr: string[][], et: Etichettatore, classi: Map<string, string[]>):
+export function contaFormeNelContesto(fr: string[][], et: Etichettatore, classi?: Map<string, string[]>):
     { forme: string[]; pos: string[]; conteggi: number[] } {
   const conta = new Map<string, number>();
   for (const frase of fr) {

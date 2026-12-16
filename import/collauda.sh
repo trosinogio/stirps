@@ -866,19 +866,25 @@ v = {'word': 'potere', 'pos': 'verb', 'senses': [{'glosses': ['to be able']}],
                {'form': 'pò', 'tags': ['archaic', 'indicative', 'present', 'third-person']},
                {'form': 'puòte', 'tags': ['alternative', 'third-person']}, {'form': 'avére', 'tags': ['auxiliary']}]}
 assert fpa(v) == [('pòsso', 'potere', 'tavola')], fpa(v)
+# le forme eufoniche contano come la parola (ed: e), una variante qualunque no (vado non è guado)
+assert fpa({'word': 'ed', 'pos': 'conj', 'senses': [{'glosses': ['alternative form of e for euphony, especially before /e/; and']}]}) \
+    == [('ed', 'e', 'riduzione')]
+assert fpa({'word': 'vado', 'pos': 'noun', 'senses': [{'glosses': ['alternative form of guado']}]}) == []
 PY
 PROVA=$(mktemp -d)
-printf 'it\tporta\t1\t10\tfrequencywords\nit\tnato\t2\t9\tfrequencywords\nit\tsono\t3\t8\tfrequencywords\n' | gzip > "$PROVA/frequenze.tsv.gz"
-printf 'x\tit\tporta\t1\tf\t\\N\ts.f.\tdoor\nx\tit\tportare\t1\tf\t\\N\tv.\tto carry\nx\tit\tnato\t1\tf\t\\N\tagg.\tborn\nx\tit\tnascere\t1\tf\t\\N\tv.\tto be born\nx\tit\tnatare\t1\tf\t\\N\tv.\tto swim\nx\tit\tessere\t1\tf\t\\N\tv.\tto be\n' > "$PROVA/lessemi.tsv"
+printf 'it\tporta\t1\t10\tfrequencywords\nit\tnato\t2\t9\tfrequencywords\nit\tsono\t3\t8\tfrequencywords\nit\tva\t4\t7\tfrequencywords\nit\tpo\t5\t6\tfrequencywords\n' | gzip > "$PROVA/frequenze.tsv.gz"
+printf 'x\tit\tporta\t1\tf\t\\N\ts.f.\tdoor\nx\tit\tportare\t1\tf\t\\N\tv.\tto carry\nx\tit\tnato\t1\tf\t\\N\tagg.\tborn\nx\tit\tnascere\t1\tf\t\\N\tv.\tto be born\nx\tit\tnatare\t1\tf\t\\N\tv.\tto swim\nx\tit\tessere\t1\tf\t\\N\tv.\tto be\nx\tit\tandare\t1\tf\t\\N\tv.\tto go\nx\tit\tgire\t1\tf\t\\N\tv.\tto go\nx\tit\tpotere\t1\tf\t\\N\tv.\tcan\nx\tit\tpoco\t1\tf\t\\N\tavv.\tlittle\n' > "$PROVA/lessemi.tsv"
 : > "$PROVA/forme.tsv"
-printf 'pòrta\tportare\ttavola\nporta\tportare\tforma\nnàto\tnascere\ttavola\nnàto\tnatare\ttavola\nnato\tnascere\tforma\nsóno\tessere\ttavola\n' > "$PROVA/analisi.tsv"
+printf "pòrta\tportare\ttavola\nporta\tportare\tforma\nnàto\tnascere\ttavola\nnàto\tnatare\ttavola\nnato\tnascere\tforma\nsóno\tessere\ttavola\nvà\tgire\ttavola\nva\tandare\tforma\npò\tpotere\ttavola\npo'\tpoco\triduzione\n" > "$PROVA/analisi.tsv"
 python3 forme_frequenti.py "$PROVA/frequenze.tsv.gz" "$PROVA/forme.tsv" "$PROVA/lessemi.tsv" "$PROVA/analisi.tsv" 2> /dev/null > "$PROVA/forme_it.tsv"
 python3 - "$PROVA/forme_it.tsv" <<'PY'
 import sys
 righe = sorted(tuple(r.rstrip('\n').split('\t')[1:3]) for r in open(sys.argv[1], encoding='utf-8'))
 # porta → portare (tavola e pagina), nato → nascere e non natare (la pagina di nato non lo nomina), sono → essere
-# (sono non è una voce: basta la tavola)
-assert righe == [('nato', 'nascere'), ('porta', 'portare'), ('sono', 'essere')], righe
+# (sono non è una voce: basta la tavola), va → andare e non gire (la pagina vale più della tavola di un verbo arcaico),
+# po → po' → poco e non pò di potere (una forma con sole righe delle tavole prova prima l'apostrofo)
+assert righe == [('nato', 'nascere'), ('po', 'poco'), ("po'", 'poco'), ('porta', 'portare'), ('sono', 'essere'),
+                 ('va', 'andare')], righe
 PY
 rm -rf "$PROVA"
 LINGUA=it python3 wiktionary.py esempio/lemmi.jsonl esempio/tsv esempio/glosse.tsv \

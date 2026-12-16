@@ -1016,8 +1016,9 @@ $$;
 comment on function voci_analisi(text, text[], text[], boolean) is
   'Le voci di ogni forma di un testo e la quota del suo peso, con la parte del discorso se c''è (analizza_testo()).';
 
--- Le parti del discorso delle voci che una forma può essere, tutte, per l'etichettatore (lib/contesto.ts): una parola che
--- il modello non ha visto nell'allenamento prende le etichette compatibili con le sue voci
+-- Le parti del discorso delle voci che una forma può essere, tutte: una parola che l'etichettatore non ha visto
+-- nell'allenamento può prendere le etichette compatibili con le sue voci. Serve alla misura (apprendi_contesto.py misura,
+-- «modello e dizionario»): il 16 dicembre 2026 valeva 0,1 punti sull'omografo giusto, e l'app non la chiede
 create or replace function classi_forme(p_lingua text, p_forme text[])
 returns table (forma text, pos text[])
 language sql stable as $$
@@ -1031,7 +1032,7 @@ language sql stable as $$
    group by x.forma
 $$;
 comment on function classi_forme(text, text[]) is
-  'Le parti del discorso delle voci di ogni forma, per l''etichettatore del contesto (lib/contesto.ts).';
+  'Le parti del discorso delle voci di ogni forma, per la misura dell''etichettatore (import/apprendi_contesto.py).';
 
 create or replace function analizza_testo(p_lingua text, p_forme text[], p_conteggi int[], p_lang text default 'it',
                                           p_anteprima boolean default false, p_pos text[] default null)

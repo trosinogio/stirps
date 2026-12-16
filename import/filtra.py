@@ -657,6 +657,8 @@ def surf_come_af(v):
 # forme.tsv lega le forme citate nelle catene e resta com'è; forme_analisi.tsv serve solo a forme_frequenti.py
 RIDUZIONE = re.compile(r'\b(?:apocopic|apocopated|elided|elision|contraction|contracted|apheretic|aphetic|syncopated|truncated)'
                        r'\b[^;:()]*?\bof\s+([^,;:()]+)', re.I)
+# le forme eufoniche (ed, ad, od: «alternative form of e for euphony»): contano come la parola di cui sono la variante
+EUFONICA = re.compile(r'\balternative form of\s+([^\s,;:()]+)\s+for euphony', re.I)
 FUORI_TAVOLA = {'table-tags', 'inflection-template', 'class', 'romanization', 'canonical', 'auxiliary'}
 # le parole inglesi che una glossa mette dopo «of» («contraction of the plural article gli»): non sono lemmi italiani
 INGLESI = {'the', 'of', 'form', 'forms', 'plural', 'singular', 'masculine', 'feminine', 'article', 'definite',
@@ -689,7 +691,7 @@ def forme_per_analisi(v):
         for fo in s.get('form_of') or []:
             righe += [(w, l, 'forma') for l in lemmi_puliti(fo.get('word'))]
         g = (s.get('glosses') or [''])[0]
-        m = RIDUZIONE.search(g)
+        m = RIDUZIONE.search(g) or EUFONICA.search(g)
         if m and not s.get('form_of'):
             righe += [(w, l, 'riduzione') for l in lemmi_puliti(m.group(1))]
     # le tavole delle forme (avere: ho, hai; suo: sua, suoi, sue), ma non quelle degli articoli, che elencano gli altri

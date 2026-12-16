@@ -372,7 +372,7 @@ def comando_allena(a):
     passa = acc >= SOGLIA
     righe += ['', f'Sulla prova tenuta da parte dei treebank di allenamento: la classe giusta per {pct(acc)} delle parole (soglia {pct(SOGLIA)}): '
               + ('il modello si usa.' if passa else 'sotto la soglia, il modello non si scrive.'),
-              f'Su tutte le prove: {pct(tot_g / max(1, tot_p))} di {tot_p} parole.']
+              f'Su tutte le prove (test): l’etichetta giusta per {pct(tot_g / max(1, tot_p))} di {tot_p} parole.']
     testo = '\n'.join(righe) + '\n'
     print(testo)
     if a.rapporto:
