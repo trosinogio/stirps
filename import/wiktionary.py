@@ -1066,7 +1066,10 @@ class Importatore:
         for t in v.get('tpl') or []:
             if t.get('n') == 'etymon' and (t.get('a') or {}).get('id'):
                 self.id_proprio.setdefault(k0, t['a']['id'].strip())
-        if k0 in self.ipotesi:          # stessa etimologia, altra parte del discorso
+        if k0 in self.ipotesi or f'{k0}#wikt-o1' in self.ipotesi:
+            # stessa etimologia, altra parte del discorso; anche quando la prima sezione ha scritto solo le sue
+            # alternative (l'ipotesi principale senza archi non si scrive): rileggerla le scriveva due volte con le
+            # stesse chiavi (paraculo, dork, mope: la prova dell'import del 16 dicembre 2026 si fermava)
             self.stat['voci_duplicate'] += 1
             return
         self.stat['voci'] += 1
@@ -2934,6 +2937,9 @@ class Importatore:
         with open(os.path.join(cartella, 'ipotesi.tsv'), 'w', encoding='utf-8') as f:
             for h in self.ipotesi.values():
                 f.write('\t'.join(esc(x) for x in (h['chiave'], h['esito'], h['etichetta'], h['stato'], h['confidenza'], h['origine'], h['nota'])) + '\n')
+        doppie = [k for k, n in Counter(r['chiave'] for r in self.relazioni).items() if n > 1]
+        if doppie:      # l'import si fermerebbe sulla chiave primaria: meglio fermare qui il giro, con gli esempi
+            raise SystemExit(f'relazioni con la stessa chiave: {len(doppie)}, per esempio {doppie[:5]}')
         with open(os.path.join(cartella, 'relazioni.tsv'), 'w', encoding='utf-8') as f:
             for r in self.relazioni:
                 f.write('\t'.join(esc(x) for x in (r['chiave'], r['ipotesi'], r['esito'], r['etimo'], r['tipo'], r['ordine'],

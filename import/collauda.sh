@@ -443,6 +443,15 @@ h = ipotesi_di('la', 'portio', "Traditionally related to the same root as pars, 
                "De Vaan offers an alternative etymology where portiō would instead be a dissimilated and syncopated compound of prō + "
                "ratiō: prō ratiōne > prōrtiōne > portiōne.", [('af', {'1': 'la', '2': 'prō', '3': 'ratiō'}, 'prō + ratiō')])
 assert h == {'Wiktionary (altra ipotesi 1)': ('accolta', 2, 'etimo', ['pro', 'ratio'])}, f'portio = prō + ratiō è l\'ipotesi alternativa: {h}'
+# due sezioni della stessa etimologia (nome e verbo) con le sole alternative: le relazioni si scrivono una volta
+imp_x = Importatore()
+for pos in ('noun', 'verb'):
+    imp_x.voce({'w': 'portio', 'l': 'la', 'p': pos, 't': "Traditionally related to the same root as pars, possibly from Proto-Indo-European "
+                "*perh₂- (“to sell”). De Vaan offers an alternative etymology where portiō would instead be a dissimilated and syncopated "
+                "compound of prō + ratiō: prō ratiōne > prōrtiōne > portiōne.",
+                'tpl': [{'n': 'af', 'a': {'1': 'la', '2': 'prō', '3': 'ratiō'}, 'e': 'prō + ratiō'}]}, lingua_voce='la', parola='portio')
+chiavi = [r['chiave'] for r in imp_x.relazioni]
+assert len(chiavi) == len(set(chiavi)) == 2, f'portio letta due volte: relazioni doppie {chiavi}'
 h = ipotesi_di('cel-pro', '*ānniyos', "Uncertain. Possibly from unattested *āno- + *-no- + *-yos, from Proto-Indo-European *h₁eh₂no-s "
                "(“ring”), cognate with Latin ānus (“ring, anus”).",
                [('af', {'1': 'cel-pro', '2': '*-nos', '3': '*-yos'}, '*-no- + *-yos'),
