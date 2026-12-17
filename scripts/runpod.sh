@@ -11,6 +11,7 @@ BANCHI=${1:-wikihan:ufficiale}
 SEMI=${2:-0-19}
 PARALLELI=${3:-4}
 MODELLI=${MODELLI:-transformer_kim gru_lu}
+FILI=${FILI:-2}            # fili di CPU per allenamento: quattro allenamenti insieme non si contendono tutti i processori
 
 python -m pip install -q -r requirements.txt
 python -c "import torch; print('PyTorch', torch.__version__, '· CUDA', torch.cuda.is_available(), '·', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'nessuna GPU')"
@@ -22,7 +23,7 @@ for voce in ${BANCHI//,/ }; do
   for modello in $MODELLI; do
     echo "== $banco/$divisione $modello, semi $SEMI, $PARALLELI insieme"
     semi | xargs -P "$PARALLELI" -I{} python -m ricostruzione allena --banco "$banco" --divisione "$divisione" \
-      --conf "conf/$modello.json" --semi {} --dispositivo cuda >> "risultati/registro_${banco}_${divisione}_${modello}.txt" 2>&1
+      --conf "conf/$modello.json" --semi {} --dispositivo cuda --fili "$FILI" >> "risultati/registro_${banco}_${divisione}_${modello}.txt" 2>&1
     grep -h "prova:" "risultati/registro_${banco}_${divisione}_${modello}.txt" | tail -3
   done
 done
