@@ -23,6 +23,125 @@ assert lemmi[0]['pr']['a'] == 'a "b".ogg' and lemmi[0]['se']['t'].startswith('ca
 assert json.loads(glosse[0][6])['i'][0][1] == 'Classical-Latin' and json.loads(glosse[0][7])['s'][1] == ['the body', 'figuratively']
 PY
 rm -rf "$PROVA"
+# la glossa di un lemma è il suo primo senso che non è una forma: in lettone la seconda persona plurale coincide con
+# l'infinito, e la pagina di audzināt comincia con la forma; la prima glossa resta nel record (gf)
+PROVA=$(mktemp -d)
+cat > "$PROVA/kaikki.jsonl" <<'JSON'
+{"word": "audzināt", "lang_code": "lv", "pos": "verb", "etymology_templates": [{"name": "suffix", "args": {"1": "lv", "2": "aug", "3": "ināt"}, "expansion": "aug + -ināt"}], "etymology_text": "From aug(t) + -ināt.", "senses": [{"glosses": ["second-person plural present indicative of audzināt"], "tags": ["form-of"], "form_of": [{"word": "audzināt"}]}, {"glosses": ["to raise, bring up"]}]}
+{"word": "jūs", "lang_code": "lv", "pos": "pron", "etymology_templates": [{"name": "inh", "args": {"1": "lv", "2": "bat-pro", "3": "*jūs"}, "expansion": "*jūs"}], "senses": [{"glosses": ["second-person plural pronoun: you"]}, {"glosses": ["you (polite)"]}]}
+JSON
+LINGUA=lv python3 filtra.py "$PROVA/lemmi.jsonl" "$PROVA/glosse.tsv" < "$PROVA/kaikki.jsonl" 2> /dev/null
+python3 - "$PROVA" <<'PY'
+import json, sys
+d = sys.argv[1]
+lemmi = {l['w']: l for l in (json.loads(r) for r in open(f'{d}/lemmi.jsonl', encoding='utf-8'))}
+glosse = {g[0]: g for g in (r.rstrip('\n').split('\t') for r in open(f'{d}/glosse.tsv', encoding='utf-8'))}
+a = lemmi['audzināt']
+assert a['g'][0] == 'to raise, bring up' and a['gf'] == 'second-person plural present indicative of audzināt', a
+assert glosse['audzināt'][3] == 'to raise, bring up' and glosse['audzināt'][8] == a['gf'], glosse['audzināt']
+j = lemmi['jūs']
+assert j['g'][0] == 'second-person plural pronoun: you' and 'gf' not in j, 'la glossa di un pronome non è una forma'
+PY
+rm -rf "$PROVA"
+# le sezioni della stessa etimologia con un'altra parte del discorso: boil² (nome, poi verbo) ha anche i sensi del verbo,
+# ciascuno con la sua parte del discorso, e la glossa resta quella del nome. Una glossa che è il titolo di un gruppo di
+# sottosensi («One who quits, as:», «Senses relating to…») non è la glossa: vale il sottosenso, e il registro le conta
+PROVA=$(mktemp -d)
+cat > "$PROVA/kaikki.jsonl" <<'JSON'
+{"word": "boil", "lang_code": "en", "pos": "noun", "etymology_number": 2, "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "boilen"}, "expansion": "Middle English boilen"}], "etymology_text": "From Middle English boilen.", "head_templates": [{"name": "en-noun", "args": {}, "expansion": "boil (plural boils)"}], "senses": [{"glosses": ["The point at which fluid begins to change to a vapour."]}]}
+{"word": "boil", "lang_code": "en", "pos": "verb", "etymology_number": 2, "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "boilen"}, "expansion": "Middle English boilen"}], "etymology_text": "From Middle English boilen.", "head_templates": [{"name": "en-verb", "args": {}, "expansion": "boil (third-person singular simple present boils)"}], "senses": [{"glosses": ["To heat (a liquid) to the point where it begins to turn into a gas."]}, {"glosses": ["To be agitated like boiling water."], "tags": ["figuratively"]}]}
+{"word": "quitter", "lang_code": "en", "pos": "noun", "etymology_templates": [{"name": "suffix", "args": {"1": "en", "2": "quit", "3": "er"}, "expansion": "quit + -er"}], "etymology_text": "From quit + -er.", "senses": [{"glosses": ["One who quits, as:", "One who gives up easily."]}, {"glosses": ["One who quits, as:", "One who leaves a job."]}]}
+{"word": "orb", "lang_code": "en", "pos": "noun", "etymology_templates": [{"name": "bor", "args": {"1": "en", "2": "la", "3": "orbis"}, "expansion": "Latin orbis"}], "etymology_text": "From Latin orbis.", "senses": [{"glosses": ["Senses relating to shape"]}, {"glosses": ["A spherical body."]}]}
+JSON
+LINGUA=en python3 filtra.py "$PROVA/lemmi.jsonl" "$PROVA/glosse.tsv" < "$PROVA/kaikki.jsonl" 2> "$PROVA/registro"
+python3 - "$PROVA" <<'PY'
+import json, sys, tempfile
+from wiktionary import Importatore, completa_glosse
+d = sys.argv[1]
+lemmi = [json.loads(r) for r in open(f'{d}/lemmi.jsonl', encoding='utf-8')]
+glosse = {(g[0], g[2]): g for g in (r.rstrip('\n').split('\t') for r in open(f'{d}/glosse.tsv', encoding='utf-8'))}
+q = next(l for l in lemmi if l['w'] == 'quitter')
+assert q['g'][0] == 'One who gives up easily.' and 'gf' not in q, f'il titolo «One who quits, as:» non è la glossa: {q}'
+assert glosse[('quitter', 'noun')][3] == 'One who gives up easily.', glosse[('quitter', 'noun')]
+o = next(l for l in lemmi if l['w'] == 'orb')
+assert o['g'][0] == 'A spherical body.' and 'gf' not in o, f'un titolo senza sottosensi viene dopo i sensi: {o}'
+assert 'glosse di titolo sostituite dal sottosenso 2,' in open(f'{d}/registro', encoding='utf-8').read(), 'il registro conta le glosse di titolo'
+# solo in inglese: altrove una glossa con i due punti è spesso una glossa vera (medio inglese «To weigh (to measure the
+# weight of):»), e una forma resta una forma («inflection of hispidus:»)
+from filtra import glossa_senso
+assert glossa_senso({'glosses': ['To weigh (to measure the weight of):', 'To weigh out.']}, 'enm') == 'To weigh (to measure the weight of):'
+assert glossa_senso({'glosses': ['inflection of hispidus:', 'nominative feminine singular'], 'form_of': [{'word': 'hispidus'}]}, 'en') == 'inflection of hispidus:'
+assert glossa_senso({'glosses': ['A mammal of the family Canidae:', 'The domestic dog.']}, 'en') == 'The domestic dog.'
+# il parser: le due sezioni di boil² in una voce, con la glossa del nome
+imp = Importatore()
+for l in lemmi:
+    imp.voce(l, lingua_voce='en')
+b = imp.lessema('en', 'boil', omografo=2)
+se = imp.lessemi[b]['sensi']
+assert se['p'] == ['noun', 'verb'] and [x[2] for x in se['s']] == ['noun', 'verb', 'verb'], se
+assert se['s'][2] == ['To be agitated like boiling water.', 'figuratively', 'verb'] and se['t'] == 'boil (plural boils)', se
+assert imp.scegli_glossa(imp.lessemi[b]) == 'The point at which fluid begins to change to a vapour.', 'la glossa resta quella del nome'
+imp.glosse_precedenti = {b: 'The point at which fluid begins to change to a vapour.'}
+assert imp.scegli_glossa(imp.lessemi[b]) == 'The point at which fluid begins to change to a vapour.', 'la glossa pubblicata resta'
+qk = imp.lessema('en', 'quitter')
+assert imp.scegli_glossa(imp.lessemi[qk]) == 'One who gives up easily.'
+imp.glosse_precedenti = {qk: 'One who quits, as:'}
+imp.lessemi[qk]['glosse']['One who quits, as:'] += 1      # anche se una menzione la porta ancora tra le candidate
+assert imp.scegli_glossa(imp.lessemi[qk]) == 'One who gives up easily.', 'una glossa di titolo pubblicata non resta'
+imp.glosse_precedenti = {}
+imp.voce(lemmi[1], lingua_voce='en')                         # la stessa sezione letta di nuovo non si aggiunge
+assert len(imp.lessemi[b]['sensi']['s']) == 3, imp.lessemi[b]['sensi']
+# sensi.tsv: la parte del discorso solo nelle voci che ne hanno più d'una
+_d = tempfile.mkdtemp(); imp.scrivi(_d)
+righe = dict(r.rstrip('\n').split('\t', 1) for r in open(f'{_d}/sensi.tsv', encoding='utf-8'))
+assert json.loads(righe[b])['p'] == ['noun', 'verb'] and 'p' not in json.loads(righe[qk]), righe
+# lo stesso dal file delle glosse, per le voci che una catena non legge con la loro sezione (completa_glosse, lemmi_da_glosse)
+imp = Importatore()
+b = imp.lessema('en', 'boil', omografo=2)
+completa_glosse(imp, f'{d}/glosse.tsv', 'en')
+assert [x[2] for x in imp.lessemi[b]['sensi']['s']] == ['noun', 'verb', 'verb'], imp.lessemi[b]
+assert imp.scegli_glossa(imp.lessemi[b]) == 'The point at which fluid begins to change to a vapour.', imp.lessemi[b]
+imp = Importatore()
+imp.lemmi_da_glosse('en', f'{d}/glosse.tsv')
+b = imp.lessema('en', 'boil', omografo=2)
+assert imp.lessemi[b]['sensi']['p'] == ['noun', 'verb'] and imp.scegli_glossa(imp.lessemi[b]).startswith('The point'), imp.lessemi[b]
+# la voce ha letto solo il verbo (il nome senza etimologia nei modelli): il nome arriva dal file delle glosse, dopo
+imp = Importatore()
+imp.voce(lemmi[1], lingua_voce='en')
+b = imp.lessema('en', 'boil', omografo=2)
+assert imp.lessemi[b]['sensi']['p'] == 'verb', imp.lessemi[b]
+completa_glosse(imp, f'{d}/glosse.tsv', 'en')
+assert imp.lessemi[b]['sensi']['p'] == ['verb', 'noun'] and [x[2] for x in imp.lessemi[b]['sensi']['s']] == ['verb', 'verb', 'noun'], imp.lessemi[b]
+assert imp.chiave_di('en', 'quitter') not in imp.lessemi and len(imp.lessemi) == 2, 'completa_glosse non crea voci'
+# una sezione con la sola riga delle forme non fa della voce una voce con più parti del discorso
+imp.aggiungi_sensi(b, 'adj', {'t': 'boil (not comparable)'})
+assert imp.lessemi[b]['sensi']['p'] == ['verb', 'noun'] and len(imp.lessemi[b]['sensi']['s']) == 3, imp.lessemi[b]
+imp = Importatore()
+k1 = imp.lessema('en', 'quitter')
+imp.aggiungi_sensi(k1, 'noun', {'s': [['A quitter.', '']]})
+imp.aggiungi_sensi(k1, 'verb', {'t': 'quitter'})
+assert imp.lessemi[k1]['sensi'] == {'s': [['A quitter.', '']], 'p': 'noun'}, imp.lessemi[k1]
+assert not imp.stat['voci_con_più_parti_del_discorso'], imp.stat
+PY
+rm -rf "$PROVA"
+# i «Derived terms» delle pagine con più etimologie (TERMINI_DERIVATI): parola, numero dell'etimologia, derivato; non le
+# locuzioni, non le pagine di servizio, non le pagine con un'etimologia sola, una riga sola per derivato
+PROVA=$(mktemp -d)
+cat > "$PROVA/kaikki.jsonl" <<'JSON'
+{"word": "boil", "lang_code": "en", "pos": "noun", "etymology_number": 1, "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "bile"}, "expansion": "Middle English bile"}], "senses": [{"glosses": ["A localized accumulation of pus."]}], "derived": [{"word": "blind boil"}, {"word": "boilover"}, {"word": "Thesaurus:boil"}]}
+{"word": "boil", "lang_code": "en", "pos": "noun", "etymology_number": 2, "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "boilen"}, "expansion": "Middle English boilen"}], "senses": [{"glosses": ["The point at which fluid begins to change to a vapour."]}], "derived": [{"word": "boiler"}, {"word": "boilover"}]}
+{"word": "boil", "lang_code": "en", "pos": "verb", "etymology_number": 2, "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "boilen"}, "expansion": "Middle English boilen"}], "senses": [{"glosses": ["To heat a liquid."], "derived": [{"word": "boiling"}]}], "derived": [{"word": "boiler"}, {"word": "boil"}]}
+{"word": "quit", "lang_code": "en", "pos": "verb", "etymology_templates": [{"name": "inh", "args": {"1": "en", "2": "enm", "3": "quiten"}, "expansion": "Middle English quiten"}], "senses": [{"glosses": ["To leave."]}], "derived": [{"word": "quitter"}]}
+JSON
+LINGUA=en TERMINI_DERIVATI="$PROVA/termini_derivati.tsv" python3 filtra.py "$PROVA/lemmi.jsonl" "$PROVA/glosse.tsv" < "$PROVA/kaikki.jsonl" 2> "$PROVA/registro"
+python3 - "$PROVA" <<'PY'
+import sys
+d = sys.argv[1]
+righe = [r.rstrip('\n').split('\t') for r in open(f'{d}/termini_derivati.tsv', encoding='utf-8')]
+assert righe == [['boil', '1', 'boilover'], ['boil', '2', 'boiler'], ['boil', '2', 'boilover'], ['boil', '2', 'boiling']], righe
+assert 'termini derivati delle pagine con più etimologie: 3 voci, 4 righe' in open(f'{d}/registro', encoding='utf-8').read()
+PY
+rm -rf "$PROVA"
 # le etimologie scritte solo nel testo: la prima menzione diventa un der («From the verb {{m|it|segare}}»)
 python3 - <<'PY'
 from filtra import menzione_come_der as f
@@ -290,6 +409,114 @@ imp.voce({'w': '*bʰéreti', 'l': 'ine-pro', 'rec': True, 'tpl': [{'n': 'af', 'a
          lingua_voce='ine-pro', parola='*bʰéreti')
 archi = [(r['etimo'], r['affisso']) for r in imp.relazioni if r['esito'] == imp.lessema('ine-pro', '*bʰéreti')]
 assert archi == [(imp.lessema('ine-pro', '*bʰer-'), '*-eti')], archi
+# le etimologie discusse hanno tutte le loro ipotesi: le proposte elencate, l'ipotesi dichiarata alternativa, due ipotesi
+# dubbie in fila sono ipotesi alternative (certezza al massimo 2), non una composizione o una catena accolta
+def ipotesi_di(lingua, parola, testo, modelli, **kw):
+    imp_x = Importatore()
+    imp_x.voce({'w': parola, 'l': lingua, 't': testo, 'tpl': [{'n': n, 'a': a, 'e': e} for n, a, e in modelli], **kw},
+               lingua_voce=lingua, parola=parola)
+    imp_x.promuovi_alternative()
+    k0 = imp_x.lessema(lingua, parola)
+    return {h['etichetta']: (h['stato'], h['confidenza'], h['origine'],
+                             [imp_x.lessemi[r['etimo']]['lemma'] for r in imp_x.relazioni if r['ipotesi'] == h['chiave']])
+            for h in imp_x.ipotesi.values() if h['esito'] == k0}
+h = ipotesi_di('la', 'laedo', "Of uncertain origin; proposed derivations include:\n* From a Proto-Indo-European root common to Ancient "
+               "Greek λίθος (líthos, “stone”).\n* From Proto-Indo-European *slaid-, *sled-, a root common to Proto-Germanic *slītaną.\n"
+               "* From Proto-Indo-European *deh₂y-dʰeh₁-e/o- (“to put in one's share”), a compound of *deh₂y- + *dʰeh₁-.",
+               [('der', {'1': 'la', '2': 'ine-pro', '3': '*slaid-'}, 'Proto-Indo-European *slaid-'),
+                ('der', {'1': 'la', '2': 'ine-pro', '3': '*deh₂y-dʰeh₁-e/o-'}, "Proto-Indo-European *deh₂y-dʰeh₁-e/o- (“to put in one's share”)"),
+                ('af', {'1': 'ine-pro', '2': '*deh₂y-', '3': '*dʰeh₁-'}, '*deh₂y- + *dʰeh₁-')])
+assert h == {'Wiktionary': ('accolta', 1, 'ignota', []), 'Wiktionary (altra ipotesi 1)': ('alternativa', 1, 'etimo', ['slaid-'])}, \
+    f'laedo: le proposte sono alternative, e *deh₂y- + *dʰeh₁- è il composto di *deh₂y-dʰeh₁-e/o-, non di laedo: {h}'
+h = ipotesi_di('fr', 'camion', "Unknown origin, however, most likely early 19th century. Possibly from chemin (“way, route”), see Spanish "
+               "camino, or from Latin chamūlcus (“chariot”), from Ancient Greek χᾰμουλκός (khămoulkós, “crane”), from χθών (khthṓn, "
+               "“earth, ground”) + ἑλκέω (helkéō, “to drag”).",
+               [('af', {'1': 'grc', '2': 'χθών', '3': 'ἑλκέω'}, 'χθών (khthṓn, “earth, ground”) + ἑλκέω (helkéō, “to drag”)')])
+assert h == {'Wiktionary': ('accolta', 1, 'ignota', [])}, f'camion: χθών + ἑλκέω è il composto di χαμουλκός: {h}'
+h = ipotesi_di('la', 'ploro', "Uncertain, though possibly sound-symbolically motivated in formation. An alternative theory taking the word "
+               "as a dissimilation of an unattested *prōrāre < *prō ōrāre, i.e. from prō (“for”) + ōrō (“to orate, plead”), appears "
+               "strange and unlikely. Perhaps from Proto-Indo-European *pleh₃(w)- (“to flow”).",
+               [('af', {'1': 'la', '2': 'prō', '3': 'ōrō'}, 'prō (“for”) + ōrō (“to orate, plead”)'),
+                ('der', {'1': 'la', '2': 'ine-pro', '3': '*pleh₃(w)-'}, 'Proto-Indo-European *pleh₃(w)- (“to flow”)')])
+assert h == {'Wiktionary': ('accolta', 1, 'etimo', ['pleh₃(w)-'])}, f'ploro non è prō + ōrō, il composto di *prō ōrāre: {h}'
+h = ipotesi_di('la', 'portio', "Traditionally related to the same root as pars, possibly from Proto-Indo-European *perh₂- (“to sell”). "
+               "De Vaan offers an alternative etymology where portiō would instead be a dissimilated and syncopated compound of prō + "
+               "ratiō: prō ratiōne > prōrtiōne > portiōne.", [('af', {'1': 'la', '2': 'prō', '3': 'ratiō'}, 'prō + ratiō')])
+assert h == {'Wiktionary (altra ipotesi 1)': ('accolta', 2, 'etimo', ['pro', 'ratio'])}, f'portio = prō + ratiō è l\'ipotesi alternativa: {h}'
+# due sezioni della stessa etimologia (nome e verbo) con le sole alternative: le relazioni si scrivono una volta
+imp_x = Importatore()
+for pos in ('noun', 'verb'):
+    imp_x.voce({'w': 'portio', 'l': 'la', 'p': pos, 't': "Traditionally related to the same root as pars, possibly from Proto-Indo-European "
+                "*perh₂- (“to sell”). De Vaan offers an alternative etymology where portiō would instead be a dissimilated and syncopated "
+                "compound of prō + ratiō: prō ratiōne > prōrtiōne > portiōne.",
+                'tpl': [{'n': 'af', 'a': {'1': 'la', '2': 'prō', '3': 'ratiō'}, 'e': 'prō + ratiō'}]}, lingua_voce='la', parola='portio')
+chiavi = [r['chiave'] for r in imp_x.relazioni]
+assert len(chiavi) == len(set(chiavi)) == 2, f'portio letta due volte: relazioni doppie {chiavi}'
+h = ipotesi_di('cel-pro', '*ānniyos', "Uncertain. Possibly from unattested *āno- + *-no- + *-yos, from Proto-Indo-European *h₁eh₂no-s "
+               "(“ring”), cognate with Latin ānus (“ring, anus”).",
+               [('af', {'1': 'cel-pro', '2': '*-nos', '3': '*-yos'}, '*-no- + *-yos'),
+                ('der', {'1': 'cel-pro', '2': 'ine-pro', '3': '*h₁eh₂no-s'}, 'Proto-Indo-European *h₁eh₂no-s (“ring”)')], rec=True)
+assert h == {'Wiktionary': ('accolta', 1, 'etimo', ['h₁eh₂no-s'])}, f'*-nos + *-yos non è un composto: {h}'
+h = ipotesi_di('ine-pro', '*bʰréh₂tēr', "There have been multiple attempts to etymologize this word. Ultimately, the word is likely "
+               "extraordinarily ancient within the history of PIE, and none of the speculation regarding its origin is convincing. "
+               "Etymology proposals\n* Pinault proposed that the term reflects a noun *bʰréh₂ (“group of males”) + *-tēr. The form "
+               "*bʰréh₂ would itself derive from *bʰer- (“to carry”) + *-éh₂.\n* Szemerényi suggests that the term might consist of "
+               "*bʰer- (“to bear”) + *h₂eh₁ter- (“fire”).",
+               [('af', {'1': 'ine-pro', '2': '*bʰer-', '3': '*-éh₂'}, '*bʰer- (“to carry”) + *-éh₂'),
+                ('af', {'1': 'ine-pro', '2': '*bʰer-', '3': '*h₂eh₁ter-'}, '*bʰer- (“to bear”) + *h₂eh₁ter- (“fire”)')], rec=True)
+assert h == {'Wiktionary': ('alternativa', 1, 'ignota', []), 'Wiktionary (altra ipotesi 1)': ('alternativa', 1, 'etimo', ['bʰer-', 'h₂eh₁ter-'])}, \
+    f'*bʰréh₂tēr: nessuna proposta convince, e *bʰer- + *-éh₂ spiega *bʰréh₂: {h}'
+h = ipotesi_di('en', 'newbie', "Uncertain — perhaps an alteration of newie with intrusive b (compare freebie); possibly a blend of "
+               "newborn + baby; or perhaps a shortening of new boy or new beginner.",
+               [('blend', {'1': 'en', '2': 'newborn', '3': 'baby'}, 'newborn + baby')])
+assert h == {'Wiktionary': ('accolta', 1, 'ignota', []), 'Wiktionary (altra ipotesi 1)': ('alternativa', 1, 'etimo', ['newborn', 'baby'])}, \
+    f'newbie: la seconda ipotesi dubbia non è la principale: {h}'
+h = ipotesi_di('pt', 'fardo', "Probably from Arabic فَرْد (fard, “one of a pair”), as applied to saddlebags. Alternative theories include "
+               "Arabic فَرْض (farḍ, “crease”) and Latin fartus (“filled”).",
+               [('der', {'1': 'pt', '2': 'ar', '3': 'فَرْد'}, 'Arabic فَرْد (fard, “one of a pair”)'),
+                ('der', {'1': 'pt', '2': 'ar', '3': 'فَرْض'}, 'Arabic فَرْض (farḍ, “crease”)'), ('der', {'1': 'pt', '2': 'la', '3': 'fartus'}, 'Latin fartus (“filled”)')])
+assert h['Wiktionary'][:2] == ('accolta', 3) and h['Wiktionary (altra ipotesi 2)'] == ('alternativa', 2, 'etimo', ['fartus']), \
+    f'fardo: le altre proposte stanno accanto alla principale: {h}'
+h = ipotesi_di('la', 'creper', "From Proto-Italic *krepros. Further origin uncertain; proposed derivations include: * From Proto-Indo-European *kʷrep-.",
+               [('inh', {'1': 'la', '2': 'itc-pro', '3': '*krepros'}, 'Proto-Italic *krepros'), ('der', {'1': 'la', '2': 'ine-pro', '3': '*kʷrep-'}, 'Proto-Indo-European *kʷrep-')])
+assert list(h) == ['Wiktionary'] and h['Wiktionary'][3] == ['krepros'], f'le proposte sull\'origine di *krepros non sono ipotesi su creper: {h}'
+# un composto vero resta tale, e quello introdotto da «Alternatively» è un'altra ipotesi
+h = ipotesi_di('en', 'outdoors', "From out + doors (plural of door), probably as a shortening of out of doors. Alternatively, from outdoor "
+               "(adjective) + -s (adverbial genitive suffix).",
+               [('af', {'1': 'en', '2': 'out', '3': 'doors'}, 'out + doors'), ('af', {'1': 'en', '2': 'outdoor', '3': '-s'}, 'outdoor (adjective) + -s')])
+assert h == {'Wiktionary': ('accolta', 3, 'etimo', ['out', 'doors']), 'Wiktionary (altra ipotesi 1)': ('alternativa', 2, 'etimo', ['outdoor'])}, h
+h = ipotesi_di('en', 'quagmire', "Recorded since 1579, from quag + mire. The sense “perilous situation” has been recorded since 1775. "
+               "Alternatively, the word may apparently be a variation of the earlier quakemire, from quake + mire.",
+               [('compound', {'1': 'en', '2': 'quag', '3': 'mire'}, 'quag + mire'), ('compound', {'1': 'en', '2': 'quake', '3': 'mire'}, 'quake + mire')])
+# quake + mire è il composto di quakemire, una forma più antica della stessa parola nella stessa lingua: l'altra ipotesi
+assert h == {'Wiktionary': ('accolta', 3, 'etimo', ['quag', 'mire']), 'Wiktionary (altra ipotesi 1)': ('alternativa', 2, 'etimo', ['quake', 'mire'])}, \
+    f'quagmire = quag + mire, o quakemire = quake + mire: {h}'
+h = ipotesi_di('en', 'stash', 'Unknown. Perhaps a blend of stick + cache or stow + cache.',
+               [('blend', {'1': 'en', '2': 'stick', '3': 'cache'}, 'stick + cache'), ('blend', {'1': 'en', '2': 'stow', '3': 'cache'}, 'stow + cache')])
+assert h['Wiktionary'] == ('accolta', 1, 'etimo', ['stick', 'cache']) and h['Wiktionary (altra ipotesi 1)'][3] == ['stow', 'cache'], h
+from wiktionary import spiega_un_etimo_lontano as lontano
+assert not lontano('From Latin pro + ratio', 11) and not lontano('From Middle English X, equivalent to A + B', 37)
+# con le parti nella lingua della parola la coda «…, from A + B» analizza la parola (un calco, una sua forma più antica):
+# la composizione resta; con «i.e.» o «itself» no (ploro, *bʰréh₂tēr)
+assert lontano('Calque of English cell phone, from kell + kowser', 35) and not lontano('Calque of English cell phone, from kell + kowser', 35, True)
+assert lontano('*prōrāre < *prō ōrāre, i.e. from prō + ōrō', 33, True)
+h = ipotesi_di('kw', 'kellgowser', 'Calque of English cell phone, from kell (“cell”) + kowser (“speaker”). Compare pellgowser (“telephone”).',
+               [('af', {'1': 'kw', '2': 'kell', '3': 'kowser'}, 'kell (“cell”) + kowser (“speaker”)')])
+assert h == {'Wiktionary': ('accolta', 3, 'etimo', ['kell', 'kowser'])}, f'kellgowser: il calco è composto di parole cornice: {h}'
+h = ipotesi_di('de', 'Feldwebel', 'From earlier Feldweibel, a compound of Feld (“field”) + Weibel (“usher”).',
+               [('compound', {'1': 'de', '2': 'Feld', '3': 'Weibel'}, 'Feld (“field”) + Weibel (“usher”)')])
+assert h == {'Wiktionary': ('accolta', 3, 'etimo', ['Feld', 'Weibel'])}, f'Feldwebel: la forma più antica è la stessa parola: {h}'
+# la seconda ipotesi dubbia che precisa la prima (la lingua è già nominata) resta l'ipotesi principale
+h = ipotesi_di('la', 'falco', 'Uncertain and disputed origin, but probably from Germanic given the early attestation and widespread use '
+               'of the word in Germanic. Perhaps from Old High German falco, falcho (“falcon”).',
+               [('der', {'1': 'la', '2': 'goh', '3': 'falco'}, 'Old High German falco')])
+assert h == {'Wiktionary': ('accolta', 1, 'etimo', ['falco'])}, f'falco: «perhaps from Old High German» precisa «from Germanic»: {h}'
+# proposte elencate senza un dubbio in testa: nessuna è accolta al posto della pagina, l'origine resta ignota
+h = ipotesi_di('la', 'pruina', 'Etymology proposals:\n* From Proto-Italic *prowīnā.\n* From Proto-Indo-European *prews-.',
+               [('inh', {'1': 'la', '2': 'itc-pro', '3': '*prowīnā'}, 'Proto-Italic *prowīnā'),
+                ('der', {'1': 'la', '2': 'ine-pro', '3': '*prews-'}, 'Proto-Indo-European *prews-')])
+assert h == {'Wiktionary': ('accolta', 2, 'ignota', []), 'Wiktionary (altra ipotesi 1)': ('alternativa', 2, 'etimo', ['prowīnā']),
+             'Wiktionary (altra ipotesi 2)': ('alternativa', 2, 'etimo', ['prews-'])}, f'proposte senza preferenza: {h}'
 # le etimologie scritte solo a parole, senza modelli: la prima frase, se è semplice; mai dubbi, confronti o influssi
 from filtra import testo_come_der, surf_come_af
 tc = lambda t: [(x['n'], x['a']) for x in testo_come_der({'etymology_text': t, 'lang_code': 'it'})]
@@ -362,10 +589,98 @@ imp_i.voce({'w': 'ὄψις', 'l': 'grc', 'tpl': [{'n': 'af', 'a': {'1': 'grc', 
 imp_i.precisa_omografi_parole()
 _ops = [r['etimo'] for r in imp_i.relazioni if r['esito'] == imp_i.chiave_di('grc', 'ὄψις')]
 assert _ops == [imp_i.chiave_di('grc', 'ὄψ') + ':2'], ('l\'omografo dell\'identificativo', _ops, list(imp_i.lessemi))
+# i «Derived terms» per etimologia scelgono l'omografo della base: la pagina di boil elenca boiler sotto l'etimologia 2
+# (il verbo bollire), non sotto la 1 (il foruncolo); un derivato elencato sotto due omografi non sceglie; un identificativo
+# dichiarato vince sull'elenco; la regola si misura sul banco pulito (gli archi con un numero o un identificativo)
+_td = tempfile.mkdtemp()
+with open(f'{_td}/termini_derivati.tsv', 'w', encoding='utf-8') as _f:
+    _f.write('boil\t1\tboilover\nboil\t2\tboiler\nboil\t2\tboiling\nboil\t2\tboilover\nboil\t2\tboilish\n')
+_af = lambda w, b, s, **x: {'w': w, 'l': 'en', 'tpl': [{'n': 'af', 'a': {'1': 'en', '2': b, '3': s, **x}, 'e': ''}]}
+_w.OMOGRAFI_PER_DERIVATI = (1, 0.9)
+imp_d = Importatore()
+imp_d.termini_derivati = [('en', f'{_td}/termini_derivati.tsv')]
+for _v in ({'w': 'boil', 'l': 'en', 'en': 1, 'tpl': []}, {'w': 'boil', 'l': 'en', 'en': 2, 'tpl': []},
+           _af('boiler', 'boil', '-er'), _af('boilover', 'boil', 'over'), _af('boiling', 'boil#Etymology 2', '-ing')):
+    imp_d.voce(_v, 'en')
+_b1, _b2 = imp_d.chiave_di('en', 'boil'), imp_d.chiave_di('en', 'boil') + ':2'
+_et = lambda imp, w: [r['etimo'] for r in imp.relazioni if r['esito'] == imp.chiave_di('en', w)]
+assert _et(imp_d, 'boiling') == [_b2] and not any('#' in k for k in imp_d.lessemi), ('boil#Etymology 2 è boil²', list(imp_d.lessemi))
+assert imp_d.scelta_omografo[(imp_d.chiave_di('en', 'boiling'), _b2)] == 'numero', imp_d.scelta_omografo
+imp_d.precisa_omografi_parole()
+assert _et(imp_d, 'boiler') == [_b2], ('boiler è tra i derivati di boil²', imp_d.relazioni)
+assert _b1 in _et(imp_d, 'boilover') and _b2 not in _et(imp_d, 'boilover'), 'elencato sotto due omografi: nessuna scelta'
+assert imp_d.scelta_omografo[(imp_d.chiave_di('en', 'boiler'), _b2)] == 'derivati', 'il registro dice quale regola ha spostato l\'arco'
+assert imp_d.stat['omografi_banco_pulito'] == 1 and imp_d.stat['omografi_derivati_concorde'] == 1, imp_d.stat
+assert imp_d.stat['omografi_derivati_precisati'] == 1 and imp_d.stat['omografi_derivati_sotto_piu_omografi'] == 1, imp_d.stat
+_w.OMOGRAFI_PER_DERIVATI = (50, 0.9)
+imp_d = Importatore()
+imp_d.termini_derivati = [('en', f'{_td}/termini_derivati.tsv')]
+for _v in ({'w': 'boil', 'l': 'en', 'en': 1, 'tpl': []}, {'w': 'boil', 'l': 'en', 'en': 2, 'tpl': []}, _af('boiler', 'boil', '-er')):
+    imp_d.voce(_v, 'en')
+imp_d.precisa_omografi_parole()
+assert _et(imp_d, 'boiler') == [_b1] and imp_d.stat['omografi_derivati_in_attesa'] == 1, 'senza 50 prove sul banco la regola è ferma'
+# un identificativo dichiarato vince sull'elenco: boilish cita boil<id:pus>, anche se l'elenco lo mette sotto boil²
+_w.OMOGRAFI_PER_DERIVATI = (0, 0)
+imp_d = Importatore()
+imp_d.termini_derivati = [('en', f'{_td}/termini_derivati.tsv')]
+for _v in ({'w': 'boil', 'l': 'en', 'en': 1, 'id': 'pus', 'tpl': []}, {'w': 'boil', 'l': 'en', 'en': 2, 'tpl': []},
+           _af('boilish', 'boil', '-ish', id1='pus'), _af('boiler', 'boil', '-er')):
+    imp_d.voce(_v, 'en')
+imp_d.precisa_omografi_parole()
+assert _et(imp_d, 'boilish') == [_b1] and _et(imp_d, 'boiler') == [_b2], imp_d.relazioni
+assert imp_d.stat['omografi_scelti_identificativo'] == 1 and imp_d.stat['omografi_derivati_discorde'] == 1, imp_d.stat
+_w.OMOGRAFI_PER_DERIVATI = (50, 0.9)
+# i sensi del derivato scelgono l'omografo della base (OMOGRAFI_PER_DERIVATO): devolo «to fly down» passa da volo «to
+# want» a volo² «to fly»; un pareggio non sposta (revolo «to fly back; to want again»); in inglese la regola resta spenta
+# (boiler resta sotto boil «pus»), ma si misura; sul banco pulito (volo² dichiarato con il numero) si conta per gruppo
+_sv = lambda imp, k, *g: imp.lessemi[k].__setitem__('sensi', {'s': [[x, ''] for x in g]})
+_w.OMOGRAFI_PER_DERIVATO = (0, 0)
+imp_s = Importatore()
+_la = lambda w, b, s='', **x: imp_s.voce({'w': w, 'l': 'la', 'tpl': [{'n': 'af', 'a': {'1': 'la', '2': s or 'de-', '3': b, **x}, 'e': ''}]}, 'la')
+for _v in ({'w': 'volo', 'l': 'la', 'en': 1, 'g': ['to want'], 'tpl': []}, {'w': 'volo', 'l': 'la', 'en': 2, 'g': ['to fly'], 'tpl': []}):
+    imp_s.voce(_v, 'la')
+_v1, _v2 = imp_s.chiave_di('la', 'volo'), imp_s.chiave_di('la', 'volo') + ':2'
+_sv(imp_s, _v1, 'to want', 'to wish, desire'); _sv(imp_s, _v2, 'to fly', 'to move swiftly')
+_la('devolo', 'volo'); _la('revolo', 'volo', 're-'); _la('evolo', 'volo#Etymology 2', 'e-')
+_sv(imp_s, imp_s.chiave_di('la', 'devolo'), 'to fly down', 'to hasten down')
+_sv(imp_s, imp_s.chiave_di('la', 'revolo'), 'to fly back; to want again')
+_sv(imp_s, imp_s.chiave_di('la', 'evolo'), 'to fly out, fly forth')
+for _v in ({'w': 'boil', 'l': 'en', 'en': 1, 'g': ['a pus-filled swelling'], 'tpl': []},
+           {'w': 'boil', 'l': 'en', 'en': 2, 'g': ['to heat a liquid until it bubbles'], 'tpl': []}, _af('boiler', 'boil', '-er')):
+    imp_s.voce(_v, 'en')
+_b1, _b2 = imp_s.chiave_di('en', 'boil'), imp_s.chiave_di('en', 'boil') + ':2'
+_sv(imp_s, _b1, 'a pus-filled swelling of the skin'); _sv(imp_s, _b2, 'to heat a liquid until it bubbles')
+_sv(imp_s, imp_s.chiave_di('en', 'boiler'), 'a vessel in which water is heated until it bubbles')
+imp_s.precisa_omografi_parole()
+_etl = lambda w: [r['etimo'] for r in imp_s.relazioni if r['esito'] == imp_s.chiave_di('la', w) and r['etimo'] in (_v1, _v2)]
+assert _etl('devolo') == [_v2], ('devolo «to fly down» < volo² «to fly»', imp_s.relazioni)
+assert imp_s.scelta_omografo[(imp_s.chiave_di('la', 'devolo'), _v2)] == 'sensi_altre', imp_s.scelta_omografo
+assert _etl('revolo') == [_v1], 'pareggio tra «fly» e «want»: nessuna scelta'
+assert [r['etimo'] for r in imp_s.relazioni if r['esito'] == imp_s.chiave_di('en', 'boiler')] == [_b1], 'in inglese la regola è spenta'
+assert imp_s.stat['omografi_sensi_en_in_attesa'] == 1 and imp_s.stat['omografi_sensi_altre_precisati'] == 1, imp_s.stat
+assert imp_s.stat['omografi_sensi_altre_concorde'] == 1 and imp_s.stat['omografi_sensi_altre_discorde'] == 0, \
+    ('evolo, con il numero dichiarato, è nel banco e concorda', imp_s.stat)
+# senza 50 prove sul banco la regola è ferma anche fuori dall'inglese
+_w.OMOGRAFI_PER_DERIVATO = (50, 0.9)
+for _k in list(imp_s.relazioni):
+    if _k['esito'] == imp_s.chiave_di('la', 'devolo'):
+        _k['etimo'] = _v1
+imp_s.scelta_omografo.pop((imp_s.chiave_di('la', 'devolo'), _v2), None)
+imp_s.stat.clear()
+imp_s.precisa_omografi_parole()
+assert _etl('devolo') == [_v1] and imp_s.stat['omografi_sensi_altre_in_attesa'] == 1, imp_s.stat
 # i derivati trasparenti: le regole di una coppia (abolition < abolish, reaeration < aeration)
 from apprendi_derivati import regole_della_coppia as rdc
 assert ('S', 'ition', 'ish') in rdc('abolition', 'abolish') and ('P', 're') in rdc('reaeration', 'aeration'), rdc('abolition', 'abolish')
 assert not rdc('cane', 'gatto'), 'senza una parte comune nessuna regola'
+# le scritture abugida: una parola hindi è una parola (le vocali e il virama sono segni combinanti, non lettere), e il
+# virama non si toglie come un accento; a pari merito tra due regole decide la base, non l'ordine di un insieme
+from apprendi_derivati import parola as pdv, nudo as ndv, migliore
+assert pdv('पानी') and pdv('भक्त') and pdv('ਪਾਣੀ') and pdv('ސަލާމް') and not pdv('Roma') and not pdv('a-b'), 'abugida'
+assert ndv('भक्त') == 'भक्त' and ndv('rôle') == 'role'
+_r = ('S', 'tion', 'te')
+assert migliore([(0.95, 4, _r, 'zeta'), (0.95, 4, _r, 'alfa')]) == migliore([(0.95, 4, _r, 'alfa'), (0.95, 4, _r, 'zeta')]) == (_r, 'alfa')
+assert migliore([(0.91, 4, _r, 'alfa'), (0.95, 2, ('S', 'on', 'e'), 'zeta')]) == (('S', 'on', 'e'), 'zeta') and migliore([]) is None
 # --in-famiglia en=elenco: entra una voce inglese dell'elenco di stima_derivati.py (primo etimo nel pacchetto), non
 # ogni voce con un etimo nel dizionario (292 mila voci il 28 novembre 2026)
 imp_f = Importatore()
@@ -448,6 +763,11 @@ assert preverbio('τερπω') is None and preverbio('διαταξισ') is None
 mv = Modello({'λυω': {'λύω'}, 'αλυω': {'ἀλύω'}, 'ταξισ': {'τάξις'}}, {})
 assert mv.scatti('καταλυω', 'καταλύω') == [(('V', 'preverbio'), ('λύω',))], 'κατα- + λύω, non κατ- + ἀλύω'
 assert mv.scatti('διαταξισ', 'διάταξις') == [], 'un nome non è un verbo composto'
+# una regola piccola deve fare il 90%, una con almeno 100 casi l'85%; e tutte insieme, sulla prova, l'85% su almeno 30
+from apprendi_greco import regola_buona, prova_superata
+assert not regola_buona(10, 8, 6) and regola_buona(10, 9, 6) and regola_buona(809, 712, 671), 'precisione secondo i casi'
+assert not regola_buona(4, 4, 4) and not regola_buona(20, 20, 9), 'pochi casi o poche esatte'
+assert prova_superata(282, 248) and not prova_superata(328, 275) and not prova_superata(20, 20)
 # ricostruzioni alternative: *gʰeh₁bʰ- è una variante di *gʰebʰ- (Wiktionary lo dice), e habeō e give stanno in una
 # famiglia; il passaggio resta anche se la variante è una radice. *ker- e *ḱer- non si toccano
 from filtra import ricostruzioni_alternative as ra
@@ -471,6 +791,20 @@ open(cartella_sa + '/glosse.tsv', 'w').write('वा\t1\tconj\tor\t\nवा\t2\t
 imp = Importatore()
 imp.carica_chiusura('sa', os.devnull, None, cartella_sa + '/glosse.tsv')
 assert imp.risolvi('sa', 'वा', None)[2] == 2 and imp.risolvi('sa', 'दा', None)[2] == 1
+# il numero d'etimologia dichiarato vale solo se la pagina in questa lingua ce l'ha: «दा#Etymology 2» (l'ancora è della
+# pagina intera, anche di un'altra lingua) non fa una voce दा² che non c'è, e non entra nel banco delle regole sugli omografi
+open(cartella_sa + '/glosse.tsv', 'a').write('धा\t2\tverb\tto put\t\n')
+imp = Importatore()
+imp.carica_chiusura('sa', os.devnull, None, cartella_sa + '/glosse.tsv')
+assert imp.risolvi('sa', 'वा#Etymology 1', None)[1:3] == ('वा', 1) and imp.ultima_scelta == 'numero'
+assert imp.risolvi('sa', 'दा#Etymology 2', None)[1:3] == ('दा', 1) and imp.ultima_scelta == 'difetto', imp.ultima_scelta
+assert imp.risolvi('sa', 'वा#Etymology 3', None)[1:3] == ('वा', 2) and imp.ultima_scelta == 'radice', 'un numero che non c\'è: come senza'
+assert imp.risolvi('sa', 'धा#Etymology 2', None)[1:3] == ('धा', 2) and imp.ultima_scelta == 'numero', 'il solo lemma è l\'etimologia 2'
+assert imp.risolvi('sa', 'धा#Etymology 1', None)[2] == 1 and imp.ultima_scelta == 'difetto'
+assert imp.stat['omografi_numero_non_della_pagina'] == 3, imp.stat
+imp.voce({'w': 'दातृ', 'l': 'sa', 'tpl': [{'n': 'af', 'a': {'1': 'sa', '2': 'दा#Etymology 2', '3': '-तृ'}, 'e': ''}]}, 'sa')
+assert [r['etimo'] for r in imp.relazioni if r['esito'] == imp.chiave_di('sa', 'दातृ')] == [imp.chiave_di('sa', 'दा')] \
+    and not any('#' in k for k in imp.lessemi), ('l\'ancora non resta nel lemma', list(imp.lessemi))
 # nella lingua di partenza una forma flessa citata va al suo lemma, come forma citata (quattrocchi < occhio, «occhi»)
 import os, tempfile
 cartella = tempfile.mkdtemp()
@@ -479,6 +813,8 @@ open(cartella + '/glosse.tsv', 'w').write('occhio\t1\tnoun\teye\t\n')
 imp = Importatore()
 imp.carica_chiusura('it', os.devnull, cartella + '/forme.tsv', cartella + '/glosse.tsv', base=True)
 assert imp.risolvi('it', 'occhi', None)[1::2] == ('occhio', 'occhi'), imp.risolvi('it', 'occhi', None)
+# il numero d'etimologia di una forma flessa è della sua pagina, non del lemma (occhi#Etymology 2 non è occhio²)
+assert imp.risolvi('it', 'occhi#Etymology 2', None)[1:] == ('occhio', 1, 'occhi') and imp.ultima_scelta == 'difetto'
 imp.voce({'w': 'quattrocchi', 'tpl': [{'n': 'af', 'a': {'1': 'it', '2': 'quattro', '3': 'occhi'}, 'e': ''}]})
 archi = {(r['etimo'], r['forma']) for r in imp.relazioni if r['esito'] == imp.lessema('it', 'quattrocchi')}
 from wiktionary import chiave
@@ -602,6 +938,23 @@ imp.glosse_precedenti = {es: 'to be, exist'}
 assert imp.scegli_glossa(imp.lessemi[es]) == 'to be, exist', 'la glossa pubblicata resta, se è ancora tra le candidate'
 imp.glosse_precedenti = {es: 'to exist'}
 assert imp.scegli_glossa(imp.lessemi[es]) == 'to be', 'una glossa pubblicata che non è più tra le candidate non resta'
+# la prima glossa della pagina, una forma (gf), cede al primo senso lessicale, ma se è pubblicata resta
+imp.voce({'w': 'audzināt', 'p': 'verb', 'en': None, 't': '', 'g': ['to raise, bring up'], 'h': [], 'c': None, 'rec': False,
+          'tpl': [], 'gf': 'second-person plural present indicative of audzināt'}, lingua_voce='lv')
+au = next(k for k, l in imp.lessemi.items() if l['lemma'] == 'audzināt')
+assert imp.scegli_glossa(imp.lessemi[au]) == 'to raise, bring up', imp.lessemi[au]
+imp.glosse_precedenti = {au: 'second-person plural present indicative of audzināt'}
+assert imp.scegli_glossa(imp.lessemi[au]) == 'second-person plural present indicative of audzināt', 'la glossa pubblicata resta'
+imp.glosse_precedenti = {}
+# anche per una voce che una catena cita senza glossa e che prende la glossa dal file (completa_glosse)
+fi = imp.lessema('it', 'fiori')
+_g = os.path.join(d, 'glosse_fiori.tsv')
+open(_g, 'w', encoding='utf-8').write('fiori\t1\tnoun\tclubs (suit of playing cards)\t\t\t\t\tplural of fiore\n')
+completa_glosse(imp, _g, 'it')
+assert imp.scegli_glossa(imp.lessemi[fi]) == 'clubs (suit of playing cards)', imp.lessemi[fi]
+imp.glosse_precedenti = {fi: 'plural of fiore'}
+assert imp.scegli_glossa(imp.lessemi[fi]) == 'plural of fiore', 'la glossa pubblicata resta anche dal file delle glosse'
+imp.glosse_precedenti = {}
 # un suffisso scritto senza trattino non è una base: forty < four + -y, non forty < «y»
 imp = Importatore()
 imp.chiusura['en'] = {'voci': [], 'lemmi': {'-y', 'forty', 'four'}, 'omografi': {}, 'forme': {}, 'participi': {}, 'flesse': {}, 'file_glosse': None}

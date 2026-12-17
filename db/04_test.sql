@@ -543,4 +543,18 @@ select pg_temp.verifica(
         where d ->> 'slug' = 'it/stella') = 3,
   'scheda: ogni discendente porta la certezza del suo passaggio, non quella della catena (stella 2, it. stella 3)');
 
+-- la catena dà la parte del discorso di ogni nodo (la radice ṣ-f-r è «rad.», ṣifr un sostantivo) e la certezza
+-- dell'ipotesi del passaggio, distinta da quella dell'arco: con l'ipotesi di zero portata a «dubbia» (1) l'arco verso
+-- zefiro resta «probabile» (3), e la pagina dice «origine incerta»
+update ipotesi set confidenza = 1 where id = ip('it/zero');
+select pg_temp.verifica(
+  (select c ->> 'pos' from jsonb_array_elements(scheda('it/zero', true) -> 'catena') c where c ->> 'slug' = 'ar/sfr') = 'rad.'
+  and (select c ->> 'pos' from jsonb_array_elements(scheda('it/zero', true) -> 'catena') c where c ->> 'slug' = 'ar/sifr') = 's.m.'
+  and (select (c ->> 'confidenza_catena')::int = 3 and (c ->> 'confidenza_ipotesi')::int = 1
+         from jsonb_array_elements(scheda('it/zero', true) -> 'catena') c where (c ->> 'profondita')::int = 1)
+  and (select bool_and((c ->> 'confidenza_ipotesi')::int = 3)
+         from jsonb_array_elements(scheda('it/zero', true) -> 'catena') c where (c ->> 'profondita')::int > 1),
+  'scheda: ogni nodo della catena porta la sua parte del discorso e la certezza dell''ipotesi del passaggio, distinta da quella dell''arco');
+update ipotesi set confidenza = 3 where id = ip('it/zero');
+
 \echo '— collaudo completato'
