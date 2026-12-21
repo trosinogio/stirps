@@ -20,6 +20,7 @@ if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/bl
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}
+CONSEGNA=${CONSEGNA:-}                          # la cartella dell'archivio da ritirare, se il pod non spinge su GitHub
 # tutto quello che lo script scrive va anche in un registro dentro risultati/, che va sul ramo con ogni spinta: chi
 # segue da fuori (senza un terminale sul pod) vede come è andata
 mkdir -p risultati/registri
@@ -47,13 +48,27 @@ else
   echo "ATTENZIONE: questa cartella non sta su un volume: dopo la pausa i risultati restano solo sul ramo $RAMO,"
   echo "  e i pesi dei modelli si perdono (gli insiemi non ancora fatti vorranno di nuovo i loro allenamenti)"
 fi
-# la spinta su GitHub si prova subito, non dopo ore di calcolo (se GitHub chiede utente e password, la password è il token)
-if git push --dry-run -q origin HEAD:refs/heads/prova-di-spinta; then
-  echo "la spinta su GitHub funziona: i risultati andranno sul ramo $RAMO"
+# la spinta su GitHub si prova subito, non dopo ore di calcolo (se GitHub chiede utente e password, la password è il
+# token). Senza credenziali, con CONSEGNA i risultati vanno in un archivio da ritirare per HTTP (python -m ricostruzione
+# ritira, da fuori), che li spinge sul ramo.
+SPINGE=0
+if GIT_TERMINAL_PROMPT=0 git push --dry-run -q origin HEAD:refs/heads/prova-di-spinta 2>/dev/null; then
+  SPINGE=1; echo "la spinta su GitHub funziona: i risultati andranno sul ramo $RAMO"
+elif [ -n "$CONSEGNA" ]; then
+  echo "senza credenziali per GitHub: i risultati si ritirano da $CONSEGNA/risultati.tgz"
 else
   echo "ATTENZIONE: la spinta su GitHub non funziona: i risultati resteranno solo in questa cartella"
   [ "$VOLUME" = 1 ] || { echo "e questa cartella non sta su un volume: mi fermo"; exit 1; }
 fi
+PUBBLICA=()
+[ "$SPINGE" = 1 ] && PUBBLICA+=(--ramo "$RAMO")
+[ -n "$CONSEGNA" ] && PUBBLICA+=(--consegna "$CONSEGNA")
+pubblica() {                                    # i risultati sul ramo e nell'archivio da ritirare
+  local ok=0
+  if [ "$SPINGE" = 1 ]; then python -m ricostruzione spingi --ramo "$RAMO" || ok=1; fi
+  if [ -n "$CONSEGNA" ]; then python -m ricostruzione consegna --verso "$CONSEGNA" > /dev/null || ok=1; fi
+  return $ok
+}
 
 python -m pip install -q -r requirements.txt || exit 1
 mkdir -p risultati
@@ -62,8 +77,8 @@ if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risulta
   git archive FETCH_HEAD risultati | tar -x --skip-old-files \
     && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
 fi
-# un segno di vita sul ramo subito, prima delle ore di calcolo
-python -m ricostruzione spingi --ramo "$RAMO" && echo "il registro dell'avvio è sul ramo $RAMO"
+# un segno di vita subito, prima delle ore di calcolo
+pubblica && echo "il registro dell'avvio è pubblicato (ramo $RAMO o archivio da ritirare)"
 # la prova di velocità vale per la scheda e i processori su cui è stata fatta (la prima, del 21 dicembre 2026, non li
 # scriveva: si rifà)
 if [ -z "${PARALLELI:-}" ] && [ -f risultati/velocita.json ]; then
@@ -85,14 +100,20 @@ fi
 for blocco in "${BLOCCHI[@]}"; do
   echo "== $blocco"
   python -m ricostruzione coda --lavori "$blocco" --paralleli "${PARALLELI:-auto}" --fili "$FILI" --dispositivo cuda \
-    --ramo "$RAMO"
+    ${PUBBLICA[@]+"${PUBBLICA[@]}"}
 done
 
 python -m ricostruzione riassumi > risultati/riassunto.md && cat risultati/riassunto.md
-SPINTA=0
-python -m ricostruzione spingi --ramo "$RAMO" && SPINTA=1
+SALVI=0
+pubblica && [ "$SPINGE" = 1 ] && SALVI=1
+[ "$VOLUME" = 1 ] && SALVI=1
 if [ "$PAUSA" = 1 ] && [ -n "${RUNPOD_POD_ID:-}" ]; then
-  if [ "$SPINTA" = 1 ] || [ "$VOLUME" = 1 ]; then
+  if [ "$SPINGE" = 0 ] && [ -n "$CONSEGNA" ]; then
+    # chi ritira l'archivio da fuori ferma il pod appena l'ha preso; se nessuno arriva, la pausa dopo l'attesa
+    echo "== finito: l'archivio finale è in $CONSEGNA; pausa tra ${ATTESA_FINE:-3600} secondi, se nessuno la fa prima"
+    sleep "${ATTESA_FINE:-3600}"
+  fi
+  if [ "$SALVI" = 1 ]; then
     echo "== finito: il pod va in pausa"
     runpodctl stop pod "$RUNPOD_POD_ID" || echo "la pausa non è riuscita: mettilo in pausa dalla console di RunPod"
   else

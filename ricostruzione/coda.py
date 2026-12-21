@@ -163,7 +163,42 @@ def conta_allenamenti(risultati):
                if f'{os.sep}insiemi{os.sep}' not in d + os.sep)
 
 
-def spingi(risultati, ramo, registro=print):
+def prepara_consegna(risultati, cartella):
+    """I risultati (senza i pesi) in un solo archivio, cartella/risultati.tgz, scritto in un file temporaneo e poi
+    rinominato: chi lo scarica (dal pod, per HTTP) non lo trova mai a metà. Serve quando il pod non ha credenziali
+    per GitHub: i risultati li ritira e li spinge sul ramo chi lo segue da fuori (ritira())."""
+    import tarfile
+    os.makedirs(cartella, exist_ok=True)
+    finale = os.path.join(cartella, 'risultati.tgz')
+    with tarfile.open(finale + '.tmp', 'w:gz') as t:
+        t.add(risultati, arcname='risultati', filter=lambda m: None if m.name.endswith(('.pt', '.pt.tmp')) else m)
+    os.replace(finale + '.tmp', finale)
+    return finale
+
+
+def scarica_consegna(url, destinazione):
+    """Scarica l'archivio dei risultati da url e lo estrae in destinazione (solo file e cartelle normali, dentro
+    destinazione): restituisce la cartella risultati estratta."""
+    import tarfile
+    import urllib.request
+    os.makedirs(destinazione, exist_ok=True)
+    archivio = os.path.join(destinazione, 'risultati.tgz')
+    with urllib.request.urlopen(url, timeout=300) as r, open(archivio, 'wb') as f:
+        shutil.copyfileobj(r, f)
+    with tarfile.open(archivio) as t:
+        t.extractall(destinazione, filter='data')
+    return os.path.join(destinazione, 'risultati')
+
+
+def ritira(url, ramo, remoto='origin', registro=print):
+    """Ritira i risultati consegnati da un pod (scarica_consegna) e li spinge sul ramo con spingi()."""
+    with tempfile.TemporaryDirectory(prefix='ritiro') as tmp:
+        cartella = scarica_consegna(url, tmp)
+        registro(f'ritirati {conta_allenamenti(cartella)} allenamenti da {url}')
+        return spingi(cartella, ramo, registro, remoto)
+
+
+def spingi(risultati, ramo, registro=print, remoto='origin'):
     """Copia i risultati nella copia di lavoro del ramo dei risultati (accanto a questa, con git worktree) e li spinge
     su GitHub. Se non riesce (niente credenziali, niente rete) lo dice e restituisce False: i risultati restano qui."""
     copia = RADICE.rstrip('/') + '-' + ramo
@@ -176,7 +211,7 @@ def spingi(risultati, ramo, registro=print):
             return subprocess.CompletedProcess(argomenti, 1, '', str(e))
 
     if not os.path.isdir(copia):
-        base = f'origin/{ramo}' if git('fetch', '-q', 'origin', ramo).returncode == 0 else 'HEAD'
+        base = f'{remoto}/{ramo}' if git('fetch', '-q', remoto, ramo).returncode == 0 else 'HEAD'
         r = git('worktree', 'add', '-q', '-B', ramo, copia, base)
         if r.returncode:
             registro(f'spinta: non riesco a creare la copia del ramo {ramo}: {senza_credenziali(r.stderr.strip())[:300]}')
@@ -190,7 +225,7 @@ def spingi(risultati, ramo, registro=print):
     n = conta_allenamenti(os.path.join(copia, 'risultati'))
     r = git(*identita, 'commit', '-q', '-m', f'Risultati della GPU: {n} allenamenti', dove=copia)
     if r.returncode == 0:
-        r = git('push', '-q', 'origin', f'{ramo}:{ramo}', dove=copia)
+        r = git('push', '-q', remoto, f'{ramo}:{ramo}', dove=copia)
     if r.returncode:
         registro(f'spinta non riuscita: {senza_credenziali((r.stderr or r.stdout).strip())[:300]}')
         return False
@@ -211,10 +246,18 @@ def comando(lavoro, risultati, dati, dispositivo, fili, epoche=None):
 
 
 def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoche=None, cancelli=True, ramo=None,
-           spingi_ogni=10, registro=print, attesa=2.0):
-    """Esegue i lavori con paralleli processi insieme. Restituisce i conteggi (fatti, saltati, falliti, bloccati)."""
+           spingi_ogni=10, registro=print, attesa=2.0, consegna=None):
+    """Esegue i lavori con paralleli processi insieme. Ogni spingi_ogni lavori i risultati vanno sul ramo (se c'è) e
+    nell'archivio da ritirare (se c'è la cartella della consegna). Restituisce i conteggi (fatti, saltati, falliti,
+    bloccati)."""
     conti = collections.Counter()
     confs, da_fare = {}, collections.deque()
+
+    def pubblica():
+        if consegna:
+            prepara_consegna(risultati, consegna)
+        if ramo:
+            spingi(risultati, ramo, registro)
 
     def conf(c):
         return confs.setdefault(c, leggi_conf(c))
@@ -302,11 +345,11 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
             else:
                 conti['falliti'] += 1
                 registro(f'{etichetta(lav)}: fallito due volte, si lascia (vedi registri/)')
-        if ramo and dall_ultima_spinta >= spingi_ogni:
-            spingi(risultati, ramo, registro)
+        if dall_ultima_spinta >= spingi_ogni:
+            pubblica()
             dall_ultima_spinta = 0
-    if ramo and dall_ultima_spinta:
-        spingi(risultati, ramo, registro)
+    if dall_ultima_spinta:
+        pubblica()
     return conti
 
 

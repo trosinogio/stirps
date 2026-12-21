@@ -85,7 +85,7 @@ def comando_coda(a):
         paralleli = consigliati or 4
         registro(f'{paralleli} insieme ({"dalla prova di velocità" if consigliati else "senza prova di velocità"})')
     conti = coda.esegui(coda.leggi_lavori(a.lavori), int(paralleli), risultati, dati_dir, a.dispositivo, a.fili,
-                        a.epoche, not a.senza_cancello, a.ramo, a.spingi_ogni, registro)
+                        a.epoche, not a.senza_cancello, a.ramo, a.spingi_ogni, registro, consegna=a.consegna)
     registro(f'{a.lavori}: ' + ', '.join(f'{k} {v}' for k, v in sorted(conti.items())) if conti else f'{a.lavori}: niente da fare')
 
 
@@ -212,6 +212,7 @@ def main():
     q.add_argument('--ramo', help='il ramo di GitHub su cui spingere i risultati (per esempio risultati-gpu)')
     q.add_argument('--spingi-ogni', type=int, default=10)
     q.add_argument('--senza-cancello', action='store_true', help='anche le configurazioni che non hanno passato il cancello')
+    q.add_argument('--consegna', help='la cartella dove scrivere ogni 10 lavori risultati.tgz, da ritirare per HTTP')
     q.add_argument('--dati', default=DATI)
     q.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     z = s.add_parser('velocita', help='la prova di velocità: quanti allenamenti insieme')
@@ -227,6 +228,13 @@ def main():
     g = s.add_parser('spingi', help='copia i risultati su un ramo di GitHub')
     g.add_argument('--ramo', required=True)
     g.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    c2 = s.add_parser('consegna', help='i risultati in un archivio da ritirare (risultati.tgz, senza i pesi)')
+    c2.add_argument('--verso', required=True, help='la cartella dell\'archivio')
+    c2.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    r2 = s.add_parser('ritira', help='scarica l\'archivio dei risultati di un pod e lo spinge su un ramo di GitHub')
+    r2.add_argument('--da', required=True, help='l\'indirizzo di risultati.tgz')
+    r2.add_argument('--ramo', required=True)
+    r2.add_argument('--remoto', default='origin')
     a = p.parse_args()
     if a.comando == 'costruisci':
         m = serie.costruisci_tutto(a.stirps, a.uscita, a.compiti.split(','))
@@ -250,6 +258,11 @@ def main():
         comando_velocita(a)
     elif a.comando == 'spingi':
         if not coda.spingi(os.path.abspath(a.risultati), a.ramo, registro_su(os.path.join(a.risultati, 'coda.txt'))):
+            sys.exit(1)
+    elif a.comando == 'consegna':
+        print(coda.prepara_consegna(os.path.abspath(a.risultati), a.verso))
+    elif a.comando == 'ritira':
+        if not coda.ritira(a.da, a.ramo, a.remoto):
             sys.exit(1)
     else:
         comando_valuta(a)

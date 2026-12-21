@@ -73,6 +73,16 @@ class Coda(unittest.TestCase):
     def test_processori(self):
         self.assertGreaterEqual(coda.processori(), 1)
 
+    def test_consegna(self):
+        """L'archivio da ritirare: i risultati senza i pesi, e si estrae com'era."""
+        a = os.path.join(self.tmp, 'pod', 'risultati')
+        scrivi_risultato(os.path.join(a, 'wikihan', 'x', 'seme0'), 0.5)
+        open(os.path.join(a, 'wikihan', 'x', 'seme0', 'modello.pt'), 'w').close()
+        archivio = coda.prepara_consegna(a, os.path.join(self.tmp, 'consegna'))
+        estratti = coda.scarica_consegna('file://' + archivio, os.path.join(self.tmp, 'qui'))
+        self.assertEqual(sorted(os.listdir(os.path.join(estratti, 'wikihan', 'x', 'seme0'))), ['risultati.json'])
+        self.assertEqual(coda.conta_allenamenti(estratti), 1)
+
     def test_senza_credenziali(self):
         self.assertEqual(coda.senza_credenziali('fatal: https://utente:ghp_segreto@github.com/a/b.git'),
                          'fatal: https://***@github.com/a/b.git')
