@@ -10,3 +10,4 @@ latino/famiglia gru_lu seme 2 su cuda
   epoca 450: perdita 0.058, sviluppo ACC 0.261 TED 1.650 (migliore all’epoca 103: TED 1.483)
   epoca 500: perdita 0.047, sviluppo ACC 0.252 TED 1.667 (migliore all’epoca 103: TED 1.483)
   epoca 550: perdita 0.045, sviluppo ACC 0.261 TED 1.662 (migliore all’epoca 103: TED 1.483)
+  prova: ACC 0.3484 TED 1.3156 TER 0.2055 (epoca 103, 1177.6 s, 1057673 parametri)

@@ -1,0 +1,2 @@
+latino_ipa/famiglia gru_lu seme 3 su cuda
+  epoca 50: perdita 0.608, sviluppo ACC 0.261 TED 2.056 (migliore all’epoca 49: TED 2.050)
