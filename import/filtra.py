@@ -52,6 +52,50 @@ def preverbo(termine, lingua):
     return termine.replace(parola, parola + '-', 1)
 
 
+def vrddhi(t):
+    '''{{vrd|ine-pro|*nu|t=now}} («Vṛddhi derivative of *nu», *néwos): una derivazione nella stessa lingua, come
+    {{der|ine-pro|ine-pro|*nu}}.'''
+    a = t.get('args') or {}
+    lv = (a.get('1') or LINGUA).strip()
+    return {'name': 'der', 'args': {'1': lv, '2': lv, '3': (a.get('2') or '').strip(), **({'t': a['t']} if a.get('t') else {})},
+            'expansion': t.get('expansion') or ''}
+
+
+def catena_ety(t, lingua):
+    '''Gli anelli annidati del primo termine di un {{ety}}: clāmō < itc-pro:<alt:*klām-><ety:inh<ine-pro:<alt:*kl̥h₁m-><ety:af
+    <*kelh₁-><*-mós>>>> dà [('inh', 'ine-pro', '*kl̥h₁m-'), ('af', 'ine-pro', '*kelh₁-')]: per ogni livello la chiave, la
+    lingua e l'etimo (in un'analisi in affissi, la sola base). Si ferma a un livello incerto (<unc>), a un'analisi con
+    più basi o senza base, a una chiave che non dà un etimo.'''
+    a = t.get('args') or {}
+    lv = (a.get('1') or lingua).strip()
+    primo = next((x.strip() for _, x in sorted((int(k), v) for k, v in a.items() if k.isdigit() and int(k) >= 2 and v and v.strip())
+                  if not x.strip().startswith(':')), None)
+    anelli = []
+    if not primo:
+        return anelli
+    lt, _, mod = termine_ety(primo, lv)
+    for _ in range(8):
+        ety = mod.get('ety') or ''
+        chiave, figli = albero_ety(ety)
+        modificatori = [g for g in gruppi_angolari(ety)[1] if g.partition(':')[0].strip() in MOD_CHIAVE]
+        if not figli or chiave not in ETY_CHIAVI or any(g.startswith(('unc', 'unk')) for g in modificatori) or '<unc' in ety.split('<', 2)[0]:
+            break
+        nome = ETY_CHIAVI[chiave]
+        if nome in ('af', 'blend'):
+            basi = [f for f in figli if (lambda x: x.strip('*- ') and not x.lstrip('*').startswith('-') and not x.endswith('-') or
+                                          (x.startswith('*') and x.endswith('-') and not x.startswith('*-')))(termine_ety(f, lt)[1])]
+            if len(basi) != 1:
+                break
+            figli = basi
+        elif len(figli) != 1:
+            break
+        lt, termine, mod = termine_ety(figli[0], lt)
+        if not termine.strip('*- ') or '<' in termine or 'unc' in mod or 'unk' in mod:
+            break
+        anelli.append((nome, lt, termine))
+    return anelli
+
+
 def porta_etimo(t):
     '''Un modello classico che dà davvero un etimo: {{suffix|la|-ia}} senza la base (audientia, fabella) non lo dà, e
     allora vale {{ety}}, se c'è.'''
@@ -288,6 +332,27 @@ def radice_semitica(tpl, lingua):
             if r and MODELLI_RADICE[n] == lingua:
                 return {'name': 'radice', 'args': {'1': lingua, '2': lingua, '3': r}, 'expansion': ''}
     return None
+
+
+def radice_prima(testo, classici, radice):
+    '''La radice semitica dichiarata è la derivazione principale anche quando la pagina ha un altro modello, se il testo
+    comincia con la radice («From the root ح ل ل … The meaning of “sesame oil” may derive via a chain of calques from
+    Akkadian …», حل; «From the root ج ب ب …, ultimately, from Proto-Semitic *gbb», جبة) o se il primo modello con un etimo
+    viene dopo un confronto o un «or» («Compare جَزَى. Or borrowed from Middle Persian …», جزية; «Derived or
+    cognate to Aramaic מִלָּה», ملة). Il modello «radice» ha per espansione la radice, se il testo la scrive.'''
+    r = radice['args']['3']
+    if r in testo:
+        radice['expansion'] = r
+    if re.match(r'^\s*(?:(?:derived\s+)?from|assigned\s+to)\s+the\s+(?:\w+\s+)?root\b', testo, re.I):
+        return True
+    primo = next((t for t in classici if porta_etimo(t)), None)
+    e = (primo or {}).get('expansion') or ''
+    if not e or e not in testo:
+        return False
+    prima = re.sub(r'[“"‘][^”"’]*[”"’]', ' ', testo[:testo.index(e)])
+    # solo un confronto o un'altra ipotesi: un dubbio sull'unica proposta («Perhaps from Proto-Semitic *rukba-», ركبة;
+    # «Possibly borrowed from Akkadian», שבת) la lascia principale
+    return bool(re.search(r'\b(?:compare|cf|cognate|or)\b', prima, re.I))
 
 
 DA_TESTO = re.compile(r'^\s*(from|derived from|deverbal from|back-formation from)\b', re.I)
@@ -613,6 +678,52 @@ def base_dalla_menzione(v, lingua):
     return None
 
 
+# la prima ipotesi scritta con i soli modelli di menzione, prima di un'alternativa con i modelli etimologici: «Uncertain.
+# Traditionally viewed as a {{m|grc|δύο}} + {{m|grc|-τερος}}, but possibly from {{der|…|*dews-}}» (δεύτερος), «A Germanic
+# derivation from {{m|gem-pro|*mari}}, or from {{der|…|*meh₂-}}» (*mōraz): senza, vinceva la seconda ipotesi
+PRIMA_IN_MENZIONI = re.compile(r'^\W*(?:(?:of\s+)?(?:uncertain|unclear|disputed)(?:\s+origin)?\s*[.;]\s*)?'
+                               r'(?:(?:traditionally|usually|commonly|generally|often)\s+(?:viewed|explained|analy[sz]ed|seen|'
+                               r'considered|interpreted|taken)\s+as\s+(?:an?\s+)?|(?:an?\s+)?(?:[A-Z][\w-]*\s+)?derivation\s+from\s+)', re.I)
+
+
+def prima_ipotesi_menzionata(v, lingua):
+    '''Il modello (af con due menzioni unite da «+», der con una sola) della prima ipotesi scritta con le menzioni,
+    PRIMA_IN_MENZIONI; solo se le menzioni seguono subito l'introduzione e dopo di loro il testo passa a un'altra ipotesi
+    («, but possibly from», «, or from»).'''
+    testo = v.get('etymology_text') or ''
+    m = PRIMA_IN_MENZIONI.match(testo)
+    if not m:
+        return None
+    menzioni = [t for t in v.get('etymology_templates') or [] if t.get('name') in MENZIONI
+                and scomponi((t.get('args') or {}).get('2') or '')[0] and t.get('expansion')]
+    pos, scelte = m.end(), []
+    for t in menzioni:
+        e = t['expansion']
+        if not testo.startswith(e, pos) or len(scelte) == 2:
+            break
+        scelte.append(t)
+        pos += len(e)
+        piu = re.match(r'\s*\+\s*', testo[pos:])
+        if not piu:
+            break
+        pos += piu.end()
+    if not scelte or not re.match(r'\s*,?\s*(?:but|or)\b', testo[pos:], re.I) or testo[pos - 1:pos] == '+' or \
+            re.match(r'\s*\+', testo[pos:]):
+        return None
+    termini = []
+    for t in scelte:
+        a = t['args']
+        lm = (a.get('1') or lingua).strip()
+        termini.append((lm, scomponi(a['2'])[0]))
+    e = testo[m.end():pos].rstrip()
+    if len(termini) == 2:
+        return {'name': 'af', 'args': {'1': lingua, **{str(i + 2): (b if lm == lingua else f'{lm}:{b}')
+                                                       for i, (lm, b) in enumerate(termini)}}, 'expansion': e}
+    if termini[0][1].startswith('-') or (termini[0][1].endswith('-') and not termini[0][1].startswith('*')):
+        return None
+    return {'name': 'der', 'args': {'1': lingua, '2': termini[0][0], '3': termini[0][1]}, 'expansion': e}
+
+
 def testo_come_der(v):
     """Un'etimologia scritta solo a parole, senza nessun modello: la prima frase, se è semplice. «From Latin dominus»
     (der dal latino), «From domandare» o «Deverbal of domandare» (der dalla stessa lingua), «Past participle of trovare»,
@@ -741,7 +852,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = dalle_radici = prima_della_alternativa = 0
+    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -897,6 +1008,8 @@ if __name__ == '__main__':
                                  # nona colonna: la prima glossa della pagina, se è una forma e la glossa è un'altra
                                  gf.replace('\t', ' ').replace('\n', ' ')[:200])) + '\n')
         tpl = [{**t, 'name': ALIAS.get(t.get('name'), t.get('name'))} for t in tpl]
+        if v.get('pos') != 'root':      # «Abstracted from *néwos, a vṛddhi derivative of *nu» (*new-) parla di *néwos
+            tpl = [vrddhi(t) if t.get('name') == 'vrd' else t for t in tpl]
         # l'identificativo che la pagina si dà ({{etymon|grc|id=eye}}: ὄψ² «occhio», non ὄψ «voce»): chi la cita con
         # <id:eye> o id=eye cita questa voce (precisa_omografi_parole, unisci_identificativi)
         id_pagina = next(((t.get('args') or {}).get('id', '').strip() for t in tpl
@@ -915,16 +1028,27 @@ if __name__ == '__main__':
                 and not porta_etimo(primo_classico) and any(porta_etimo(t) for t in classici):
             # il primo modello non ha la base («{{suf|ine-pro||*-os|alt1=*déh₃-n̥-s|alt2=*-om}}», *déh₃rom) e un etimo lo
             # dà solo l'ipotesi alternativa che segue: l'ipotesi principale la dà {{etymon}} (*dóh₃r̥ + *-os), se c'è
-            conv = next((c for c in (da_ety(t, LINGUA) for t in tpl if t.get('name') in ('ety', 'etymon')) if c), None)
+            ety_t = next((t for t in tpl if t.get('name') in ('ety', 'etymon') and da_ety(t, LINGUA)), None)
+            conv = da_ety(ety_t, LINGUA) if ety_t else None
             if conv:
+                # con i suoi livelli annidati (clāmō < *klām- < *kl̥h₁m- < *kelh₁-): il {{der}} che dava la catena viene
+                # dopo «the former component derived from» e si ferma lì
+                anelli = catena_ety(ety_t, LINGUA) if conv['name'] not in ('af', 'blend') else []
+                if anelli:
+                    conv['args']['anelli'] = json.dumps(anelli, ensure_ascii=False)
                 classici = [conv] + classici
                 dalla_ety += 1
                 prima_della_alternativa += 1
         if not any(porta_etimo(t) for t in classici):
             # solo per le voci che non hanno già un etimo nei modelli classici: quelle che leggiamo bene non cambiano
-            conv = next((c for c in (da_ety(t, LINGUA) for t in tpl if t.get('name') in ('ety', 'etymon')) if c), None)
+            ety_t = next((t for t in tpl if t.get('name') in ('ety', 'etymon') and da_ety(t, LINGUA)), None)
+            conv = da_ety(ety_t, LINGUA) if ety_t else None
             if conv:
                 classici = [conv] + classici
+                if any(termine_ety(x.strip(), LINGUA)[2].get('unc') for k, x in (ety_t.get('args') or {}).items()
+                       if k.isdigit() and int(k) >= 2 and x and not x.strip().startswith(':')):
+                    # «{{etymon|ine-pro|:from|*(s)ker-<id:cut><unc:1>}}» (*(s)kerdʰ-): l'etimo è incerto, come con {{unc}}
+                    classici = [{'name': 'unc', 'args': {'1': LINGUA}, 'expansion': ''}] + classici
                 dalla_ety += 1
             elif (conv := radice_semitica(tpl, LINGUA)):
                 classici = [conv] + classici
@@ -938,6 +1062,13 @@ if __name__ == '__main__':
                         print(f"  base dalla menzione: {v.get('word')} = {conv['args']['2']} + {conv['args']['3']}", file=sys.stderr)
         else:
             porta_identificativi(classici, tpl, LINGUA)
+            if (conv := prima_ipotesi_menzionata(v, LINGUA)):
+                classici = [conv] + classici
+                prime_menzionate += 1
+            radice_s = radice_semitica(tpl, LINGUA)
+            if radice_s and radice_prima(v.get('etymology_text') or '', classici, radice_s):
+                classici = [radice_s] + classici
+                radici_prima += 1
         if not any(t.get('name') == 'root' for t in classici):
             dichiarate = [r for t in tpl if t.get('name') in ('ety', 'etymon') for r in radici_ety(t, LINGUA)]
             for lr, radice, ident in dict.fromkeys(dichiarate):
@@ -986,7 +1117,7 @@ if __name__ == '__main__':
         print(f'  pos, conti in {LINGUA}: {dict(conti_pos)}', file=sys.stderr)
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
-    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
+    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base; la radice semitica prima di un confronto o di un altro etimo {radici_prima}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
           f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:

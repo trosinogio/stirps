@@ -1158,7 +1158,7 @@ imp.togli_non_validi()
 assert {l['lemma'] for l in imp.lessemi.values()} == {'𐀤'}, imp.lessemi.keys()
 PY
 # il banco dell'incertezza sui dati veri (esempio/incertezza_veri.jsonl, righe minime di Kaikki di 53 parole che gli etimologi
-# hanno giudicato dopo il passo dell'incertezza, e di 51 del terzo giro dei giudizi): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
+# hanno giudicato dopo il passo dell'incertezza, di 51 del terzo giro dei giudizi e di 51 del quinto, le letture del testo): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
 # sezioni di una pagina. Gli esiti attesi seguono i giudizi: dove il passo era «meglio» (laedo, camion, portio, newbie) resta
 # com'è; dove era «peggio» la voce non perde l'etimologia (suicide, Allopathie, September, boterham), la proposta preferita resta
 # accolta (nuntius, amainar, lv:suka), nessun etimo è doppio (Φοῖνιξ, snide), l'alternativa non scalza la principale (favela,
@@ -1315,6 +1315,90 @@ ATTESI.update({
     'sq:dokërr': ('meglio', 'due ipotesi, certezza ≤ 2', lambda r: ha(r, 'dok') and conf_acc(r) <= 2),
     'sq:esh': ('meglio', 'due ipotesi, certezza ≤ 2', lambda r: ha(r, 'etska') and conf_acc(r) <= 2),
 })
+# il quarto giro (pacchetto 89a0b5d, 772 parole che non arrivavano più alla radice dichiarata): l'unica proposta della
+# pagina, anche incerta, è l'accolta con certezza ≤ 2, anche per le parole PIE, senza doppioni (S1); {{vrd}} è una
+# derivazione, e l'analisi «alternatively analysed as» un'altra ipotesi (S2); la radice semitica dichiarata resta principale
+# davanti a un confronto o a un «Or …», che diventano alternative (S4); un {{ety}} messo davanti dal filtro porta i suoi
+# livelli annidati (S11). Le catene tra più pagine sono nel blocco dopo
+def alt_con(r, parola):
+    return any(parola in lemmi(h) for h in alt(r))
+ATTESI.update({
+    'ine-pro:ǵr̥h₂nóm': ('peggio', '< *ǵerh₂- accolta con certezza ≤ 2, una volta', lambda r: ha(r, 'ǵerh₂-') and conf_acc(r) <= 2 and senza_alt(r)),
+    'ine-pro:supnós': ('peggio', '< *swep- accolta con certezza ≤ 2', lambda r: ha(r, 'swep-') and conf_acc(r) <= 2),
+    'ine-pro:káput': ('peggio', '< *kap- «head» accolta con certezza ≤ 2', lambda r: ha(r, 'kap-') and conf_acc(r) <= 2),
+    'ine-pro:h₂ŕ̥ǵn̥tom': ('peggio', '< *h₂erǵ- accolta, nessuna alternativa con lo stesso etimo',
+                         lambda r: ha(r, 'h₂erǵ-') and conf_acc(r) <= 2 and not alt_con(r, 'h₂erǵ-')),
+    'ine-pro:h₁léngʰus': ('peggio', '< *h₁lengʷʰ- accolta con certezza ≤ 2', lambda r: ha(r, 'h₁lengʷʰ-') and conf_acc(r) <= 2),
+    'ine-pro:h₂éǵros': ('peggio', '< *h₂eǵ- accolta con certezza 1 («Possibly a Kulturwort … Possibly derived»)',
+                        lambda r: ha(r, 'h₂eǵ-') and conf_acc(r) == 1),
+    'ine-pro:móri': ('peggio', '< *mer- accolta con certezza 1 («Unknown; perhaps»)', lambda r: ha(r, 'mer-') and conf_acc(r) == 1),
+    'ine-pro:néwos': ('peggio', '< *nu ({{vrd}}) accolta, *new- + *-os alternativa', lambda r: ha(r, 'nu') and alt_con(r, 'new-')),
+    'la:clamo': ('peggio', '< *klām-, il {{ety}} messo davanti', lambda r: ha(r, 'klām-')),
+    'la:iacio': ('peggio', '*jak-i- è la seconda teoria, con certezza ≤ 2', lambda r: 'jak-i-' in tutti(r) and conf_acc(r) <= 2),
+    'itc-pro:arkeō': ('peggio', '< *h₂ork-éye-ti', lambda r: ha(r, 'h₂ork-éye-ti')),
+    'ar:جبة': ('peggio', '< la radice ج ب ب', lambda r: ha(r, 'ج ب ب')),
+    'ar:حل': ('peggio', '< la radice ح ل ل, l’accadico di un senso alternativa', lambda r: ha(r, 'ح ل ل') and alt_con(r, 'ellum')),
+    'ar:جزية': ('peggio', '< la radice ج ز ي, il medio persiano («Or borrowed») alternativa',
+                lambda r: ha(r, 'ج ز ي') and any(a[0].startswith('pal:') for h in alt(r) for a in h['archi'])),
+    'ar:سورة': ('', '< la radice س و ر, i prestiti proposti tutti alternative', lambda r: ha(r, 'س و ر') and len(alt(r)) >= 4),
+})
+# il quinto giro (le letture del testo, incertezza4: 51 pagine ricostruite dalle note del pacchetto, perché Kaikki da qui
+# non risponde): «via/through B» dà B < A con certezza ≤ 2 e «All … from C» o «<» proseguono la catena (1); l'etimo dopo un
+# esempio spiega l'esempio, non l'affisso, tranne «ultimately/all from» (2); «X» di «X is from» non è un avverbio (3);
+# «or less likely», «or simply», «or backformed», «or, if», «or *» in un elenco aprono un'altra ipotesi (4); un «or» dopo un
+# anello lontano è un'ipotesi della forma intermedia solo con «either»/«directly» o in un'altra lingua (5, 6); i separatori
+# («*ahýh ~», «*otъ- +») non entrano nel lemma, e «*a + *b» è un composto (7); «If not from» non nega e «related to» non è un
+# etimo (8); le proposte in prosa dopo il dubbio diventano alternative di un'origine ignota (9); la prima ipotesi scritta
+# con le menzioni («Traditionally viewed as a δύο + -τερος», «A Germanic derivation from *mari») resta la prima, «Older
+# theories» è un'alternativa (10). Esiti per pagina; le catene tra le pagine sono nel blocco del quinto giro più sotto
+ATTESI.update({
+    'en:commandeer': ('peggio', '< commanderen (kommandeer è la via)', lambda r: ha(r, 'commanderen')),
+    'sh:sapun': ('peggio', '< sapo', lambda r: ha(r, 'sapo')),
+    'de:Schäre': ('peggio', '< skären', lambda r: ha(r, 'skären')),
+    'pt:corniso': ('peggio', '< cornus', lambda r: ha(r, 'cornus')),
+    'nb:pakt': ('peggio', '< pactus', lambda r: ha(r, 'pactus')),
+    'de:-rich': ('peggio', '< *rīks: «names such as Friedrich …, ultimately from»', lambda r: ha(r, 'rīks')),
+    'en:-inda': ('peggio', '< *linþiz: gli esempi illustrano l’affisso', lambda r: ha(r, 'linþiz')),
+    'de:-vitz': ('peggio', '< *-vъ con certezza ≤ 2: «all from»', lambda r: ha(r, '-vъ') and conf_acc(r) <= 2),
+    'pl:-inier': ('peggio', '< -ārius: «ultimately from»', lambda r: ha(r, '-arius')),
+    'nb:-on': ('', 'nessun etimo: l’etimo spiega l’esempio ion', lambda r: not con_archi(r)),
+    'la:-ellus': ('', 'nessun etimo: l’etimo spiega l’esempio libellus', lambda r: not con_archi(r)),
+    'en:viciosity': ('peggio', '< vitiōsus', lambda r: ha(r, 'vitiosus')),
+    'gl:ontre': ('peggio', '< *under', lambda r: ha(r, 'under')),
+    'en:ouch': ('peggio', 'origine ignota, autsch alternativa («Some sources say …»)', lambda r: ignota(r) and alt_con(r, 'autsch')),
+    'en:scarce': ('peggio', '< scars', lambda r: ha(r, 'scars')),
+    'lv:cimds': ('peggio', '< *kimdas, *šim- alternativa', lambda r: ha(r, 'kimdas') and alt_con(r, 'šim-')),
+    'ru:озлобить': ('peggio', '< злоба, злобить («or less likely») alternativa', lambda r: ha(r, 'злоба') and alt_con(r, 'злобить')),
+    'uk:ощасливити': ('peggio', '< щасливий, щасливити alternativa', lambda r: ha(r, 'щасливий') and alt_con(r, 'щасливити')),
+    'en:Gottscheer': ('peggio', 'Gottschee + -er («or simply») alternativa', lambda r: alt_con(r, 'Gottschee')),
+    'de:Rechtler': ('peggio', 'Holzrechtler («or backformed») alternativa', lambda r: alt_con(r, 'Holzrecht')),
+    'grc:ξενηλασία': ('peggio', 'ξένος + ἔλασις, ξενηλατεῖν («or *» nell’elenco) alternativa',
+                      lambda r: ha(r, 'ξένος', 'ἔλασις') and alt_con(r, 'ξενηλατεῖν')),
+    'bn:বীরভূম': ('peggio', 'il santali ᱵᱤᱨ alternativa', lambda r: alt_con(r, 'ᱵᱤᱨ')),
+    'gem-pro:þakwōną': ('peggio', '< *teh₂g-, *th₂gnéh₂ti («or, if …») alternativa della parola',
+                        lambda r: ha(r, 'teh₂g-') and alt_con(r, 'th₂gnéh₂ti')),
+    'it:pelandrone': ('peggio', 'ignota, plandra + landrone, houppelande e pullus alternative',
+                      lambda r: ignota(r) and {'landrone', 'houppelande', 'pullus'} <= set(tutti(r))),
+    'es:somorgujo': ('peggio', '< mergus; le teorie sulla forma intermedia alternative della parola',
+                     lambda r: ha(r, 'mergus') and alt_con(r, 'mergulionem')),
+    'es:quitar': ('peggio', '< quitāre, quietus alternativa della parola', lambda r: ha(r, 'quitare') and alt_con(r, 'quietus')),
+    'fr:ombrage': ('peggio', 'senza doppioni', senza_doppi),
+    'en:farm': ('peggio', '< ferme, feorm alternativa della parola', lambda r: ha(r, 'ferme') and alt_con(r, 'feorm')),
+    'sq:ai': ('peggio', '< *ahýh, senza «~»', lambda r: ha(r, 'ahýh')),
+    'uk:відкіль': ('peggio', '*otъ- + *kolě, senza «+»', lambda r: ha(r, 'otъ-', 'kolě')),
+    'sco:bluchan': ('peggio', '< *bluch, senza «+»', lambda r: ha(r, 'bluch')),
+    'uk:чаїти': ('peggio', '< *čajiti, senza «and»', lambda r: ha(r, 'čajiti')),
+    'scn:pignata': ('peggio', '< pingō: «If not from» non nega', lambda r: ha(r, 'pingo')),
+    'scn:antu': ('peggio', '< ante, antae alternativa', lambda r: ha(r, 'ante') and alt_con(r, 'antae')),
+    'grc:ἀλύω': ('peggio', 'nessun etimo: «May be related to» non lo dà', lambda r: not con_archi(r)),
+    'ru:ахинея': ('peggio', 'ignota, охинить e афинейский alternative', lambda r: ignota(r) and alt_con(r, 'охинить') and alt_con(r, 'афинейский')),
+    'gmw-pro:-astrijā': ('peggio', 'ignota, *-astriją e *-sr-ih₂ alternative, niente -istria («rejected»)',
+                         lambda r: ignota(r) and alt_con(r, '-astriją') and alt_con(r, '-sr-ih₂') and '-istria' not in tutti(r)),
+    'grc:δεύτερος': ('peggio', 'δύο + -τερος accolta con certezza 1, *dews- alternativa',
+                     lambda r: ha(r, 'δύο') and conf_acc(r) == 1 and alt_con(r, 'dews-')),
+    'la:plaudo': ('peggio', '< *pleh₂-u-d-, *pleh₂k- («Older theories») alternativa', lambda r: ha(r, 'pleh₂-u-d-') and alt_con(r, 'pleh₂k-')),
+    'gem-pro:mōraz': ('peggio', '< *mari, *meh₂- alternativa', lambda r: ha(r, 'mari') and alt_con(r, 'meh₂-')),
+})
 tmp = tempfile.mkdtemp()
 gruppi = OrderedDict()
 for l in open('esempio/incertezza_veri.jsonl', encoding='utf-8'):
@@ -1333,6 +1417,7 @@ for (lingua, _), righe in gruppi.items():
         imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=parola)
         k0 = imp.lessema(lingua, parola, omografo=int(v['en']) if v.get('en') else 1)
         k0s += [k0] if k0 not in k0s else []
+    imp.accogli_principali()
     imp.promuovi_alternative()
     for k0 in k0s:
         l0 = imp.lessemi[k0]
@@ -1384,6 +1469,187 @@ imp = Importatore()
 imp.voce({'w': 'kañklės', 'p': 'noun', 't': 'From Proto-Balto-Slavic *kankl-  *kantl-.', 'tpl': [{'n': 'inh', 'a': {'1': 'olt', '2': 'ine-bsl-pro', '3': '*kankl-  *kantl-'}, 'e': 'Proto-Balto-Slavic *kankl-  *kantl-'}]}, lingua_voce='olt')
 assert [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni] == ['kankl-'], imp.relazioni
 print('banco dell\'incertezza: catene tra più pagine come le vogliono i giudizi')
+# il quarto giro tra più pagine, con i passi di main() nel loro ordine. Le parole sotto (iacto, sequester, Musa) sono figli
+# di prova che dichiarano la radice, come quelli che la categoria di Wiktionary mette sotto. L'unica proposta della pagina
+# PIE è accolta e la catena sale alla radice (*ǵr̥h₂nóm < *ǵerh₂-, S1); le teorie concorrenti restano alternative e la
+# radice dichiarata sceglie solo quella con cui coincide, con la sua catena (secus, Μοῦσα: S10), o la prima teoria scritta
+# a parole (iacio, *ajjō: S3), senza doppioni; tutti i passi vedono le stesse accolte, e l'arco sul nodo generico va alla
+# radice precisa (Ἄτλας, celo, tolero: S7); un tema di una protolingua figlia è una parola (*klām-, *ūmo-: S5), e così una
+# forma che il testo dice «a reduplicated derivative of» (*kekoh₂n-); il {{ety}} messo davanti porta i suoi livelli (S11)
+imp = Importatore()
+for lingua, parola in [('ine-pro', 'ǵr̥h₂nóm'), ('ine-pro', 'néwos'), ('la', 'iacio'), ('itc-pro', 'ajjō'), ('la', 'secus'),
+                       ('grc', 'Μοῦσα'), ('grc', 'Ἄτλας'), ('la', 'celo'), ('la', 'tolero'), ('la', 'clamo'), ('la', 'umeo'),
+                       ('la', 'ciconia'), ('itc-pro', 'arkeō')]:
+    open(f'{tmp}/in.jsonl', 'w', encoding='utf-8').write(''.join(gruppi[(lingua, parola)]))
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], stdin=open(f'{tmp}/in.jsonl'),
+                   stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+    for x in open(f'{tmp}/out.jsonl', encoding='utf-8'):
+        v = json.loads(x)
+        imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=('*' + v['w']) if v.get('rec') and not v['w'].startswith('*') else v['w'])
+for lingua, parola, etimo, radice, ident in [('gem-pro', '*kurną', 'ine-pro:*ǵr̥h₂nóm', '*ǵerh₂-', None),
+                                              ('la', 'iacto', 'la:iaciō', '*(H)yeh₁-', None), ('la', 'sequester', 'la:secus', '*sekʷ-', 'follow'),
+                                              ('la', 'Musa', 'grc:Μοῦσα', '*men-', 'think')]:
+    le, te = etimo.split(':', 1)
+    imp.voce({'w': parola, 't': f'From {te}.', 'tpl': [{'n': 'der', 'a': {'1': lingua, '2': le, '3': te}, 'e': te},
+                                                       {'n': 'root', 'a': {'1': lingua, '2': 'ine-pro', '3': radice, **({'id': ident} if ident else {})}, 'e': ''}]},
+             lingua_voce=lingua, parola=parola)
+for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'precisa_omografe', 'precisa_omografi_parole',
+              'elementi_di_composizione', 'unisci_varianti', 'togli_cicli', 'chiudi_su_radici', 'togli_cicli', 'promuovi_alternative'):
+    getattr(imp, passo)()
+def catena(c, w):
+    k, cam = imp.chiave_di(c, w), []
+    while k and k not in cam:
+        cam.append(k)
+        acc_k = next((h['chiave'] for h in imp.ipotesi.values() if h['esito'] == k and h['stato'] == 'accolta'), None)
+        k = next((r['etimo'] for r in imp.relazioni if r['ipotesi'] == acc_k and r['ordine'] == 1), None)
+    return [imp.lessemi[x]['lemma'] + ('@' + imp.lessemi[x]['ident'] if imp.lessemi[x].get('ident') else '') for x in cam]
+def etichette(c, w):
+    return sorted((h['etichetta'], h['stato']) for h in imp.ipotesi.values() if h['esito'] == imp.chiave_di(c, w))
+for (c, w), attesa in {('gem-pro', '*kurną'): ['kurną', 'ǵr̥h₂nóm', 'ǵerh₂-'], ('la', 'iacto'): ['iacto', 'iacio', '(H)yeh₁-'],
+                       ('itc-pro', '*ajjō'): ['ajjō', 'h₁eǵ-'], ('la', 'sequester'): ['sequester', 'secus', 'sekʷ-@follow'],
+                       ('la', 'Musa'): ['Musa', 'Μοῦσα', 'men-@think'], ('grc', 'Ἄτλας'): ['Ἄτλας', 'telh₂-@bear'],
+                       ('la', 'celo'): ['celo', 'ḱel-@cover'], ('la', 'tolero'): ['tolero', 'telh₂-@bear'],
+                       ('la', 'clamo'): ['clamo', 'klām-', 'kl̥h₁m-', 'kelh₁-'], ('la', 'umeo'): ['umeo', 'ūmo-', 'wegʷ-'],
+                       ('la', 'ciconia'): ['ciconia', 'kikōniā', 'kekoh₂n-', 'keh₂n-'],
+                       ('itc-pro', '*arkeō'): ['arkeō', 'h₂ork-éye-ti', 'h₂erk-']}.items():
+    assert catena(c, w) == attesa, (w, catena(c, w))
+# la radice della prima teoria scritta a parole: la seconda resta alternativa, e nessuna «origine ignota» accanto
+assert etichette('la', 'iacio') == [('Wiktionary (altra ipotesi 1)', 'alternativa'), ('Wiktionary (radice dichiarata)', 'accolta')], etichette('la', 'iacio')
+assert etichette('itc-pro', '*ajjō') == [('Wiktionary (altra ipotesi 1)', 'alternativa'), ('Wiktionary (radice dichiarata)', 'accolta')], etichette('itc-pro', '*ajjō')
+# la proposta che coincide con la radice dichiarata è accolta (certezza ≤ 2), l'altra resta alternativa, l'«origine ignota» se ne va
+assert etichette('la', 'secus') == [('Wiktionary (altra ipotesi 1)', 'accolta'), ('Wiktionary (altra ipotesi 2)', 'alternativa')], etichette('la', 'secus')
+assert all(h['confidenza'] <= 2 for h in imp.ipotesi.values() if h['esito'] in (imp.chiave_di('la', 'secus'), imp.chiave_di('grc', 'Μοῦσα'))
+           and h['stato'] == 'accolta')
+assert etichette('ine-pro', '*ǵr̥h₂nóm') == [('Wiktionary', 'accolta')], etichette('ine-pro', '*ǵr̥h₂nóm')
+# nei cicli cade l'arco più debole: un'alternativa (stûken < stûke) e non l'accolta certa; un'accolta che resta senza archi
+# torna ignota e la radice dichiarata prende il suo posto (alucinor, mitrężyć)
+imp = Importatore()
+imp.voce({'w': 'stûke', 't': 'From Proto-West Germanic *stūkō.', 'tpl': [{'n': 'inh', 'a': {'1': 'gml', '2': 'gmw-pro', '3': '*stūkō'}, 'e': 'Proto-West Germanic *stūkō'}]}, lingua_voce='gml')
+imp.voce({'w': 'stûken', 't': 'From stûke.', 'tpl': [{'n': 'der', 'a': {'1': 'gml', '2': 'gml', '3': 'stûke'}, 'e': 'stûke'}]}, lingua_voce='gml')
+imp.ipotesi['x#alt'] = {'chiave': 'x#alt', 'esito': imp.lessema('gml', 'stûke'), 'stato': 'alternativa', 'confidenza': 2, 'origine': 'etimo',
+                        'etichetta': 'Wiktionary (altra ipotesi 1)', 'nota': None}
+imp.relazioni.append({'chiave': 'x#alt#0', 'ipotesi': 'x#alt', 'etimo': imp.lessema('gml', 'stûken'), 'esito': imp.lessema('gml', 'stûke'),
+                      'tipo': 'generico', 'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
+imp.voce({'w': 'alucinor', 't': 'From Ancient Greek ἀλύω, perhaps.', 'tpl': [{'n': 'der', 'a': {'1': 'la', '2': 'grc', '3': 'ἀλύω'}, 'e': 'Ancient Greek ἀλύω'}]}, lingua_voce='la')
+imp.voce({'w': 'ἀλύω', 't': 'From Latin alucinor.', 'tpl': [{'n': 'der', 'a': {'1': 'grc', '2': 'la', '3': 'alucinor'}, 'e': 'Latin alucinor'}]}, lingua_voce='grc')
+imp.radici.add((imp.lessema('la', 'alucinor'), imp.lessema('ine-pro', '*h₂elh₂-')))
+imp.accogli_principali()
+imp.togli_cicli()
+assert [(imp.lessemi[r['etimo']]['lemma'], imp.lessemi[r['esito']]['lemma']) for r in imp.relazioni if r['esito'].startswith('enwikt:gml')] == \
+    [('stūkō', 'stûke'), ('stûke', 'stûken')], imp.relazioni
+imp.chiudi_su_radici()
+assert etichette('la', 'alucinor') == [('Wiktionary (radice dichiarata)', 'accolta')] or \
+    etichette('grc', 'ἀλύω') == [('Wiktionary (radice dichiarata)', 'accolta')] and catena('la', 'alucinor') == ['alucinor', 'ἀλύω', 'h₂elh₂-'], \
+    (etichette('la', 'alucinor'), etichette('grc', 'ἀλύω'), catena('la', 'alucinor'))
+# «<id:?>» non è un identificativo; le forme in «-» delle protolingue figlie e i temi nominali PIE non sono radici
+from wiktionary import forma_ricostruita
+assert imp.lessema('ine-pro', '*seyb-', ident='?') == imp.lessema('ine-pro', '*seyb-')
+assert forma_ricostruita(imp.lessemi[imp.lessema('itc-pro', '*klām-')]) is None
+assert forma_ricostruita(imp.lessemi[imp.lessema('ine-pro', '*kʷolso-')]) is None
+assert forma_ricostruita(imp.lessemi[imp.lessema('ine-pro', '*bʰer-')]) == 'radice'
+assert forma_ricostruita(imp.lessemi[imp.lessema('ine-pro', '*meh₂-tu-')]) == 'tema'
+print('banco dell\'incertezza: le catene del quarto giro arrivano alla radice')
+# il quinto giro tra più pagine, con i passi di main(): le forme della via ricevono l'etimo con certezza ≤ 2 (kommandeer
+# < commanderen, σαπούνιον < sapo, schēre < sker, Pakt < pactus, outch < autsch), le proposte su un anello lontano sono
+# alternative di quell'anello accanto all'etimo della sua pagina (clambren, bony, cleyy, absurdite), l'«or» che riguarda la
+# parola non diventa l'etimo dell'anello (quitāre non viene da quietus, firma non da feorm, houppelande non da pullus, mergus
+# non da *merguliōnem), nessun etimo doppio (ombrage, kisil), ἀλύω senza etimo e alucinor < ἀλύω; le catene di cimds e
+# *mōraz arrivano alla radice dichiarata
+# le pagine del quinto giro sono le righe del banco dalla 250ª alla 300ª (quelle dopo sono della revisione, qui sotto)
+QUINTO = OrderedDict.fromkeys((json.loads(l)['lang_code'], json.loads(l)['word'])
+                              for l in open('esempio/incertezza_veri.jsonl', encoding='utf-8').readlines()[249:300])
+imp = Importatore()
+for lingua, parola in QUINTO:
+    righe = gruppi[(lingua, parola)]
+    open(f'{tmp}/in.jsonl', 'w', encoding='utf-8').write(''.join(righe))
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], stdin=open(f'{tmp}/in.jsonl'),
+                   stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+    for x in open(f'{tmp}/out.jsonl', encoding='utf-8'):
+        v = json.loads(x)
+        imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=('*' + v['w']) if v.get('rec') and not v['w'].startswith('*') else v['w'])
+for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'precisa_omografe', 'precisa_omografi_parole',
+              'elementi_di_composizione', 'unisci_varianti', 'togli_cicli', 'chiudi_su_radici', 'togli_cicli', 'promuovi_alternative'):
+    getattr(imp, passo)()
+def accolta_di(c, w):
+    return [(e, conf) for stato, _, archi in ipotesi_di(c, w) if stato == 'accolta' for e, conf in archi]
+def alternative_di(c, w):
+    return [e for stato, _, archi in ipotesi_di(c, w) if stato != 'accolta' for e, _ in archi]
+for c, w, etimo in [('af', 'kommandeer', 'commanderen'), ('gkm', 'σαπούνιον', 'sapo'), ('gml', 'schēre', 'sker'),
+                    ('de', 'Pakt', 'pactus'), ('pdc', 'outch', 'autsch')]:
+    assert [e for e, _ in accolta_di(c, w)] == [etimo] and all(conf <= 2 for _, conf in accolta_di(c, w)), (w, ipotesi_di(c, w))
+assert [e for e, _ in accolta_di('es', 'cornizo')] == ['corniceus'], ipotesi_di('es', 'cornizo')
+for c, w, etimo, proposta in [('enm', 'clambren', 'klambra', 'clambrian'), ('enm', 'bony', 'bugne', 'bugnon'),
+                              ('enm', 'cleyy', 'cley', 'clæig'), ('enm', 'absurdite', 'absurdité', 'absurditas')]:
+    assert [e for e, _ in accolta_di(c, w)] == [etimo] and proposta in alternative_di(c, w), (w, ipotesi_di(c, w))
+assert [e for e, _ in accolta_di('ang', '*clambrian')] == ['klambrōną'], ipotesi_di('ang', '*clambrian')
+for c, w, sbagliato in [('la', 'quitare', 'quietus'), ('la', 'firma', 'feorm'), ('fro', 'houppelande', 'pullus'),
+                        ('la', 'mergus', 'mergulionem'), ('gem-pro', '*ferhwō', 'firmus')]:
+    assert all(sbagliato not in [e for e, _ in archi] for _, _, archi in ipotesi_di(c, w)), (w, ipotesi_di(c, w))
+for c, w in [('frm', 'ombrage'), ('fro', 'ombrage'), ('goh', 'kisil'), ('fr', 'ombrage')]:
+    _e = [e for _, _, archi in ipotesi_di(c, w) for e, _ in archi]
+    assert len(_e) == len(set(_e)), (w, ipotesi_di(c, w))
+assert not ipotesi_di('grc', 'ἀλύω') and [e for e, _ in accolta_di('la', 'alucinor')] == ['ἀλύω'], (ipotesi_di('grc', 'ἀλύω'), ipotesi_di('la', 'alucinor'))
+assert catena('lv', 'cimds') == ['cimds', 'kimdas', 'kimti', 'kim-', 'kem-'], catena('lv', 'cimds')
+assert catena('gem-pro', '*mōraz') == ['mōraz', 'mari', 'mer-@sea'], catena('gem-pro', '*mōraz')
+print('banco dell\'incertezza: le catene del quinto giro (le letture del testo) come le vogliono i giudizi')
+# la revisione del quarto giro, con le pagine vere (righe del banco dalla 301ª in poi) e i passi di main(). Le catene tra
+# più pagine arrivano alla radice dichiarata (रजत < *h₂ŕ̥ǵn̥tom < *h₂erǵ-@white, S1; maidid e mí- alla radice precisa, S7;
+# collum, vallum e novitas oltre i temi, S5 e S2; *skurtaz oltre *(s)kerdʰ-, che {{etymon}} dice incerto). Le regole nuove
+# non toccano quello che non dicono: «further etymology uncertain, but possibly from *kruftaz» prosegue la catena (croft);
+# «Perhaps related to *bʰelǵʰ-», un'antenata, è un etimo (fulcio); «Or formed directly …, either: * combre …; or * cumulus»
+# sono due ipotesi sulla parola (ingombro); dopo un punto e virgola l'«or» riguarda la parola (cop); «One derives it from …
+# Other theories …» non sceglie la prima (lai); «Alternatively analyzable as» resta un'alternativa accanto al composto
+# lontano (उपहार); «via a Proto-Brythonic *tost» non fa ereditare il brittonico dal latino; «A + B, or possibly from C»
+# abbassa la principale a 2 (undos, ntsingu); se tutte le teorie arrivano alla radice dichiarata vale la radice comune,
+# senza sceglierne una (accubito, con cubito e cubitum di prova), se nessuna ci arriva nessuna scelta (iuxta)
+REVISIONE = list(OrderedDict.fromkeys((json.loads(l)['lang_code'], json.loads(l)['word'])
+                                      for l in open('esempio/incertezza_veri.jsonl', encoding='utf-8').readlines()[300:]))
+imp = Importatore()
+for lingua, parola in REVISIONE + [('ine-pro', 'h₂ŕ̥ǵn̥tom'), ('ine-pro', 'néwos'), ('en', 'croft'), ('enm', 'croft'), ('ang', 'croft'),
+                                    ('la', 'accubito')]:
+    open(f'{tmp}/in.jsonl', 'w', encoding='utf-8').write(''.join(gruppi[(lingua, parola)]))
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], stdin=open(f'{tmp}/in.jsonl'),
+                   stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+    for x in open(f'{tmp}/out.jsonl', encoding='utf-8'):
+        v = json.loads(x)
+        imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=('*' + v['w']) if v.get('rec') and not v['w'].startswith('*') else v['w'])
+for _l, _w, _t, _tpl in [
+        ('la', 'cubo', 'From Proto-Indo-European *ḱewb-.', [{'n': 'der', 'a': {'1': 'la', '2': 'ine-pro', '3': '*ḱewb-'}, 'e': 'Proto-Indo-European *ḱewb-'}]),
+        ('la', 'cubito', 'From cubō + -itō.', [{'n': 'af', 'a': {'1': 'la', '2': 'cubō', '3': '-itō'}, 'e': 'cubō + -itō'}]),
+        ('la', 'cubitum', 'From cubō.', [{'n': 'der', 'a': {'1': 'la', '2': 'la', '3': 'cubō'}, 'e': 'cubō'}]),
+        ('rup', 'undos', 'From undã + -os, or possibly from Latin undōsus.',
+         [{'n': 'suffix', 'a': {'1': 'rup', '2': 'undã', '3': '-os'}, 'e': 'undã + -os'}, {'n': 'der', 'a': {'1': 'rup', '2': 'la', '3': 'undōsus'}, 'e': 'Latin undōsus'}]),
+        ('rup', 'ntsingu', 'From n- + tsingu or possibly from Latin incingō.',
+         [{'n': 'prefix', 'a': {'1': 'rup', '2': 'n-', '3': 'tsingu'}, 'e': 'n- + tsingu'}, {'n': 'der', 'a': {'1': 'rup', '2': 'la', '3': 'incingō'}, 'e': 'Latin incingō'}])]:
+    imp.voce({'w': _w, 't': _t, 'tpl': _tpl}, lingua_voce=_l, parola=_w)
+for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'precisa_omografe', 'precisa_omografi_parole',
+              'elementi_di_composizione', 'unisci_varianti', 'togli_cicli', 'chiudi_su_radici', 'togli_cicli', 'promuovi_alternative'):
+    getattr(imp, passo)()
+for (c, w), attesa in {('hi', 'रजत'): ['रजत', 'रजत', 'h₂ŕ̥ǵn̥tom', 'h₂erǵ-@white'], ('sga', 'maidid'): ['maidid', 'madyeti', 'meh₂d-@wet'],
+                       ('ga', 'mí-'): ['mí-', 'mí-', 'mey-@change'], ('gem-pro', '*skurtaz'): ['skurtaz', '(s)kerdʰ-', '(s)ker-@cut'],
+                       ('en', 'collum'): ['collum', 'collum', 'kʷolsom', 'kʷolso-', 'kʷel-'],
+                       ('en', 'vallum'): ['vallum', 'vallum', 'walso-', 'uh₂lso-', 'welH-'],
+                       ('la', 'novitas'): ['novitas', 'néwoteh₂ts', 'néwos', 'nu', 'new-@new'],
+                       ('en', 'croft'): ['croft', 'croft', 'croft', 'kruftaz', 'grewb-'], ('la', 'accubito'): ['accubito', 'ḱewb-'],
+                       ('la', 'fulcio'): ['fulcio', 'bʰelǵʰ-'], ('sa', 'उपहार'): ['उपहार', 'उपहृ']}.items():
+    assert catena(c, w) == attesa, (w, catena(c, w), ipotesi_di(c, w))
+assert accolta_di('ine-pro', '*(s)kerdʰ-') == [('(s)ker-', 1)], ipotesi_di('ine-pro', '*(s)kerdʰ-')
+assert accolta_di('la', 'fulcio') == [('bʰelǵʰ-', 1)], ipotesi_di('la', 'fulcio')
+assert ipotesi_di('ang', 'croft') == [('accolta', 2, [('kruftaz', 2)])] and not alternative_di('en', 'croft'), ipotesi_di('en', 'croft')
+assert accolta_di('it', 'ingombro') == [('ingombrare', 3)] and {'combre', 'cumulus'} <= set(alternative_di('it', 'ingombro')) \
+    and not ipotesi_di('it', 'ingombrare'), (ipotesi_di('it', 'ingombro'), ipotesi_di('it', 'ingombrare'))
+assert {'caper', 'kapen'} <= set(alternative_di('en', 'cop')) and not ipotesi_di('enm', '*coppen')[1:], (ipotesi_di('en', 'cop'), ipotesi_di('enm', '*coppen'))
+assert not accolta_di('ro', 'lai') and {'ljaj', 'galla'} <= set(alternative_di('ro', 'lai')), ipotesi_di('ro', 'lai')
+assert alternative_di('sa', 'उपहार') == ['हार'], ipotesi_di('sa', 'उपहार')
+assert ipotesi_di('cel-bry-pro', '*tost') == [('accolta', 2, [('tostus', 2)])] and \
+    all(r['tipo'] != 'eredita' for r in imp.relazioni if r['esito'] == imp.chiave_di('cel-bry-pro', '*tost')), ipotesi_di('cel-bry-pro', '*tost')
+for w, base, altra in [('undos', 'undã', 'undosus'), ('ntsingu', 'tsingu', 'incingo')]:
+    _a = [(s_, c_) for s_, c_, archi in ipotesi_di('rup', w) if s_ == 'accolta']
+    assert _a == [('accolta', 2)] and [e for e, _ in accolta_di('rup', w)] == [base] and altra in alternative_di('rup', w), ipotesi_di('rup', w)
+assert {'cubito', 'cubitum'} <= set(alternative_di('la', 'accubito')), ipotesi_di('la', 'accubito')
+assert not accolta_di('la', 'iuxta') and {'jougestos', 'jugistos'} <= set(alternative_di('la', 'iuxta')), ipotesi_di('la', 'iuxta')
+assert imp.stat['radici_comuni_a_tutte_le_teorie'] == 1 and imp.stat['radici_fuori_dalle_teorie'] == 1, dict(imp.stat)
+print('banco dell\'incertezza: la revisione del quarto giro, catene e regole ai margini come le vogliono i giudizi')
 # le regole dell'incertezza ai margini: una forma ricostruita a inizio riga non è una voce di elenco, l'ultima proposta
 # finisce con il suo capoverso, una forma «earlier» che non è la parola non ferma il composto lontano, e un elemento che la
 # principale nomina solo per un confronto non è comune alle ipotesi
