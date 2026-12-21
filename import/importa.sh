@@ -34,8 +34,10 @@ scarica() {   # scarica <nome inglese della lingua> : stampa il dump di Kaikki
   local pagina file
   pagina=$(printf '%s' "$1" | sed 's/ /%20/g'); file=$(printf '%s' "$1" | tr -d ' ')
   # Kaikki toglie dal nome del file gli spazi e, per le proto-lingue, anche i trattini (ProtoGermanic)
-  curl -sf "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$file.jsonl" \
-    || curl -sf "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"
+  # un dump che si ferma a metà (meno di 1 KB/s per 5 minuti) è un errore, non un'attesa di ore
+  local lento=(--connect-timeout 60 --speed-limit 1024 --speed-time 300)
+  curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$file.jsonl" \
+    || curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"
 }
 
 echo "1/4  scarico e filtro il dump di Kaikki ($NOME)"

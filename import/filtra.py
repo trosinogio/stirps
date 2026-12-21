@@ -1,5 +1,5 @@
 # Filtra il dump di Kaikki: lemmi con etimologia (JSONL) e glosse di tutti i lemmi (TSV).
-import json, os, re, sys
+import json, os, re, signal, sys
 from collections import Counter
 LINGUA = os.environ.get('LINGUA', 'it')
 UTILI = {'inh', 'inh+', 'bor', 'bor+', 'lbor', 'slbor', 'ubor', 'obor', 'der', 'der+', 'uder', 'cal', 'calque', 'sl', 'psm',
@@ -888,11 +888,29 @@ if __name__ == '__main__':
     # DIAGNOSI_POS=ar:root,ar:verb: quante voci di quella parte del discorso, e le prime 10, grezze
     pos_diagnosi = {x.split(':', 1)[1] for x in os.environ.get('DIAGNOSI_POS', '').split(',') if x.startswith(LINGUA + ':')}
     conti_pos, esempi_pos = Counter(), Counter()
+    # cane da guardia: una riga che si elabora per più di due minuti (il 21 dicembre 2026 il giro si è fermato per ore
+    # su una voce lussemburghese) stampa la parola e il punto del codice; dopo dieci minuti la lingua si ferma con un
+    # errore invece di bloccare il giro. La lettura dal dump (rete) non conta: l'allarme vale solo durante l'elaborazione
+    riga_in_corso = {'parola': None, 'volte': 0}
+
+    def troppo_lenta(_segnale, quadro):
+        import traceback
+        riga_in_corso['volte'] += 1
+        print(f"::warning title=filtra::{LINGUA}: la riga di «{riga_in_corso['parola']}» si elabora da "
+              f"{2 if riga_in_corso['volte'] == 1 else 10} minuti", file=sys.stderr)
+        traceback.print_stack(quadro, file=sys.stderr)
+        if riga_in_corso['volte'] >= 2:
+            sys.exit(f"filtra: riga bloccata ({LINGUA}: {riga_in_corso['parola']})")
+        signal.alarm(480)
+    signal.signal(signal.SIGALRM, troppo_lenta)
     for riga in sys.stdin:
+        signal.alarm(0)
         n += 1
         try: v = json.loads(riga)
         except Exception: continue
         if v.get('lang_code') != LINGUA: continue
+        riga_in_corso['parola'], riga_in_corso['volte'] = v.get('word'), 0
+        signal.alarm(120)
         tpl = v.get('etymology_templates') or []
         sensi = v.get('senses') or []
         if v.get('pos') in pos_diagnosi:
