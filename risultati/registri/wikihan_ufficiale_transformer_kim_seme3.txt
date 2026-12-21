@@ -1,0 +1,21 @@
+wikihan/ufficiale transformer_kim seme 3 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 20: perdita 0.368, sviluppo ACC 0.515 TED 0.853 (migliore all’epoca 17: TED 0.783)
+  epoca 40: perdita 0.234, sviluppo ACC 0.532 TED 0.789 (migliore all’epoca 39: TED 0.754)
+  epoca 60: perdita 0.149, sviluppo ACC 0.526 TED 0.803 (migliore all’epoca 53: TED 0.752)
+  epoca 80: perdita 0.114, sviluppo ACC 0.532 TED 0.826 (migliore all’epoca 66: TED 0.723)
+wikihan/ufficiale transformer_kim seme 3 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 20: perdita 0.368, sviluppo ACC 0.515 TED 0.853 (migliore all’epoca 17: TED 0.783)
+  epoca 40: perdita 0.234, sviluppo ACC 0.532 TED 0.789 (migliore all’epoca 39: TED 0.754)
+  epoca 60: perdita 0.149, sviluppo ACC 0.526 TED 0.803 (migliore all’epoca 53: TED 0.752)
+  epoca 80: perdita 0.114, sviluppo ACC 0.532 TED 0.826 (migliore all’epoca 66: TED 0.723)
+  epoca 100: perdita 0.083, sviluppo ACC 0.536 TED 0.797 (migliore all’epoca 66: TED 0.723)
+  epoca 120: perdita 0.061, sviluppo ACC 0.522 TED 0.820 (migliore all’epoca 66: TED 0.723)
+  epoca 140: perdita 0.048, sviluppo ACC 0.542 TED 0.797 (migliore all’epoca 66: TED 0.723)
+  epoca 160: perdita 0.034, sviluppo ACC 0.544 TED 0.824 (migliore all’epoca 66: TED 0.723)
+  epoca 180: perdita 0.026, sviluppo ACC 0.528 TED 0.818 (migliore all’epoca 66: TED 0.723)
+  epoca 200: perdita 0.018, sviluppo ACC 0.545 TED 0.791 (migliore all’epoca 66: TED 0.723)
+  prova: ACC 0.5324 TED 0.7706 TER 0.1805 (epoca 66, 1335.6 s, 2022037 parametri)

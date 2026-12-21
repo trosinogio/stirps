@@ -1,0 +1,63 @@
+{
+ "banco": "wikihan",
+ "codice": "ac7c9fb8dfa588a93fb9e885b84384ee017e2c7f",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.98,
+   "clip": 1.0,
+   "epoche": 200,
+   "lotto": 32,
+   "lr": 0.0007477451432818815,
+   "registra_ogni": 20,
+   "riscaldamento": 32,
+   "valuta_ogni": 1,
+   "weight_decay": 1e-07
+  },
+  "fonte": "iperparametri di Kim et al. 2023 per il cinese (cmu-llab/acl-2023, conf/chinese_baxter.json); l'architettura è rifatta da zero",
+  "modello": {
+   "dim": 128,
+   "dropout": 0.17088613414795506,
+   "ff": 647,
+   "strati_cod": 2,
+   "strati_dec": 5,
+   "teste": 8,
+   "tipo": "transformer"
+  },
+  "nome": "transformer_kim",
+  "riferimento": {
+   "ACC": 0.5462,
+   "banco": "wikihan",
+   "dev_std": 0.0122,
+   "divisione": "ufficiale",
+   "fonte": "Lu, Wang, Mortensen 2024 (stats.ipynb di cmu-llab/reranked-reconstruction): il Transformer di Kim et al. 2023, 20 allenamenti"
+  }
+ },
+ "dispositivo": "cuda",
+ "divisione": "ufficiale",
+ "epoca_migliore": 81,
+ "misure": {
+  "dev": {
+   "ACC": 0.5686653771760155,
+   "BCFS": 0.7504735442808974,
+   "FER": 0.06071916471506635,
+   "NED": 0.155687574836511,
+   "TED": 0.7021276595744681,
+   "TER": 0.1621259490844127,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.5285575992255567,
+   "BCFS": 0.7226561464763309,
+   "FER": 0.07019536292324495,
+   "NED": 0.17521781219748306,
+   "TED": 0.7841239109390126,
+   "TER": 0.1836734693877551,
+   "n": 1033
+  }
+ },
+ "parametri": 2022037,
+ "secondi": 1330.6,
+ "secondi_per_epoca": 6.634,
+ "seme": 1
+}
