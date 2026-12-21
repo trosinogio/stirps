@@ -95,7 +95,8 @@ def comando_velocita(a):
     registro = registro_su(os.path.join(risultati, 'coda.txt'))
     esito = coda.velocita(a.conf.split(','), a.banco, a.divisione, [int(n) for n in a.paralleli.split(',')], a.epoche,
                           os.path.abspath(a.dati), a.dispositivo, a.fili, registro)
-    try:                                                # la prova vale per questa scheda
+    esito['processori'] = coda.processori()             # la prova vale per questa scheda e questi processori
+    try:
         import torch
         esito['scheda'] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'
     except ImportError:

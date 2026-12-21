@@ -70,6 +70,9 @@ class Coda(unittest.TestCase):
         self.assertFalse(coda.cancello(conf, altro, self.risultati)[0])
         self.assertTrue(coda.cancello({'nome': 'x'}, altro, self.risultati)[0])     # senza riferimento
 
+    def test_processori(self):
+        self.assertGreaterEqual(coda.processori(), 1)
+
     def test_senza_credenziali(self):
         self.assertEqual(coda.senza_credenziali('fatal: https://utente:ghp_segreto@github.com/a/b.git'),
                          'fatal: https://***@github.com/a/b.git')

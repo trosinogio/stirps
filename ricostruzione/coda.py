@@ -72,6 +72,19 @@ def leggi_lavori(percorso):
     return lavori
 
 
+def processori():
+    """I processori che il contenitore può usare davvero: la quota del cgroup se c'è, altrimenti l'affinità (nproc).
+    Su un pod nproc conta spesso quelli dell'intera macchina."""
+    try:
+        with open('/sys/fs/cgroup/cpu.max', encoding='utf-8') as f:
+            quota, periodo = f.read().split()
+        if quota != 'max':
+            return max(1, int(int(quota) / int(periodo)))
+    except (OSError, ValueError):
+        pass
+    return len(os.sched_getaffinity(0))
+
+
 def leggi_conf(percorso):
     with open(os.path.join(RADICE, percorso) if not os.path.isabs(percorso) else percorso, encoding='utf-8') as f:
         return json.load(f)

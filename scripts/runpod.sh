@@ -20,6 +20,10 @@ if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/bl
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}
+# tutto quello che lo script scrive va anche in un registro dentro risultati/, che va sul ramo con ogni spinta: chi
+# segue da fuori (senza un terminale sul pod) vede come è andata
+mkdir -p risultati/registri
+exec > >(tee -a "risultati/registri/runpod_$(date -u +%Y%m%d_%H%M%S).txt") 2>&1
 
 echo "== la scheda"
 if ! nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; then
@@ -34,7 +38,8 @@ EOF
 then
   echo "CUDA non funziona: termina questo pod e creane un altro"; exit 1
 fi
-echo "processori: $(nproc) · memoria: $(free -g | awk '/Mem:/{print $2}') GB"
+PROCESSORI=$(python -c "from ricostruzione.coda import processori; print(processori())")
+echo "processori: $PROCESSORI (nproc ne vede $(nproc)) · memoria: $(free -g | awk '/Mem:/{print $2}') GB"
 VOLUME=0
 if python -c "import os, sys; sys.exit(0 if os.path.ismount('/workspace') else 1)" && [[ "$(pwd -P)" == /workspace/* ]]; then
   VOLUME=1; echo "i risultati stanno sul volume /workspace"
@@ -57,17 +62,19 @@ if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risulta
   git archive FETCH_HEAD risultati | tar -x --skip-old-files \
     && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
 fi
-# la prova di velocità vale per la scheda su cui è stata fatta (la prima, del 21 dicembre 2026, non la scriveva: era
-# una RTX 4090)
+# un segno di vita sul ramo subito, prima delle ore di calcolo
+python -m ricostruzione spingi --ramo "$RAMO" && echo "il registro dell'avvio è sul ramo $RAMO"
+# la prova di velocità vale per la scheda e i processori su cui è stata fatta (la prima, del 21 dicembre 2026, non li
+# scriveva: si rifà)
 if [ -z "${PARALLELI:-}" ] && [ -f risultati/velocita.json ]; then
   SCHEDA=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
-  if ! python - "$SCHEDA" <<'EOF'
+  if ! python - "$SCHEDA" "$PROCESSORI" <<'EOF'
 import json, sys
 v = json.load(open('risultati/velocita.json', encoding='utf-8'))
-sys.exit(0 if v.get('scheda', 'NVIDIA GeForce RTX 4090') == sys.argv[1] else 1)
+sys.exit(0 if (v.get('scheda'), v.get('processori')) == (sys.argv[1], int(sys.argv[2])) else 1)
 EOF
   then
-    echo "la prova di velocità è di un'altra scheda: si rifà"; rm -f risultati/velocita.json
+    echo "la prova di velocità è di un'altra scheda o di altri processori: si rifà"; rm -f risultati/velocita.json
   fi
 fi
 if [ -z "${PARALLELI:-}" ] && [ ! -f risultati/velocita.json ]; then
