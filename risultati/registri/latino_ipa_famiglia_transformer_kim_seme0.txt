@@ -1,0 +1,1 @@
+latino_ipa/famiglia transformer_kim seme 0 su cuda

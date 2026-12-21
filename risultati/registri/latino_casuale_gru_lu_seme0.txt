@@ -1,0 +1,6 @@
+latino/casuale gru_lu seme 0 su cuda
+  epoca 50: perdita 0.507, sviluppo ACC 0.345 TED 1.413 (migliore all’epoca 41: TED 1.389)
+  epoca 100: perdita 0.334, sviluppo ACC 0.381 TED 1.381 (migliore all’epoca 97: TED 1.306)
+  epoca 150: perdita 0.239, sviluppo ACC 0.440 TED 1.294 (migliore all’epoca 127: TED 1.254)
+  epoca 200: perdita 0.181, sviluppo ACC 0.417 TED 1.337 (migliore all’epoca 183: TED 1.210)
+  epoca 250: perdita 0.142, sviluppo ACC 0.413 TED 1.270 (migliore all’epoca 183: TED 1.210)

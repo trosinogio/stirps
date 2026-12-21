@@ -51,3 +51,18 @@
 2026-12-21 14:49:50 wikihan/ufficiale gru_lu seme 17: ACC 53.82% TED 0.786 in 11.9 min (0 in coda, 2 in corso)
 2026-12-21 14:49:52 wikihan/ufficiale gru_lu seme 18: ACC 55.37% TED 0.752 in 11.9 min (0 in coda, 1 in corso)
 2026-12-21 14:49:58 wikihan/ufficiale gru_lu seme 19: ACC 56.15% TED 0.732 in 11.9 min (0 in coda, 0 in corso)
+2026-12-21 14:50:00 spinta: 40 allenamenti sul ramo risultati-gpu
+2026-12-21 14:50:00 lavori/blocco1.txt: fatti 40
+2026-12-21 14:50:00 12 insieme (dalla prova di velocità)
+2026-12-21 14:50:01 coda: 100 allenamenti, 12 insieme (0 già fatti)
+2026-12-21 15:00:29 latino/famiglia transformer_kim seme 3: ACC 25.00% TED 1.918 in 10.5 min (88 in coda, 11 in corso)
+2026-12-21 15:00:31 latino/famiglia transformer_kim seme 4: ACC 22.13% TED 1.947 in 10.5 min (87 in coda, 11 in corso)
+2026-12-21 15:00:33 latino/famiglia transformer_kim seme 0: ACC 22.95% TED 1.959 in 10.5 min (86 in coda, 11 in corso)
+2026-12-21 15:00:33 latino/famiglia transformer_kim seme 1: ACC 21.31% TED 2.008 in 10.5 min (86 in coda, 10 in corso)
+2026-12-21 15:00:33 latino/famiglia transformer_kim seme 2: ACC 20.90% TED 2.008 in 10.5 min (86 in coda, 9 in corso)
+2026-12-21 15:00:33 latino/casuale transformer_kim seme 1: ACC 30.81% TED 1.754 in 10.5 min (86 in coda, 8 in corso)
+2026-12-21 15:00:35 latino/casuale transformer_kim seme 0: ACC 30.81% TED 1.649 in 10.6 min (82 in coda, 11 in corso)
+2026-12-21 15:09:41 latino/famiglia gru_lu seme 3: ACC 34.84% TED 1.258 in 19.7 min (81 in coda, 11 in corso)
+2026-12-21 15:09:41 latino/casuale transformer_kim seme 2: ACC 31.28% TED 1.678 in 9.2 min (81 in coda, 10 in corso)
+2026-12-21 15:09:43 latino/famiglia gru_lu seme 1: ACC 32.79% TED 1.336 in 19.7 min (79 in coda, 11 in corso)
+2026-12-21 15:09:43 latino/casuale transformer_kim seme 3: ACC 33.65% TED 1.635 in 9.2 min (79 in coda, 10 in corso)

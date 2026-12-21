@@ -1,0 +1,1 @@
+latino/casuale gru_lu seme 4 su cuda
