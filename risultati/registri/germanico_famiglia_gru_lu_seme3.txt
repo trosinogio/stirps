@@ -1,0 +1,1 @@
+germanico/famiglia gru_lu seme 3 su cuda

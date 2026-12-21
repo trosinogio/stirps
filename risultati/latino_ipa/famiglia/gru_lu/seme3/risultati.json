@@ -1,0 +1,62 @@
+{
+ "banco": "latino_ipa",
+ "codice": "ac7c9fb8dfa588a93fb9e885b84384ee017e2c7f",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "clip": null,
+   "epoche": 576,
+   "lotto": 128,
+   "lr": 0.0006299801732993107,
+   "registra_ogni": 50,
+   "riscaldamento": 19,
+   "valuta_ogni": 1,
+   "weight_decay": 0.0
+  },
+  "fonte": "iperparametri del GRU di Lu, Wang, Mortensen 2024 per WikiHan (cmu-llab/reranked-reconstruction, best_hparams/d2p-wikihan-GRU_beam: loro con ricerca a fascio di 5, qui decodifica avida); la struttura segue la loro descrizione, il codice è rifatto da zero; senza taglio dei gradienti, come loro",
+  "modello": {
+   "dim": 81,
+   "dim_emb": 509,
+   "dropout": 0.405043866500839,
+   "ff": 218,
+   "strati": 1,
+   "tipo": "gru"
+  },
+  "nome": "gru_lu",
+  "riferimento": {
+   "ACC": 0.5488,
+   "banco": "wikihan",
+   "dev_std": 0.0107,
+   "divisione": "ufficiale",
+   "fonte": "Lu, Wang, Mortensen 2024 (stats.ipynb di cmu-llab/reranked-reconstruction): il GRU con ricerca a fascio, gli stessi iperparametri, 20 allenamenti"
+  }
+ },
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "epoca_migliore": 110,
+ "misure": {
+  "dev": {
+   "ACC": 0.2857142857142857,
+   "BCFS": 0.6340365200358856,
+   "FER": 0.1156282316442606,
+   "NED": 0.26782846208312044,
+   "TED": 1.7080745341614907,
+   "TER": 0.2837977296181631,
+   "n": 161
+  },
+  "test": {
+   "ACC": 0.17582417582417584,
+   "BCFS": 0.6052307295522514,
+   "FER": 0.10806354916067146,
+   "NED": 0.2870391513248656,
+   "TED": 1.879120879120879,
+   "TER": 0.30755395683453235,
+   "n": 182
+  }
+ },
+ "parametri": 1088207,
+ "secondi": 793.6,
+ "secondi_per_epoca": 1.377,
+ "seme": 3
+}
