@@ -1,0 +1,52 @@
+{
+ "alfa": null,
+ "banco": "wikihan",
+ "codice": "4ed19a6510843dcd0f1f928ca4e63ea0543f1295",
+ "dispositivo": "cuda",
+ "divisione": "ufficiale",
+ "fascio": 1,
+ "membri": [
+  [
+   "transformer_kim",
+   45
+  ],
+  [
+   "transformer_kim",
+   46
+  ],
+  [
+   "transformer_kim",
+   47
+  ],
+  [
+   "transformer_kim",
+   48
+  ],
+  [
+   "transformer_kim",
+   49
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.5918762088974855,
+   "BCFS": 0.7657959452646631,
+   "FER": 0.0549741412958626,
+   "NED": 0.14775260200792115,
+   "TED": 0.6673114119922631,
+   "TER": 0.1540866458240286,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.5827686350435625,
+   "BCFS": 0.7589287684085636,
+   "FER": 0.06825911031675107,
+   "NED": 0.15151661826395613,
+   "TED": 0.6844143272023233,
+   "TER": 0.16031746031746033,
+   "n": 1033
+  }
+ },
+ "secondi": 8.3,
+ "tipo": "transformer_kim_x5"
+}
