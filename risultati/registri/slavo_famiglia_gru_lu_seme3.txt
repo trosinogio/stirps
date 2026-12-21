@@ -8,3 +8,6 @@ slavo/famiglia gru_lu seme 3 su cuda
   epoca 350: perdita 0.015, sviluppo ACC 0.630 TED 0.630 (migliore all’epoca 344: TED 0.557)
   epoca 400: perdita 0.011, sviluppo ACC 0.650 TED 0.589 (migliore all’epoca 344: TED 0.557)
   epoca 450: perdita 0.009, sviluppo ACC 0.637 TED 0.612 (migliore all’epoca 344: TED 0.557)
+  epoca 500: perdita 0.007, sviluppo ACC 0.620 TED 0.632 (migliore all’epoca 344: TED 0.557)
+  epoca 550: perdita 0.004, sviluppo ACC 0.637 TED 0.602 (migliore all’epoca 344: TED 0.557)
+  prova: ACC 0.6730 TED 0.5521 TER 0.0889 (epoca 344, 2223.0 s, 1116633 parametri)
