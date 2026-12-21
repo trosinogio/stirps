@@ -10,3 +10,4 @@ wikihan/ufficiale gru_lu seme 8 su cuda
   epoca 450: perdita 0.042, sviluppo ACC 0.534 TED 0.795 (migliore all’epoca 123: TED 0.745)
   epoca 500: perdita 0.037, sviluppo ACC 0.540 TED 0.807 (migliore all’epoca 123: TED 0.745)
   epoca 550: perdita 0.034, sviluppo ACC 0.530 TED 0.822 (migliore all’epoca 123: TED 0.745)
+  prova: ACC 0.5605 TED 0.7318 TER 0.1714 (epoca 123, 1421.1 s, 1182790 parametri)
