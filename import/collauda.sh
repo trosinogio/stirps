@@ -1158,7 +1158,7 @@ imp.togli_non_validi()
 assert {l['lemma'] for l in imp.lessemi.values()} == {'𐀤'}, imp.lessemi.keys()
 PY
 # il banco dell'incertezza sui dati veri (esempio/incertezza_veri.jsonl, righe minime di Kaikki di 53 parole che gli etimologi
-# hanno giudicato dopo il passo dell'incertezza): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
+# hanno giudicato dopo il passo dell'incertezza, e di 51 del terzo giro dei giudizi): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
 # sezioni di una pagina. Gli esiti attesi seguono i giudizi: dove il passo era «meglio» (laedo, camion, portio, newbie) resta
 # com'è; dove era «peggio» la voce non perde l'etimologia (suicide, Allopathie, September, boterham), la proposta preferita resta
 # accolta (nuntius, amainar, lv:suka), nessun etimo è doppio (Φοῖνιξ, snide), l'alternativa non scalza la principale (favela,
@@ -1225,7 +1225,9 @@ ATTESI = {
     'el:δειγματοληψία': ('peggio', 'δείγμα + -ο- + -ληψία, non il calco', lambda r: ha(r, 'δείγμα')),
     'en:Micronesia': ('peggio', 'μικρόνησος (o μικρός + νῆσος)', lambda r: ha(r, 'μικρόνησος') or ha(r, 'μικρός', 'νῆσος')),
     'el:κορόιδο': ('peggio', 'κουρεύω + γίδι accolta, corrideo alternativa', lambda r: ha(r, 'κουρεύω', 'γίδι') and 'corrideo' in tutti(r)),
-    'en:Camonian': ('peggio', 'Camões tra le alternative, mai «CamõesCamões»', lambda r: 'Camões' in tutti(r) and 'CamõesCamões' not in tutti(r)),
+    # (dal terzo giro anche la lingua: «pt:Camões<pos:stem of Camões>» letto come tema restava portoghese solo per caso)
+    'en:Camonian': ('peggio', 'pt:Camões tra le alternative, mai «CamõesCamões»',
+                    lambda r: any(a[0] == 'pt:Camões' for h in r.get('ipotesi', []) for a in h['archi']) and 'CamõesCamões' not in tutti(r)),
     'en:dishonesty': ('peggio', 'nessuna alternativa da «equivalent to»', lambda r: not alt(r) and con_archi(r)),
     'en:immunization': ('peggio', 'nessuna alternativa da «equivalent to»', lambda r: not alt(r) and con_archi(r)),
     'el:τροχονόμος': ('peggio', 'la base τροχ(ός) letta', lambda r: ha(r, 'τροχός')),
@@ -1243,6 +1245,76 @@ APERTE = {'nb:Gambia': lambda r: {'Gambra', 'Kambra'} <= set(tutti(r))}
 del ATTESI['nb:Gambia']
 ATTESI['it:paraculo'] = ('', 'parare + culo (it-verb-obj) accolta, la univerbazione alternativa',
                          lambda r: ha(r, 'parare', 'culo') and any(lemmi(h) == ['pararsi', 'il', 'culo'] for h in alt(r)))
+# il terzo giro dei giudizi (pacchetto 0bbc9a7): le voci corrette, con l'esito che vogliono gli etimologi
+def conf_acc(r):
+    return acc(r)['conf']
+def senza_alt(r):
+    return not alt(r)
+def ignota(r):
+    return acc(r)['origine'] == 'ignota' and not acc(r)['archi']
+ATTESI.update({
+    # A: senza accolta. Il dubbio su un etimo lontano non tocca la parola; le analisi con un'altra ipotesi restano alternative
+    'grc:ἅπτω': ('peggio', '< *áptō con certezza 3: «of unclear origin» è di *áptō', lambda r: ha(r, 'áptō') and conf_acc(r) == 3),
+    'ar:حبذ': ('peggio', 'حب + ذا', lambda r: ha(r, 'حب', 'ذا')),
+    'nb:forrige': ('peggio', 'nella famiglia di vor (vorig = vor + -ig)', lambda r: ha(r, 'vor')),
+    'nb:avtale': ('peggio', 'av- + tale con certezza ≤ 2 (dopo «Either …, or»)', lambda r: 'tale' in tutti(r) and conf_acc(r) <= 2),
+    'sga:immurgu': ('peggio', 'imm- + rogu di Stüber, con certezza ≤ 2', lambda r: 'rogu' in tutti(r) and conf_acc(r) <= 2),
+    'ine-pro:déh₃rom': ('peggio', '*dóh₃r̥ + *-os da {{etymon}}, *deh₃- alternativa', lambda r: ha(r, 'dóh₃r̥') and 'deh₃-' in tutti(r)),
+    'fr:boiter': ('peggio', 'boit- (radice di boiteux) + -er', lambda r: ha(r, 'boiteux')),
+    # B: solo certezza. Senza un dubbio esplicito resta 3; «An alternative theory» non sale e non si ripete
+    'la:eruca': ('peggio', 'il PIE di «an alternative theory» a certezza ≤ 2, una volta', lambda r: conf_acc(r) <= 2 and senza_doppi(r)),
+    'gem-pro:stukkiją': ('peggio', '*(s)tewg- di «an alternative theory» a certezza ≤ 2, una volta', lambda r: conf_acc(r) <= 2 and senza_doppi(r)),
+    'la:pinus': ('peggio', '< *pīnos con certezza 3: «of disputed origin» è di *pīnos', lambda r: ha(r, 'pīnos') and conf_acc(r) == 3),
+    'en:cholo': ('peggio', '< spagnolo cholo con certezza 3', lambda r: ha(r, 'cholo') and conf_acc(r) == 3),
+    'nb:Kenya': ('', '< inglese Kenya con certezza 3: ignoto è il nome del monte', lambda r: ha(r, 'Kenya') and conf_acc(r) == 3),
+    'gmy:𐀀𐀔': ('', '< *amā con certezza 3', lambda r: ha(r, 'amā') and conf_acc(r) == 3),
+    'it:procariota': ('peggio', 'κάρυον, certezza 3', lambda r: ha(r, 'κάρυον') and conf_acc(r) == 3),
+    'la:exemplum': ('peggio', 'ex + emo, certezza 3', lambda r: ha(r, 'ex', 'emo') and conf_acc(r) == 3),
+    'la:haeresiacus': ('peggio', 'αἵρεσις, certezza 3', lambda r: ha(r, 'αἵρεσις') and conf_acc(r) == 3),
+    'en:denumerable': ('peggio', 'denumero, certezza 3', lambda r: ha(r, 'denumero') and conf_acc(r) == 3),
+    'fa:مشکی': ('peggio', 'مشک + ـی, certezza 3', lambda r: ha(r, 'مشک') and conf_acc(r) == 3),
+    'ar:فتوش': ('peggio', 'فت + یش, certezza 3', lambda r: ha(r, 'فت') and conf_acc(r) == 3),
+    'ru:восьмичасовой': ('peggio', 'час, certezza 3', lambda r: ha(r, 'час') and conf_acc(r) == 3),
+    'be:утрымліваць': ('peggio', 'трымаць, certezza 3', lambda r: ha(r, 'трымаць') and conf_acc(r) == 3),
+    'pl:sędziwy': ('peggio', 'szady, certezza 3', lambda r: ha(r, 'szady') and conf_acc(r) == 3),
+    'en:epicleidium': ('peggio', 'κλείς, certezza 3', lambda r: ha(r, 'κλείς') and conf_acc(r) == 3),
+    'nb:tilslørt': ('peggio', 'sløre, certezza 3', lambda r: ha(r, 'sløre') and conf_acc(r) == 3),
+    'el:ιταλικός': ('peggio', 'Italia, certezza 3', lambda r: ha(r, 'Italia') and conf_acc(r) == 3),
+    # C: le teorie in ordine, le smentite, i temi e le forme di composizione, gli omografi
+    'grc:αἷμα': ('peggio', '*seh₂y- accolta, *s(w)okʷós («a different theory») alternativa',
+                 lambda r: ha(r, 'seh₂y-') and any('sokʷós' in lemmi(h) for h in alt(r))),
+    'it:Mangiamele': ('peggio', '< siciliano Manciameli; mangia + mele è smentito', lambda r: ha(r, 'Manciameli') and 'mangiare' not in tutti(r)),
+    'en:hamburger': ('peggio', '< tedesco Hamburger, non Hamburg', lambda r: ha(r, 'Hamburger') and 'Hamburg' not in tutti(r)),
+    'grc:παντοκράτωρ': ('peggio', 'πᾶς (da πᾰντο-) + κράτος', lambda r: ha(r, 'πᾶς', 'κράτος')),
+    'grc:ἰχθυβόλος': ('peggio', 'ἰχθύς + βάλλω (da βολ-)', lambda r: ha(r, 'ἰχθύς', 'βάλλω')),
+    'fa:کارکرد': ('peggio', 'کار + کردن (tema del passato), non کرد «nomade»', lambda r: ha(r, 'کار', 'کردن') and 'کرد' not in tutti(r)),
+    'fa:قرارداد': ('peggio', 'قرار + دادن, non داد «giustizia»', lambda r: ha(r, 'قرار', 'دادن') and 'داد' not in tutti(r)),
+    'gem-pro:saiwalō': ('peggio', 'nessun lemma con «~»; *saiwiz e *sóh₂i-wl̥ tra le teorie',
+                        lambda r: not any('~' in x for x in tutti(r)) and {'saiwiz', 'sóh₂i-wl̥'} <= set(tutti(r))),
+    # D: alternative in più che non sono altre ipotesi sulla parola
+    'en:Bombay': ('peggio', 'bom + baim è un’ipotesi su Bombaim', lambda r: ha(r, 'Bombaim') and 'bom' not in tutti(r)),
+    'gl:milleiro': ('peggio', '«by surface analysis» non è un’altra ipotesi', lambda r: ha(r, 'milliarium') and senza_alt(r)),
+    'bn:অকুশল': ('peggio', '«Structurally…» non è un’altra ipotesi', lambda r: ha(r, 'अकुशल') and senza_alt(r)),
+    'uk:Німеччина': ('peggio', 'турецький è un confronto', lambda r: ha(r, 'німецький') and senza_alt(r)),
+    'cy:sawdl': ('peggio', 'gli anelli lontani non sono alternative', lambda r: ha(r, 'saudel') and senza_alt(r)),
+    'grc:-ισμός': ('peggio', 'le analisi dell’esempio Ἑλληνισμός non sono del suffisso', lambda r: not {'Ἕλλην', 'ἑλληνίζω'} & set(tutti(r))),
+    'sla-pro:onuťa': ('peggio', '*obuti è l’etimologia di *obuťa', lambda r: ha(r, 'on-', 'uti') and 'obuti' not in tutti(r)),
+    # un elenco dopo «possibly:» sono proposte alla pari (Κολάξαϊς, «Borrowed from Proto-Scythian, possibly:\n* …»): nessuna
+    # scelta a caso e nessun 3, *huHaryah (etimo di un elemento della seconda) resta un'alternativa
+    'grc:Κολάξαϊς': ('peggio', 'ignota, le proposte alternative con certezza ≤ 2',
+                     lambda r: ignota(r) and conf_acc(r) <= 2 and 'huHaryah' in tutti(r)),
+    # i «meglio» del terzo giro restano come sono
+    'ast:guirriu': ('meglio', 'quattro teorie, nessuna prevale', lambda r: ignota(r) and len(alt(r)) >= 3),
+    'sq:zot': ('meglio', '«multiple etymologies»: ignota', ignota),
+    'en:pekkie': ('meglio', 'più teorie, certezza ≤ 2', lambda r: ignota(r) and conf_acc(r) <= 2 and alt(r)),
+    'ro:Iași': ('meglio', 'il kipchak resta un’altra proposta', lambda r: ignota(r) and 'yaasi' in tutti(r)),
+    'ro:buiestru': ('meglio', 'più teorie: ignota', ignota),
+    'ru:бирка': ('meglio', 'più ipotesi: ignota', ignota),
+    'la:famex': ('meglio', 'tre derivazioni proposte', lambda r: ignota(r) and alt(r)),
+    'it:zattera': ('meglio', 'il longobardo è l’alternativa, certezza ≤ 2', lambda r: ha(r, 'zattera') and conf_acc(r) <= 2),
+    'sq:dokërr': ('meglio', 'due ipotesi, certezza ≤ 2', lambda r: ha(r, 'dok') and conf_acc(r) <= 2),
+    'sq:esh': ('meglio', 'due ipotesi, certezza ≤ 2', lambda r: ha(r, 'etska') and conf_acc(r) <= 2),
+})
 tmp = tempfile.mkdtemp()
 gruppi = OrderedDict()
 for l in open('esempio/incertezza_veri.jsonl', encoding='utf-8'):
@@ -1273,6 +1345,45 @@ sbagliate = [f'{k} ({d}): {esiti.get(k)}' for k, (_, d, prova) in ATTESI.items()
 sbagliate += [f'{k}: {esiti.get(k)}' for k, prova in APERTE.items() if not prova(esiti.get(k, {}))]
 assert not sbagliate, 'banco dell\'incertezza:\n' + '\n'.join(sbagliate)
 print(f'banco dell\'incertezza: {len(ATTESI)} voci come le vogliono i giudizi, {len(APERTE)} aperta')
+# le catene tra più pagine, nell'Importatore intero (voci, forme intermedie, radici dichiarate, promozione): ἅπτω < *áptō
+# e *áptō < *h₂ep- con certezza ≤ 2 dalle proposte su *áptō («Has been connected to …»), come aptus < *aptos < *h₂ep-; ang:croft
+# < *kruftaz una volta sola, con la certezza più alta dei voti; «through Italian guercio» non fa del gotico un derivato
+# dell'italiano, né «through French carpo-» del greco καρπός
+imp = Importatore()
+for lingua, parola in [('grc', 'ἅπτω'), ('la', 'aptus'), ('en', 'croft'), ('enm', 'croft'), ('ang', 'croft'), ('ast', 'guirriu'),
+                       ('ro', 'carpo-')]:
+    open(f'{tmp}/in.jsonl', 'w', encoding='utf-8').write(''.join(gruppi[(lingua, parola)]))
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], stdin=open(f'{tmp}/in.jsonl'),
+                   stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+    for x in open(f'{tmp}/out.jsonl', encoding='utf-8'):
+        v = json.loads(x)
+        imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=('*' + v['w']) if v.get('rec') and not v['w'].startswith('*') else v['w'])
+imp.risolvi_intermedi()
+imp.chiudi_su_radici()
+imp.promuovi_alternative()
+def ipotesi_di(c, w):
+    k = imp.chiave_di(c, w)
+    return [(h['stato'], h['confidenza'], [(imp.lessemi[r['etimo']]['lemma'], r['conf']) for r in imp.relazioni if r.get('ipotesi') == h['chiave']])
+            for h in imp.ipotesi.values() if h['esito'] == k]
+_a = ipotesi_di('grk-pro', '*áptō')
+assert any(e == 'h₂ep-' and c <= 2 for _, _, archi in _a for e, c in archi) and all(c <= 2 for _, c, _ in _a), _a
+assert ipotesi_di('grc', 'ἅπτω') == [('accolta', 3, [('áptō', 3)])], ipotesi_di('grc', 'ἅπτω')
+_a = ipotesi_di('itc-pro', '*aptos')
+assert any(e == 'h₂ep-' and c <= 2 for _, _, archi in _a for e, c in archi), _a
+assert ipotesi_di('ang', 'croft') == [('accolta', 2, [('kruftaz', 2)])], ipotesi_di('ang', 'croft')
+assert ipotesi_di('enm', 'croft') == [('accolta', 3, [('croft', 3)])], ipotesi_di('enm', 'croft')
+assert not ipotesi_di('got', '𐌸𐍅𐌰𐌹𐍂𐌷𐍃') and not ipotesi_di('grc', 'καρπός'), (ipotesi_di('got', '𐌸𐍅𐌰𐌹𐍂𐌷𐍃'), ipotesi_di('grc', 'καρπός'))
+# a pari voti vince la forma intermedia più certa (la:tortuca: tartarucchus a 2, non tartarucha a 1)
+imp = Importatore()
+for _w, _c in (('tartarucha', 1), ('tartarucchus', 2)):
+    imp.intermedi[imp.lessema('la', 'tortuca')][(imp.lessema('la', _w), 'generico', _c, None)] += 1
+imp.risolvi_intermedi()
+assert [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni if r['ipotesi'].endswith('#wikt')] == ['tartarucchus'], imp.relazioni
+# due forme ricostruite nello stesso argomento («*kankl-  *kantl-»): vale la prima
+imp = Importatore()
+imp.voce({'w': 'kañklės', 'p': 'noun', 't': 'From Proto-Balto-Slavic *kankl-  *kantl-.', 'tpl': [{'n': 'inh', 'a': {'1': 'olt', '2': 'ine-bsl-pro', '3': '*kankl-  *kantl-'}, 'e': 'Proto-Balto-Slavic *kankl-  *kantl-'}]}, lingua_voce='olt')
+assert [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni] == ['kankl-'], imp.relazioni
+print('banco dell\'incertezza: catene tra più pagine come le vogliono i giudizi')
 # le regole dell'incertezza ai margini: una forma ricostruita a inizio riga non è una voce di elenco, l'ultima proposta
 # finisce con il suo capoverso, una forma «earlier» che non è la parola non ferma il composto lontano, e un elemento che la
 # principale nomina solo per un confronto non è comune alle ipotesi
