@@ -183,7 +183,8 @@ def scarica_consegna(url, destinazione):
     import urllib.request
     os.makedirs(destinazione, exist_ok=True)
     archivio = os.path.join(destinazione, 'risultati.tgz')
-    with urllib.request.urlopen(url, timeout=300) as r, open(archivio, 'wb') as f:
+    richiesta = urllib.request.Request(url, headers={'User-Agent': 'stirps-ricostruzione/1.0'})   # il proxy di RunPod
+    with urllib.request.urlopen(richiesta, timeout=300) as r, open(archivio, 'wb') as f:          # rifiuta Python-urllib
         shutil.copyfileobj(r, f)
     with tarfile.open(archivio) as t:
         t.extractall(destinazione, filter='data')
