@@ -1,0 +1,3 @@
+wikihan/ufficiale insieme gru_lu_x5 semi 25-29 su cuda
+  fascio 1: prova ACC 0.5799 TED 0.6922 (sviluppo ACC 0.5764, 7.2 s)
+  fascio 5: prova ACC 0.5818 TED 0.6854 (sviluppo ACC 0.5841, 12.5 s)

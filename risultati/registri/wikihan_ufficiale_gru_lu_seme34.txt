@@ -1,0 +1,13 @@
+wikihan/ufficiale gru_lu seme 34 su cuda
+  epoca 50: perdita 0.319, sviluppo ACC 0.538 TED 0.789 (migliore all’epoca 48: TED 0.778)
+  epoca 100: perdita 0.213, sviluppo ACC 0.522 TED 0.795 (migliore all’epoca 89: TED 0.743)
+  epoca 150: perdita 0.161, sviluppo ACC 0.530 TED 0.812 (migliore all’epoca 117: TED 0.743)
+  epoca 200: perdita 0.114, sviluppo ACC 0.515 TED 0.812 (migliore all’epoca 117: TED 0.743)
+  epoca 250: perdita 0.086, sviluppo ACC 0.540 TED 0.791 (migliore all’epoca 117: TED 0.743)
+  epoca 300: perdita 0.069, sviluppo ACC 0.530 TED 0.820 (migliore all’epoca 117: TED 0.743)
+  epoca 350: perdita 0.059, sviluppo ACC 0.540 TED 0.797 (migliore all’epoca 117: TED 0.743)
+  epoca 400: perdita 0.049, sviluppo ACC 0.530 TED 0.820 (migliore all’epoca 117: TED 0.743)
+  epoca 450: perdita 0.040, sviluppo ACC 0.522 TED 0.832 (migliore all’epoca 117: TED 0.743)
+  epoca 500: perdita 0.041, sviluppo ACC 0.526 TED 0.826 (migliore all’epoca 117: TED 0.743)
+  epoca 550: perdita 0.033, sviluppo ACC 0.534 TED 0.824 (migliore all’epoca 117: TED 0.743)
+  prova: ACC 0.5489 TED 0.7502 TER 0.1757 (epoca 117, 536.6 s, 1182790 parametri)

@@ -1,0 +1,2 @@
+wikihan/ufficiale insieme gru_lu_x1 semi 30 su cuda
+  fascio 5: prova ACC 0.5431 TED 0.7502 (sviluppo ACC 0.5764, 7.9 s)
