@@ -10,3 +10,5 @@ indoeuropeo/casuale transformer_kim seme 0 su cuda
   epoca 140: perdita 0.054, sviluppo ACC 0.013 TED 4.066 (migliore all’epoca 51: TED 3.697)
   epoca 160: perdita 0.035, sviluppo ACC 0.053 TED 4.026 (migliore all’epoca 51: TED 3.697)
   epoca 180: perdita 0.022, sviluppo ACC 0.039 TED 4.039 (migliore all’epoca 51: TED 3.697)
+  epoca 200: perdita 0.016, sviluppo ACC 0.039 TED 4.105 (migliore all’epoca 51: TED 3.697)
+  prova: ACC 0.0227 TED 3.9659 TER 0.6166 (epoca 51, 252.5 s, 2016123 parametri)

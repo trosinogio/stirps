@@ -6,3 +6,8 @@ indoeuropeo/famiglia gru_lu seme 3 su cuda
   epoca 250: perdita 0.259, sviluppo ACC 0.054 TED 3.595 (migliore all’epoca 207: TED 3.446)
   epoca 300: perdita 0.207, sviluppo ACC 0.068 TED 3.595 (migliore all’epoca 207: TED 3.446)
   epoca 350: perdita 0.163, sviluppo ACC 0.054 TED 3.689 (migliore all’epoca 309: TED 3.405)
+  epoca 400: perdita 0.138, sviluppo ACC 0.068 TED 3.595 (migliore all’epoca 309: TED 3.405)
+  epoca 450: perdita 0.114, sviluppo ACC 0.054 TED 3.635 (migliore all’epoca 309: TED 3.405)
+  epoca 500: perdita 0.108, sviluppo ACC 0.081 TED 3.595 (migliore all’epoca 309: TED 3.405)
+  epoca 550: perdita 0.097, sviluppo ACC 0.054 TED 3.554 (migliore all’epoca 309: TED 3.405)
+  prova: ACC 0.0128 TED 3.3718 TER 0.5097 (epoca 309, 559.5 s, 1166215 parametri)

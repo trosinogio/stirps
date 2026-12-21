@@ -1,0 +1,2 @@
+indoeuropeo/casuale gru_lu seme 1 su cuda
+  epoca 50: perdita 1.248, sviluppo ACC 0.039 TED 3.816 (migliore all’epoca 48: TED 3.645)

@@ -4,3 +4,5 @@ slavo/casuale gru_lu seme 2 su cuda
   epoca 150: perdita 0.065, sviluppo ACC 0.663 TED 0.574 (migliore all’epoca 133: TED 0.518)
   epoca 200: perdita 0.042, sviluppo ACC 0.672 TED 0.567 (migliore all’epoca 157: TED 0.515)
   epoca 250: perdita 0.030, sviluppo ACC 0.670 TED 0.562 (migliore all’epoca 157: TED 0.515)
+  epoca 300: perdita 0.021, sviluppo ACC 0.686 TED 0.546 (migliore all’epoca 293: TED 0.515)
+  epoca 350: perdita 0.016, sviluppo ACC 0.684 TED 0.539 (migliore all’epoca 329: TED 0.513)
