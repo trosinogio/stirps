@@ -9,3 +9,6 @@ germanico/famiglia transformer_kim seme 3 su cuda
   epoca 120: perdita 0.045, sviluppo ACC 0.442 TED 1.243 (migliore all’epoca 119: TED 1.124)
   epoca 140: perdita 0.030, sviluppo ACC 0.478 TED 1.215 (migliore all’epoca 119: TED 1.124)
   epoca 160: perdita 0.019, sviluppo ACC 0.478 TED 1.227 (migliore all’epoca 146: TED 1.120)
+  epoca 180: perdita 0.008, sviluppo ACC 0.490 TED 1.175 (migliore all’epoca 146: TED 1.120)
+  epoca 200: perdita 0.006, sviluppo ACC 0.486 TED 1.171 (migliore all’epoca 146: TED 1.120)
+  prova: ACC 0.4016 TED 1.3346 TER 0.2052 (epoca 146, 626.3 s, 1980790 parametri)

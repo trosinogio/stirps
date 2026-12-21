@@ -1,3 +1,11 @@
 germanico/famiglia gru_lu seme 2 su cuda
   epoca 50: perdita 0.327, sviluppo ACC 0.482 TED 1.096 (migliore all’epoca 47: TED 0.948)
   epoca 100: perdita 0.193, sviluppo ACC 0.530 TED 0.944 (migliore all’epoca 98: TED 0.797)
+  epoca 150: perdita 0.130, sviluppo ACC 0.570 TED 0.849 (migliore all’epoca 98: TED 0.797)
+  epoca 200: perdita 0.092, sviluppo ACC 0.558 TED 0.861 (migliore all’epoca 98: TED 0.797)
+  epoca 250: perdita 0.063, sviluppo ACC 0.582 TED 0.845 (migliore all’epoca 98: TED 0.797)
+  epoca 300: perdita 0.053, sviluppo ACC 0.558 TED 0.908 (migliore all’epoca 98: TED 0.797)
+  epoca 350: perdita 0.041, sviluppo ACC 0.550 TED 0.884 (migliore all’epoca 98: TED 0.797)
+  epoca 400: perdita 0.030, sviluppo ACC 0.574 TED 0.888 (migliore all’epoca 98: TED 0.797)
+  epoca 450: perdita 0.024, sviluppo ACC 0.570 TED 0.869 (migliore all’epoca 440: TED 0.793)
+  epoca 500: perdita 0.019, sviluppo ACC 0.598 TED 0.829 (migliore all’epoca 483: TED 0.789)
