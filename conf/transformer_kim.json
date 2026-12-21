@@ -1,7 +1,32 @@
 {
  "nome": "transformer_kim",
  "fonte": "iperparametri di Kim et al. 2023 per il cinese (cmu-llab/acl-2023, conf/chinese_baxter.json); l'architettura è rifatta da zero",
- "modello": {"tipo": "transformer", "dim": 128, "teste": 8, "strati_cod": 2, "strati_dec": 5, "ff": 647, "dropout": 0.17088613414795506},
- "allenamento": {"lr": 0.0007477451432818815, "beta1": 0.9, "beta2": 0.98, "weight_decay": 1e-7, "lotto": 32, "epoche": 200,
-                 "riscaldamento": 32, "clip": 1.0, "valuta_ogni": 1, "registra_ogni": 20}
+ "modello": {
+  "tipo": "transformer",
+  "dim": 128,
+  "teste": 8,
+  "strati_cod": 2,
+  "strati_dec": 5,
+  "ff": 647,
+  "dropout": 0.17088613414795506
+ },
+ "allenamento": {
+  "lr": 0.0007477451432818815,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "weight_decay": 1e-07,
+  "lotto": 32,
+  "epoche": 200,
+  "riscaldamento": 32,
+  "clip": 1.0,
+  "valuta_ogni": 1,
+  "registra_ogni": 20
+ },
+ "riferimento": {
+  "banco": "wikihan",
+  "divisione": "ufficiale",
+  "ACC": 0.5462,
+  "dev_std": 0.0122,
+  "fonte": "Lu, Wang, Mortensen 2024 (stats.ipynb di cmu-llab/reranked-reconstruction): il Transformer di Kim et al. 2023, 20 allenamenti"
+ }
 }

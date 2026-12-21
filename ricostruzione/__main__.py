@@ -6,12 +6,16 @@
     python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv [--parte test]
     python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
     python -m ricostruzione riassumi [--risultati risultati]
+    python -m ricostruzione velocita [--paralleli 2,4,8,12,16]          # quanti allenamenti insieme sulla GPU
+    python -m ricostruzione coda --lavori lavori/blocco1.txt [--paralleli auto] [--ramo risultati-gpu]
+    python -m ricostruzione spingi --ramo risultati-gpu                 # i risultati su un ramo di GitHub
 """
 import argparse
 import os
 import sys
+import time
 
-from . import basi, dati, misure, serie, wikihan
+from . import basi, coda, dati, misure, serie, wikihan
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATI = os.path.join(RADICE, 'dati')
@@ -58,13 +62,42 @@ def comando_valuta(a):
         print(f'senza previsione: {mancanti} serie (contano come forma vuota)', file=sys.stderr)
 
 
-def semi(testo):
-    """0-19 o 0,3,7: i semi degli allenamenti."""
-    out = []
-    for parte in testo.split(','):
-        a, _, b = parte.partition('-')
-        out += list(range(int(a), int(b) + 1)) if b else [int(a)]
-    return out
+def registro_su(percorso):
+    """Scrive sul terminale e in coda a un file, con l'ora."""
+    def scrivi(testo):
+        riga = f'{time.strftime("%Y-%m-%d %H:%M:%S")} {testo}'
+        print(riga, flush=True)
+        os.makedirs(os.path.dirname(percorso), exist_ok=True)
+        with open(percorso, 'a', encoding='utf-8') as f:
+            f.write(riga + '\n')
+    return scrivi
+
+
+def comando_coda(a):
+    import json
+    risultati, dati_dir = os.path.abspath(a.risultati), os.path.abspath(a.dati)
+    registro = registro_su(os.path.join(risultati, 'coda.txt'))
+    paralleli = a.paralleli
+    if paralleli == 'auto':
+        p = os.path.join(risultati, 'velocita.json')
+        consigliati = json.load(open(p, encoding='utf-8')).get('consigliati') if os.path.exists(p) else None
+        paralleli = consigliati or 4
+        registro(f'{paralleli} insieme ({"dalla prova di velocità" if consigliati else "senza prova di velocità"})')
+    conti = coda.esegui(coda.leggi_lavori(a.lavori), int(paralleli), risultati, dati_dir, a.dispositivo, a.fili,
+                        a.epoche, not a.senza_cancello, a.ramo, a.spingi_ogni, registro)
+    registro(f'{a.lavori}: ' + ', '.join(f'{k} {v}' for k, v in sorted(conti.items())) if conti else f'{a.lavori}: niente da fare')
+
+
+def comando_velocita(a):
+    import json
+    risultati = os.path.abspath(a.risultati)
+    registro = registro_su(os.path.join(risultati, 'coda.txt'))
+    esito = coda.velocita(a.conf.split(','), a.banco, a.divisione, [int(n) for n in a.paralleli.split(',')], a.epoche,
+                          os.path.abspath(a.dati), a.dispositivo, a.fili, registro)
+    with open(os.path.join(risultati, 'velocita.json'), 'w', encoding='utf-8') as f:
+        json.dump(esito, f, ensure_ascii=False, indent=1)
+    if not esito['consigliati']:
+        sys.exit('la prova di velocità non ha dato nessun allenamento riuscito: vedi i registri')
 
 
 def comando_allena(a):
@@ -79,7 +112,7 @@ def comando_allena(a):
     conf = json.load(open(a.conf, encoding='utf-8'))
     if a.epoche:
         conf['allenamento']['epoche'] = a.epoche
-    for seme in semi(a.semi):
+    for seme in coda.semi(a.semi):
         uscita = os.path.join(a.risultati, a.banco, a.divisione, conf['nome'], f'seme{seme}')
         if os.path.exists(os.path.join(uscita, 'risultati.json')) and not a.rifai:
             print(f'{uscita}: già fatto', file=sys.stderr)
@@ -125,6 +158,30 @@ def main():
     t.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
     r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    q = s.add_parser('coda', help='un file di lavori, più allenamenti insieme, con il cancello e la spinta su GitHub')
+    q.add_argument('--lavori', required=True)
+    q.add_argument('--paralleli', default='auto', help='quanti insieme; auto: dalla prova di velocità (o 4)')
+    q.add_argument('--fili', type=int, default=1)
+    q.add_argument('--dispositivo', default='cuda')
+    q.add_argument('--epoche', type=int, help='al posto di quelle delle configurazioni (per una prova)')
+    q.add_argument('--ramo', help='il ramo di GitHub su cui spingere i risultati (per esempio risultati-gpu)')
+    q.add_argument('--spingi-ogni', type=int, default=10)
+    q.add_argument('--senza-cancello', action='store_true', help='anche le configurazioni che non hanno passato il cancello')
+    q.add_argument('--dati', default=DATI)
+    q.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    z = s.add_parser('velocita', help='la prova di velocità: quanti allenamenti insieme')
+    z.add_argument('--conf', default='conf/transformer_kim.json,conf/gru_lu.json')
+    z.add_argument('--banco', default='wikihan')
+    z.add_argument('--divisione', default='ufficiale')
+    z.add_argument('--paralleli', default='2,4,8,12,16')
+    z.add_argument('--epoche', type=int, default=5)
+    z.add_argument('--fili', type=int, default=1)
+    z.add_argument('--dispositivo', default='cuda')
+    z.add_argument('--dati', default=DATI)
+    z.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    g = s.add_parser('spingi', help='copia i risultati su un ramo di GitHub')
+    g.add_argument('--ramo', required=True)
+    g.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     a = p.parse_args()
     if a.comando == 'costruisci':
         m = serie.costruisci_tutto(a.stirps, a.uscita, a.compiti.split(','))
@@ -140,6 +197,13 @@ def main():
     elif a.comando == 'riassumi':
         from . import neurale
         print(neurale.riassumi(a.risultati))
+    elif a.comando == 'coda':
+        comando_coda(a)
+    elif a.comando == 'velocita':
+        comando_velocita(a)
+    elif a.comando == 'spingi':
+        if not coda.spingi(os.path.abspath(a.risultati), a.ramo, registro_su(os.path.join(a.risultati, 'coda.txt'))):
+            sys.exit(1)
     else:
         comando_valuta(a)
 

@@ -17,6 +17,7 @@ import json
 import math
 import os
 import random
+import subprocess
 import time
 
 import torch
@@ -67,6 +68,33 @@ def lotto(esempi, dispositivo):
     return src.to(dispositivo), lin.to(dispositivo), tgt.to(dispositivo)
 
 
+class Insieme:
+    """Gli esempi di una parte, riempiti una volta sola e tenuti sul dispositivo. Un lotto è una scelta di righe tagliata
+    alla lunghezza più grande del lotto, che si calcola sulla CPU: gli stessi tensori di lotto(), senza ricostruirli e
+    ricopiarli a ogni passo, e senza che la CPU aspetti la GPU per sapere le lunghezze."""
+
+    def __init__(self, esempi, dispositivo):
+        self.lung_src = [len(e[0][0]) for e in esempi]
+        self.lung_tgt = [len(e[1]) if e[1] is not None else 0 for e in esempi]
+        self.src, self.lin, self.tgt = lotto(esempi, dispositivo)
+        self.dispositivo = dispositivo
+
+    def __len__(self):
+        return len(self.lung_src)
+
+    def lotti(self, indici, dim):
+        """I lotti nell'ordine degli indici: (src, lin, tgt, lunghezze delle sorgenti sulla CPU); gli indici vanno sul
+        dispositivo con una copia sola."""
+        tutti = torch.tensor(indici, dtype=torch.long, device=self.dispositivo)
+        for i in range(0, len(indici), dim):
+            parte = indici[i:i + dim]
+            s = max(self.lung_src[j] for j in parte)
+            t = max(1, max(self.lung_tgt[j] for j in parte))
+            idx = tutti[i:i + dim]
+            yield (self.src[idx, :s], self.lin[idx, :s], self.tgt[idx, :t],
+                   torch.tensor([self.lung_src[j] for j in parte], dtype=torch.long))
+
+
 def posizionale(n, d):
     pe = torch.zeros(n, d)
     pos = torch.arange(n).unsqueeze(1).float()
@@ -101,11 +129,11 @@ class ModelloTransformer(nn.Module):
                             tgt_key_padding_mask=tgt.eq(PAD), memory_key_padding_mask=src.eq(PAD))
         return self.fuori(h)
 
-    def forward(self, src, lin, tgt_in):
+    def forward(self, src, lin, tgt_in, lung=None):
         return self.decodifica(self.codifica(src, lin), src, tgt_in)
 
     @torch.no_grad()
-    def genera(self, src, lin, lung_max):
+    def genera(self, src, lin, lung_max, lung=None):
         memoria = self.codifica(src, lin)
         out = torch.full((src.size(0), 1), INIZIO, dtype=torch.long, device=src.device)
         finito = torch.zeros(src.size(0), dtype=torch.bool, device=src.device)
@@ -157,9 +185,10 @@ class ModelloGRU(nn.Module):
                                         nn.Linear(ff, n_voc, bias=False))
         self.drop = nn.Dropout(dropout)
 
-    def codifica(self, src, lin):
+    def codifica(self, src, lin, lung=None):
         x = self.drop(self.emb(src, lin))
-        lung = src.ne(PAD).sum(1).cpu()
+        if lung is None:
+            lung = src.ne(PAD).sum(1).cpu()
         out, stato = self.cod(pack_padded_sequence(x, lung, batch_first=True, enforce_sorted=False))
         out, _ = pad_packed_sequence(out, batch_first=True, total_length=src.size(1))
         out = self.drop(out)
@@ -174,12 +203,12 @@ class ModelloGRU(nn.Module):
         ctx = torch.bmm(punteggi.softmax(-1), valori)
         return self.classifica(self.drop(o) + ctx), stato, ctx
 
-    def inizio(self, src, lin):
-        chiavi, valori, stato = self.codifica(src, lin)
+    def inizio(self, src, lin, lung=None):
+        chiavi, valori, stato = self.codifica(src, lin, lung)
         return (chiavi, valori, src.eq(PAD)), stato, stato[-1].unsqueeze(1)
 
-    def forward(self, src, lin, tgt_in):
-        memoria, stato, ctx = self.inizio(src, lin)
+    def forward(self, src, lin, tgt_in, lung=None):
+        memoria, stato, ctx = self.inizio(src, lin, lung)
         uscite = []
         for t in range(tgt_in.size(1)):
             lo, stato, ctx = self.passo(tgt_in[:, t:t + 1], stato, ctx, memoria)
@@ -187,8 +216,8 @@ class ModelloGRU(nn.Module):
         return torch.cat(uscite, 1)
 
     @torch.no_grad()
-    def genera(self, src, lin, lung_max):
-        memoria, stato, ctx = self.inizio(src, lin)
+    def genera(self, src, lin, lung_max, lung=None):
+        memoria, stato, ctx = self.inizio(src, lin, lung)
         y = torch.full((src.size(0), 1), INIZIO, dtype=torch.long, device=src.device)
         finito = torch.zeros(src.size(0), dtype=torch.bool, device=src.device)
         out = []
@@ -221,12 +250,28 @@ def costruisci_modello(conf, n_voc, n_lingue):
     return ModelloGRU(n_voc, n_lingue, m['dim_emb'], m['dim'], m.get('strati', 1), m['dropout'], m.get('ff', 218))
 
 
+def versione_codice():
+    """Il commit del codice, con «+modifiche» se la copia di lavoro è cambiata: per sapere da che codice viene un
+    risultato."""
+    radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        c = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=radice, capture_output=True, text=True, timeout=10)
+        m = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=radice, capture_output=True,
+                           text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    commit = c.stdout.strip()
+    return (commit + ('+modifiche' if m.stdout.strip() else '')) if c.returncode == 0 and commit else None
+
+
 def decodifica(modello, esempi, voc, dispositivo, lung_max, dim_lotto=256):
+    """esempi: una lista di ingressi (ids, lingue) o un Insieme già sul dispositivo."""
     modello.eval()
+    if not isinstance(esempi, Insieme):
+        esempi = Insieme([(e, None) for e in esempi], dispositivo)
     previsioni = []
-    for i in range(0, len(esempi), dim_lotto):
-        src, lin, _ = lotto([(e, None) for e in esempi[i:i + dim_lotto]], dispositivo)
-        for riga in modello.genera(src, lin, lung_max).tolist():
+    for src, lin, _, lung in esempi.lotti(list(range(len(esempi))), dim_lotto):
+        for riga in modello.genera(src, lin, lung_max, lung).tolist():
             seq = []
             for t in riga:
                 if t in (FINE, PAD):
@@ -267,26 +312,28 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         return max(1e-4, 1 - (e - riscaldamento) / max(1, epoche - riscaldamento))
     perdita = nn.CrossEntropyLoss(ignore_index=PAD)
     ordine = random.Random(seme)
-    migliore, stato_migliore, inizio = None, None, time.time()
+    insiemi = {p: Insieme(v, dispositivo) for p, v in es.items()}
+    migliore, stato_migliore, inizio, durate = None, None, time.time(), []
     for epoca in range(1, epoche + 1):
+        t0 = time.time()
         for g in ott.param_groups:
             g['lr'] = a['lr'] * fattore(epoca - 1)
         modello.train()
         indici = list(range(len(es['train'])))
         ordine.shuffle(indici)
-        totale = 0.0
-        for i in range(0, len(indici), a['lotto']):
-            src, lin, tgt = lotto([es['train'][j] for j in indici[i:i + a['lotto']]], dispositivo)
-            logits = modello(src, lin, tgt[:, :-1])
+        somma = torch.zeros((), dtype=torch.float64, device=dispositivo)   # letta una volta per epoca, non a ogni passo
+        for src, lin, tgt, lung in insiemi['train'].lotti(indici, a['lotto']):
+            logits = modello(src, lin, tgt[:, :-1], lung)
             l = perdita(logits.reshape(-1, logits.size(-1)), tgt[:, 1:].reshape(-1))
             ott.zero_grad()
             l.backward()
             if a.get('clip', 1.0):                      # null: nessun taglio dei gradienti, come Lu et al.
                 nn.utils.clip_grad_norm_(modello.parameters(), a.get('clip', 1.0))
             ott.step()
-            totale += l.item()
+            somma += l.detach().double()
+        totale = somma.item()
         if epoca % a.get('valuta_ogni', 1) == 0 or epoca == epoche:
-            prev = decodifica(modello, [e[0] for e in es['dev']], voc, dispositivo, lung_max)
+            prev = decodifica(modello, insiemi['dev'], voc, dispositivo, lung_max)
             m = misure.misura([(s.proto, p) for s, p in zip(parti['dev'], prev)])
             chiave = (m['TED'], totale)
             if migliore is None or chiave < migliore[0]:
@@ -295,13 +342,16 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
             if epoca % a.get('registra_ogni', 10) == 0:
                 registro(f'  epoca {epoca}: perdita {totale / passi_epoca:.3f}, sviluppo ACC {m["ACC"]:.3f} TED {m["TED"]:.3f}'
                          f' (migliore all’epoca {migliore[1]}: TED {migliore[2]["TED"]:.3f})')
+        durate.append(time.time() - t0)
     modello.load_state_dict(stato_migliore)
     os.makedirs(uscita, exist_ok=True)
+    tipiche = sorted(durate[1:] or durate)                      # la prima epoca paga l'avvio
     risultati = {'banco': banco, 'divisione': divisione, 'seme': seme, 'conf': conf, 'epoca_migliore': migliore[1],
-                 'secondi': round(time.time() - inizio, 1), 'dispositivo': str(dispositivo),
+                 'secondi': round(time.time() - inizio, 1), 'secondi_per_epoca': round(tipiche[len(tipiche) // 2], 3),
+                 'dispositivo': str(dispositivo), 'codice': versione_codice(),
                  'parametri': sum(p.numel() for p in modello.parameters()), 'misure': {}}
     for p in ('dev', 'test'):
-        prev = decodifica(modello, [e[0] for e in es[p]], voc, dispositivo, lung_max)
+        prev = decodifica(modello, insiemi[p], voc, dispositivo, lung_max)
         risultati['misure'][p] = misure.misura([(s.proto, x) for s, x in zip(parti[p], prev)],
                                                ipa=dati.BANCHI[banco]['ipa'])
         with open(os.path.join(uscita, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:

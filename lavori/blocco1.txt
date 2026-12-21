@@ -1,0 +1,5 @@
+# Blocco 1: la riproduzione dei numeri pubblicati su WikiHan, 20 semi per modello. È il cancello degli altri blocchi:
+# una configurazione va sui banchi di Stirps solo se qui la media non sta sotto la pubblicata meno una deviazione
+# standard (Transformer 54,62% − 1,22; GRU 54,88% − 1,07).
+wikihan ufficiale conf/transformer_kim.json 0-19
+wikihan ufficiale conf/gru_lu.json 0-19

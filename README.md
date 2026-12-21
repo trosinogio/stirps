@@ -83,22 +83,51 @@ attenzione (Meloni et al. 2021) e un Transformer (Kim et al. 2023). L’ingresso
 dopo l’altra, ciascuna con il segno della sua lingua e un separatore, e l’embedding della lingua su ogni segmento.
 Gli iperparametri vengono dai lavori di riferimento (`conf/transformer_kim.json`: Kim et al. per il cinese;
 `conf/gru_lu.json`: il GRU di Lu et al. per WikiHan). Il modello si sceglie sullo sviluppo (la distanza di edit media
-più bassa), la prova si calcola una volta sola. Su CPU un’epoca su WikiHan costa circa 14 secondi per il Transformer
-(200 epoche) e 4 per il GRU (576): un allenamento intero è meno di un’ora, 20 semi vogliono la GPU.
+più bassa), la prova si calcola una volta sola. Su CPU (4 core) un allenamento su WikiHan dura circa 70 minuti il
+Transformer e 95 il GRU; il seme 0 dà il 55,95% al Transformer, al livello dei numeri pubblicati.
 
 Su CPU due allenamenti con lo stesso seme danno lo stesso modello; su GPU possono differire di poco, per le operazioni
-non deterministiche di CUDA: per questo si riportano media e deviazione standard su 20 semi, come Lu et al.
+non deterministiche di CUDA: per questo si riportano media e deviazione standard su 20 semi, come Lu et al. Ogni
+`risultati.json` porta il commit del codice che l’ha prodotto e i secondi per epoca.
 
-**Su RunPod.** Il pod con l’immagine PyTorch ha già PyTorch e CUDA. Dal terminale del pod:
+## La GPU, a blocchi
+
+I sistemi migliori si distinguono di 1–2 punti, quanto due allenamenti dello stesso modello con semi diversi: un
+risultato conta solo con 20 allenamenti per sistema. I modelli sono piccoli, e un allenamento da solo usa una parte
+minima della scheda, che aspetta Python. Quindi alla GPU non si chiedono modelli più grandi ma molti allenamenti
+insieme (`ricostruzione/coda.py`):
+
+- **la coda:** un elenco di lavori in ordine di priorità (`lavori/*.txt`: banco, divisione, configurazione, semi),
+  svuotato da N processi insieme; appena uno finisce ne parte un altro. I lavori già fatti si saltano (dopo un guasto
+  si riparte da dove ci si era fermati), un fallimento si ritenta una volta;
+- **la prova di velocità** (`python -m ricostruzione velocita`): 2, 4, 8, 12 e 16 allenamenti corti insieme; dai
+  secondi per epoca, quanti allenamenti completi l’ora; vale il più piccolo N che arriva al 95% del massimo. Conta anche
+  il numero di core: tra i pod con la stessa scheda, conviene quello con più vCPU;
+- **il cancello:** una configurazione con un riferimento pubblicato (la chiave `riferimento`) va sugli altri banchi
+  solo se su WikiHan la media dell’ACC di prova, su almeno 10 semi, non sta sotto la media pubblicata meno una
+  deviazione standard;
+- **i risultati al sicuro:** ogni 10 allenamenti vanno sul ramo `risultati-gpu` di GitHub, da dove si leggono e si
+  analizzano senza toccare il pod; alla fine il pod si mette in pausa da solo, se i risultati sono sul ramo o su un
+  volume.
+
+I blocchi, ciascuno deciso dai risultati del precedente: 1. WikiHan, 20 semi per modello (il cancello);
+2. i banchi di Stirps con gli iperparametri di WikiHan, 5 semi (la prima misura sui nostri dati); 3. gli iperparametri
+per i banchi di Stirps, scelti sullo sviluppo, poi 20 semi; 4. le tecniche per superare lo stato dell’arte; 5.
+l’indoeuropeo. Il codice nuovo si scrive e si collauda su CPU; il pod si accende solo per i blocchi.
+
+**Su RunPod** (immagine PyTorch, un volume su `/workspace`). Per spingere i risultati serve un token di GitHub con il
+permesso di scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e
+password, la password è il token, e resta sul disco del pod (non nel repository), che si azzera con la pausa.
 
 ```bash
-git clone <questo repository> /workspace/stirps-ricostruzione && cd /workspace/stirps-ricostruzione
-bash scripts/runpod.sh wikihan:ufficiale 0-19 4     # 20 semi per modello, 4 insieme sulla GPU
-bash scripts/runpod.sh latino:famiglia,latino:casuale,germanico:famiglia,slavo:famiglia,indoeuropeo:famiglia 0-19 4
+git config --global credential.helper store
+git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /workspace/ricostruzione
+cd /workspace/ricostruzione && tmux new -s gpu
+bash scripts/runpod.sh      # scheda, volume, prova della spinta, prova di velocità, blocchi 1 e 2, pausa
 ```
 
-Gli allenamenti già fatti non si rifanno; la tabella finisce in `rapporti/fase2.md`. In alternativa, con Claude Code e
-`claude remote-control` sul pod, una sessione di Claude li lancia da sé.
+`PAUSA=0` lascia il pod acceso alla fine, `PARALLELI=8` salta la prova di velocità; il registro della coda è in
+`risultati/coda.txt`, la tabella in `risultati/riassunto.md`.
 
 ## Come si rifà
 
@@ -110,6 +139,7 @@ python -m ricostruzione basi --rapporto rapporti/basi.md     # i modelli di base
 python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv
 python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
 python -m ricostruzione riassumi                             # media e deviazione standard sui semi
+python -m ricostruzione coda --lavori lavori/blocco1.txt --paralleli 8 --ramo risultati-gpu   # la coda (su GPU)
 python -m unittest discover -s test                          # il collaudo (i test dei modelli neurali vogliono PyTorch)
 ```
 

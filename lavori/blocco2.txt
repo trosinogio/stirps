@@ -1,0 +1,22 @@
+# Blocco 2: i banchi di Stirps con gli iperparametri di WikiHan, 5 semi per modello: la prima misura sui nostri dati.
+# I 20 semi vanno sulle configurazioni che il blocco 3 sceglie sullo sviluppo.
+latino famiglia conf/transformer_kim.json 0-4
+latino famiglia conf/gru_lu.json 0-4
+latino casuale conf/transformer_kim.json 0-4
+latino casuale conf/gru_lu.json 0-4
+latino_ipa famiglia conf/transformer_kim.json 0-4
+latino_ipa famiglia conf/gru_lu.json 0-4
+latino_ipa casuale conf/transformer_kim.json 0-4
+latino_ipa casuale conf/gru_lu.json 0-4
+germanico famiglia conf/transformer_kim.json 0-4
+germanico famiglia conf/gru_lu.json 0-4
+germanico casuale conf/transformer_kim.json 0-4
+germanico casuale conf/gru_lu.json 0-4
+slavo famiglia conf/transformer_kim.json 0-4
+slavo famiglia conf/gru_lu.json 0-4
+slavo casuale conf/transformer_kim.json 0-4
+slavo casuale conf/gru_lu.json 0-4
+indoeuropeo famiglia conf/transformer_kim.json 0-4
+indoeuropeo famiglia conf/gru_lu.json 0-4
+indoeuropeo casuale conf/transformer_kim.json 0-4
+indoeuropeo casuale conf/gru_lu.json 0-4

@@ -20,5 +20,12 @@
   "clip": null,
   "valuta_ogni": 1,
   "registra_ogni": 50
+ },
+ "riferimento": {
+  "banco": "wikihan",
+  "divisione": "ufficiale",
+  "ACC": 0.5488,
+  "dev_std": 0.0107,
+  "fonte": "Lu, Wang, Mortensen 2024 (stats.ipynb di cmu-llab/reranked-reconstruction): il GRU con ricerca a fascio, gli stessi iperparametri, 20 allenamenti"
  }
 }
