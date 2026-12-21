@@ -6,8 +6,8 @@ etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di W
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
 **Stato (21 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
-zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU); i banchi di Stirps sono al primo giro (blocco
-2); gli insiemi e la ricerca a fascio (blocco 3) sono pronti per la GPU.
+zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
+Stirps (`rapporti/fase2.md`); gli insiemi e la ricerca a fascio (blocco 3) sono pronti per la GPU.
 
 ## Il metodo, in breve
 
@@ -45,8 +45,8 @@ Le parti per la divisione casuale e i conteggi per lingua stanno in `dati/manife
 **Limiti noti, da decidere:**
 
 - i verbi latini sono alla prima persona, come il lemma di Wiktionary (*judico*), le romanze all’infinito
-  (*giudicare*): il modello deve imparare anche questo passaggio. L’infinito si può prendere dalla testa della voce
-  (`sensi.tsv` di Stirps);
+  (*giudicare*): il modello deve imparare anche questo passaggio, e lo impara (il GRU ricostruisce il 44% dei verbi e
+  il 30% delle altre parole: `rapporti/fase2.md`), quindi la prima persona resta;
 - a pari distanza vince il riflesso che viene prima in ordine alfabetico: il serbocroato scrive ogni parola in due
   alfabeti (vince quello latino), l’alto tedesco antico ha molte varianti grafiche (402 pareggi);
 - i lemmi indoeuropei di Wiktionary portano a volte il confine di morfema (\*speh₂-tleh₂): il trattino resta un
