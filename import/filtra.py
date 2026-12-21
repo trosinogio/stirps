@@ -901,6 +901,14 @@ if __name__ == '__main__':
         # <id:eye> o id=eye cita questa voce (precisa_omografi_parole, unisci_identificativi)
         id_pagina = next(((t.get('args') or {}).get('id', '').strip() for t in tpl
                           if t.get('name') in ('ety', 'etymon') and (t.get('args') or {}).get('id', '').strip()), None)
+        # il composto di verbo e oggetto vale al suo posto anche quando la pagina dà un'altra ipotesi (paraculo = parare +
+        # culo, «Alternatively, a univerbation of pararsi + il + culo»): senza, l'alternativa restava l'unico etimo
+        if any(t.get('name') == 'it-verb-obj' for t in tpl) and any(t.get('name') in UTILI for t in tpl):
+            def verbo_oggetto(t):
+                conv = modello_di_ripiego({'etymology_templates': [t]})
+                return {'name': 'af', 'args': conv[0]['a'], 'expansion': t.get('expansion', '')} if conv else None
+            tpl = [verbo_oggetto(t) if t.get('name') == 'it-verb-obj' else t for t in tpl]
+            tpl = [t for t in tpl if t]
         classici = [t for t in tpl if t.get('name') in UTILI]
         if not any(porta_etimo(t) for t in classici):
             # solo per le voci che non hanno già un etimo nei modelli classici: quelle che leggiamo bene non cambiano
