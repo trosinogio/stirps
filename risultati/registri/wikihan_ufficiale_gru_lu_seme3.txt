@@ -1,0 +1,8 @@
+wikihan/ufficiale gru_lu seme 3 su cuda
+  epoca 50: perdita 0.344, sviluppo ACC 0.491 TED 0.899 (migliore all’epoca 48: TED 0.834)
+  epoca 100: perdita 0.214, sviluppo ACC 0.511 TED 0.822 (migliore all’epoca 92: TED 0.776)
+  epoca 150: perdita 0.150, sviluppo ACC 0.530 TED 0.814 (migliore all’epoca 148: TED 0.774)
+  epoca 200: perdita 0.112, sviluppo ACC 0.536 TED 0.836 (migliore all’epoca 148: TED 0.774)
+  epoca 250: perdita 0.084, sviluppo ACC 0.540 TED 0.801 (migliore all’epoca 206: TED 0.768)
+  epoca 300: perdita 0.066, sviluppo ACC 0.538 TED 0.816 (migliore all’epoca 206: TED 0.768)
+  epoca 350: perdita 0.054, sviluppo ACC 0.528 TED 0.812 (migliore all’epoca 206: TED 0.768)
