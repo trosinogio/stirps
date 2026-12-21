@@ -67,8 +67,11 @@ allenamenti; da confermare sulle tabelle dell’articolo, che da qui non si ragg
 |---|---|---|---|---|
 | GRU (Meloni et al. 2021) | 55,58% | 0,736 | 0,172 | 0,069 |
 | Transformer (Kim et al. 2023) | 54,62% | 0,745 | 0,175 | 0,070 |
+| GRU con ricerca a fascio (Lu et al. 2024; gli iperparametri di `conf/gru_lu.json`) | 54,88% | 0,751 | 0,176 | 0,070 |
 | GRU con riclassificazione (Lu et al. 2024) | 57,14% | 0,705 | 0,165 | 0,066 |
-| GRU con riclassificazione Transformer (Lu et al. 2024) | **57,26%** | **0,703** | | |
+| GRU con riclassificazione Transformer (Lu et al. 2024) | **57,26%** | **0,703** | 0,165 | 0,066 |
+
+Le deviazioni standard sui 20 allenamenti vanno da 0,8 a 1,2 punti di ACC.
 
 I modelli di base di qui (`rapporti/basi.md`) danno su WikiHan 0% di ACC e 3,30 di TED: copiare una varietà moderna non
 basta mai.

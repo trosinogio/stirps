@@ -1,6 +1,6 @@
 {
  "nome": "gru_lu",
- "fonte": "iperparametri del GRU di Lu, Wang, Mortensen 2024 per WikiHan (cmu-llab/reranked-reconstruction, best_hparams/d2p-wikihan-GRU_beam); la struttura segue la loro descrizione, il codice è rifatto da zero; decodifica avida",
+ "fonte": "iperparametri del GRU di Lu, Wang, Mortensen 2024 per WikiHan (cmu-llab/reranked-reconstruction, best_hparams/d2p-wikihan-GRU_beam: loro con ricerca a fascio di 5, qui decodifica avida); la struttura segue la loro descrizione, il codice è rifatto da zero; senza taglio dei gradienti, come loro",
  "modello": {
   "tipo": "gru",
   "dim_emb": 509,
@@ -17,7 +17,7 @@
   "lotto": 128,
   "epoche": 576,
   "riscaldamento": 19,
-  "clip": 1.0,
+  "clip": null,
   "valuta_ogni": 1,
   "registra_ogni": 50
  }
