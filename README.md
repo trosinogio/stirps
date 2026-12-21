@@ -5,8 +5,9 @@ La ricostruzione automatica delle protoforme dalle serie di parole affini: dato 
 etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di Wiktionary), e il confronto con lo stato
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
-**Stato (16 dicembre 2026):** dati, divisioni, misure e modelli di base; i modelli neurali (fase 2) sono scritti e
-provati su CPU, e gli allenamenti con 20 semi girano sulla GPU (RunPod).
+**Stato (21 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
+zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU); i banchi di Stirps sono al primo giro (blocco
+2); gli insiemi e la ricerca a fascio (blocco 3) sono pronti per la GPU.
 
 ## Il metodo, in breve
 
@@ -92,6 +93,18 @@ Su CPU due allenamenti con lo stesso seme danno lo stesso modello; su GPU posson
 non deterministiche di CUDA: per questo si riportano media e deviazione standard su 20 semi, come Lu et al. Ogni
 `risultati.json` porta il commit del codice che l’ha prodotto e i secondi per epoca.
 
+**Sulla GPU, 20 semi per modello** (blocco 1, 21 dicembre 2026, prova di WikiHan):
+
+| modello | ACC | TED | pubblicato (20 allenamenti) | differenza | p (t di Welch) |
+|---|---|---|---|---|---|
+| Transformer | 54,01% ± 1,11 | 0,759 | 54,62% ± 1,22, TED 0,745 | −0,61 | 0,11 |
+| GRU, decodifica avida | 54,53% ± 1,27 | 0,761 | 54,88% ± 1,07 con il fascio, TED 0,751 | −0,35 | 0,35 |
+
+Le differenze stanno dentro la variabilità tra i semi: la riproduzione riesce, e tutti e due passano il cancello. Un
+voto a maggioranza tra le previsioni salvate dei 40 modelli dava già il 58,76% (TED 0,681): una stima, un insieme solo
+e non alla pari con un modello solo, che ha deciso il blocco 3. Nell’80% delle serie di prova la forma giusta è tra le
+previsioni dei 40 modelli.
+
 ## La GPU, a blocchi
 
 I sistemi migliori si distinguono di 1–2 punti, quanto due allenamenti dello stesso modello con semi diversi: un
@@ -113,23 +126,44 @@ insieme (`ricostruzione/coda.py`):
   volume.
 
 I blocchi, ciascuno deciso dai risultati del precedente: 1. WikiHan, 20 semi per modello (il cancello);
-2. i banchi di Stirps con gli iperparametri di WikiHan, 5 semi (la prima misura sui nostri dati); 3. gli iperparametri
-per i banchi di Stirps, scelti sullo sviluppo, poi 20 semi; 4. le tecniche per superare lo stato dell’arte; 5.
-l’indoeuropeo. Il codice nuovo si scrive e si collauda su CPU; il pod si accende solo per i blocchi.
+2. i banchi di Stirps con gli iperparametri di WikiHan, 5 semi (la prima misura sui nostri dati); 3. gli insiemi e la
+ricerca a fascio su WikiHan (qui sotto); 4. gli iperparametri per i banchi di Stirps, scelti sullo sviluppo, poi 20
+semi; 5. le altre tecniche per superare lo stato dell’arte (riclassificazione con la previsione dei riflessi, tratti
+fonologici); 6. l’indoeuropeo. Il codice nuovo si scrive e si collauda su CPU; il pod si accende solo per i blocchi.
 
-**Su RunPod** (immagine PyTorch, un volume su `/workspace`). Per spingere i risultati serve un token di GitHub con il
-permesso di scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e
-password, la password è il token, e resta sul disco del pod (non nel repository), che si azzera con la pausa.
+**Il blocco 3: insiemi e fascio** (`lavori/blocco3.txt`). Ogni allenamento salva i pesi del modello scelto
+(`modello.pt`), che restano sul disco del pod e non vanno sul ramo. Un insieme decodifica con la media delle
+probabilità dei suoi modelli a ogni passo (`python -m ricostruzione insieme`), in modo avido e con il fascio di Lu et
+al. (ampiezza 5; le ipotesi finite escono dal fascio, vince la log-probabilità divisa per la lunghezza alla 0,9126, il
+loro valore per WikiHan; la forma vuota solo se non c’è altro), e scrive anche le 5 candidate di ogni serie, per la
+riclassificazione del blocco 5. Il blocco: 100 allenamenti nuovi per modello (semi 20–119) in 20 gruppi da 5, e per
+ogni gruppo un insieme di 5 Transformer, uno di 5 GRU e uno dei 10 insieme, avidi e a fascio, più ogni modello da solo
+con il fascio. Nella coda un insieme parte appena ci sono i pesi dei suoi membri, mentre gli altri allenamenti
+continuano. Circa 7 ore su una RTX 4090.
+
+**La regola della scelta, fissata prima dei risultati:** tra tutti i sistemi (modelli da soli, insiemi, avidi e a
+fascio) vale quello con la media più alta dell’ACC di sviluppo sui suoi 20 gruppi (a pari merito la TED di sviluppo
+più bassa); solo per quello si confronta la prova con lo stato dell’arte (`conf/stato_arte.json`: 57,26% ± 0,83 su 20
+allenamenti) con il t di Welch (`ricostruzione/statistica.py`). Lo fa `riassumi`. Gli altri sistemi si riportano
+tutti, ma non sono la proposta. Un insieme di 5 o 10 modelli non è alla pari con un modello solo con la
+riclassificazione: nel confronto va detto.
+
+**Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
+repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
+scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
+password è il token, e resta sul disco del pod (non nel repository).
 
 ```bash
 git config --global credential.helper store
 git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /workspace/ricostruzione
 cd /workspace/ricostruzione && tmux new -s gpu
-bash scripts/runpod.sh      # scheda, volume, prova della spinta, prova di velocità, blocchi 1 e 2, pausa
+bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-3, pausa
 ```
 
-`PAUSA=0` lascia il pod acceso alla fine, `PARALLELI=8` salta la prova di velocità; il registro della coda è in
-`risultati/coda.txt`, la tabella in `risultati/riassunto.md`.
+`runpod.sh` riprende prima i risultati già sul ramo `risultati-gpu`: i lavori fatti si saltano, e un allenamento fatto
+ma senza i pesi si rifà solo se serve a un insieme ancora da fare. La prova di velocità vale per la scheda su cui è
+stata fatta (con un’altra si rifà). `PAUSA=0` lascia il pod acceso alla fine, `PARALLELI=8` salta la prova di
+velocità; il registro della coda è in `risultati/coda.txt`, la tabella in `risultati/riassunto.md`.
 
 ## Come si rifà
 
@@ -140,7 +174,8 @@ pip install -r requirements.txt                              # PanPhon e LingRex
 python -m ricostruzione basi --rapporto rapporti/basi.md     # i modelli di base su tutti i banchi
 python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv
 python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
-python -m ricostruzione riassumi                             # media e deviazione standard sui semi
+python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json,conf/gru_lu.json --semi 20-24 --fasci 1,5
+python -m ricostruzione riassumi                             # media e deviazione standard, e la scelta sullo sviluppo
 python -m ricostruzione coda --lavori lavori/blocco1.txt --paralleli 8 --ramo risultati-gpu   # la coda (su GPU)
 python -m unittest discover -s test                          # il collaudo (i test dei modelli neurali vogliono PyTorch)
 ```
@@ -152,10 +187,12 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
 1. **Dati, divisioni, misure, modelli di base.** Fatto il 16 dicembre 2026.
 2. **I modelli di riferimento, rifatti da zero** (i repository di riferimento non hanno una licenza, quindi il loro
    codice non si copia): codificatore-decodificatore GRU (Meloni et al. 2021) e Transformer (Kim et al. 2023) in
-   PyTorch, su CPU. Prima di ogni confronto devono ridare su WikiHan i numeri pubblicati, entro la loro variabilità.
-3. **Oltre lo stato dell’arte:** riclassificazione con la previsione dei riflessi (Lu et al. 2024), tratti fonologici
-   in ingresso, addestramento su più famiglie insieme (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati,
-   combinazioni di modelli. Le ricerche di iperparametri e i 20 allenamenti per sistema su una GPU a noleggio.
+   PyTorch, su CPU. Prima di ogni confronto devono ridare su WikiHan i numeri pubblicati, entro la loro variabilità:
+   fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
+3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocco 3, pronto), riclassificazione con la
+   previsione dei riflessi (Lu et al. 2024), tratti fonologici in ingresso, addestramento su più famiglie insieme
+   (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
+   per sistema su una GPU a noleggio.
 4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
    ricostruzioni nuove proposte dal modello da guardare una per una.
 

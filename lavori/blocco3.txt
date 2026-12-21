@@ -1,0 +1,167 @@
+# Blocco 3: gli insiemi veri (la media delle probabilità a ogni passo) e la ricerca a fascio su WikiHan.
+# 100 allenamenti nuovi per modello (semi 20-119, con i pesi), in 20 gruppi da 5: ogni gruppo dà un insieme di
+# 5 Transformer, uno di 5 GRU e uno dei 10 insieme, con la decodifica avida (fascio 1) e a fascio (5); e ogni
+# modello da solo con il fascio 5, da confrontare con il GRU a fascio di Lu et al. (54,88% ± 1,07).
+# Il sistema da confrontare con lo stato dell'arte si sceglie sullo sviluppo (riassumi: la media più alta
+# dell'ACC di sviluppo, a pari merito la TED più bassa); la prova si guarda solo per quello.
+# I gruppi si alternano: se il pod si ferma prima, i gruppi già completi danno insiemi interi.
+
+wikihan ufficiale conf/transformer_kim.json 20-24
+wikihan ufficiale conf/gru_lu.json 20-24
+insiemi wikihan ufficiale conf/transformer_kim.json 20-24 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 20-24 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-24 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 20-24 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 20-24 1 5
+
+wikihan ufficiale conf/transformer_kim.json 25-29
+wikihan ufficiale conf/gru_lu.json 25-29
+insiemi wikihan ufficiale conf/transformer_kim.json 25-29 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 25-29 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 25-29 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 25-29 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 25-29 1 5
+
+wikihan ufficiale conf/transformer_kim.json 30-34
+wikihan ufficiale conf/gru_lu.json 30-34
+insiemi wikihan ufficiale conf/transformer_kim.json 30-34 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 30-34 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 30-34 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 30-34 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 30-34 1 5
+
+wikihan ufficiale conf/transformer_kim.json 35-39
+wikihan ufficiale conf/gru_lu.json 35-39
+insiemi wikihan ufficiale conf/transformer_kim.json 35-39 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 35-39 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 35-39 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 35-39 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 35-39 1 5
+
+wikihan ufficiale conf/transformer_kim.json 40-44
+wikihan ufficiale conf/gru_lu.json 40-44
+insiemi wikihan ufficiale conf/transformer_kim.json 40-44 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 40-44 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 40-44 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 40-44 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 40-44 1 5
+
+wikihan ufficiale conf/transformer_kim.json 45-49
+wikihan ufficiale conf/gru_lu.json 45-49
+insiemi wikihan ufficiale conf/transformer_kim.json 45-49 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 45-49 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 45-49 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 45-49 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 45-49 1 5
+
+wikihan ufficiale conf/transformer_kim.json 50-54
+wikihan ufficiale conf/gru_lu.json 50-54
+insiemi wikihan ufficiale conf/transformer_kim.json 50-54 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 50-54 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 50-54 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 50-54 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 50-54 1 5
+
+wikihan ufficiale conf/transformer_kim.json 55-59
+wikihan ufficiale conf/gru_lu.json 55-59
+insiemi wikihan ufficiale conf/transformer_kim.json 55-59 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 55-59 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 55-59 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 55-59 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 55-59 1 5
+
+wikihan ufficiale conf/transformer_kim.json 60-64
+wikihan ufficiale conf/gru_lu.json 60-64
+insiemi wikihan ufficiale conf/transformer_kim.json 60-64 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 60-64 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 60-64 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 60-64 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 60-64 1 5
+
+wikihan ufficiale conf/transformer_kim.json 65-69
+wikihan ufficiale conf/gru_lu.json 65-69
+insiemi wikihan ufficiale conf/transformer_kim.json 65-69 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 65-69 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 65-69 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 65-69 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 65-69 1 5
+
+wikihan ufficiale conf/transformer_kim.json 70-74
+wikihan ufficiale conf/gru_lu.json 70-74
+insiemi wikihan ufficiale conf/transformer_kim.json 70-74 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 70-74 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 70-74 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 70-74 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 70-74 1 5
+
+wikihan ufficiale conf/transformer_kim.json 75-79
+wikihan ufficiale conf/gru_lu.json 75-79
+insiemi wikihan ufficiale conf/transformer_kim.json 75-79 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 75-79 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 75-79 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 75-79 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 75-79 1 5
+
+wikihan ufficiale conf/transformer_kim.json 80-84
+wikihan ufficiale conf/gru_lu.json 80-84
+insiemi wikihan ufficiale conf/transformer_kim.json 80-84 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 80-84 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 80-84 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 80-84 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 80-84 1 5
+
+wikihan ufficiale conf/transformer_kim.json 85-89
+wikihan ufficiale conf/gru_lu.json 85-89
+insiemi wikihan ufficiale conf/transformer_kim.json 85-89 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 85-89 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 85-89 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 85-89 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 85-89 1 5
+
+wikihan ufficiale conf/transformer_kim.json 90-94
+wikihan ufficiale conf/gru_lu.json 90-94
+insiemi wikihan ufficiale conf/transformer_kim.json 90-94 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 90-94 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 90-94 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 90-94 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 90-94 1 5
+
+wikihan ufficiale conf/transformer_kim.json 95-99
+wikihan ufficiale conf/gru_lu.json 95-99
+insiemi wikihan ufficiale conf/transformer_kim.json 95-99 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 95-99 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 95-99 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 95-99 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 95-99 1 5
+
+wikihan ufficiale conf/transformer_kim.json 100-104
+wikihan ufficiale conf/gru_lu.json 100-104
+insiemi wikihan ufficiale conf/transformer_kim.json 100-104 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 100-104 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 100-104 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 100-104 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 100-104 1 5
+
+wikihan ufficiale conf/transformer_kim.json 105-109
+wikihan ufficiale conf/gru_lu.json 105-109
+insiemi wikihan ufficiale conf/transformer_kim.json 105-109 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 105-109 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 105-109 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 105-109 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 105-109 1 5
+
+wikihan ufficiale conf/transformer_kim.json 110-114
+wikihan ufficiale conf/gru_lu.json 110-114
+insiemi wikihan ufficiale conf/transformer_kim.json 110-114 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 110-114 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 110-114 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 110-114 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 110-114 1 5
+
+wikihan ufficiale conf/transformer_kim.json 115-119
+wikihan ufficiale conf/gru_lu.json 115-119
+insiemi wikihan ufficiale conf/transformer_kim.json 115-119 5 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 115-119 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 115-119 5 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 115-119 1 5
+insiemi wikihan ufficiale conf/gru_lu.json 115-119 1 5

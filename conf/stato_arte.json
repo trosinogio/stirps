@@ -1,0 +1,12 @@
+{
+ "wikihan": {
+  "ufficiale": {
+   "sistema": "GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024)",
+   "ACC": 0.5726,
+   "dev_std": 0.0083,
+   "n": 20,
+   "TED": 0.703,
+   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS, media e deviazione standard su 20 allenamenti"
+  }
+ }
+}

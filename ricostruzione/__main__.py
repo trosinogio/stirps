@@ -5,6 +5,7 @@
     python -m ricostruzione basi [--banchi wikihan,latino,…] [--rapporto rapporti/basi.md]
     python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv [--parte test]
     python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
+    python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/a.json,conf/b.json --semi 20-24
     python -m ricostruzione riassumi [--risultati risultati]
     python -m ricostruzione velocita [--paralleli 2,4,8,12,16]          # quanti allenamenti insieme sulla GPU
     python -m ricostruzione coda --lavori lavori/blocco1.txt [--paralleli auto] [--ramo risultati-gpu]
@@ -94,6 +95,11 @@ def comando_velocita(a):
     registro = registro_su(os.path.join(risultati, 'coda.txt'))
     esito = coda.velocita(a.conf.split(','), a.banco, a.divisione, [int(n) for n in a.paralleli.split(',')], a.epoche,
                           os.path.abspath(a.dati), a.dispositivo, a.fili, registro)
+    try:                                                # la prova vale per questa scheda
+        import torch
+        esito['scheda'] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'
+    except ImportError:
+        pass
     with open(os.path.join(risultati, 'velocita.json'), 'w', encoding='utf-8') as f:
         json.dump(esito, f, ensure_ascii=False, indent=1)
     if not esito['consigliati']:
@@ -123,6 +129,33 @@ def comando_allena(a):
         t = r['misure']['test']
         print(f'  prova: ACC {t["ACC"]:.4f} TED {t["TED"]:.4f} TER {t["TER"]:.4f} (epoca {r["epoca_migliore"]}, '
               f'{r["secondi"]} s, {r["parametri"]} parametri)', file=sys.stderr)
+
+
+def comando_insieme(a):
+    import torch
+    from . import neurale
+    if a.fili:
+        torch.set_num_threads(a.fili)
+    dispositivo = ('cuda' if torch.cuda.is_available() else 'cpu') if a.dispositivo == 'auto' else a.dispositivo
+    percorsi_conf = a.conf.split(',')
+    nomi = [coda.leggi_conf(c)['nome'] for c in percorsi_conf]
+    semi = coda.semi(a.semi)
+    gruppo = coda.Gruppo(a.banco, a.divisione, tuple(percorsi_conf), tuple(semi), tuple(int(k) for k in a.fasci.split(',')))
+    nome = coda.nome_gruppo(nomi, len(semi))
+    uscita = coda.cartella(a.risultati, gruppo, nome)
+    pesi = [coda.pesi(a.risultati, coda.Lavoro(a.banco, a.divisione, c, s), n)
+            for c, n in zip(percorsi_conf, nomi) for s in semi]
+    mancanti = [p for p in pesi if not os.path.exists(p)]
+    if mancanti:
+        sys.exit(f'mancano i pesi: {", ".join(mancanti)}')
+    print(f'{a.banco}/{a.divisione} insieme {nome} semi {coda.intervallo(semi)} su {dispositivo}', file=sys.stderr)
+    esiti = neurale.valuta_insieme(pesi, a.banco, a.divisione, a.dati, uscita, gruppo.fasci,
+                                   neurale.ALFA if a.alfa is None else a.alfa, dispositivo,
+                                   tipo=nome, membri=[[n, s] for n in nomi for s in semi])
+    for k, r in esiti.items():
+        t = r['misure']['test']
+        print(f'  fascio {k}: prova ACC {t["ACC"]:.4f} TED {t["TED"]:.4f} (sviluppo ACC {r["misure"]["dev"]["ACC"]:.4f}, '
+              f'{r["secondi"]} s)', file=sys.stderr)
 
 
 def main():
@@ -156,6 +189,17 @@ def main():
     t.add_argument('--rifai', action='store_true', help='rifà anche gli allenamenti già fatti')
     t.add_argument('--dati', default=DATI)
     t.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    n = s.add_parser('insieme', help='un insieme di modelli già allenati (la media delle probabilità), avido e a fascio')
+    n.add_argument('--banco', required=True, choices=list(dati.BANCHI))
+    n.add_argument('--divisione', required=True)
+    n.add_argument('--conf', required=True, help='una o più configurazioni, separate da virgole')
+    n.add_argument('--semi', required=True, help='gli stessi semi per ogni configurazione')
+    n.add_argument('--fasci', default='1,5', help='le ampiezze del fascio; 1 è la decodifica avida')
+    n.add_argument('--alfa', type=float, help='la normalizzazione per lunghezza (di solito neurale.ALFA, Lu et al. su WikiHan)')
+    n.add_argument('--dispositivo', default='auto', help='auto, cpu, cuda')
+    n.add_argument('--fili', type=int, help='i fili di calcolo su CPU')
+    n.add_argument('--dati', default=DATI)
+    n.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
     r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     q = s.add_parser('coda', help='un file di lavori, più allenamenti insieme, con il cancello e la spinta su GitHub')
@@ -194,6 +238,8 @@ def main():
         comando_basi(a)
     elif a.comando == 'allena':
         comando_allena(a)
+    elif a.comando == 'insieme':
+        comando_insieme(a)
     elif a.comando == 'riassumi':
         from . import neurale
         print(neurale.riassumi(a.risultati))

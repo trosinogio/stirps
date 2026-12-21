@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
 # La GPU a blocchi, su un pod RunPod con l'immagine PyTorch (PyTorch e CUDA ci sono già):
 #   1. controlla la scheda (se CUDA non risponde si ferma: quel pod va terminato) e se i risultati stanno su un volume;
-#   2. la prova di velocità: quanti allenamenti insieme (risultati/velocita.json; non si rifà se c'è già);
-#   3. i blocchi di lavori in ordine (lavori/*.txt) con la coda: il cancello, i lavori già fatti saltati, i risultati
-#      spinti sul ramo di GitHub ogni 10 allenamenti;
-#   4. il riassunto (risultati/riassunto.md) e l'ultima spinta;
-#   5. se i risultati sono al sicuro (sul ramo di GitHub o su un volume), mette in pausa il pod.
+#   2. riprende i risultati già sul ramo di GitHub: i lavori fatti non si rifanno, e il cancello ha i suoi numeri;
+#   3. la prova di velocità: quanti allenamenti insieme (risultati/velocita.json; non si rifà se c'è già);
+#   4. i blocchi di lavori in ordine (lavori/*.txt) con la coda: il cancello, i lavori già fatti saltati, gli insiemi
+#      appena ci sono i pesi dei loro membri, i risultati spinti sul ramo di GitHub ogni 10 lavori;
+#   5. il riassunto (risultati/riassunto.md) e l'ultima spinta;
+#   6. se i risultati sono al sicuro (sul ramo di GitHub o su un volume), mette in pausa il pod.
+# I pesi dei modelli (modello.pt) non vanno sul ramo: restano sul disco del pod, e senza un volume si perdono con la
+# pausa (gli insiemi già fatti restano; gli allenamenti che servono a insiemi non ancora fatti si rifanno).
 #
-#   bash scripts/runpod.sh                          # lavori/blocco1.txt, poi lavori/blocco2.txt
-#   bash scripts/runpod.sh lavori/blocco1.txt       # un blocco solo
+#   bash scripts/runpod.sh                          # i blocchi 1, 2 e 3 (quelli già fatti si saltano)
+#   bash scripts/runpod.sh lavori/blocco3.txt       # un blocco solo
 #   PAUSA=0 PARALLELI=8 bash scripts/runpod.sh      # senza la pausa alla fine e senza la prova di velocità
 # Altre variabili: RAMO_RISULTATI (risultati-gpu), FILI (1: fili di CPU per allenamento).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt); fi
+if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt); fi
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}
@@ -36,7 +39,8 @@ VOLUME=0
 if python -c "import os, sys; sys.exit(0 if os.path.ismount('/workspace') else 1)" && [[ "$(pwd -P)" == /workspace/* ]]; then
   VOLUME=1; echo "i risultati stanno sul volume /workspace"
 else
-  echo "ATTENZIONE: questa cartella non sta su un volume: dopo la pausa i risultati restano solo sul ramo $RAMO"
+  echo "ATTENZIONE: questa cartella non sta su un volume: dopo la pausa i risultati restano solo sul ramo $RAMO,"
+  echo "  e i pesi dei modelli si perdono (gli insiemi non ancora fatti vorranno di nuovo i loro allenamenti)"
 fi
 # la spinta su GitHub si prova subito, non dopo ore di calcolo (se GitHub chiede utente e password, la password è il token)
 if git push --dry-run -q origin HEAD:refs/heads/prova-di-spinta; then
@@ -48,6 +52,24 @@ fi
 
 python -m pip install -q -r requirements.txt || exit 1
 mkdir -p risultati
+# i risultati già sul ramo (i file che ci sono qui restano come sono)
+if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risultati 2>/dev/null; then
+  git archive FETCH_HEAD risultati | tar -x --skip-old-files \
+    && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
+fi
+# la prova di velocità vale per la scheda su cui è stata fatta (la prima, del 21 dicembre 2026, non la scriveva: era
+# una RTX 4090)
+if [ -z "${PARALLELI:-}" ] && [ -f risultati/velocita.json ]; then
+  SCHEDA=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
+  if ! python - "$SCHEDA" <<'EOF'
+import json, sys
+v = json.load(open('risultati/velocita.json', encoding='utf-8'))
+sys.exit(0 if v.get('scheda', 'NVIDIA GeForce RTX 4090') == sys.argv[1] else 1)
+EOF
+  then
+    echo "la prova di velocità è di un'altra scheda: si rifà"; rm -f risultati/velocita.json
+  fi
+fi
 if [ -z "${PARALLELI:-}" ] && [ ! -f risultati/velocita.json ]; then
   echo "== prova di velocità"
   python -m ricostruzione velocita --dispositivo cuda --fili "$FILI" || exit 1

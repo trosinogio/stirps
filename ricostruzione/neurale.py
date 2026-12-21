@@ -8,11 +8,19 @@ L'allenamento, come nei lavori di riferimento: pesi iniziali di Xavier, Adam con
 riscaldamento e poi scende linearmente, entropia incrociata, e alla fine il modello dell'epoca con la distanza di edit
 media più bassa sullo sviluppo (a pari distanza, la perdita più bassa). La prova (test) si calcola una volta
 sola, con quel modello. Il seme fissa l'ordine dei lotti e i pesi iniziali; su CPU due allenamenti con lo stesso seme
-danno lo stesso modello, su GPU possono differire di poco (operazioni non deterministiche di CUDA).
+danno lo stesso modello, su GPU possono differire di poco (operazioni non deterministiche di CUDA). I pesi del modello
+scelto vanno in modello.pt, accanto ai risultati.
+
+Gli insiemi (valuta_insieme): più modelli già allenati decodificano insieme, e a ogni passo vale la media delle loro
+probabilità. Due decodifiche: avida (un segmento alla volta, il più probabile) e a fascio, come la descrivono Lu, Wang,
+Mortensen (2024): le ipotesi finite escono dal fascio, che continua con le migliori ancora aperte; alla fine vince la
+log-probabilità divisa per la lunghezza (segmenti più la fine) alla alfa, e la forma vuota solo se non c'è altro.
 
     python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
+    python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/gru_lu.json --semi 20-24 --fasci 1,5
 """
 import copy
+import gzip
 import json
 import math
 import os
@@ -28,6 +36,9 @@ from . import dati, misure
 
 SPECIALI = ['<pad>', '<s>', '</s>', '<unk>', '<sep>']
 PAD, INIZIO, FINE, IGNOTO, SEP = range(len(SPECIALI))
+# la normalizzazione per lunghezza del fascio: il valore che Lu et al. hanno scelto sullo sviluppo di WikiHan per il GRU
+# (d2p_beam_search_alpha in best_hparams/d2p-wikihan-GRU_beam.pkl di cmu-llab/reranked-reconstruction)
+ALFA = 0.9126
 
 
 class Vocabolario:
@@ -132,6 +143,16 @@ class ModelloTransformer(nn.Module):
     def forward(self, src, lin, tgt_in, lung=None):
         return self.decodifica(self.codifica(src, lin), src, tgt_in)
 
+    def stato_iniziale(self, src, lin, lung=None):
+        """Lo stato della decodifica a passi: la memoria del codificatore e il prefisso già scritto (all'inizio vuoto)."""
+        return {'memoria': self.codifica(src, lin), 'src': src, 'prefisso': src.new_empty((src.size(0), 0))}
+
+    def logp(self, stato, y):
+        """Un passo: y è l'ultimo segmento scritto (all'inizio il segno d'inizio); le log-probabilità del prossimo."""
+        prefisso = torch.cat([stato['prefisso'], y.unsqueeze(1)], 1)
+        return (self.decodifica(stato['memoria'], stato['src'], prefisso)[:, -1].log_softmax(-1),
+                {**stato, 'prefisso': prefisso})
+
     @torch.no_grad()
     def genera(self, src, lin, lung_max, lung=None):
         memoria = self.codifica(src, lin)
@@ -207,6 +228,15 @@ class ModelloGRU(nn.Module):
         chiavi, valori, stato = self.codifica(src, lin, lung)
         return (chiavi, valori, src.eq(PAD)), stato, stato[-1].unsqueeze(1)
 
+    def stato_iniziale(self, src, lin, lung=None):
+        """Lo stato della decodifica a passi; «stato», quello nascosto della GRU, ha le righe sulla seconda dimensione."""
+        (chiavi, valori, maschera), stato, ctx = self.inizio(src, lin, lung)
+        return {'chiavi': chiavi, 'valori': valori, 'maschera': maschera, 'stato': stato, 'ctx': ctx}
+
+    def logp(self, s, y):
+        lo, stato, ctx = self.passo(y.unsqueeze(1), s['stato'], s['ctx'], (s['chiavi'], s['valori'], s['maschera']))
+        return lo[:, -1].log_softmax(-1), {**s, 'stato': stato, 'ctx': ctx}
+
     def forward(self, src, lin, tgt_in, lung=None):
         memoria, stato, ctx = self.inizio(src, lin, lung)
         uscite = []
@@ -281,6 +311,162 @@ def decodifica(modello, esempi, voc, dispositivo, lung_max, dim_lotto=256):
     return previsioni
 
 
+def seleziona(stato, righe):
+    """Le righe scelte di uno stato di decodifica (lo stato nascosto della GRU ha le righe sulla seconda dimensione)."""
+    return {k: v.index_select(1 if k == 'stato' else 0, righe) for k, v in stato.items()}
+
+
+def media_logp(modelli, stati, y):
+    """Un passo di tutti i modelli: il logaritmo della media delle loro probabilità, e gli stati nuovi."""
+    lps, nuovi = zip(*(m.logp(s, y) for m, s in zip(modelli, stati)))
+    lp = lps[0] if len(lps) == 1 else torch.logsumexp(torch.stack(lps), 0) - math.log(len(lps))
+    return lp, list(nuovi)
+
+
+@torch.no_grad()
+def avido(modelli, src, lin, lung, lung_max):
+    """La decodifica avida di un insieme: a ogni passo il segmento con la media delle probabilità più alta. Con un
+    modello solo dà le stesse uscite di genera()."""
+    stati = [m.stato_iniziale(src, lin, lung) for m in modelli]
+    y = torch.full((src.size(0),), INIZIO, dtype=torch.long, device=src.device)
+    finito = torch.zeros(src.size(0), dtype=torch.bool, device=src.device)
+    out = []
+    for _ in range(lung_max):
+        lp, stati = media_logp(modelli, stati, y)
+        y = lp.argmax(-1).masked_fill(finito, PAD)
+        out.append(y)
+        finito |= y.eq(FINE)
+        if finito.all():
+            break
+    return torch.stack(out, 1)
+
+
+@torch.no_grad()
+def cerca(modelli, src, lin, lung, lung_max, fascio, alfa=ALFA):
+    """La ricerca a fascio di un insieme (o di un modello solo). A ogni passo, delle 2·fascio estensioni migliori quelle
+    che finiscono escono dal fascio tra le candidate, e il fascio continua con le fascio migliori ancora aperte (tra le
+    2·fascio ce ne sono sempre abbastanza: ogni ipotesi ha una sola fine). Alla fine le candidate si ordinano per
+    log-probabilità / lunghezza^alfa, la lunghezza contando anche la fine; la forma vuota vale solo se non c'è altro, e
+    se nessuna ipotesi è finita entro lung_max passi valgono quelle aperte. Per ogni serie le prime fascio candidate:
+    [(punteggio normalizzato, log-probabilità, segmenti senza la fine)]."""
+    b, k, d = src.size(0), fascio, src.device
+    stati = [seleziona(m.stato_iniziale(src, lin, lung), torch.arange(b, device=d).repeat_interleave(k)) for m in modelli]
+    punteggi = torch.full((b, k), float('-inf'), device=d)
+    punteggi[:, 0] = 0.0                                # all'inizio un'ipotesi sola per serie
+    seq = torch.empty((b * k, 0), dtype=torch.long, device=d)
+    y = torch.full((b * k,), INIZIO, dtype=torch.long, device=d)
+    base = torch.arange(b, device=d).unsqueeze(1) * k
+    finite = [[] for _ in range(b)]
+    for _ in range(lung_max):
+        lp, stati = media_logp(modelli, stati, y)
+        v = lp.size(1)
+        migliori, idx = (punteggi.reshape(-1, 1) + lp).reshape(b, k * v).topk(2 * k, dim=1)
+        origine, token = idx // v, idx % v
+        fine = token.eq(FINE)
+        nuove = fine & torch.isfinite(migliori)
+        if nuove.any():
+            bb, jj = nuove.nonzero(as_tuple=True)
+            prefissi = seq[base[bb, 0] + origine[bb, jj]].tolist()
+            for i, pref, p in zip(bb.tolist(), prefissi, migliori[bb, jj].tolist()):
+                finite[i].append((p, pref + [FINE]))
+        punteggi, pos = migliori.masked_fill(fine, float('-inf')).topk(k, dim=1)
+        scelte = (base + origine.gather(1, pos)).reshape(-1)
+        y = token.gather(1, pos).reshape(-1)
+        stati = [seleziona(s, scelte) for s in stati]
+        seq = torch.cat([seq[scelte], y.unsqueeze(1)], 1)
+        if not torch.isfinite(punteggi).any():
+            break
+    aperte_p, aperte_s = punteggi.reshape(-1).tolist(), seq.tolist()
+    out = []
+    for i in range(b):
+        cand = finite[i] or [(aperte_p[i * k + j], aperte_s[i * k + j]) for j in range(k)
+                             if math.isfinite(aperte_p[i * k + j])]
+        cand = [c for c in cand if len(c[1]) > 1] or cand
+        cand = sorted(((p / len(s) ** alfa, p, s) for p, s in cand), key=lambda c: -c[0])[:k]
+        out.append([(n, p, [t for t in s if t != FINE]) for n, p, s in cand])
+    return out
+
+
+def simboli_di(riga, voc):
+    seq = []
+    for t in riga:
+        if t in (FINE, PAD):
+            break
+        seq.append(voc.simboli[t])
+    return seq
+
+
+def decodifica_insieme(modelli, insieme, voc, lung_max, fascio=1, alfa=ALFA, dim_lotto=128):
+    """Le previsioni di un insieme su un Insieme di esempi; con il fascio anche le candidate di ogni serie."""
+    for m in modelli:
+        m.eval()
+    previsioni, candidati = [], []
+    for src, lin, _, lung in insieme.lotti(list(range(len(insieme))), dim_lotto):
+        if fascio == 1:
+            previsioni += [simboli_di(r, voc) for r in avido(modelli, src, lin, lung, lung_max).tolist()]
+            continue
+        for cand in cerca(modelli, src, lin, lung, lung_max, fascio, alfa):
+            cand = [(n, p, simboli_di(s, voc)) for n, p, s in cand]
+            previsioni.append(cand[0][2] if cand else [])
+            candidati.append(cand)
+    return previsioni, (candidati if fascio > 1 else None)
+
+
+def salva_pesi(percorso, modello, conf, voc, lingue, lung_max):
+    """I pesi e quanto serve a ricostruire il modello; la scrittura passa da un file temporaneo, così chi aspetta il
+    file (la coda, per un insieme) non lo trova mai a metà."""
+    torch.save({'conf': conf, 'stato': {k: v.detach().cpu() for k, v in modello.state_dict().items()},
+                'simboli': voc.simboli, 'lingue': lingue, 'lung_max': lung_max}, percorso + '.tmp')
+    os.replace(percorso + '.tmp', percorso)
+
+
+def carica(percorso, dispositivo='cpu'):
+    """Un modello dai suoi pesi: (modello in valutazione, dati del file)."""
+    c = torch.load(percorso, map_location='cpu', weights_only=True)
+    modello = costruisci_modello(c['conf'], len(c['simboli']), len(c['lingue']))
+    modello.load_state_dict(c['stato'])
+    return modello.to(dispositivo).eval(), c
+
+
+def valuta_insieme(percorsi, banco, divisione, cartella_dati, uscita, fasci=(1, 5), alfa=ALFA, dispositivo='cpu',
+                   tipo=None, membri=None, dim_lotto=128):
+    """Un insieme di modelli già allenati (i loro modello.pt) su sviluppo e prova, per ogni ampiezza del fascio (1:
+    avida): in uscita/fascio<k>/ le misure, le previsioni e, con il fascio, le candidate (chiave, posto, punteggio
+    normalizzato, log-probabilità, segmenti)."""
+    inizio = time.time()
+    caricati = [carica(p, dispositivo) for p in percorsi]
+    modelli, c0 = [m for m, _ in caricati], caricati[0][1]
+    lingue, serie = dati.leggi(cartella_dati, banco, divisione)
+    for p, (_, c) in zip(percorsi, caricati):
+        if c['simboli'] != c0['simboli'] or c['lingue'] != lingue or c['lung_max'] != c0['lung_max']:
+            raise ValueError(f'{p}: vocabolario, lingue o lunghezza massima diversi dagli altri membri o dal banco')
+    voc, lung_max = Vocabolario(c0['simboli']), c0['lung_max']
+    parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test')}
+    insiemi = {p: Insieme([(ingresso(s, lingue, voc), None) for s in v], dispositivo) for p, v in parti.items()}
+    esiti = {}
+    for k in fasci:
+        cartella = os.path.join(uscita, f'fascio{k}')
+        os.makedirs(cartella, exist_ok=True)
+        r = {'banco': banco, 'divisione': divisione, 'tipo': tipo, 'membri': membri, 'fascio': k,
+             'alfa': alfa if k > 1 else None, 'dispositivo': str(dispositivo), 'codice': versione_codice(), 'misure': {}}
+        for p in ('dev', 'test'):
+            prev, cand = decodifica_insieme(modelli, insiemi[p], voc, lung_max, k, alfa, dim_lotto)
+            r['misure'][p] = misure.misura([(s.proto, x) for s, x in zip(parti[p], prev)], ipa=dati.BANCHI[banco]['ipa'])
+            with open(os.path.join(cartella, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:
+                for s, x in zip(parti[p], prev):
+                    f.write(f'{s.chiave}\t{" ".join(x)}\n')
+            if cand is not None:
+                with gzip.open(os.path.join(cartella, f'candidate_{p}.tsv.gz'), 'wt', encoding='utf-8', compresslevel=9) as f:
+                    for s, cc in zip(parti[p], cand):
+                        for i, (n, lp, x) in enumerate(cc, 1):
+                            f.write(f'{s.chiave}\t{i}\t{n:.5f}\t{lp:.5f}\t{" ".join(x)}\n')
+        r['secondi'] = round(time.time() - inizio, 1)
+        with open(os.path.join(cartella, 'risultati.json'), 'w', encoding='utf-8') as f:
+            json.dump(r, f, ensure_ascii=False, indent=1, sort_keys=True)
+        esiti[k] = r
+    return esiti
+
+
 def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu', registro=print):
     """Un allenamento con un seme: scrive in uscita/ la configurazione, le previsioni e le misure di sviluppo e prova."""
     random.seed(seme)
@@ -345,6 +531,7 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         durate.append(time.time() - t0)
     modello.load_state_dict(stato_migliore)
     os.makedirs(uscita, exist_ok=True)
+    salva_pesi(os.path.join(uscita, 'modello.pt'), modello, conf, voc, lingue, lung_max)
     tipiche = sorted(durate[1:] or durate)                      # la prima epoca paga l'avvio
     risultati = {'banco': banco, 'divisione': divisione, 'seme': seme, 'conf': conf, 'epoca_migliore': migliore[1],
                  'secondi': round(time.time() - inizio, 1), 'secondi_per_epoca': round(tipiche[len(tipiche) // 2], 3),
@@ -362,22 +549,82 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
     return risultati
 
 
-def riassumi(cartella):
-    """La tabella dei risultati: per banco, divisione e configurazione, media ± deviazione standard sui semi."""
-    gruppi = {}
+def _media_dev(v):
+    m = sum(v) / len(v)
+    return m, ((sum((x - m) ** 2 for x in v) / (len(v) - 1)) ** 0.5 if len(v) > 1 else 0.0)
+
+
+def _cella(rr, parte, k):
+    v = [r['misure'][parte][k] for r in rr if r['misure'][parte].get(k) is not None]
+    if not v:
+        return '–'
+    m, sd = _media_dev(v)
+    return (f'{100 * m:.2f}% ± {100 * sd:.2f}' if k == 'ACC' else f'{m:.3f} ± {sd:.3f}').replace('.', ',')
+
+
+def _percento(x):
+    return f'{100 * x:.2f}%'.replace('.', ',')
+
+
+def _numero(x, formato):
+    return format(x, formato).replace('.', ',')
+
+
+def riassumi(cartella, stato_arte=None):
+    """Le tabelle dei risultati, media ± deviazione standard: gli allenamenti per banco, divisione e configurazione (sui
+    semi), gli insiemi e i modelli con il fascio per sistema e ampiezza del fascio (sui gruppi). Poi, per ogni banco, il
+    sistema scelto sullo sviluppo con la regola fissata prima dei risultati (la media più alta dell'ACC di sviluppo, a
+    pari merito la TED di sviluppo più bassa) e la sua prova, confrontata con lo stato dell'arte se c'è (il t di Welch
+    dalle medie e dalle deviazioni standard)."""
+    from . import statistica
+    if stato_arte is None:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'conf', 'stato_arte.json')
+        stato_arte = {}
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as f:
+                stato_arte = json.load(f)
+    allenamenti, insiemi = {}, {}
     for radice, _, file in os.walk(cartella):
         if 'risultati.json' in file:
-            r = json.load(open(os.path.join(radice, 'risultati.json'), encoding='utf-8'))
-            gruppi.setdefault((r['banco'], r['divisione'], r['conf']['nome']), []).append(r)
-    righe = ['| banco | divisione | modello | semi | ACC | TED | TER | FER | epoca migliore |', '|---|---|---|---|---|---|---|---|---|']
-    for (b, d, n), rr in sorted(gruppi.items()):
-        def ms(k):
-            v = [r['misure']['test'][k] for r in rr if r['misure']['test'].get(k) is not None]
-            if not v:
-                return '–'
-            m = sum(v) / len(v)
-            sd = (sum((x - m) ** 2 for x in v) / (len(v) - 1)) ** 0.5 if len(v) > 1 else 0.0
-            return (f'{100 * m:.2f}% ± {100 * sd:.2f}' if k == 'ACC' else f'{m:.3f} ± {sd:.3f}').replace('.', ',')
+            with open(os.path.join(radice, 'risultati.json'), encoding='utf-8') as f:
+                r = json.load(f)
+            if 'membri' in r:
+                insiemi.setdefault((r['banco'], r['divisione'], r['tipo'], r['fascio']), []).append(r)
+            else:
+                allenamenti.setdefault((r['banco'], r['divisione'], r['conf']['nome'], 1), []).append(r)
+    righe = ['| banco | divisione | modello | semi | sviluppo ACC | ACC | TED | TER | FER | epoca migliore |',
+             '|---|---|---|---|---|---|---|---|---|---|']
+    for (b, d, n, _), rr in sorted(allenamenti.items()):
         ep = sorted(r['epoca_migliore'] for r in rr)
-        righe.append(f'| {b} | {d} | {n} | {len(rr)} | {ms("ACC")} | {ms("TED")} | {ms("TER")} | {ms("FER")} | {ep[len(ep) // 2]} |')
+        righe.append(f'| {b} | {d} | {n} | {len(rr)} | {_cella(rr, "dev", "ACC")} | {_cella(rr, "test", "ACC")} | '
+                     f'{_cella(rr, "test", "TED")} | {_cella(rr, "test", "TER")} | {_cella(rr, "test", "FER")} | '
+                     f'{ep[len(ep) // 2]} |')
+    if insiemi:
+        righe += ['', '| banco | divisione | sistema | fascio | gruppi | sviluppo ACC | ACC | TED | TER | FER |',
+                  '|---|---|---|---|---|---|---|---|---|---|']
+        for (b, d, n, k), rr in sorted(insiemi.items()):
+            righe.append(f'| {b} | {d} | {n} | {k} | {len(rr)} | {_cella(rr, "dev", "ACC")} | {_cella(rr, "test", "ACC")} | '
+                         f'{_cella(rr, "test", "TED")} | {_cella(rr, "test", "TER")} | {_cella(rr, "test", "FER")} |')
+    scelte = {}
+    for (b, d, n, k), rr in list(allenamenti.items()) + list(insiemi.items()):
+        dev_acc = _media_dev([r['misure']['dev']['ACC'] for r in rr])[0]
+        dev_ted = _media_dev([r['misure']['dev']['TED'] for r in rr])[0]
+        chiave = (dev_acc, -dev_ted)
+        if (b, d) not in scelte or chiave > scelte[(b, d)][0]:
+            scelte[(b, d)] = (chiave, n, k, rr)
+    if scelte:
+        righe += ['', '**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa):', '']
+    for (b, d), ((dev_acc, _), n, k, rr) in sorted(scelte.items()):
+        acc = [r['misure']['test']['ACC'] for r in rr]
+        m, sd = _media_dev(acc)
+        unita = 'gruppi' if len(rr[0].get('membri') or []) > 1 else 'semi'
+        testo = (f'- {b}/{d}: {n}, fascio {k}, su {len(rr)} {unita}: sviluppo {_percento(dev_acc)}, prova '
+                 f'{_percento(m)} ± {_numero(100 * sd, ".2f")}')
+        rif = stato_arte.get(b, {}).get(d)
+        if rif and len(acc) > 1:
+            t, _, p = statistica.welch(m, sd, len(acc), rif['ACC'], rif['dev_std'], rif['n'])
+            testo += (f'; contro {rif["sistema"]} ({_percento(rif["ACC"])} ± {_numero(100 * rif["dev_std"], ".2f")} su '
+                      f'{rif["n"]}): {_numero(100 * (m - rif["ACC"]), "+.2f")} punti, t di Welch {_numero(t, ".2f")}, '
+                      f'p {_numero(p, ".2g")}')
+        righe.append(testo)
     return '\n'.join(righe)

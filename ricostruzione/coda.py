@@ -10,9 +10,16 @@ Il cancello: una configurazione con un riferimento pubblicato (la chiave «rifer
 banchi solo se sul banco di riferimento la media dell'ACC di prova, su almeno 10 semi, non sta sotto la media
 pubblicata meno una deviazione standard. Un modello che non ridà i numeri pubblicati non si usa altrove.
 
-Il file dei lavori: una riga per gruppo, «banco divisione configurazione semi»; «#» comincia un commento.
+Il file dei lavori: una riga per gruppo di allenamenti, «banco divisione configurazione semi»; «#» comincia un
+commento. Una riga «insiemi» chiede gli insiemi di modelli già allenati: «insiemi banco divisione conf[+conf…] semi
+dimensione fasci». I semi si dividono in gruppi consecutivi della dimensione data, e ogni gruppo è un lavoro: con più
+configurazioni il gruppo i prende gli stessi semi da ciascuna (5 Transformer e 5 GRU), con dimensione 1 ogni modello
+fa da solo. Un insieme parte appena ci sono i pesi di tutti i suoi membri, mentre gli altri allenamenti continuano;
+un allenamento fatto ma senza pesi (dopo una ripresa su un pod nuovo) si rifà solo se un insieme ancora da fare ne ha
+bisogno.
 
     wikihan ufficiale conf/transformer_kim.json 0-19
+    insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-24 5 1,5
 """
 import collections
 import json
@@ -28,6 +35,7 @@ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MINIMO_CANCELLO = 10
 
 Lavoro = collections.namedtuple('Lavoro', 'banco divisione conf seme')
+Gruppo = collections.namedtuple('Gruppo', 'banco divisione confs semi fasci')    # un insieme di modelli allenati
 
 
 def semi(testo):
@@ -46,6 +54,17 @@ def leggi_lavori(percorso):
             campi = riga.split('#', 1)[0].split()
             if not campi:
                 continue
+            if campi[0] == 'insiemi':
+                if len(campi) != 7:
+                    raise ValueError(f'{percorso}:{n}: servono insiemi, banco, divisione, configurazioni, semi, '
+                                     f'dimensione e fasci')
+                _, banco, divisione, confs, s, dim, fasci = campi
+                tutti, dim = semi(s), int(dim)
+                if dim < 1 or len(tutti) % dim:
+                    raise ValueError(f'{percorso}:{n}: {len(tutti)} semi non si dividono in gruppi da {dim}')
+                lavori += [Gruppo(banco, divisione, tuple(confs.split('+')), tuple(tutti[i:i + dim]),
+                                  tuple(int(k) for k in fasci.split(','))) for i in range(0, len(tutti), dim)]
+                continue
             if len(campi) != 4:
                 raise ValueError(f'{percorso}:{n}: servono banco, divisione, configurazione e semi')
             banco, divisione, conf, s = campi
@@ -58,12 +77,36 @@ def leggi_conf(percorso):
         return json.load(f)
 
 
+def nome_gruppo(nomi, n):
+    """Il nome di un sistema fatto di insiemi: transformer_kim_x5+gru_lu_x5; un modello da solo: gru_lu_x1."""
+    return '+'.join(f'{nome}_x{n}' for nome in nomi)
+
+
+def intervallo(s):
+    s = sorted(s)
+    return f'{s[0]}-{s[-1]}' if len(s) > 1 and s == list(range(s[0], s[-1] + 1)) else ','.join(map(str, s))
+
+
 def cartella(risultati, lavoro, nome):
+    if isinstance(lavoro, Gruppo):
+        return os.path.join(risultati, lavoro.banco, lavoro.divisione, 'insiemi', nome, f'semi{intervallo(lavoro.semi)}')
     return os.path.join(risultati, lavoro.banco, lavoro.divisione, nome, f'seme{lavoro.seme}')
 
 
-def fatto(risultati, lavoro, nome):
-    return os.path.exists(os.path.join(cartella(risultati, lavoro, nome), 'risultati.json'))
+def pesi(risultati, lavoro, nome):
+    return os.path.join(cartella(risultati, lavoro, nome), 'modello.pt')
+
+
+def membri(gruppo):
+    return [Lavoro(gruppo.banco, gruppo.divisione, c, s) for c in gruppo.confs for s in gruppo.semi]
+
+
+def fatto(risultati, lavoro, nome, servono_pesi=False):
+    if isinstance(lavoro, Gruppo):
+        return all(os.path.exists(os.path.join(cartella(risultati, lavoro, nome), f'fascio{k}', 'risultati.json'))
+                   for k in lavoro.fasci)
+    return (os.path.exists(os.path.join(cartella(risultati, lavoro, nome), 'risultati.json'))
+            and (not servono_pesi or os.path.exists(pesi(risultati, lavoro, nome))))
 
 
 def acc_di_prova(risultati, banco, divisione, nome):
@@ -97,6 +140,16 @@ def senza_credenziali(testo):
     return re.sub(r'://[^/@\s]+@', '://***@', testo)
 
 
+def copia_risultati(risultati, destinazione):
+    """I risultati senza i pesi dei modelli, che restano sul disco del pod: sul ramo vanno misure e previsioni."""
+    shutil.copytree(risultati, destinazione, dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.pt', '*.pt.tmp'))
+
+
+def conta_allenamenti(risultati):
+    return sum('risultati.json' in f for d, _, f in os.walk(risultati)
+               if f'{os.sep}insiemi{os.sep}' not in d + os.sep)
+
+
 def spingi(risultati, ramo, registro=print):
     """Copia i risultati nella copia di lavoro del ramo dei risultati (accanto a questa, con git worktree) e li spinge
     su GitHub. Se non riesce (niente credenziali, niente rete) lo dice e restituisce False: i risultati restano qui."""
@@ -115,13 +168,13 @@ def spingi(risultati, ramo, registro=print):
         if r.returncode:
             registro(f'spinta: non riesco a creare la copia del ramo {ramo}: {senza_credenziali(r.stderr.strip())[:300]}')
             return False
-    shutil.copytree(risultati, os.path.join(copia, 'risultati'), dirs_exist_ok=True)
+    copia_risultati(risultati, os.path.join(copia, 'risultati'))
     git('add', '-f', 'risultati', dove=copia)
     if git('diff', '--cached', '--quiet', dove=copia).returncode == 0:
         return True
     identita = [] if git('config', 'user.email', dove=copia).stdout.strip() else [
         '-c', 'user.name=Coda della GPU', '-c', 'user.email=coda@localhost']
-    n = sum('risultati.json' in f for _, _, f in os.walk(os.path.join(copia, 'risultati')))
+    n = conta_allenamenti(os.path.join(copia, 'risultati'))
     r = git(*identita, 'commit', '-q', '-m', f'Risultati della GPU: {n} allenamenti', dove=copia)
     if r.returncode == 0:
         r = git('push', '-q', 'origin', f'{ramo}:{ramo}', dove=copia)
@@ -133,6 +186,11 @@ def spingi(risultati, ramo, registro=print):
 
 
 def comando(lavoro, risultati, dati, dispositivo, fili, epoche=None):
+    if isinstance(lavoro, Gruppo):
+        return [sys.executable, '-m', 'ricostruzione', 'insieme', '--banco', lavoro.banco, '--divisione',
+                lavoro.divisione, '--conf', ','.join(lavoro.confs), '--semi', ','.join(map(str, lavoro.semi)),
+                '--fasci', ','.join(map(str, lavoro.fasci)), '--dispositivo', dispositivo, '--fili', str(fili),
+                '--risultati', risultati, '--dati', dati]
     c = [sys.executable, '-m', 'ricostruzione', 'allena', '--banco', lavoro.banco, '--divisione', lavoro.divisione,
          '--conf', lavoro.conf, '--semi', str(lavoro.seme), '--dispositivo', dispositivo, '--fili', str(fili),
          '--risultati', risultati, '--dati', dati]
@@ -144,51 +202,93 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
     """Esegue i lavori con paralleli processi insieme. Restituisce i conteggi (fatti, saltati, falliti, bloccati)."""
     conti = collections.Counter()
     confs, da_fare = {}, collections.deque()
+
+    def conf(c):
+        return confs.setdefault(c, leggi_conf(c))
+
+    def nome(lav):
+        if isinstance(lav, Gruppo):
+            return nome_gruppo([conf(c)['nome'] for c in lav.confs], len(lav.semi))
+        return conf(lav.conf)['nome']
+
+    def etichetta(lav):
+        if isinstance(lav, Gruppo):
+            return f'{lav.banco}/{lav.divisione} insieme {nome(lav)} semi {intervallo(lav.semi)}'
+        return f'{lav.banco}/{lav.divisione} {nome(lav)} seme {lav.seme}'
+
+    def chiave(m):
+        return m.banco, m.divisione, conf(m.conf)['nome'], m.seme
+
+    def pronto(lav):
+        return not isinstance(lav, Gruppo) or all(os.path.exists(pesi(risultati, m, nome(m))) for m in membri(lav))
+
+    # i membri degli insiemi ancora da fare: per loro un allenamento senza i pesi non conta come fatto
+    servono = {chiave(m) for g in lavori if isinstance(g, Gruppo) and not fatto(risultati, g, nome(g)) for m in membri(g)}
     for lav in lavori:
-        conf = confs.setdefault(lav.conf, leggi_conf(lav.conf))
-        if fatto(risultati, lav, conf['nome']):
+        serve = isinstance(lav, Lavoro) and chiave(lav) in servono
+        if fatto(risultati, lav, nome(lav), serve):
             conti['già fatti'] += 1
             continue
         if cancelli:
-            passa, motivo = cancello(conf, lav, risultati)
-            if not passa:
+            esiti = [cancello(conf(c), lav, risultati) for c in (lav.confs if isinstance(lav, Gruppo) else [lav.conf])]
+            if not all(passa for passa, _ in esiti):
                 conti['fermati dal cancello'] += 1
-                registro(f'{lav.banco}/{lav.divisione} {conf["nome"]} seme {lav.seme}: non parte ({motivo})')
+                registro(f'{etichetta(lav)}: non parte ({"; ".join(m for passa, m in esiti if not passa)})')
                 continue
         da_fare.append(lav)
     registri = os.path.join(risultati, 'registri')
     os.makedirs(registri, exist_ok=True)
     tentativi, attivi, dall_ultima_spinta = collections.Counter(), {}, 0
-    registro(f'coda: {len(da_fare)} allenamenti, {paralleli} insieme ({conti["già fatti"]} già fatti)')
+    n_insiemi = sum(isinstance(l, Gruppo) for l in da_fare)
+    registro(f'coda: {len(da_fare) - n_insiemi} allenamenti e {n_insiemi} insiemi, {paralleli} insieme '
+             f'({conti["già fatti"]} già fatti)')
     while da_fare or attivi:
-        while da_fare and len(attivi) < paralleli:
-            lav = da_fare.popleft()
-            nome = confs[lav.conf]['nome']
+        while len(attivi) < paralleli:
+            lav = next((l for l in da_fare if pronto(l)), None)
+            if lav is None:
+                break
+            da_fare.remove(lav)
             tentativi[lav] += 1
-            log = open(os.path.join(registri, f'{lav.banco}_{lav.divisione}_{nome}_seme{lav.seme}.txt'), 'a',
-                       encoding='utf-8')
+            n = nome(lav)
+            file = (f'{lav.banco}_{lav.divisione}_insiemi_{n}_semi{intervallo(lav.semi)}.txt' if isinstance(lav, Gruppo)
+                    else f'{lav.banco}_{lav.divisione}_{n}_seme{lav.seme}.txt')
+            log = open(os.path.join(registri, file), 'a', encoding='utf-8')
             p = subprocess.Popen(comando(lav, risultati, dati, dispositivo, fili, epoche), cwd=RADICE, stdout=log,
                                  stderr=subprocess.STDOUT)
-            attivi[p] = (lav, nome, time.time(), log)
+            attivi[p] = (lav, n, time.time(), log)
+        if not attivi:                                  # niente in corso e niente pronto: i membri non arriveranno
+            for lav in da_fare:
+                conti['falliti'] += 1
+                registro(f'{etichetta(lav)}: non può partire, mancano i pesi di qualche membro')
+            da_fare.clear()
+            break
         time.sleep(attesa)
         for p in [p for p in attivi if p.poll() is not None]:
-            lav, nome, t0, log = attivi.pop(p)
+            lav, n, t0, log = attivi.pop(p)
             log.close()
             durata = (time.time() - t0) / 60
-            etichetta = f'{lav.banco}/{lav.divisione} {nome} seme {lav.seme}'
-            if p.returncode == 0 and fatto(risultati, lav, nome):
-                with open(os.path.join(cartella(risultati, lav, nome), 'risultati.json'), encoding='utf-8') as f:
-                    t = json.load(f)['misure']['test']
+            if p.returncode == 0 and fatto(risultati, lav, n, isinstance(lav, Lavoro) and chiave(lav) in servono):
                 conti['fatti'] += 1
                 dall_ultima_spinta += 1
-                registro(f'{etichetta}: ACC {100 * t["ACC"]:.2f}% TED {t["TED"]:.3f} in {durata:.1f} min '
-                         f'({len(da_fare)} in coda, {len(attivi)} in corso)')
+                if isinstance(lav, Gruppo):
+                    esito = []
+                    for k in lav.fasci:
+                        with open(os.path.join(cartella(risultati, lav, n), f'fascio{k}', 'risultati.json'),
+                                  encoding='utf-8') as f:
+                            t = json.load(f)['misure']['test']
+                        esito.append(f'fascio {k} ACC {100 * t["ACC"]:.2f}% TED {t["TED"]:.3f}')
+                    esito = ', '.join(esito)
+                else:
+                    with open(os.path.join(cartella(risultati, lav, n), 'risultati.json'), encoding='utf-8') as f:
+                        t = json.load(f)['misure']['test']
+                    esito = f'ACC {100 * t["ACC"]:.2f}% TED {t["TED"]:.3f}'
+                registro(f'{etichetta(lav)}: {esito} in {durata:.1f} min ({len(da_fare)} in coda, {len(attivi)} in corso)')
             elif tentativi[lav] < 2:
-                registro(f'{etichetta}: fallito (uscita {p.returncode}), si ritenta in fondo alla coda')
+                registro(f'{etichetta(lav)}: fallito (uscita {p.returncode}), si ritenta in fondo alla coda')
                 da_fare.append(lav)
             else:
                 conti['falliti'] += 1
-                registro(f'{etichetta}: fallito due volte, si lascia (vedi registri/)')
+                registro(f'{etichetta(lav)}: fallito due volte, si lascia (vedi registri/)')
         if ramo and dall_ultima_spinta >= spingi_ogni:
             spingi(risultati, ramo, registro)
             dall_ultima_spinta = 0
