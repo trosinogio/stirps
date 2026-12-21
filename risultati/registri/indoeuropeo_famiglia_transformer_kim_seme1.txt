@@ -1,0 +1,10 @@
+indoeuropeo/famiglia transformer_kim seme 1 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 20: perdita 1.727, sviluppo ACC 0.000 TED 4.905 (migliore all’epoca 14: TED 4.743)
+  epoca 40: perdita 0.838, sviluppo ACC 0.068 TED 4.243 (migliore all’epoca 39: TED 4.189)
+  epoca 60: perdita 0.406, sviluppo ACC 0.014 TED 4.770 (migliore all’epoca 55: TED 4.081)
+  epoca 80: perdita 0.211, sviluppo ACC 0.027 TED 4.514 (migliore all’epoca 55: TED 4.081)
+  epoca 100: perdita 0.140, sviluppo ACC 0.014 TED 4.649 (migliore all’epoca 55: TED 4.081)
+  epoca 120: perdita 0.078, sviluppo ACC 0.041 TED 4.432 (migliore all’epoca 55: TED 4.081)
+  epoca 140: perdita 0.054, sviluppo ACC 0.041 TED 4.486 (migliore all’epoca 55: TED 4.081)

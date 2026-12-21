@@ -1,0 +1,2 @@
+slavo/casuale gru_lu seme 4 su cuda
+  epoca 50: perdita 0.208, sviluppo ACC 0.642 TED 0.651 (migliore all’epoca 45: TED 0.623)

@@ -9,3 +9,5 @@ germanico/casuale gru_lu seme 2 su cuda
   epoca 400: perdita 0.154, sviluppo ACC 0.555 TED 0.858 (migliore all’epoca 388: TED 0.788)
   epoca 450: perdita 0.141, sviluppo ACC 0.562 TED 0.876 (migliore all’epoca 388: TED 0.788)
   epoca 500: perdita 0.119, sviluppo ACC 0.566 TED 0.850 (migliore all’epoca 388: TED 0.788)
+  epoca 550: perdita 0.112, sviluppo ACC 0.588 TED 0.807 (migliore all’epoca 388: TED 0.788)
+  prova: ACC 0.5437 TED 0.8889 TER 0.1378 (epoca 564, 1397.3 s, 1066397 parametri)

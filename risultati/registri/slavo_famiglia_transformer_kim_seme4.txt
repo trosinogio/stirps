@@ -10,3 +10,5 @@ slavo/famiglia transformer_kim seme 4 su cuda
   epoca 140: perdita 0.019, sviluppo ACC 0.665 TED 0.665 (migliore all’epoca 140: TED 0.665)
   epoca 160: perdita 0.011, sviluppo ACC 0.627 TED 0.715 (migliore all’epoca 140: TED 0.665)
   epoca 180: perdita 0.005, sviluppo ACC 0.635 TED 0.710 (migliore all’epoca 140: TED 0.665)
+  epoca 200: perdita 0.003, sviluppo ACC 0.635 TED 0.693 (migliore all’epoca 140: TED 0.665)
+  prova: ACC 0.5972 TED 0.7559 TER 0.1217 (epoca 140, 1122.4 s, 1998650 parametri)
