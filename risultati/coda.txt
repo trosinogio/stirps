@@ -164,3 +164,5 @@
 2026-12-21 16:56:34 slavo/casuale gru_lu seme 2: ACC 65.98% TED 0.582 in 28.8 min (0 in coda, 2 in corso)
 2026-12-21 16:56:58 slavo/casuale gru_lu seme 3: ACC 67.01% TED 0.585 in 27.7 min (0 in coda, 1 in corso)
 2026-12-21 16:57:10 slavo/casuale gru_lu seme 4: ACC 67.27% TED 0.562 in 27.1 min (0 in coda, 0 in corso)
+2026-12-21 16:57:12 spinta: 140 allenamenti sul ramo risultati-gpu
+2026-12-21 16:57:12 lavori/blocco2.txt: fatti 100
