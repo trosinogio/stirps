@@ -154,3 +154,13 @@
 2026-12-21 16:49:52 indoeuropeo/famiglia gru_lu seme 4: ACC 7.69% TED 3.513 in 9.6 min (0 in coda, 11 in corso)
 2026-12-21 16:50:08 indoeuropeo/casuale transformer_kim seme 2: ACC 4.55% TED 3.909 in 4.4 min (0 in coda, 10 in corso)
 2026-12-21 16:50:18 indoeuropeo/casuale transformer_kim seme 3: ACC 6.82% TED 3.852 in 4.4 min (0 in coda, 9 in corso)
+2026-12-21 16:50:20 spinta: 131 allenamenti sul ramo risultati-gpu
+2026-12-21 16:52:10 indoeuropeo/casuale transformer_kim seme 4: ACC 2.27% TED 3.932 in 3.7 min (0 in coda, 8 in corso)
+2026-12-21 16:55:10 indoeuropeo/casuale gru_lu seme 0: ACC 6.82% TED 3.330 in 6.7 min (0 in coda, 7 in corso)
+2026-12-21 16:55:18 indoeuropeo/casuale gru_lu seme 3: ACC 5.68% TED 3.148 in 6.3 min (0 in coda, 6 in corso)
+2026-12-21 16:55:22 indoeuropeo/casuale gru_lu seme 1: ACC 4.55% TED 3.239 in 6.5 min (0 in coda, 5 in corso)
+2026-12-21 16:55:22 indoeuropeo/casuale gru_lu seme 2: ACC 5.68% TED 3.182 in 6.4 min (0 in coda, 4 in corso)
+2026-12-21 16:55:22 indoeuropeo/casuale gru_lu seme 4: ACC 3.41% TED 3.227 in 6.3 min (0 in coda, 3 in corso)
+2026-12-21 16:56:34 slavo/casuale gru_lu seme 2: ACC 65.98% TED 0.582 in 28.8 min (0 in coda, 2 in corso)
+2026-12-21 16:56:58 slavo/casuale gru_lu seme 3: ACC 67.01% TED 0.585 in 27.7 min (0 in coda, 1 in corso)
+2026-12-21 16:57:10 slavo/casuale gru_lu seme 4: ACC 67.27% TED 0.562 in 27.1 min (0 in coda, 0 in corso)

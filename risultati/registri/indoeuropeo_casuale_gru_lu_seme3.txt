@@ -1,2 +1,13 @@
 indoeuropeo/casuale gru_lu seme 3 su cuda
   epoca 50: perdita 1.238, sviluppo ACC 0.079 TED 3.776 (migliore all’epoca 49: TED 3.645)
+  epoca 100: perdita 0.724, sviluppo ACC 0.092 TED 3.421 (migliore all’epoca 93: TED 3.132)
+  epoca 150: perdita 0.473, sviluppo ACC 0.066 TED 3.579 (migliore all’epoca 93: TED 3.132)
+  epoca 200: perdita 0.343, sviluppo ACC 0.092 TED 3.671 (migliore all’epoca 93: TED 3.132)
+  epoca 250: perdita 0.264, sviluppo ACC 0.105 TED 3.474 (migliore all’epoca 93: TED 3.132)
+  epoca 300: perdita 0.202, sviluppo ACC 0.079 TED 3.579 (migliore all’epoca 93: TED 3.132)
+  epoca 350: perdita 0.165, sviluppo ACC 0.079 TED 3.526 (migliore all’epoca 93: TED 3.132)
+  epoca 400: perdita 0.144, sviluppo ACC 0.105 TED 3.500 (migliore all’epoca 93: TED 3.132)
+  epoca 450: perdita 0.123, sviluppo ACC 0.092 TED 3.553 (migliore all’epoca 93: TED 3.132)
+  epoca 500: perdita 0.116, sviluppo ACC 0.105 TED 3.474 (migliore all’epoca 93: TED 3.132)
+  epoca 550: perdita 0.112, sviluppo ACC 0.092 TED 3.500 (migliore all’epoca 93: TED 3.132)
+  prova: ACC 0.0568 TED 3.1477 TER 0.4894 (epoca 93, 375.1 s, 1166942 parametri)
