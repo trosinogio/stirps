@@ -84,7 +84,9 @@ dopo l’altra, ciascuna con il segno della sua lingua e un separatore, e l’em
 Gli iperparametri vengono dai lavori di riferimento (`conf/transformer_kim.json`: Kim et al. per il cinese;
 `conf/gru_lu.json`: il GRU di Lu et al. per WikiHan). Il modello si sceglie sullo sviluppo (la distanza di edit media
 più bassa), la prova si calcola una volta sola. Su CPU (4 core) un allenamento su WikiHan dura circa 70 minuti il
-Transformer e 95 il GRU; il seme 0 dà il 55,95% al Transformer, al livello dei numeri pubblicati.
+Transformer e 95 il GRU. Sulla prova il Transformer dà il 55,95% (seme 0), al livello dei numeri pubblicati; il GRU il
+53,15% e il 54,50% (semi 0 e 1), contro il 54,88% ± 1,07 di Lu et al. con gli stessi iperparametri e la ricerca a
+fascio. La prima versione del GRU, con il dropout in meno sui valori dell’attenzione, si fermava al 48,1%.
 
 Su CPU due allenamenti con lo stesso seme danno lo stesso modello; su GPU possono differire di poco, per le operazioni
 non deterministiche di CUDA: per questo si riportano media e deviazione standard su 20 semi, come Lu et al. Ogni
