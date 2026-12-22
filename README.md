@@ -5,9 +5,10 @@ La ricostruzione automatica delle protoforme dalle serie di parole affini: dato 
 etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di Wiktionary), e il confronto con lo stato
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
-**Stato (21 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
+**Stato (22 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
 zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
-Stirps (`rapporti/fase2.md`); gli insiemi e la ricerca a fascio (blocco 3) sono pronti per la GPU.
+Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU con la ricerca a fascio supera lo stato
+dell’arte: 58,93% ± 0,59 contro 57,26% ± 0,83 (p = 1,6·10⁻⁸), ma con 10 modelli contro 2 (`rapporti/fase3.md`).
 
 ## Il metodo, in breve
 
@@ -148,6 +149,12 @@ allenamenti) con il t di Welch (`ricostruzione/statistica.py`). Lo fa `riassumi`
 tutti, ma non sono la proposta. Un insieme di 5 o 10 modelli non è alla pari con un modello solo con la
 riclassificazione: nel confronto va detto.
 
+**Com’è andato** (22 dicembre 2026, `rapporti/fase3.md`): 6 ore e 35 minuti, nessun fallimento. La regola sceglie
+l’insieme di 5 Transformer e 5 GRU con il fascio: 58,93% ± 0,59 sulla prova (TED 0,678), contro il 57,26% ± 0,83 di
+Lu et al. (TED 0,703), t di Welch 7,33, p = 1,6·10⁻⁸. Il GRU da solo con il fascio ridà il loro 54,88% (54,86% ± 1,14
+su 100 semi); 5 modelli danno 3 punti, 10 di due architetture 4. La forma giusta è tra le 5 candidate del fascio
+nell’85,6% delle serie. Da misurare: un Transformer e un GRU soli insieme, lo stesso numero di modelli di Lu et al.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -159,6 +166,12 @@ git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /wor
 cd /workspace/ricostruzione && tmux new -s gpu
 bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-3, pausa
 ```
+
+Senza nessuno al terminale e senza credenziali sul pod: il comando d’avvio del pod scrive ed esegue
+`scripts/avvio_pod.sh`, che clona il ramo pubblico, lancia `runpod.sh` e consegna i risultati in un archivio servito
+sulla porta 8000 (`/workspace/consegna`, con il registro dell’avvio `avvio.txt`). Da fuori, `scripts/segui_pod.sh
+<pod>` ritira l’archivio ogni mezz’ora, lo spinge sul ramo e, quando il registro dice che ha finito, mette in pausa
+il pod con l’API di RunPod; se nessuno lo fa, il pod si mette in pausa da solo un’ora dopo la fine.
 
 `runpod.sh` riprende prima i risultati già sul ramo `risultati-gpu`: i lavori fatti si saltano, e un allenamento fatto
 ma senza i pesi si rifà solo se serve a un insieme ancora da fare. La prova di velocità vale per la scheda su cui è
@@ -189,7 +202,8 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
    codice non si copia): codificatore-decodificatore GRU (Meloni et al. 2021) e Transformer (Kim et al. 2023) in
    PyTorch, su CPU. Prima di ogni confronto devono ridare su WikiHan i numeri pubblicati, entro la loro variabilità:
    fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
-3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocco 3, pronto), riclassificazione con la
+3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocco 3, fatto il 22 dicembre 2026: 58,93%
+   contro 57,26%, con 10 modelli; resta il confronto con 2), riclassificazione con la
    previsione dei riflessi (Lu et al. 2024), tratti fonologici in ingresso, addestramento su più famiglie insieme
    (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
    per sistema su una GPU a noleggio.

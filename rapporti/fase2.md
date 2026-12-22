@@ -78,8 +78,8 @@ divisioni sono diversi.
 
 ## Prossimi passi
 
-- **Blocco 3** (pronto, `lavori/blocco3.txt`, circa 7 ore): insiemi e fascio su WikiHan, con la regola di scelta
-  scritta nel README prima dei risultati.
+- **Blocco 3** (`lavori/blocco3.txt`): insiemi e fascio su WikiHan, con la regola di scelta scritta nel README prima
+  dei risultati. Fatto il 22 dicembre 2026: `rapporti/fase3.md`.
 - **Blocco 4:** gli iperparametri per i banchi di Stirps, scelti sullo sviluppo (soprattutto per il Transformer), poi
   20 semi.
 - Dopo: la riclassificazione con la previsione dei riflessi (le candidate del fascio sono già salvate), i tratti
