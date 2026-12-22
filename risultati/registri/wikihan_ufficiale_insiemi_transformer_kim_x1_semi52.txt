@@ -1,0 +1,2 @@
+wikihan/ufficiale insieme transformer_kim_x1 semi 52 su cuda
+  fascio 5: prova ACC 0.5489 TED 0.7541 (sviluppo ACC 0.5667, 8.3 s)
