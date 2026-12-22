@@ -35,8 +35,7 @@ scarica() {   # scarica <nome inglese della lingua> : stampa il dump di Kaikki
   pagina=$(printf '%s' "$1" | sed 's/ /%20/g'); file=$(printf '%s' "$1" | tr -d ' ')
   # Kaikki toglie dal nome del file gli spazi e, per le proto-lingue, anche i trattini (ProtoGermanic)
   # un dump che si ferma a metà (meno di 1 KB/s per 5 minuti) o che non finisce in mezz'ora è un errore, non un'attesa
-  # di ore: il 21 dicembre 2026 il dump lussemburghese è arrivato a rilento per ore, sempre allo stesso punto (il più
-  # lento degli altri, l'inglese di chiusura, con il filtro: 139 secondi). Con pipefail la lingua va tra le mancanti
+  # di ore (il più lento, l'inglese di chiusura, con il filtro: 139 secondi). Con pipefail la lingua va tra le mancanti
   local lento=(--connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 1800)
   # il secondo indirizzo solo se è un altro: ripetere lo stesso dopo un dump interrotto darebbe al filtro le prime righe
   # due volte

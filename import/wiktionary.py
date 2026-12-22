@@ -2803,12 +2803,21 @@ class Importatore:
         return bool(idx) and nome_pagina(l['lingua'], l['lemma']) in idx['lemmi']
 
     def risolvi_intermedi(self):
+        # gli etimi che ogni voce ha già, letti una volta: cercarli in tutti i passaggi per ogni forma intermedia era
+        # quadratico (21 dicembre 2026: il passo non finiva in un'ora e mezza)
+        etimi_di, etimi_pagina = defaultdict(set), defaultdict(set)
+        for r in self.relazioni:
+            etimi_di[r['esito']].add(r['etimo'])
+            if r['ipotesi'] == r['esito'] + '#wikt':
+                etimi_pagina[r['esito']].add(r['etimo'])
         for esito, conta in self.intermedi.items():
             if esito in self.ipotesi:     # la voce ha già una sua etimologia
                 # le ipotesi «or …» che un'altra pagina fa su questa forma (bunion: «ME bony, … or more likely from Lombard
                 # bugnon»; clayey: «ME cleyy, either: … or * from Old English clǣig») restano alternative accanto
                 # all'etimologia della sua pagina, con certezza al massimo 2
-                gia = {r['etimo'] for r in self.relazioni if r['esito'] == esito}
+                if not any((esito, c[0]) in self.proposte_anelli for c in conta):
+                    continue
+                gia = set(etimi_di.get(esito, ()))
                 n_alt = 0
                 for (etimo, tipo, conf, forma), _ in sorted(conta.items(), key=lambda v: (-v[1], v[0][0])):
                     if (esito, etimo) not in self.proposte_anelli or etimo in gia or self.arco_impossibile(etimo, esito) \
@@ -2863,7 +2872,7 @@ class Importatore:
                 catena_v, x = set(), ordinati[0][0][0]
                 for _ in range(6):
                     sopra = {e2 for (e2, _, _, _) in self.intermedi.get(x, {})}
-                    sopra |= {r['etimo'] for r in self.relazioni if r['esito'] == x and r['ipotesi'] == x + '#wikt'} if x in self.ipotesi else set()
+                    sopra |= etimi_pagina.get(x, set()) if x in self.ipotesi else set()
                     if len(sopra) != 1:
                         break
                     x = next(iter(sopra))
@@ -2876,6 +2885,8 @@ class Importatore:
                                     'confidenza': conf if rango == 0 else min(conf, 2), 'origine': 'etimo', 'nota': None}
                 self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': etimo, 'esito': esito, 'tipo': tipo,
                                        'ordine': 1, 'affisso': None, 'conf': conf, 'forma': forma})
+                if rango == 0:
+                    etimi_pagina[esito].add(etimo)
             if len(conta) > 1:
                 self.stat['intermedi_con_alternative'] += 1
 
@@ -3410,11 +3421,12 @@ class Importatore:
             elif h['chiave'] in con_archi:
                 altre[h['esito']].append(h)
         primo_etimo = {}
-        archi_di = defaultdict(list)
+        archi_di, archi_per_ipotesi = defaultdict(list), defaultdict(list)
         for r in self.relazioni:
             if r['ordine'] == 1 and accolte.get(r['esito']) == r['ipotesi']:
                 primo_etimo.setdefault(r['esito'], r['etimo'])
             archi_di[r['ipotesi']].append(r['etimo'])
+            archi_per_ipotesi[r['ipotesi']].append(r)
         memo = {}
 
         def portata(h):
@@ -3517,8 +3529,9 @@ class Importatore:
                 if '@' in radice:
                     # l'arco della teoria sul nodo generico va alla radice precisa che le parole dichiarano (Μοῦσα <
                     # *men-@think, non *men-)
-                    for r in self.relazioni:
-                        if r['ipotesi'] == scelta['chiave'] and r['etimo'] == generica:
+                    # (dall'indice: scorrere tutti i passaggi per ogni cima era quadratico)
+                    for r in archi_per_ipotesi.get(scelta['chiave'], ()):
+                        if r['etimo'] == generica:
                             r['etimo'] = radice
                 # l'«origine ignota» senza archi lascia il posto alla teoria scelta, con la sua nota
                 for kk in senza_archi.get(cima, ()):
@@ -3794,6 +3807,10 @@ class Importatore:
             if r['etimo'] == r['esito'] or gruppo.get(r['etimo']) == gruppo.get(r['esito']):
                 interni[gruppo.get(r['esito'])].append((i, r))
         tolti = set()
+        # la componente più grande: la scelta avida dentro una componente è quadratica nella sua grandezza
+        if interni:
+            self.stat['cicli_archi_della_componente_massima'] = max(self.stat['cicli_archi_della_componente_massima'],
+                                                                    max(len(a) for a in interni.values()))
         for archi in interni.values():
             tenuti = defaultdict(set)
 

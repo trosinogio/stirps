@@ -888,9 +888,10 @@ if __name__ == '__main__':
     # DIAGNOSI_POS=ar:root,ar:verb: quante voci di quella parte del discorso, e le prime 10, grezze
     pos_diagnosi = {x.split(':', 1)[1] for x in os.environ.get('DIAGNOSI_POS', '').split(',') if x.startswith(LINGUA + ':')}
     conti_pos, esempi_pos = Counter(), Counter()
-    # cane da guardia: una riga che si elabora per più di due minuti (il 21 dicembre 2026 il giro si è fermato per ore
-    # su una voce lussemburghese) stampa la parola e il punto del codice; dopo dieci minuti la lingua si ferma con un
-    # errore invece di bloccare il giro. La lettura dal dump (rete) non conta: l'allarme vale solo durante l'elaborazione
+    # cane da guardia: una riga che si elabora per più di due minuti stampa la parola e il punto del codice; dopo dieci
+    # minuti la lingua si ferma con un errore invece di bloccare il giro. La lettura dal dump (rete) non conta: l'allarme
+    # vale solo durante l'elaborazione. (Il registro di un job in corso letto dall'API si ferma a 2 MB: un giro che lì
+    # sembra fermo può essere più avanti; il 21 dicembre 2026 era il parser, risolvi_intermedi)
     riga_in_corso = {'parola': None, 'volte': 0}
 
     def troppo_lenta(_segnale, quadro):
@@ -903,8 +904,16 @@ if __name__ == '__main__':
             sys.exit(f"filtra: riga bloccata ({LINGUA}: {riga_in_corso['parola']})")
         signal.alarm(480)
     signal.signal(signal.SIGALRM, troppo_lenta)
-    for riga in sys.stdin:
-        signal.alarm(0)
+
+    def righe():
+        """Le righe del dump, con l'allarme spento mentre si aspetta la prossima (dopo un «continue» restava acceso)."""
+        while True:
+            signal.alarm(0)
+            r = sys.stdin.readline()
+            if not r:
+                return
+            yield r
+    for riga in righe():
         n += 1
         try: v = json.loads(riga)
         except Exception: continue
