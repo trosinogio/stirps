@@ -1,0 +1,1 @@
+wikihan/ufficiale insieme transformer_kim_x10 semi 100-109 su cuda
