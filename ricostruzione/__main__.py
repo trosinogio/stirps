@@ -6,6 +6,9 @@
     python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv [--parte test]
     python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
     python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/a.json,conf/b.json --semi 20-24
+    python -m ricostruzione riclassifica --banco wikihan --divisione ufficiale --conf conf/gru_lu.json --semi 20 \
+        --fascio 10 --riflessi conf/riflessi_jambu.json --seme-riflessi 0
+    python -m ricostruzione concludi [--risultati risultati]            # candidate e peso dei riclassificati
     python -m ricostruzione riassumi [--risultati risultati]
     python -m ricostruzione velocita [--paralleli 2,4,8,12,16]          # quanti allenamenti insieme sulla GPU
     python -m ricostruzione coda --lavori lavori/blocco1.txt [--paralleli auto] [--ramo risultati-gpu]
@@ -159,6 +162,36 @@ def comando_insieme(a):
               f'{r["secondi"]} s)', file=sys.stderr)
 
 
+def comando_riclassifica(a):
+    import torch
+    from . import neurale
+    if a.fili:
+        torch.set_num_threads(a.fili)
+    dispositivo = ('cuda' if torch.cuda.is_available() else 'cpu') if a.dispositivo == 'auto' else a.dispositivo
+    percorsi_conf = a.conf.split(',')
+    nomi = [coda.leggi_conf(c)['nome'] for c in percorsi_conf]
+    semi = coda.semi(a.semi)
+    lavoro = coda.Riclassifica(a.banco, a.divisione, tuple(percorsi_conf), tuple(semi), a.fascio, a.riflessi,
+                               a.seme_riflessi)
+    nome_base = coda.nome_gruppo(nomi, len(semi))
+    nome_riflessi = coda.leggi_conf(a.riflessi)['nome']
+    nome = f'{nome_base}+{nome_riflessi}'
+    candidate = coda.candidate(a.risultati, coda.base(lavoro), nome_base, a.fascio)
+    pesi = coda.pesi(a.risultati, coda.riflesso(lavoro), nome_riflessi)
+    mancanti = [p for p in candidate + [pesi] if not os.path.exists(p)]
+    if mancanti:
+        sys.exit(f'mancano: {", ".join(mancanti)}')
+    print(f'{a.banco}/{a.divisione} riclassifica {nome} semi {coda.intervallo(semi)}, riflessi seme {a.seme_riflessi} '
+          f'su {dispositivo}', file=sys.stderr)
+    base = [[n, s] for n in nomi for s in semi]
+    r = neurale.riclassifica(dict(zip(('dev', 'test'), candidate)), pesi, a.banco, a.divisione, a.dati,
+                             coda.cartella(a.risultati, lavoro, nome), dispositivo, tipo=nome,
+                             membri=base + [[nome_riflessi, a.seme_riflessi]], base={'tipo': nome_base, 'membri': base},
+                             riflesso=[nome_riflessi, a.seme_riflessi])
+    b, w, acc = r['ottimo']
+    print(f'  ottimo sullo sviluppo: {b} candidate, peso {w}, ACC {acc:.4f} ({r["secondi"]} s)', file=sys.stderr)
+
+
 def main():
     p = argparse.ArgumentParser(prog='python -m ricostruzione')
     s = p.add_subparsers(dest='comando', required=True)
@@ -201,6 +234,21 @@ def main():
     n.add_argument('--fili', type=int, help='i fili di calcolo su CPU')
     n.add_argument('--dati', default=DATI)
     n.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    k = s.add_parser('riclassifica', help='riordina le candidate del fascio di un insieme con un modello dei riflessi')
+    k.add_argument('--banco', required=True, choices=list(dati.BANCHI))
+    k.add_argument('--divisione', required=True)
+    k.add_argument('--conf', required=True, help='le configurazioni dell\'insieme, separate da virgole')
+    k.add_argument('--semi', required=True, help='i semi dell\'insieme, gli stessi per ogni configurazione')
+    k.add_argument('--fascio', type=int, default=5, help='il fascio delle candidate')
+    k.add_argument('--riflessi', required=True, help='la configurazione del modello dei riflessi')
+    k.add_argument('--seme-riflessi', type=int, required=True)
+    k.add_argument('--dispositivo', default='auto', help='auto, cpu, cuda')
+    k.add_argument('--fili', type=int, help='i fili di calcolo su CPU')
+    k.add_argument('--dati', default=DATI)
+    k.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    o = s.add_parser('concludi', help='fissa candidate e peso dei sistemi riclassificati e ne scrive le misure')
+    o.add_argument('--dati', default=DATI)
+    o.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
     r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     q = s.add_parser('coda', help='un file di lavori, più allenamenti insieme, con il cancello e la spinta su GitHub')
@@ -249,6 +297,11 @@ def main():
         comando_allena(a)
     elif a.comando == 'insieme':
         comando_insieme(a)
+    elif a.comando == 'riclassifica':
+        comando_riclassifica(a)
+    elif a.comando == 'concludi':
+        from . import neurale
+        neurale.concludi(a.risultati, a.dati)
     elif a.comando == 'riassumi':
         from . import neurale
         print(neurale.riassumi(a.risultati))

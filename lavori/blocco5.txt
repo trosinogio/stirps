@@ -1,0 +1,15 @@
+# Blocco 5: la riclassificazione con la previsione dei riflessi (Lu, Wang, Mortensen 2024). Le regole sono nel README,
+# scritte prima dei risultati. I pesi dei modelli del blocco 3 stanno sul volume del pod.
+
+# i modelli dei riflessi (il Transformer di Arora et al., gli iperparametri di Lu et al. per WikiHan), 20 semi
+wikihan ufficiale conf/riflessi_jambu.json 0-19
+
+# le candidate: un fascio di 10 per ogni gruppo da riclassificare
+insiemi wikihan ufficiale conf/gru_lu.json 20-39 1 10
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-39 1 10
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-119 5 10
+
+# la riclassificazione: il gruppo i con il modello dei riflessi del seme i (poi concludi fissa candidate e peso)
+riclassifica wikihan ufficiale conf/gru_lu.json 20-39 1 10 conf/riflessi_jambu.json 0-19
+riclassifica wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-39 1 10 conf/riflessi_jambu.json 0-19
+riclassifica wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-119 5 10 conf/riflessi_jambu.json 0-19

@@ -18,8 +18,14 @@ fa da solo. Un insieme parte appena ci sono i pesi di tutti i suoi membri, mentr
 un allenamento fatto ma senza pesi (dopo una ripresa su un pod nuovo) si rifà solo se un insieme ancora da fare ne ha
 bisogno.
 
+Una riga «riclassifica» riordina le candidate del fascio di quegli insiemi con un modello dei riflessi (blocco 5):
+«riclassifica banco divisione conf[+conf…] semi dimensione fascio conf_riflessi semi_riflessi». I gruppi si fanno
+come per gli insiemi, e il gruppo i va con l'i-esimo seme dei riflessi (tanti gruppi quanti semi). Parte quando ci
+sono le candidate del gruppo e i pesi del suo modello dei riflessi, che si allena con una riga normale.
+
     wikihan ufficiale conf/transformer_kim.json 0-19
     insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-24 5 1,5
+    riclassifica wikihan ufficiale conf/gru_lu.json 20-39 1 10 conf/riflessi_jambu.json 0-19
 """
 import collections
 import json
@@ -36,6 +42,8 @@ MINIMO_CANCELLO = 10
 
 Lavoro = collections.namedtuple('Lavoro', 'banco divisione conf seme')
 Gruppo = collections.namedtuple('Gruppo', 'banco divisione confs semi fasci')    # un insieme di modelli allenati
+# le candidate di un insieme (confs, semi, fascio) riordinate con un modello dei riflessi (conf e seme)
+Riclassifica = collections.namedtuple('Riclassifica', 'banco divisione confs semi fascio riflessi seme_riflessi')
 
 
 def semi(testo):
@@ -53,6 +61,18 @@ def leggi_lavori(percorso):
         for n, riga in enumerate(f, 1):
             campi = riga.split('#', 1)[0].split()
             if not campi:
+                continue
+            if campi[0] == 'riclassifica':
+                if len(campi) != 9:
+                    raise ValueError(f'{percorso}:{n}: servono riclassifica, banco, divisione, configurazioni, semi, '
+                                     f'dimensione, fascio, configurazione dei riflessi e semi dei riflessi')
+                _, banco, divisione, confs, s, dim, fascio, riflessi, sr = campi
+                tutti, dim, sr = semi(s), int(dim), semi(sr)
+                if dim < 1 or len(tutti) % dim or len(tutti) // dim != len(sr):
+                    raise ValueError(f'{percorso}:{n}: {len(tutti)} semi in gruppi da {dim} non fanno {len(sr)} gruppi, '
+                                     f'uno per seme dei riflessi')
+                lavori += [Riclassifica(banco, divisione, tuple(confs.split('+')), tuple(tutti[i * dim:(i + 1) * dim]),
+                                        int(fascio), riflessi, r) for i, r in enumerate(sr)]
                 continue
             if campi[0] == 'insiemi':
                 if len(campi) != 7:
@@ -101,7 +121,7 @@ def intervallo(s):
 
 
 def cartella(risultati, lavoro, nome):
-    if isinstance(lavoro, Gruppo):
+    if isinstance(lavoro, (Gruppo, Riclassifica)):
         return os.path.join(risultati, lavoro.banco, lavoro.divisione, 'insiemi', nome, f'semi{intervallo(lavoro.semi)}')
     return os.path.join(risultati, lavoro.banco, lavoro.divisione, nome, f'seme{lavoro.seme}')
 
@@ -114,10 +134,32 @@ def membri(gruppo):
     return [Lavoro(gruppo.banco, gruppo.divisione, c, s) for c in gruppo.confs for s in gruppo.semi]
 
 
+def base(r):
+    """L'insieme di cui una riclassificazione riordina le candidate."""
+    return Gruppo(r.banco, r.divisione, r.confs, r.semi, (r.fascio,))
+
+
+def riflesso(r):
+    """L'allenamento del modello dei riflessi di una riclassificazione."""
+    return Lavoro(r.banco, r.divisione, r.riflessi, r.seme_riflessi)
+
+
+def candidate(risultati, gruppo, nome, fascio):
+    """I file delle candidate di sviluppo e di prova di un insieme con il fascio."""
+    d = os.path.join(cartella(risultati, gruppo, nome), f'fascio{fascio}')
+    return [os.path.join(d, f'candidate_{p}.tsv.gz') for p in ('dev', 'test')]
+
+
+def fasci_di(lavoro):
+    return lavoro.fasci if isinstance(lavoro, Gruppo) else (lavoro.fascio,)
+
+
 def fatto(risultati, lavoro, nome, servono_pesi=False):
+    if isinstance(lavoro, Riclassifica):                # la prima metà: le misure le scrive concludi()
+        return os.path.exists(os.path.join(cartella(risultati, lavoro, nome), 'griglia.json'))
     if isinstance(lavoro, Gruppo):
         return all(os.path.exists(os.path.join(cartella(risultati, lavoro, nome), f'fascio{k}', 'risultati.json'))
-                   for k in lavoro.fasci)
+                   for k in fasci_di(lavoro))
     return (os.path.exists(os.path.join(cartella(risultati, lavoro, nome), 'risultati.json'))
             and (not servono_pesi or os.path.exists(pesi(risultati, lavoro, nome))))
 
@@ -235,6 +277,12 @@ def spingi(risultati, ramo, registro=print, remoto='origin'):
 
 
 def comando(lavoro, risultati, dati, dispositivo, fili, epoche=None):
+    if isinstance(lavoro, Riclassifica):
+        return [sys.executable, '-m', 'ricostruzione', 'riclassifica', '--banco', lavoro.banco, '--divisione',
+                lavoro.divisione, '--conf', ','.join(lavoro.confs), '--semi', ','.join(map(str, lavoro.semi)),
+                '--fascio', str(lavoro.fascio), '--riflessi', lavoro.riflessi, '--seme-riflessi',
+                str(lavoro.seme_riflessi), '--dispositivo', dispositivo, '--fili', str(fili), '--risultati', risultati,
+                '--dati', dati]
     if isinstance(lavoro, Gruppo):
         return [sys.executable, '-m', 'ricostruzione', 'insieme', '--banco', lavoro.banco, '--divisione',
                 lavoro.divisione, '--conf', ','.join(lavoro.confs), '--semi', ','.join(map(str, lavoro.semi)),
@@ -264,11 +312,16 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
         return confs.setdefault(c, leggi_conf(c))
 
     def nome(lav):
+        if isinstance(lav, Riclassifica):
+            return nome(base(lav)) + '+' + conf(lav.riflessi)['nome']
         if isinstance(lav, Gruppo):
             return nome_gruppo([conf(c)['nome'] for c in lav.confs], len(lav.semi))
         return conf(lav.conf)['nome']
 
     def etichetta(lav):
+        if isinstance(lav, Riclassifica):
+            return (f'{lav.banco}/{lav.divisione} riclassifica {nome(lav)} semi {intervallo(lav.semi)}, riflessi seme '
+                    f'{lav.seme_riflessi}')
         if isinstance(lav, Gruppo):
             return f'{lav.banco}/{lav.divisione} insieme {nome(lav)} semi {intervallo(lav.semi)}'
         return f'{lav.banco}/{lav.divisione} {nome(lav)} seme {lav.seme}'
@@ -277,17 +330,29 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
         return m.banco, m.divisione, conf(m.conf)['nome'], m.seme
 
     def pronto(lav):
+        if isinstance(lav, Riclassifica):
+            b = base(lav)
+            return (all(os.path.exists(p) for p in candidate(risultati, b, nome(b), lav.fascio))
+                    and os.path.exists(pesi(risultati, riflesso(lav), nome(riflesso(lav)))))
         return not isinstance(lav, Gruppo) or all(os.path.exists(pesi(risultati, m, nome(m))) for m in membri(lav))
 
-    # i membri degli insiemi ancora da fare: per loro un allenamento senza i pesi non conta come fatto
-    servono = {chiave(m) for g in lavori if isinstance(g, Gruppo) and not fatto(risultati, g, nome(g)) for m in membri(g)}
+    def servono_a(lav):
+        """Gli allenamenti di cui un lavoro ancora da fare ha bisogno dei pesi."""
+        if isinstance(lav, Riclassifica):
+            return [riflesso(lav)]
+        return membri(lav) if isinstance(lav, Gruppo) else []
+
+    # i membri degli insiemi e i modelli dei riflessi ancora da usare: per loro un allenamento senza i pesi non conta
+    # come fatto
+    servono = {chiave(m) for g in lavori if not isinstance(g, Lavoro) and not fatto(risultati, g, nome(g))
+               for m in servono_a(g)}
     for lav in lavori:
         serve = isinstance(lav, Lavoro) and chiave(lav) in servono
         if fatto(risultati, lav, nome(lav), serve):
             conti['già fatti'] += 1
             continue
         if cancelli:
-            esiti = [cancello(conf(c), lav, risultati) for c in (lav.confs if isinstance(lav, Gruppo) else [lav.conf])]
+            esiti = [cancello(conf(c), lav, risultati) for c in (lav.confs if not isinstance(lav, Lavoro) else [lav.conf])]
             if not all(passa for passa, _ in esiti):
                 conti['fermati dal cancello'] += 1
                 registro(f'{etichetta(lav)}: non parte ({"; ".join(m for passa, m in esiti if not passa)})')
@@ -297,8 +362,9 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
     os.makedirs(registri, exist_ok=True)
     tentativi, attivi, dall_ultima_spinta = collections.Counter(), {}, 0
     n_insiemi = sum(isinstance(l, Gruppo) for l in da_fare)
-    registro(f'coda: {len(da_fare) - n_insiemi} allenamenti e {n_insiemi} insiemi, {paralleli} insieme '
-             f'({conti["già fatti"]} già fatti)')
+    n_ricl = sum(isinstance(l, Riclassifica) for l in da_fare)
+    registro(f'coda: {len(da_fare) - n_insiemi - n_ricl} allenamenti, {n_insiemi} insiemi e {n_ricl} riclassificazioni, '
+             f'{paralleli} insieme ({conti["già fatti"]} già fatti)')
     while da_fare or attivi:
         while len(attivi) < paralleli:
             lav = next((l for l in da_fare if pronto(l)), None)
@@ -307,7 +373,9 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
             da_fare.remove(lav)
             tentativi[lav] += 1
             n = nome(lav)
-            file = (f'{lav.banco}_{lav.divisione}_insiemi_{n}_semi{intervallo(lav.semi)}.txt' if isinstance(lav, Gruppo)
+            file = (f'{lav.banco}_{lav.divisione}_riclassifica_{n}_semi{intervallo(lav.semi)}.txt'
+                    if isinstance(lav, Riclassifica) else
+                    f'{lav.banco}_{lav.divisione}_insiemi_{n}_semi{intervallo(lav.semi)}.txt' if isinstance(lav, Gruppo)
                     else f'{lav.banco}_{lav.divisione}_{n}_seme{lav.seme}.txt')
             log = open(os.path.join(registri, file), 'a', encoding='utf-8')
             p = subprocess.Popen(comando(lav, risultati, dati, dispositivo, fili, epoche), cwd=RADICE, stdout=log,
@@ -327,9 +395,13 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
             if p.returncode == 0 and fatto(risultati, lav, n, isinstance(lav, Lavoro) and chiave(lav) in servono):
                 conti['fatti'] += 1
                 dall_ultima_spinta += 1
-                if isinstance(lav, Gruppo):
+                if isinstance(lav, Riclassifica):
+                    with open(os.path.join(cartella(risultati, lav, n), 'griglia.json'), encoding='utf-8') as f:
+                        b, w, acc = json.load(f)['ottimo']
+                    esito = f'ottimo sullo sviluppo con {b} candidate e peso {w}: ACC {100 * acc:.2f}%'
+                elif isinstance(lav, Gruppo):
                     esito = []
-                    for k in lav.fasci:
+                    for k in fasci_di(lav):
                         with open(os.path.join(cartella(risultati, lav, n), f'fascio{k}', 'risultati.json'),
                                   encoding='utf-8') as f:
                             t = json.load(f)['misure']['test']

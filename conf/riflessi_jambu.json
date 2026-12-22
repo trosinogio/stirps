@@ -1,0 +1,33 @@
+{
+ "nome": "riflessi_jambu",
+ "compito": "riflessi",
+ "fonte": "il modello dei riflessi della riclassificazione di Lu, Wang, Mortensen 2024 per WikiHan: il Transformer di Arora et al. 2023 (JambuTransformer), iperparametri di best_hparams/p2d-wikihan-JambuTransformer (cmu-llab/reranked-reconstruction); l'architettura è rifatta da zero dalla loro descrizione: normalizzazione prima dei sottostrati e alla fine, embedding separati per ingresso e uscita, la lingua solo come segno in testa, dropout dell'attenzione fisso a 0,1; il lotto conta le serie, la perdita è la somma sui segmenti divisa per gli esempi; senza taglio dei gradienti",
+ "modello": {
+  "tipo": "transformer",
+  "dim": 64,
+  "teste": 4,
+  "strati_cod": 4,
+  "strati_dec": 4,
+  "ff": 295,
+  "dropout": 0.1995054358098306,
+  "dropout_attenzione": 0.1,
+  "prenorm": true,
+  "embedding_separati": true,
+  "lingua": false
+ },
+ "allenamento": {
+  "lr": 0.0005610756031014256,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "eps": 1e-09,
+  "weight_decay": 0.0,
+  "lotto": 32,
+  "lotto_per_serie": true,
+  "perdita": "somma_per_esempio",
+  "epoche": 361,
+  "riscaldamento": 9,
+  "clip": null,
+  "valuta_ogni": 1,
+  "registra_ogni": 40
+ }
+}

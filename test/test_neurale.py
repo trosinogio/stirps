@@ -126,6 +126,28 @@ class Gare(unittest.TestCase):
         self.assertEqual(len(senza), 1)
         self.assertTrue(senza[0].startswith('- b/d: z, fascio 5, su 2 gruppi'))
 
+    def test_fasci_e_confronti(self):
+        """Una gara con i suoi fasci non sceglie un sistema con un altro fascio; un confronto appaia i gruppi del
+        sistema riclassificato con quelli della sua base (le stesse membra) e dà il t appaiato."""
+        for g in range(2):
+            for sistema, fascio, acc, extra in (('x', 10, 0.9, {}), ('xr', 10, 0.55 + g / 50,
+                                                                     {'base': {'membri': [['m', g]] * 2}})):
+                uscita = os.path.join(self.risultati, 'b', 'd', 'insiemi', sistema, f'semi{g}', f'fascio{fascio}')
+                os.makedirs(uscita)
+                with open(os.path.join(uscita, 'risultati.json'), 'w', encoding='utf-8') as f:
+                    json.dump({'banco': 'b', 'divisione': 'd', 'tipo': sistema, 'fascio': fascio,
+                               'membri': [['m', g]] * 2 + [['r', g]], 'misure': {p: {'ACC': acc, 'TED': 1.0}
+                                                                                 for p in ('dev', 'test')}, **extra}, f)
+        rif = {'sistema': 'R', 'ACC': 0.5, 'dev_std': 0.01, 'n': 20,
+               'gare': [{'nome': 'A', 'sistemi': ['x', 'y'], 'fasci': [5]}],
+               'confronti': [{'nome': 'C', 'sistema': 'xr', 'fascio': 10, 'base': 'y', 'fascio_base': 5}]}
+        testo = neurale.riassumi(self.risultati, stato_arte={'b': {'d': rif}})
+        self.assertIn('- b/d, A: x, fascio 5', testo)
+        confronto = [r for r in testo.splitlines() if r.startswith('- b/d, C:')]
+        self.assertEqual(len(confronto), 1)
+        self.assertIn('su 2 gruppi appaiati', confronto[0])            # xr 55% e 57%, y 50% e 51%: +5,5 punti
+        self.assertIn('+5,50 punti, t appaiato', confronto[0])
+
 
 @unittest.skipIf(neurale is None, 'PyTorch non è installato')
 class Fascio(unittest.TestCase):
@@ -187,6 +209,112 @@ class Fascio(unittest.TestCase):
             for x, y in zip(uno, due):
                 for a, b in zip(x, y):
                     self.assertAlmostEqual(a[0], b[0], places=4)
+
+
+@unittest.skipIf(neurale is None, 'PyTorch non è installato')
+class Riclassificazione(unittest.TestCase):
+    """Il modello dei riflessi (dalla protoforma alle figlie, con le opzioni di Jambu) e la riclassificazione in due
+    tempi: la griglia per gruppo, poi la media degli ottimi e le misure."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dati = tempfile.mkdtemp()
+        cls.risultati = tempfile.mkdtemp()
+        banco_minimo(cls.dati)
+        cls.conf = {'nome': 'rifl', 'compito': 'riflessi',
+                    'modello': {**TRANSFORMER, 'prenorm': True, 'embedding_separati': True, 'lingua': False,
+                                'dropout_attenzione': 0.1},
+                    'allenamento': {'lr': 0.005, 'eps': 1e-9, 'lotto': 2, 'lotto_per_serie': True,
+                                    'perdita': 'somma_per_esempio', 'epoche': 30, 'riscaldamento': 1,
+                                    'registra_ogni': 1000}}
+        cls.uscita = os.path.join(cls.risultati, 'minimo', 'ufficiale', 'rifl', 'seme0')
+        cls.r = neurale.allena(cls.conf, 'minimo', 'ufficiale', 0, cls.dati, cls.uscita, registro=lambda x: None)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.dati, ignore_errors=True)
+        shutil.rmtree(cls.risultati, ignore_errors=True)
+
+    def test_parametri_dei_modelli_di_prima(self):
+        """Senza le opzioni nuove i pesi hanno i nomi e le forme di prima: i modelli già allenati si caricano."""
+        import hashlib
+        radice = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for nome, impronta in (('transformer_kim', '89421e885631ce24'), ('gru_lu', 'b1c31b275861a658')):
+            with open(os.path.join(radice, 'conf', f'{nome}.json'), encoding='utf-8') as f:
+                m = neurale.costruisci_modello(json.load(f), 50, 8)
+            nomi = sorted((n, tuple(v.shape)) for n, v in m.state_dict().items())
+            self.assertEqual(hashlib.sha256(repr(nomi).encode()).hexdigest()[:16], impronta, nome)
+
+    def test_modello_dei_riflessi(self):
+        """Un esempio per figlia attestata, le previsioni con la lingua nella chiave, i pesi che si ricaricano."""
+        lingue, serie = dati.leggi(self.dati, 'minimo', 'ufficiale')
+        voc = neurale.Vocabolario({'a', 'b', 'c', 'x', '<lingua:A>', '<lingua:B>'})
+        es, oro, chiavi = neurale.esempi_di([serie[0]], lingue, voc, riflessi=True)
+        self.assertEqual(chiavi, ['k0\tA', 'k0\tB'])
+        self.assertEqual(oro, [['a', 'b', 'c'], ['a', 'b', 'cx']])            # B è A con «x» attaccata all'ultimo segmento
+        self.assertEqual(es[1][0], ([voc['<lingua:B>'], voc['c'], voc['b'], voc['a'], neurale.SEP], [2] * 5))
+        self.assertEqual(self.r['misure']['dev']['n'], 2)                   # la serie di sviluppo ha due figlie
+        with open(os.path.join(self.uscita, 'previsioni_dev.tsv'), encoding='utf-8') as f:
+            self.assertEqual([r.split('\t')[:2] for r in f], [['k6', 'A'], ['k6', 'B']])
+        modello, c = neurale.carica(os.path.join(self.uscita, 'modello.pt'))
+        self.assertIsNotNone(modello.emb_uscita)
+        self.assertIsNone(modello.lingua)
+
+    def test_scegli(self):
+        c = [(-0.1, 0, 2, ['a']), (-0.5, 2, 2, ['b'])]
+        self.assertEqual(neurale.scegli(c, 1, 4.2), ['a'])                  # solo la prima candidata
+        self.assertEqual(neurale.scegli(c, 2, 0.3), ['a'])                  # -0,1 contro -0,2
+        self.assertEqual(neurale.scegli(c, 2, 0.6), ['b'])                  # -0,1 contro 0,1
+        self.assertEqual(neurale.scegli([(-0.1, 1, 2, ['a']), (-0.1, 1, 2, ['b'])], 2, 1.0), ['a'])
+        self.assertEqual(neurale.scegli([], 5, 1.0), [])
+
+    def test_riclassifica_e_concludi(self):
+        """La prima metà su candidate scritte qui (la forma giusta seconda): griglia e riflessi per due gruppi; la
+        seconda fissa b dalla media degli ottimi (arrotondata, la metà in su) e il peso dalla media, e scrive le
+        misure di ogni gruppo."""
+        _, serie = dati.leggi(self.dati, 'minimo', 'ufficiale')
+        pesi = os.path.join(self.uscita, 'modello.pt')
+        uscite = []
+        for g in (0, 1):
+            cand = os.path.join(self.risultati, 'minimo', 'ufficiale', 'insiemi', 'base_x1', f'semi{g}', 'fascio3')
+            os.makedirs(cand)
+            file = {}
+            for p in ('dev', 'test'):
+                file[p] = os.path.join(cand, f'candidate_{p}.tsv.gz')
+                with gzip.open(file[p], 'wt', encoding='utf-8') as f:
+                    for s in serie:
+                        if s.parte == p:
+                            f.write(f'{s.chiave}\t1\t-0.10000\t-0.20000\tc c c\n')
+                            f.write(f'{s.chiave}\t2\t-0.30000\t-0.60000\t{" ".join(s.proto)}\n')
+            uscita = os.path.join(self.risultati, 'minimo', 'ufficiale', 'insiemi', 'base_x1+rifl', f'semi{g}')
+            r = neurale.riclassifica(file, pesi, 'minimo', 'ufficiale', self.dati, uscita, tipo='base_x1+rifl',
+                                     membri=[['base', g], ['rifl', 0]], base={'tipo': 'base_x1', 'membri': [['base', g]]},
+                                     riflesso=['rifl', 0])
+            self.assertEqual(len(r['griglia']), len(neurale.GRIGLIA_CANDIDATE) * len(neurale.GRIGLIA_PESI))
+            self.assertEqual(r['fascio'], 3)
+            self.assertEqual(r['ottimo'], max(r['griglia'], key=lambda x: (x[2], -x[0], -x[1])))
+            with gzip.open(os.path.join(uscita, 'riflessi_dev.tsv.gz'), 'rt', encoding='utf-8') as f:
+                righe = [x.rstrip('\n').split('\t') for x in f]
+            self.assertEqual([x[:2] + x[5:6] for x in righe], [['k6', '1', '2'], ['k6', '2', '2']])
+            uscite.append(uscita)
+        for uscita, ottimo in zip(uscite, ([2, 0.3, 1.0], [4, 0.9, 1.0])):  # gli ottimi dei due gruppi, scritti qui
+            with open(os.path.join(uscita, 'griglia.json'), encoding='utf-8') as f:
+                g = json.load(f)
+            g['ottimo'] = ottimo
+            neurale.scrivi_json(os.path.join(uscita, 'griglia.json'), g)
+            with gzip.open(os.path.join(uscita, 'riflessi_test.tsv.gz'), 'wt', encoding='utf-8') as f:
+                f.write('k7\t1\t-0.10000\t-0.20000\t0\t2\t-9.0\tc c c\n')  # la giusta ridà le due figlie
+                f.write(f'k7\t2\t-0.30000\t-0.60000\t2\t2\t-1.0\t{" ".join(serie[7].proto)}\n')
+        neurale.concludi(self.risultati, self.dati, registro=lambda x: None)
+        for uscita in uscite:
+            with open(os.path.join(uscita, 'fascio3', 'risultati.json'), encoding='utf-8') as f:
+                r = json.load(f)
+            self.assertEqual((r['candidate'], r['peso'], r['gruppi_per_i_pesi']), (3, 0.6, 2))
+            self.assertEqual(r['misure']['test']['ACC'], 1.0)               # -0,1 contro -0,3 + 0,6
+            self.assertEqual(r['base']['tipo'], 'base_x1')
+        testo = neurale.riassumi(self.risultati, stato_arte={})
+        self.assertIn('| minimo | ufficiale | rifl | 1 |', testo)          # nella tabella dei modelli dei riflessi
+        self.assertIn('| minimo | ufficiale | base_x1+rifl | 3 | 2 |', testo)
 
 
 if __name__ == '__main__':

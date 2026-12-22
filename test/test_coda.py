@@ -164,6 +164,67 @@ class Coda(unittest.TestCase):
             self.assertEqual(conti['falliti'], 1)
             self.assertEqual(diario_e_azzera(), [])
 
+    def test_riclassifica(self):
+        """Le righe «riclassifica»: un gruppo per seme dei riflessi; il lavoro parte quando ci sono le candidate
+        dell'insieme e i pesi del modello dei riflessi, e un modello dei riflessi senza pesi si rifà se serve."""
+        p = os.path.join(self.tmp, 'lavori.txt')
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write('riclassifica wikihan ufficiale conf/a.json+conf/b.json 20-23 2 5 conf/r.json 0,1\n')
+        self.assertEqual(coda.leggi_lavori(p), [
+            coda.Riclassifica('wikihan', 'ufficiale', ('conf/a.json', 'conf/b.json'), (20, 21), 5, 'conf/r.json', 0),
+            coda.Riclassifica('wikihan', 'ufficiale', ('conf/a.json', 'conf/b.json'), (22, 23), 5, 'conf/r.json', 1)])
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write('riclassifica wikihan ufficiale conf/a.json 20-23 2 5 conf/r.json 0-2\n')    # 2 gruppi, 3 semi
+        self.assertRaises(ValueError, coda.leggi_lavori, p)
+        riflessi = os.path.join(self.tmp, 'riflessi.json')
+        with open(riflessi, 'w', encoding='utf-8') as f:
+            json.dump({'nome': 'rifl', 'compito': 'riflessi', 'allenamento': {'epoche': 10}}, f)
+        diario = os.path.join(self.tmp, 'diario')
+
+        def finto(lavoro, risultati, dati, dispositivo, fili, epoche=None):
+            if isinstance(lavoro, coda.Riclassifica):           # la prima metà scrive griglia.json
+                uscita = coda.cartella(risultati, lavoro, 'finto_x1+rifl')
+                codice = (f'import json, os\nopen({diario!r}, "a").write("riclassifica\\n")\n'
+                          f'os.makedirs({uscita!r}, exist_ok=True)\n'
+                          f'json.dump({{"ottimo": [6, 1.2, 0.6]}}, open({uscita!r} + "/griglia.json", "w"))\n')
+            elif isinstance(lavoro, coda.Gruppo):
+                uscita = os.path.join(coda.cartella(risultati, lavoro, 'finto_x1'), 'fascio5')
+                codice = (f'import json, os, time\nopen({diario!r}, "a").write("insieme\\n")\ntime.sleep(0.3)\n'
+                          f'os.makedirs({uscita!r}, exist_ok=True)\n'
+                          f'[open({uscita!r} + f"/candidate_{{p}}.tsv.gz", "w").close() for p in ("dev", "test")]\n'
+                          f'json.dump({{"misure": {{"test": {{"ACC": 0.6, "TED": 0.9}}}}}}, open({uscita!r} + "/risultati.json", "w"))\n')
+            else:
+                nome = coda.leggi_conf(lavoro.conf)['nome']
+                uscita = coda.cartella(risultati, lavoro, nome)
+                codice = (f'import json, os, time\nopen({diario!r}, "a").write("{nome}\\n")\ntime.sleep(0.3)\n'
+                          f'os.makedirs({uscita!r}, exist_ok=True)\nopen({uscita!r} + "/modello.pt", "w").close()\n'
+                          f'json.dump({{"misure": {{"test": {{"ACC": 0.5, "TED": 1.0}}}}}}, open({uscita!r} + "/risultati.json", "w"))\n')
+            return [sys.executable, '-c', codice]
+
+        def diario_e_azzera():
+            if not os.path.exists(diario):
+                return []
+            with open(diario, encoding='utf-8') as f:
+                righe = f.read().split()
+            os.remove(diario)
+            return righe
+
+        r = coda.Riclassifica('wikihan', 'ufficiale', (self.conf,), (0,), 5, riflessi, 3)
+        lavori = [coda.Lavoro('wikihan', 'ufficiale', self.conf, 0), coda.Gruppo('wikihan', 'ufficiale', (self.conf,), (0,), (5,)),
+                  r, coda.Lavoro('wikihan', 'ufficiale', riflessi, 3)]
+        corri = lambda: coda.esegui(lavori, 4, self.risultati, self.tmp, registro=lambda x: None, attesa=0.05)
+        with mock.patch.object(coda, 'comando', finto):
+            conti = corri()                     # quattro posti: la riclassificazione aspetta candidate e riflessi
+            self.assertEqual((conti['fatti'], conti['falliti']), (4, 0))
+            self.assertEqual(diario_e_azzera()[-1], 'riclassifica')
+            self.assertEqual(corri()['già fatti'], 4)
+            os.remove(coda.pesi(self.risultati, coda.riflesso(r), 'rifl'))     # un pod nuovo, senza i pesi
+            self.assertEqual(corri()['già fatti'], 4)                           # la riclassificazione è fatta
+            shutil.rmtree(coda.cartella(self.risultati, r, 'finto_x1+rifl'))
+            conti = corri()                     # è da rifare: servono di nuovo i pesi dei riflessi, non l'insieme
+            self.assertEqual((conti['fatti'], conti['già fatti']), (2, 2))
+            self.assertEqual(diario_e_azzera(), ['rifl', 'riclassifica'])
+
 
 class Statistica(unittest.TestCase):
     def test_t_di_student(self):
@@ -178,6 +239,13 @@ class Statistica(unittest.TestCase):
         self.assertTrue(36 < gradi < 38)
         self.assertAlmostEqual(p, 0.35, places=2)
         self.assertEqual(statistica.welch(1.0, 0.0, 5, 1.0, 0.0, 5)[2], 1.0)
+
+    def test_appaiato(self):
+        m, t, gradi, p = statistica.appaiato([1.0, 2.0, 3.0, 4.0, 5.0])     # media 3, sd 1,5811: t 4,2426
+        self.assertEqual((m, gradi), (3.0, 4))
+        self.assertAlmostEqual(t, 4.242641, places=5)
+        self.assertAlmostEqual(p, 0.01324, places=4)
+        self.assertEqual(statistica.appaiato([0.0, 0.0])[3], 1.0)
 
 
 if __name__ == '__main__':

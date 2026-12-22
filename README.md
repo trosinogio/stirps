@@ -172,6 +172,41 @@ punti, t di Welch −1,73, p = 0,09. Con 2 modelli non superiamo lo stato dell�
 numero di modelli. (b) A 10 modelli, i 5+5 (58,93%) stanno sopra i 10 Transformer (58,30%) e i 10 GRU (57,99%):
 conta più mescolare le due architetture che raddoppiare la stessa.
 
+**Il blocco 5: la riclassificazione** (`lavori/blocco5.txt`; regole scritte il 22 dicembre 2026, prima dei risultati).
+Il metodo di Lu, Wang, Mortensen (2024), rifatto dalla lettura del loro repository (`reranking_grid_search.py`,
+`lib/rescoring.py`, `best_hparams/`; il codice non si copia):
+
+- **il modello dei riflessi** (`conf/riflessi_jambu.json`): il Transformer di Arora et al. (2023), quello del loro
+  57,26%, allenato al contrario, dalla protoforma con il segno della lingua in testa alla forma della figlia. Un modello
+  per tutte le figlie, un esempio per figlia attestata, il lotto contato in serie (32); gli iperparametri sono i loro
+  per WikiHan (dimensione 64, 4 teste, 4 strati per parte, la normalizzazione prima dei sottostrati, 361 epoche), e si
+  sceglie sullo sviluppo con la distanza di edit più bassa. 20 semi (0–19). Il loro dà il 67,64% di forme esatte sulla
+  prova: il nostro deve starci vicino (solo descrittivo, la variabilità non è pubblicata);
+- **le candidate:** un fascio di 10 per ogni gruppo da riclassificare, dai pesi del blocco 3; per b candidate, le prime
+  b. Lu et al. rifanno il fascio con ampiezza b: qui un fascio solo, più largo, e le sue prime b;
+- **il punteggio** di una candidata c: quello normalizzato del fascio (log-probabilità / lunghezza^0,9126) più w × la
+  quota di figlie attestate che il modello dei riflessi, partendo da c, ridà esatte con la decodifica avida. A pari
+  punteggio vale la migliore del fascio;
+- **b e w:** per ogni gruppo la griglia sullo sviluppo, b in {2, 4, 6, 8, 10} e w da 0,3 a 4,2 a passi di 0,3; vale
+  l'esattezza più alta, a pari merito b e poi w più piccoli. Per il sistema, b è la media degli ottimi dei suoi gruppi,
+  arrotondata con la metà in su, e w la loro media, come hanno fatto Lu et al. (per il loro modello b = 7 e w = 1,26):
+  gli stessi b e w per tutti i gruppi, sullo sviluppo e sulla prova (`python -m ricostruzione concludi`). La prova non
+  entra in nessuna scelta;
+- **i sistemi**, ciascuno su 20 gruppi, il gruppo i con il modello dei riflessi del seme i: (1) il GRU con il fascio,
+  semi 20–39, cioè Lu et al. rifatti (2 modelli); (2) l'insieme del blocco 3, 5 Transformer e 5 GRU (semi 20–119; 11
+  modelli con quello dei riflessi); (3) la coppia Transformer + GRU, semi 20–39 (3 modelli);
+- **le domande:** (a) il cancello della riclassificazione: il sistema (1) deve ridare il numero di Lu et al., cioè la
+  sua media di prova non deve stare sotto 57,26 − 0,83 = 56,43%; se non lo ridà, (2) e (3) si riportano ma non contano
+  come la loro riclassificazione. (b) La gara del blocco 5: tra (1), (2) e (3) la media più alta dell'ACC di
+  sviluppo, e la sua prova contro il 57,26% con il t di Welch. (c) I confronti appaiati sugli stessi gruppi (t di
+  Student per dati appaiati): (1) contro gli stessi GRU con il fascio di 5, e (2) contro l'insieme del blocco 3
+  (58,93%), cioè se la riclassificazione aggiunge qualcosa all'insieme. Lo sviluppo dei sistemi riclassificati è
+  ottimista, perché b e w vengono da lì: per questo la gara è solo tra riclassificati, e la domanda (c) si decide sulla
+  prova.
+
+La prima metà, sul pod, scrive per ogni candidata anche la log-probabilità delle forme vere secondo il modello dei
+riflessi: serve per analisi successive, fuori da queste regole. Circa 2 ore di GPU.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -181,7 +216,7 @@ password è il token, e resta sul disco del pod (non nel repository).
 git config --global credential.helper store
 git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /workspace/ricostruzione
 cd /workspace/ricostruzione && tmux new -s gpu
-bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-3b, pausa
+bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-5, pausa
 ```
 
 Senza nessuno al terminale e senza credenziali sul pod: il comando d’avvio del pod scrive ed esegue

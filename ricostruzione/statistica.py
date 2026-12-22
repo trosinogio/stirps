@@ -40,6 +40,18 @@ def p_due_code(t, gradi):
     return beta_incompleta(gradi / 2.0, 0.5, gradi / (gradi + t * t))
 
 
+def appaiato(differenze):
+    """(media, t, gradi di libertà, p a due code) del t di Student per dati appaiati: le differenze tra due sistemi
+    misurati sugli stessi gruppi (lo stesso insieme con e senza la riclassificazione)."""
+    n = len(differenze)
+    m = sum(differenze) / n
+    sd = (sum((d - m) ** 2 for d in differenze) / (n - 1)) ** 0.5 if n > 1 else 0.0
+    if sd == 0:
+        return m, (0.0 if m == 0 else math.copysign(math.inf, m)), n - 1, (1.0 if m == 0 else 0.0)
+    t = m / (sd / math.sqrt(n))
+    return m, t, n - 1, p_due_code(t, n - 1)
+
+
 def welch(m1, s1, n1, m2, s2, n2):
     """(t, gradi di libertà di Welch-Satterthwaite, p a due code) per la differenza delle medie m1 - m2, con le
     deviazioni standard campionarie s1, s2 su n1, n2 allenamenti."""

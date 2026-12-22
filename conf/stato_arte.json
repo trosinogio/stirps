@@ -6,16 +6,36 @@
    "dev_std": 0.0083,
    "n": 20,
    "TED": 0.703,
-   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS, media e deviazione standard su 20 allenamenti",
+   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS (GRU a fascio riclassificato con il JambuTransformer di Arora et al.), media e deviazione standard su 20 allenamenti",
    "gare": [
     {
      "nome": "blocco 3 (tutti i suoi sistemi)",
      "sistemi": ["transformer_kim", "gru_lu", "transformer_kim_x1", "gru_lu_x1", "transformer_kim_x5", "gru_lu_x5",
-                 "transformer_kim_x5+gru_lu_x5"]
+                 "transformer_kim_x5+gru_lu_x5"],
+     "fasci": [1, 5]
     },
     {
      "nome": "blocco 3b (2 modelli, come Lu et al.)",
-     "sistemi": ["transformer_kim_x1+gru_lu_x1"]
+     "sistemi": ["transformer_kim_x1+gru_lu_x1"],
+     "fasci": [1, 5]
+    },
+    {
+     "nome": "blocco 5 (riclassificazione)",
+     "sistemi": ["gru_lu_x1+riflessi_jambu", "transformer_kim_x1+gru_lu_x1+riflessi_jambu",
+                 "transformer_kim_x5+gru_lu_x5+riflessi_jambu"],
+     "fasci": [10]
+    }
+   ],
+   "confronti": [
+    {
+     "nome": "Lu et al. rifatti (la riclassificazione sul GRU a fascio)",
+     "sistema": "gru_lu_x1+riflessi_jambu", "fascio": 10,
+     "base": "gru_lu_x1", "fascio_base": 5
+    },
+    {
+     "nome": "la riclassificazione sull'insieme del blocco 3",
+     "sistema": "transformer_kim_x5+gru_lu_x5+riflessi_jambu", "fascio": 10,
+     "base": "transformer_kim_x5+gru_lu_x5", "fascio_base": 5
     }
    ]
   }

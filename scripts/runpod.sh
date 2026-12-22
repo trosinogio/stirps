@@ -5,18 +5,19 @@
 #   3. la prova di velocità: quanti allenamenti insieme (risultati/velocita.json; non si rifà se c'è già);
 #   4. i blocchi di lavori in ordine (lavori/*.txt) con la coda: il cancello, i lavori già fatti saltati, gli insiemi
 #      appena ci sono i pesi dei loro membri, i risultati spinti sul ramo di GitHub ogni 10 lavori;
-#   5. il riassunto (risultati/riassunto.md) e l'ultima spinta;
+#   5. le riclassificazioni concluse (candidate e peso dalla media degli ottimi di sviluppo), il riassunto
+#      (risultati/riassunto.md) e l'ultima spinta;
 #   6. se i risultati sono al sicuro (sul ramo di GitHub o su un volume), mette in pausa il pod.
 # I pesi dei modelli (modello.pt) non vanno sul ramo: restano sul disco del pod, e senza un volume si perdono con la
 # pausa (gli insiemi già fatti restano; gli allenamenti che servono a insiemi non ancora fatti si rifanno).
 #
-#   bash scripts/runpod.sh                          # i blocchi 1, 2, 3 e 3b (quelli già fatti si saltano)
+#   bash scripts/runpod.sh                          # i blocchi 1, 2, 3, 3b e 5 (quelli già fatti si saltano)
 #   bash scripts/runpod.sh lavori/blocco3.txt       # un blocco solo
 #   PAUSA=0 PARALLELI=8 bash scripts/runpod.sh      # senza la pausa alla fine e senza la prova di velocità
 # Altre variabili: RAMO_RISULTATI (risultati-gpu), FILI (1: fili di CPU per allenamento).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt lavori/blocco3b.txt); fi
+if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt lavori/blocco3b.txt lavori/blocco5.txt); fi
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}
@@ -103,6 +104,7 @@ for blocco in "${BLOCCHI[@]}"; do
     ${PUBBLICA[@]+"${PUBBLICA[@]}"}
 done
 
+python -m ricostruzione concludi
 python -m ricostruzione riassumi > risultati/riassunto.md && cat risultati/riassunto.md
 SALVI=0
 pubblica && [ "$SPINGE" = 1 ] && SALVI=1
