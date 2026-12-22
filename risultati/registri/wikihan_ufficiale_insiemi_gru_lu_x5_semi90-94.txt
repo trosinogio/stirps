@@ -1,0 +1,3 @@
+wikihan/ufficiale insieme gru_lu_x5 semi 90-94 su cuda
+  fascio 1: prova ACC 0.5983 TED 0.6786 (sviluppo ACC 0.6054, 6.7 s)
+  fascio 5: prova ACC 0.5924 TED 0.6709 (sviluppo ACC 0.6074, 14.2 s)

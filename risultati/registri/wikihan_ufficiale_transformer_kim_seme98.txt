@@ -1,0 +1,14 @@
+wikihan/ufficiale transformer_kim seme 98 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 20: perdita 0.360, sviluppo ACC 0.522 TED 0.787 (migliore all’epoca 16: TED 0.779)
+  epoca 40: perdita 0.236, sviluppo ACC 0.518 TED 0.814 (migliore all’epoca 38: TED 0.731)
+  epoca 60: perdita 0.150, sviluppo ACC 0.538 TED 0.766 (migliore all’epoca 38: TED 0.731)
+  epoca 80: perdita 0.116, sviluppo ACC 0.524 TED 0.816 (migliore all’epoca 38: TED 0.731)
+  epoca 100: perdita 0.083, sviluppo ACC 0.536 TED 0.768 (migliore all’epoca 38: TED 0.731)
+  epoca 120: perdita 0.066, sviluppo ACC 0.518 TED 0.824 (migliore all’epoca 38: TED 0.731)
+  epoca 140: perdita 0.045, sviluppo ACC 0.518 TED 0.820 (migliore all’epoca 38: TED 0.731)
+  epoca 160: perdita 0.035, sviluppo ACC 0.536 TED 0.799 (migliore all’epoca 38: TED 0.731)
+  epoca 180: perdita 0.026, sviluppo ACC 0.522 TED 0.812 (migliore all’epoca 38: TED 0.731)
+  epoca 200: perdita 0.021, sviluppo ACC 0.536 TED 0.795 (migliore all’epoca 38: TED 0.731)
+  prova: ACC 0.5508 TED 0.7396 TER 0.1732 (epoca 38, 382.5 s, 2022037 parametri)
