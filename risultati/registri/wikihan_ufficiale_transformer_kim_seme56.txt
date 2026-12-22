@@ -9,3 +9,6 @@ wikihan/ufficiale transformer_kim seme 56 su cuda
   epoca 120: perdita 0.065, sviluppo ACC 0.544 TED 0.783 (migliore all’epoca 91: TED 0.718)
   epoca 140: perdita 0.048, sviluppo ACC 0.549 TED 0.745 (migliore all’epoca 91: TED 0.718)
   epoca 160: perdita 0.041, sviluppo ACC 0.553 TED 0.766 (migliore all’epoca 91: TED 0.718)
+  epoca 180: perdita 0.030, sviluppo ACC 0.557 TED 0.735 (migliore all’epoca 91: TED 0.718)
+  epoca 200: perdita 0.022, sviluppo ACC 0.559 TED 0.741 (migliore all’epoca 91: TED 0.718)
+  prova: ACC 0.5237 TED 0.8035 TER 0.1882 (epoca 91, 366.5 s, 2022037 parametri)
