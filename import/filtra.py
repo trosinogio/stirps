@@ -697,6 +697,42 @@ def base_dalla_menzione(v, lingua):
     return None
 
 
+RADICE_CON_SUFFISSO = re.compile(r'^\W*from\s+the\s+(?:root|stem)\s+of\s+', re.I)
+SUFFISSO_DA = re.compile(r'^\s*,?\s*with\s+the\s+(?:\w+\s+)?suffix\s+(?:from|of)?\s*', re.I)
+
+
+def radice_con_suffisso(v, lingua, classici):
+    '''«From the root of {{m|grc|θνῄσκω}}, with the suffix from {{der|grc|ine-pro|*-etos}}» (θάνατος): la parola è la
+    base menzionata più il suffisso ricostruito, {{af|grc|θνῄσκω|ine-pro:*-etos}}, e il {{der}} del suffisso non è il suo
+    etimo (prima θάνατος < *-etos; poi senza nessun etimo). Solo se la menzione segue subito «From the root of» ed è
+    nella lingua della parola, e il suffisso subito lei: i modelli classici senza quel {{der}}, con l'af in testa.'''
+    testo = v.get('etymology_text') or ''
+    m = RADICE_CON_SUFFISSO.match(testo)
+    if not m:
+        return None
+    tpl = v.get('etymology_templates') or []
+    for i, t in enumerate(tpl):
+        e = t.get('expansion') or ''
+        a = t.get('args') or {}
+        if t.get('name') not in MENZIONI or not e or not testo.startswith(e, m.end()) or (a.get('1') or '').strip() != lingua:
+            continue
+        base = scomponi(a.get('2') or '')[0]
+        if not base or base.startswith('-') or base.endswith('-') or i + 1 >= len(tpl):
+            return None
+        s = tpl[i + 1]
+        es, sa = s.get('expansion') or '', s.get('args') or {}
+        suff = scomponi(sa.get('3') or '')[0]
+        dopo = testo[m.end() + len(e):]
+        ms = SUFFISSO_DA.match(dopo)
+        if s not in classici or s.get('name') not in ('der', 'inh', 'bor') or not suff.lstrip('*').startswith('-') \
+                or not ms or not es or not dopo.startswith(es, ms.end()):
+            return None
+        ls = (sa.get('2') or '').strip()
+        return [{'name': 'af', 'args': {'1': lingua, '2': base, '3': suff if ls == lingua else f'{ls}:{suff}'}, 'expansion': ''}] \
+            + [c for c in classici if c != s]
+    return None
+
+
 # la prima ipotesi scritta con i soli modelli di menzione, prima di un'alternativa con i modelli etimologici: «Uncertain.
 # Traditionally viewed as a {{m|grc|δύο}} + {{m|grc|-τερος}}, but possibly from {{der|…|*dews-}}» (δεύτερος), «A Germanic
 # derivation from {{m|gem-pro|*mari}}, or from {{der|…|*meh₂-}}» (*mōraz): senza, vinceva la seconda ipotesi
@@ -895,7 +931,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = 0
+    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = radici_con_suffisso = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -1096,6 +1132,9 @@ if __name__ == '__main__':
             tpl = [verbo_oggetto(t) if t.get('name') == 'it-verb-obj' else t for t in tpl]
             tpl = [t for t in tpl if t]
         classici = [t for t in tpl if t.get('name') in UTILI]
+        if (conv := radice_con_suffisso(v, LINGUA, classici)):
+            classici = conv
+            radici_con_suffisso += 1
         primo_classico = next((t for t in classici if t.get('name') in CON_ETIMO), None)
         if primo_classico is not None and primo_classico.get('name') in ('suffix', 'prefix', 'af', 'affix', 'confix', 'compound') \
                 and not porta_etimo(primo_classico) and any(porta_etimo(t) for t in classici):
@@ -1211,7 +1250,7 @@ if __name__ == '__main__':
         print(f'  pos, conti in {LINGUA}: {dict(conti_pos)}', file=sys.stderr)
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
-    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
+    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; radici con il suffisso ricostruito {radici_con_suffisso}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
           f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:

@@ -2110,6 +2110,173 @@ attesi = {'influssi_che_fermano_la_catena': 1, 'radici_dopo_una_radice_confronta
 assert all(st[k] == v for k, v in attesi.items()), {k: (st[k], v) for k, v in attesi.items() if st[k] != v}
 print(f'banco dell\'incertezza: le letture del testo in voce(), {len(imps)} casi come li vogliono i giudizi')
 PY
+# le etimologie perse dal sesto pacchetto (esempio/incertezza_perdite.jsonl: le righe dei giudizi sulle perdite, in stile
+# Kaikki). Una forma ricostruita con il trattino resta l'etimo nelle pagine degli affissi, anche senza trattino nel titolo
+# (ویه, ־ער con il maqaf, ـنا con la tatweel), e in quelle delle enclitiche (च, τε, ἤ); fuori, solo se il testo la propone
+# come origine (𐫁𐫀𐫗, uccu, dius < *-diwo-) e nei temi legati (kanata, fundi, majigoodenh), mai se la frase la chiama
+# suffisso o cita un affisso della parola (θάνατος = θνῄσκω + *-etos, ուստ, hackmatack). La forma «via» della lingua
+# dell'etimo o di una sua figlia sta tra l'etimo e la parola (*sora < soror, *repulu < replum; provst resta); il «from»
+# di un'altra ipotesi non è delle forme coordinate (Slovène, уповати); una pagina letta senza radice dichiarata tiene il
+# voto inverso (hisser, курултай, kamikaze); un ciclo con un arco impossibile non toglie il voto (tamis, 𑀧𑀼𑀁𑀙𑀇); a pari
+# voti il tema vince sulla sua radice, a certezza 2 (*(s)keistéi, *dáuṣas); «from or influenced by» è un etimo a certezza
+# 2 (чакаляда, Mutter, -ie), e il «from» dopo un influsso è dell'influsso (*kopp, gabelle, schiezzen); una cima dichiarata
+# erede o formazione della radice la prende (क्रन्द्, *dʰanH-, उपव्ये, *plet-; *ob- no); due forme ricostruite che sono la
+# stessa forma stanno sulla radice (*bʰudʰros, *sh₂ey-tro-m, *pleh₂-no-s), e ʒ vale z (guz); «First attested as» è una
+# fase della parola (ਅਜਬੁ, قدرت); «borrowed into» passa a un'altra forma (بيلسان); l'{{ety}} di una formazione scritto
+# prima dei modelli classici esclude la voce da quelle di etimo esterno (lepton², rheostat: il {{der}} dopo spiega un
+# elemento); il «from» della base non introduce il suffisso (*dobrota); una radice, il nodo di radici omografe e una forma
+# con un'altra laringale non sono co-forme (*gʰebʰ- e *gʰeh₁bʰ-, *h₃eǵ-, *h₃éǵeti)
+python3 - <<'PY'
+import json, os, subprocess, sys, tempfile
+from collections import OrderedDict, Counter
+from wiktionary import Importatore
+tmp = tempfile.mkdtemp()
+casi = OrderedDict()
+for l in open('esempio/incertezza_perdite.jsonl', encoding='utf-8'):
+    x = json.loads(l)
+    casi.setdefault(x['caso'], []).append(x)
+PASSI = ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'precisa_omografe', 'precisa_omografi_parole',
+         'elementi_di_composizione', 'unisci_varianti', 'togli_cicli', 'chiudi_su_radici', 'togli_cicli', 'promuovi_alternative')
+imps, filtrate = {}, {}
+for caso, righe in casi.items():
+    imp = Importatore()
+    lette = []
+    for x in righe:
+        lingua = x['kaikki']['lang_code']
+        open(f'{tmp}/in.jsonl', 'w', encoding='utf-8').write(json.dumps(x['kaikki'], ensure_ascii=False) + '\n')
+        subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], stdin=open(f'{tmp}/in.jsonl'),
+                       stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+        lette += [(lingua, json.loads(y)) for y in open(f'{tmp}/out.jsonl', encoding='utf-8')]
+    filtrate[caso] = lette
+    for lingua, v in lette:
+        imp.voce({**v, 'l': lingua}, lingua_voce=lingua, parola=('*' + v['w']) if v.get('rec') and not v['w'].startswith('*') else v['w'])
+    for passo in PASSI:
+        getattr(imp, passo)()
+    imps[caso] = imp
+def nome(imp, k):
+    l = imp.lessemi[k]
+    return l['lingua'] + ':' + ('*' if l['ricostruito'] and not l['lemma'].startswith('*') else '') + l['lemma']
+def ipotesi(caso, c, w, n=1):
+    imp = imps[caso]
+    k = imp.lessema(c, w, omografo=n)
+    return sorted((h['stato'], h['confidenza'], [nome(imp, r['etimo']) for r in imp.relazioni if r['ipotesi'] == h['chiave']])
+                  for h in imp.ipotesi.values() if h['esito'] == k)
+def accolta(caso, c, w, n=1):
+    return [(conf, ee) for s, conf, ee in ipotesi(caso, c, w, n) if s == 'accolta']
+def alternative(caso, c, w, n=1):
+    return [(conf, ee) for s, conf, ee in ipotesi(caso, c, w, n) if s != 'accolta']
+def etimi(caso, c, w, n=1):
+    return {e for _, _, ee in ipotesi(caso, c, w, n) for e in ee}
+def affissi(caso, c, w, n=1):
+    imp = imps[caso]
+    k = imp.lessema(c, w, omografo=n)
+    return [(nome(imp, r['etimo']), r['affisso']) for r in imp.relazioni if r['esito'] == k]
+# le forme ricostruite con il trattino: etimi nelle pagine degli affissi e delle enclitiche, e quando il testo le propone
+for caso, c, w, attesa in [
+        ('affissi_senza_trattino', 'fa', 'ویه', (3, ['pal:*-ōē'])), ('affissi_senza_trattino', 'peo', '*-iyaθvadā', (3, ['ira-pro:*-iyah'])),
+        ('affissi_maqaf', 'yi', '־ער', (3, ['gmh:-ære'])), ('affissi_maqaf', 'he', ('־ה', 2), (3, ['sem-wes-pro:*-hā'])),
+        ('affissi', 'pa', 'ـنا', (3, ['pra:-𑀅𑀡'])), ('affissi', 'yi', '־סטווע', (3, ['pl:-stwo'])),
+        ('affissi', 'fa', 'وند', (3, ['ira-pro:*-wánts'])), ('affissi', 'xpr', '𐫁𐫀𐫗', (3, ['ira-pro:*-paHā'])),
+        ('enclitiche', 'sa', 'च', (3, ['inc-pro:*-ća'])), ('enclitiche', 'gmy', ('𐀤', 2), (3, ['grk-pro:*-kʷe'])),
+        ('enclitiche_pagine', 'xpg', 'κε', (3, ['ine-pro:*-kʷe'])), ('enclitiche_pagine', 'grk-pro', '*kʷe', (3, ['ine-pro:*-kʷe'])),
+        ('enclitiche_pagine', 'nl', 'ge- -te', (3, ['dum:-te'])), ('enclitica_e', 'grk-pro', '*ēwe', (3, ['ine-pro:*-we'])),
+        ('temi_legati', 'lre', 'kanata', (3, ['iro-nor-pro:*-nat-'])), ('temi_legati', 'la', ('dius', 2), (2, ['itc-pro:*-diwo-'])),
+        ('temi_legati', 'itc-pro', '*-diwo-', (3, ['ine-pro:*dyḗws'])), ('temi_legati', 'ine-bsl-pro', '*twāˀ', (3, ['ine-pro:*-tweh₂'])),
+        ('tema_alg', 'oj', 'majigoodenh', (3, ['alg-pro:*-iko·tay'])), ('fundi', 'en', 'fundi', (3, ['bnt-pro:*-túnda'])),
+        ('rai', 'ar', 'راع', (3, ['afa-pro:*-raaʕ-'])), ('uccu', 'sga', 'uccu', (3, ['cel-pro:*-gusom'])),
+        ('inas', 'ine-bsl-pro', '*īˀnas', (3, ['ine-pro:*-iHnos'])), ('casi_vari', 'itc-pro', '*ðrā', (3, ['ine-pro:*-dʰrom'])),
+        ('pezzi', 'fa', 'وار', (3, ['peo:*-𐎲𐎠𐎼'])), ('pezzi', 'pra-sau', '𑀅𑀡𑀻𑀅', (3, ['sa:-अनीय'])),
+        ('pezzi', 'fa-cls', 'چی', (3, ['trk-pro:*-či']))]:
+    w, n = w if isinstance(w, tuple) else (w, 1)      # l'omografo: ־ה² (pronome), 𐀤², dius²
+    assert accolta(caso, c, w, n) == [attesa], (caso, w, ipotesi(caso, c, w, n))
+# restano fuori: il suffisso della parola (θάνατος = θνῄσκω + *-etos, l'affisso è l'etichetta della derivazione), il pezzo
+# di un affisso citato nella frase (ուստ), un «from» che non introduce la forma (hackmatack), il segmento di plebs
+assert ipotesi('affissi', 'grc', 'θάνατος') == [('accolta', 3, ['grc:θνῄσκω'])] \
+    and affissi('affissi', 'grc', 'θάνατος') == [('grc:θνῄσκω', '*-etos')], affissi('affissi', 'grc', 'θάνατος')
+assert not ipotesi('enclitiche', 'xcl', 'ուստ') and not ipotesi('pezzi', 'en', 'hackmatack'), \
+    (ipotesi('enclitiche', 'xcl', 'ուստ'), ipotesi('pezzi', 'en', 'hackmatack'))
+assert accolta('temi_legati', 'la', 'plebs') == [(3, ['itc-pro:*plēðwēs'])] and not ipotesi('temi_legati', 'got', '𐌰𐌷𐌼𐌰')[0][2], \
+    (ipotesi('temi_legati', 'la', 'plebs'), ipotesi('temi_legati', 'got', '𐌰𐌷𐌼𐌰'))
+# le forme «via» tra l'etimo e la parola: la fase tarda della lingua dell'etimo, o una sua figlia, viene dall'etimo
+for caso, c, w, attesa in [('fase_tarda', 'la-vul', '*repulu', 'la:replum'), ('fase_tarda', 'la-vul', '*faoniu', 'la:favonius'),
+                           ('fase_tarda', 'la-vul', 'urulo', 'la:ululo'), ('via_lavul', 'la-vul', '*fundula', 'la:funda'),
+                           ('via_lavul', 'la-vul', '*rotlu', 'la:rotulus'), ('via_cu', 'cu', '-ъкъ', 'sla-pro:*-ъkъ'),
+                           ('sora', 'la-vul', '*sora', 'la:soror'), ('casi_vari', 'la-vul', '*unclus', 'la:avunculus'),
+                           ('casi_vari', 'la-vul', '*iunctare', 'la:iunctus')]:
+    assert accolta(caso, c, w) == [(2, [attesa])], (caso, w, ipotesi(caso, c, w))
+assert not accolta('fase_tarda', 'la', 'replum') and not accolta('sora', 'la', 'soror'), ipotesi('sora', 'la', 'soror')
+# provst resta: la forma «via» del basso tedesco medio non è della lingua dell'etimo
+assert accolta('provst', 'gmq-oda', 'prouest') == [(2, ['gml:provest'])], ipotesi('provst', 'gmq-oda', 'prouest')
+# il «from» di un'altra ipotesi: la forma «via» resta un tramite (esloveno, уповати, kunt)
+assert accolta('slovene', 'fr', 'Slovène') == [(2, ['sl:Slovenec'])] and not ipotesi('slovene', 'sl', 'Slovenec'), ipotesi('slovene', 'sl', 'Slovenec')
+assert accolta('hisser', 'zle-ort', 'уповати') == [(2, ['cu:оупъвати'])], ipotesi('hisser', 'zle-ort', 'уповати')
+# una pagina letta senza radice dichiarata tiene il voto inverso
+for caso, c, w, attesa in [('hisser', 'fr', 'hisser', 'gml:hissen'), ('kurultai', 'ru', 'курултай', 'mn:хуралдай'),
+                           ('kamikaze', 'en', 'kamikaze', 'ja:神風'), ('riskos', 'grc', 'ῥίσκος', 'cel-pro:*rūskos'),
+                           ('kamikaze', 'la-vul', '*pepinem', 'la:pepo'), ('hisser', 'osp', '*pupa', 'la:pulpa')]:
+    assert accolta(caso, c, w) == [(2, [attesa])], (caso, w, ipotesi(caso, c, w))
+# un ciclo con un arco impossibile (una parola dalla lingua che discende dalla sua) non toglie il voto
+assert accolta('tamis', 'fro', 'tamis') == [(3, ['la:tamisium'])] and 'fro:tamis' not in etimi('tamis', 'la', 'tamisium'), \
+    (ipotesi('tamis', 'fro', 'tamis'), ipotesi('tamis', 'la', 'tamisium'))
+assert accolta('punchai', 'pra', '𑀧𑀼𑀁𑀙𑀇') == [(3, ['sa:प्रोञ्छति'])], ipotesi('punchai', 'pra', '𑀧𑀼𑀁𑀙𑀇')
+# a pari voti il tema vince sulla sua radice, sempre a certezza 2 e con la radice accanto
+assert accolta('tema_pari', 'ine-bsl-pro', '*(s)keistéi') == [(2, ['ine-pro:*(s)kʷéyt-t'])] \
+    and alternative('tema_pari', 'ine-bsl-pro', '*(s)keistéi') == [(2, ['ine-pro:*kʷeyt-'])], ipotesi('tema_pari', 'ine-bsl-pro', '*(s)keistéi')
+assert accolta('tie', 'ine-bsl-pro', '*dáuṣas') == [(2, ['ine-pro:*dʰows-o-s'])] \
+    and accolta('tie', 'ine-pro', '*dʰows-o-s') == [(2, ['ine-pro:*dʰews-'])], ipotesi('tie', 'ine-bsl-pro', '*dáuṣas')
+# «from or influenced by»: l'etimo resta, a certezza 2; «contaminated from» è la base, a certezza 2
+for caso, c, w, attesa in [('influssi', 'da', 'norden', 'de:Norden'), ('influssi', 'nds', 'Mutter', 'de:Mutter'),
+                           ('influsso_proposta', 'be', 'чакаляда', 'pl:czekolada'), ('boginje', 'sh', 'boginje', 'de:Pocken'),
+                           ('casi_vari', 'sh', 'богиње', 'de:Pocken'), ('casi_vari', 'ga', 'taoide', 'enm:tyde'),
+                           ('ie', 'de', '-ie', 'fr:-ie'), ('gabel', 'en', 'Fennist', 'fi:fennisti'), ('casi_vari', 'la', 'educus', 'la:ebulum')]:
+    assert accolta(caso, c, w) == [(2, [attesa])], (caso, w, ipotesi(caso, c, w))
+# il «from» dopo l'influsso del primo etimo è dell'influsso, non della parola
+assert accolta('cuppa', 'frk', '*kopp') == [(3, ['gem-pro:*kuppaz'])] and not ipotesi('cuppa', 'la', 'cuppa'), ipotesi('cuppa', 'la', 'cuppa')
+assert accolta('gabel', 'frm', 'gabelle') == [(3, ['la:gabella'])] and not etimi('gabel', 'en', 'gabel'), ipotesi('gabel', 'en', 'gabel')
+assert accolta('schizzare', 'gmh', 'schiezzen') == [(3, ['goh:sciozzan'])] and not etimi('schizzare', 'it', 'schizzare'), \
+    ipotesi('schizzare', 'it', 'schizzare')
+# una cima dichiarata che è l'erede o una formazione della radice votata la prende; *ob- no
+for caso, c, w, attesa in [('cime_antenata', 'sa', 'क्रन्द्', 'ine-pro:*kelh₁-'), ('cime_antenata', 'iir-pro', '*dʰanH-', 'ine-pro:*dʰenh₂-'),
+                           ('cime_formazioni', 'sa', 'उपव्ये', 'sa:व्ये'), ('plet', 'ine-bsl-pro', '*plet-', 'ine-pro:*pleth₂-')]:
+    assert accolta(caso, c, w) == [(2, [attesa])], (caso, w, ipotesi(caso, c, w))
+assert not ipotesi('ob', 'sla-pro', '*ob-'), ipotesi('ob', 'sla-pro', '*ob-')
+# due forme ricostruite che sono la stessa forma con un altro accento o un'altra notazione stanno sulla radice; ʒ vale z
+for caso, c, w, attesa in [('budras', 'ine-pro', '*bʰudʰros', 'ine-pro:*bʰewdʰ-'), ('saitrom', 'ine-pro', '*sh₂ey-tro-m', 'ine-pro:*sh₂ey-'),
+                           ('planus', 'ine-pro', '*pleh₂-no-s', 'ine-pro:*pleh₂-'), ('guz', 'goh', 'guz', 'ine-pro:*ǵʰewd-')]:
+    assert accolta(caso, c, w) == [(2, [attesa])], (caso, w, ipotesi(caso, c, w))
+# «First attested as»: la forma attestata è una fase della parola, con la sua stessa origine
+assert accolta('ajab', 'inc-opa', 'ਅਜਬੁ') == [(2, ['fa-cls:عجب'])] and not ipotesi('ajab', 'fa-cls', 'عجب'), ipotesi('ajab', 'fa-cls', 'عجب')
+assert accolta('qudrat', 'hi-mid', 'قدرت') == [(2, ['fa-cls:قدرت'])] and accolta('qudrat', 'fa-cls', 'قدرت') == [(2, ['ar:ق د ر'])], \
+    (ipotesi('qudrat', 'hi-mid', 'قدرت'), ipotesi('qudrat', 'fa-cls', 'قدرت'))
+# «borrowed early into Arabic … from Hebrew», «while all other forms … are from»: l'etimo è di un'altra forma
+assert not ipotesi('balsamo', 'ira-pro', '*hampr̥sā') and not ipotesi('balsamo', 'he', 'בשם'), ipotesi('balsamo', 'ira-pro', '*hampr̥sā')
+# l'{{ety}} di una formazione scritto prima dei modelli classici: la voce non è di etimo esterno, anche se una frase dopo
+# ha un {{der}} da un'altra lingua (lepton² = λεπτόν + -on, rheostat = rheo- + -stat: il {{der}} spiega un elemento)
+imp_l = Importatore()
+imp_l.elenco, imp_l.intere, imp_l.senza_nomi, imp_l.esterni = {'en': set()}, set(), set(), {'en'}
+for caso_l, w_l in (('lepton', 'lepton'), ('rheostat', 'rheostat')):
+    v_l = next(v for l, v in filtrate[caso_l] if v['w'] == w_l)
+    assert v_l['tpl'][0]['n'] == 'af' and not imp_l.ammessa('en', v_l), v_l['tpl']
+assert accolta('rheostat', 'en', 'rheostat') == [(3, ['en:rheo-', 'en:-stat'])], ipotesi('rheostat', 'en', 'rheostat')
+# il «from» della base non introduce il suffisso: «From *dobrъ with *-ota» non fa di *dobrota una figlia di *-ota
+assert not ipotesi('dobrota1', 'sla-pro', '*dobrota') and not ipotesi('dobrota2', 'sla-pro', '*dobrota'), \
+    (ipotesi('dobrota1', 'sla-pro', '*dobrota'), ipotesi('dobrota2', 'sla-pro', '*dobrota'))
+# una radice resta la cima della sua famiglia: una radice alternativa (*gʰebʰ-, *h₃eǵ-) o la radice stessa (*gʰeh₁bʰ-,
+# alternativa al suo tema) non prende la radice della catena accolta, e una forma con un'altra laringale (*h₃éǵeti
+# accanto a *h₂éǵeti) è un'altra teoria
+for caso, c, w in [('radici_co', 'ine-pro', '*gʰebʰ-'), ('radice_anello', 'ine-pro', '*gʰeh₁bʰ-'),
+                   ('laringali_radici', 'ine-pro', '*h₃eǵ-'), ('laringali', 'ine-pro', '*h₃éǵeti')]:
+    assert not ipotesi(caso, c, w), (caso, w, ipotesi(caso, c, w))
+assert accolta('radice_anello', 'ine-pro', '*gʰh₁bʰ-éh₁-') == [(2, ['ine-pro:*gʰeh₁bʰ-'])], ipotesi('radice_anello', 'ine-pro', '*gʰh₁bʰ-éh₁-')
+st = sum((i.stat for i in imps.values()), Counter())
+attesi = {'forme_legate_ricostruite_come_etimi': 23, 'suffissi_ricostruiti_in_catena': 10, 'intermedi_affissi_dalle_pagine_di_affissi': 9,
+          'influssi_proposti_come_etimi': 8, 'contaminazioni_dalla_base': 1, 'forme_via_fasi_successive_dell_etimo': 11,
+          'forme_attestate_della_parola': 3, 'forme_via_con_il_from_di_un_altra_ipotesi': 3, 'intermedi_cicli_con_archi_impossibili': 3,
+          'intermedi_pari_vinti_dal_tema': 3, 'etimi_degli_influssi': 3, 'cime_dichiarate_eredi_della_radice': 4,
+          'co_forme_ricostruite_sulla_radice': 3, 'co_forme_ricostruite_radici_senza_radice': 5, 'catene_ferme_a_un_altra_forma': 1}
+assert all(st[k] == v for k, v in attesi.items()), {k: (st[k], v) for k, v in attesi.items() if st[k] != v}
+print(f'banco dell\'incertezza: le etimologie perse dal sesto pacchetto, {len(imps)} casi come li vogliono i giudizi')
+PY
 LINGUA=it python3 wiktionary.py esempio/lemmi.jsonl esempio/tsv esempio/glosse.tsv \
   --chiudi la=esempio/la_lemmi.jsonl,esempio/la_glosse.tsv,esempio/la_forme.tsv \
   --chiudi fro=esempio/fro_lemmi.jsonl,esempio/fro_glosse.tsv,esempio/fro_forme.tsv \
