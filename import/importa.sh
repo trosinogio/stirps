@@ -34,10 +34,14 @@ scarica() {   # scarica <nome inglese della lingua> : stampa il dump di Kaikki
   local pagina file
   pagina=$(printf '%s' "$1" | sed 's/ /%20/g'); file=$(printf '%s' "$1" | tr -d ' ')
   # Kaikki toglie dal nome del file gli spazi e, per le proto-lingue, anche i trattini (ProtoGermanic)
-  # un dump che si ferma a metà (meno di 1 KB/s per 5 minuti) è un errore, non un'attesa di ore
-  local lento=(--connect-timeout 60 --speed-limit 1024 --speed-time 300)
+  # un dump che si ferma a metà (meno di 1 KB/s per 5 minuti) o che non finisce in mezz'ora è un errore, non un'attesa
+  # di ore: il 21 dicembre 2026 il dump lussemburghese è arrivato a rilento per ore, sempre allo stesso punto (il più
+  # lento degli altri, l'inglese di chiusura, con il filtro: 139 secondi). Con pipefail la lingua va tra le mancanti
+  local lento=(--connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 1800)
+  # il secondo indirizzo solo se è un altro: ripetere lo stesso dopo un dump interrotto darebbe al filtro le prime righe
+  # due volte
   curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$file.jsonl" \
-    || curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"
+    || { [[ $file == *-* ]] && curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"; }
 }
 
 echo "1/4  scarico e filtro il dump di Kaikki ($NOME)"
@@ -62,7 +66,7 @@ if [ ${#MANCANTI[@]} -gt 0 ]; then
   # tengono solo le righe con il loro codice; un dump che manca anche lì è un avviso, e la lingua resta fuori
   echo "     dump mancanti (${MANCANTI[*]}): li cerco nel dump grezzo di tutte le lingue"
   codici=$(printf '%s|' "${MANCANTI[@]}"); codici=${codici%|}
-  if curl -sf "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" | gunzip \
+  if curl -sf --connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 7200 "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" | gunzip \
        | grep -E "\"lang_code\": ?\"($codici)\"" > dati/grezzi.jsonl; then
     for codice in "${MANCANTI[@]}"; do
       grep -E "\"lang_code\": ?\"$codice\"" dati/grezzi.jsonl \
