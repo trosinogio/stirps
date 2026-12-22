@@ -1,0 +1,11 @@
+# Blocco 3b: il confronto alla pari, dai pesi del blocco 3 (semi 20-119), senza allenamenti nuovi: se mancano i pesi
+# di un membro, quell'insieme non parte (nessuna riga di allenamento qui, quindi niente si riallena).
+# (a) Un Transformer e un GRU insieme, il seme s di tutti e due: 100 coppie, lo stesso numero di modelli del sistema di
+#     Lu et al. (un GRU che propone e un Transformer che riordina). Tra la coppia avida e quella a fascio sceglie lo
+#     sviluppo (la gara «blocco 3b» di conf/stato_arte.json), e la sua prova si confronta con il 57,26%.
+# (b) Numero o diversità: insiemi di 10 modelli dello stesso tipo (10 gruppi per architettura), da guardare accanto ai
+#     5 Transformer + 5 GRU del blocco 3; solo descrittivo, fuori dalle gare.
+
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json 20-119 1 1,5
+insiemi wikihan ufficiale conf/transformer_kim.json 20-119 10 1,5
+insiemi wikihan ufficiale conf/gru_lu.json 20-119 10 1,5

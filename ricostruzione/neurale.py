@@ -605,21 +605,27 @@ def riassumi(cartella, stato_arte=None):
         for (b, d, n, k), rr in sorted(insiemi.items()):
             righe.append(f'| {b} | {d} | {n} | {k} | {len(rr)} | {_cella(rr, "dev", "ACC")} | {_cella(rr, "test", "ACC")} | '
                          f'{_cella(rr, "test", "TED")} | {_cella(rr, "test", "TER")} | {_cella(rr, "test", "FER")} |')
+    # le gare: dove lo stato dell'arte le elenca (fissate prima dei risultati), si sceglie dentro ciascuna tra i suoi
+    # sistemi, e un sistema che non è in nessuna gara resta solo nelle tabelle; altrove si sceglie tra tutti
     scelte = {}
     for (b, d, n, k), rr in list(allenamenti.items()) + list(insiemi.items()):
+        gare = stato_arte.get(b, {}).get(d, {}).get('gare')
+        dove = [(i, g['nome']) for i, g in enumerate(gare) if n in g['sistemi']] if gare else [(0, '')]
         dev_acc = _media_dev([r['misure']['dev']['ACC'] for r in rr])[0]
         dev_ted = _media_dev([r['misure']['dev']['TED'] for r in rr])[0]
         chiave = (dev_acc, -dev_ted)
-        if (b, d) not in scelte or chiave > scelte[(b, d)][0]:
-            scelte[(b, d)] = (chiave, n, k, rr)
+        for i, gara in dove:
+            if (b, d, i, gara) not in scelte or chiave > scelte[(b, d, i, gara)][0]:
+                scelte[(b, d, i, gara)] = (chiave, n, k, rr)
     if scelte:
-        righe += ['', '**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa):', '']
-    for (b, d), ((dev_acc, _), n, k, rr) in sorted(scelte.items()):
+        righe += ['', '**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa; '
+                      'dove ci sono le gare fissate prima, tra i sistemi di ciascuna):', '']
+    for (b, d, _, gara), ((dev_acc, _), n, k, rr) in sorted(scelte.items()):
         acc = [r['misure']['test']['ACC'] for r in rr]
         m, sd = _media_dev(acc)
         unita = 'gruppi' if len(rr[0].get('membri') or []) > 1 else 'semi'
-        testo = (f'- {b}/{d}: {n}, fascio {k}, su {len(rr)} {unita}: sviluppo {_percento(dev_acc)}, prova '
-                 f'{_percento(m)} ± {_numero(100 * sd, ".2f")}')
+        testo = (f'- {b}/{d}{", " + gara if gara else ""}: {n}, fascio {k}, su {len(rr)} {unita}: sviluppo '
+                 f'{_percento(dev_acc)}, prova {_percento(m)} ± {_numero(100 * sd, ".2f")}')
         rif = stato_arte.get(b, {}).get(d)
         if rif and len(acc) > 1:
             t, _, p = statistica.welch(m, sd, len(acc), rif['ACC'], rif['dev_std'], rif['n'])

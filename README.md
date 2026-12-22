@@ -155,6 +155,16 @@ Lu et al. (TED 0,703), t di Welch 7,33, p = 1,6·10⁻⁸. Il GRU da solo con il
 su 100 semi); 5 modelli danno 3 punti, 10 di due architetture 4. La forma giusta è tra le 5 candidate del fascio
 nell’85,6% delle serie. Da misurare: un Transformer e un GRU soli insieme, lo stesso numero di modelli di Lu et al.
 
+**Il blocco 3b: il confronto alla pari** (`lavori/blocco3b.txt`; regole scritte il 22 dicembre 2026, prima dei
+risultati). Dai pesi del blocco 3, senza allenamenti nuovi (se mancano i pesi di un membro, quell’insieme non parte):
+un Transformer e un GRU insieme, il seme s di tutti e due (100 coppie, semi 20–119), e insiemi di 10 modelli dello
+stesso tipo (10 gruppi per architettura), avidi e a fascio. Due domande: (a) a pari numero di modelli con Lu et al.
+(2), la stessa regola sceglie sullo sviluppo tra la coppia avida e quella a fascio, e la sua prova si confronta con il
+57,26% (t di Welch); (b) numero o diversità: i 10 dello stesso tipo accanto ai 5+5, a fascio 5, solo descrittivo. La
+scelta del blocco 3 non cambia: dove `conf/stato_arte.json` elenca le gare, `riassumi` sceglie dentro ciascuna tra i
+suoi sistemi (blocco 3: i sistemi del blocco 3; blocco 3b: la coppia), e un sistema fuori dalle gare resta solo nelle
+tabelle.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -164,7 +174,7 @@ password è il token, e resta sul disco del pod (non nel repository).
 git config --global credential.helper store
 git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /workspace/ricostruzione
 cd /workspace/ricostruzione && tmux new -s gpu
-bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-3, pausa
+bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-3b, pausa
 ```
 
 Senza nessuno al terminale e senza credenziali sul pod: il comando d’avvio del pod scrive ed esegue

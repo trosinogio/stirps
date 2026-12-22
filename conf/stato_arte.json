@@ -6,7 +6,18 @@
    "dev_std": 0.0083,
    "n": 20,
    "TED": 0.703,
-   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS, media e deviazione standard su 20 allenamenti"
+   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS, media e deviazione standard su 20 allenamenti",
+   "gare": [
+    {
+     "nome": "blocco 3 (tutti i suoi sistemi)",
+     "sistemi": ["transformer_kim", "gru_lu", "transformer_kim_x1", "gru_lu_x1", "transformer_kim_x5", "gru_lu_x5",
+                 "transformer_kim_x5+gru_lu_x5"]
+    },
+    {
+     "nome": "blocco 3b (2 modelli, come Lu et al.)",
+     "sistemi": ["transformer_kim_x1+gru_lu_x1"]
+    }
+   ]
   }
  }
 }

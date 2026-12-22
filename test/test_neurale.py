@@ -3,6 +3,7 @@ ricostruire bene l'addestramento. I pesi salvati ridanno le stesse previsioni; l
 le candidate della ricerca esaustiva; la decodifica avida di un modello solo è quella di genera(). Si saltano se
 PyTorch non c'è."""
 import gzip
+import json
 import math
 import os
 import shutil
@@ -92,6 +93,38 @@ class Impara(unittest.TestCase):
         self.assertIn('| minimo | ufficiale | gru | 1 |', testo)
         self.assertIn('| minimo | ufficiale | transformer_x1+gru_x1 | 3 | 1 |', testo)
         self.assertIn('Scelta sullo sviluppo', testo)
+
+
+@unittest.skipIf(neurale is None, 'PyTorch non è installato')
+class Gare(unittest.TestCase):
+    """Dove lo stato dell'arte elenca le gare fissate prima, il riassunto sceglie dentro ciascuna, e un sistema fuori
+    dalle gare (anche se va meglio sullo sviluppo) non cambia la scelta; senza gare sceglie tra tutti."""
+
+    def setUp(self):
+        self.risultati = tempfile.mkdtemp()
+        for sistema, dev in (('x', 0.60), ('y', 0.50), ('z', 0.70)):
+            for g in range(2):
+                uscita = os.path.join(self.risultati, 'b', 'd', 'insiemi', sistema, f'semi{g}', 'fascio5')
+                os.makedirs(uscita)
+                misure = {p: {'ACC': dev + g / 100, 'TED': 1.0} for p in ('dev', 'test')}
+                with open(os.path.join(uscita, 'risultati.json'), 'w', encoding='utf-8') as f:
+                    json.dump({'banco': 'b', 'divisione': 'd', 'tipo': sistema, 'fascio': 5, 'membri': [['m', g]] * 2,
+                               'misure': misure}, f)
+
+    def tearDown(self):
+        shutil.rmtree(self.risultati, ignore_errors=True)
+
+    def test_gare(self):
+        rif = {'sistema': 'R', 'ACC': 0.5, 'dev_std': 0.01, 'n': 20,
+               'gare': [{'nome': 'A', 'sistemi': ['x', 'y']}, {'nome': 'B', 'sistemi': ['y']}]}
+        testo = neurale.riassumi(self.risultati, stato_arte={'b': {'d': rif}})
+        scelte = [r for r in testo.splitlines() if r.startswith('- b/d')]
+        self.assertEqual([r.split(':')[0] + ':' + r.split(':')[1].split(',')[0] for r in scelte],
+                         ['- b/d, A: x', '- b/d, B: y'])
+        self.assertTrue(all('t di Welch' in r for r in scelte))
+        senza = [r for r in neurale.riassumi(self.risultati, stato_arte={}).splitlines() if r.startswith('- b/d')]
+        self.assertEqual(len(senza), 1)
+        self.assertTrue(senza[0].startswith('- b/d: z, fascio 5, su 2 gruppi'))
 
 
 @unittest.skipIf(neurale is None, 'PyTorch non è installato')

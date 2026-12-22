@@ -10,13 +10,13 @@
 # I pesi dei modelli (modello.pt) non vanno sul ramo: restano sul disco del pod, e senza un volume si perdono con la
 # pausa (gli insiemi già fatti restano; gli allenamenti che servono a insiemi non ancora fatti si rifanno).
 #
-#   bash scripts/runpod.sh                          # i blocchi 1, 2 e 3 (quelli già fatti si saltano)
+#   bash scripts/runpod.sh                          # i blocchi 1, 2, 3 e 3b (quelli già fatti si saltano)
 #   bash scripts/runpod.sh lavori/blocco3.txt       # un blocco solo
 #   PAUSA=0 PARALLELI=8 bash scripts/runpod.sh      # senza la pausa alla fine e senza la prova di velocità
 # Altre variabili: RAMO_RISULTATI (risultati-gpu), FILI (1: fili di CPU per allenamento).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt); fi
+if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt lavori/blocco3b.txt); fi
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}

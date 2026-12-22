@@ -15,11 +15,14 @@ PYTHON=${PYTHON:-python}
 URL="https://$POD-8000.proxy.runpod.net"
 cd "$(dirname "$0")/.."
 REGISTRO=$(mktemp)
+# il registro dell'avvio sta sul volume e si allunga a ogni ripresa del pod: conta solo dall'ultimo «avvio del pod:»
+# (il «== finito» di un giro precedente fermerebbe il pod appena ripreso)
+ultimo() { awk '/^avvio del pod:/ {n = 0} {riga[++n] = $0} END {for (i = 1; i <= n; i++) print riga[i]}' "$1"; }
 fine=$((SECONDS + MASSIMO))
 while :; do
   finito=0
   if curl -sS -m 60 -o "$REGISTRO" "$URL/avvio.txt"; then
-    grep -q "^== finito" "$REGISTRO" && finito=1
+    ultimo "$REGISTRO" | grep -q "^== finito" && finito=1
   else
     echo "il registro dell'avvio non risponde"
   fi
@@ -31,7 +34,7 @@ while :; do
     exit 0
   fi
   if [ $SECONDS -gt $fine ]; then
-    echo "ancora in corso: $(grep -c ' in coda, ' "$REGISTRO") lavori finiti; ultima riga: $(tail -n 1 "$REGISTRO")"
+    echo "ancora in corso: $(ultimo "$REGISTRO" | grep -c ' in coda, ') lavori finiti; ultima riga: $(tail -n 1 "$REGISTRO")"
     exit 0
   fi
   sleep "$OGNI"
