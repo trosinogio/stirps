@@ -1,0 +1,6 @@
+wikihan/ufficiale gru_lu seme 112 su cuda
+  epoca 50: perdita 0.354, sviluppo ACC 0.487 TED 0.872 (migliore all’epoca 48: TED 0.855)
+  epoca 100: perdita 0.235, sviluppo ACC 0.501 TED 0.859 (migliore all’epoca 99: TED 0.778)
+  epoca 150: perdita 0.168, sviluppo ACC 0.542 TED 0.774 (migliore all’epoca 150: TED 0.774)
+  epoca 200: perdita 0.129, sviluppo ACC 0.542 TED 0.768 (migliore all’epoca 163: TED 0.754)
+  epoca 250: perdita 0.103, sviluppo ACC 0.545 TED 0.776 (migliore all’epoca 223: TED 0.747)
