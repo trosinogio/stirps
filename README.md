@@ -182,6 +182,10 @@ Senza nessuno al terminale e senza credenziali sul pod: il comando d’avvio del
 sulla porta 8000 (`/workspace/consegna`, con il registro dell’avvio `avvio.txt`). Da fuori, `scripts/segui_pod.sh
 <pod>` ritira l’archivio ogni mezz’ora, lo spinge sul ramo e, quando il registro dice che ha finito, mette in pausa
 il pod con l’API di RunPod; se nessuno lo fa, il pod si mette in pausa da solo un’ora dopo la fine.
+`scripts/riprendi_pod.sh <pod>` riprende un pod in pausa e poi lo segue: il volume sta sulla macchina del pod, e se
+lì non c’è una GPU libera riprova ogni 10 minuti. Se non si libera, le vie sono la migrazione su un’altra macchina
+(dalla console di RunPod, che copia `/workspace` su un pod nuovo, con un altro identificativo) o l’avvio senza GPU
+(`podResumeZeroGpu`), che serve solo a recuperare i file.
 
 `runpod.sh` riprende prima i risultati già sul ramo `risultati-gpu`: i lavori fatti si saltano, e un allenamento fatto
 ma senza i pesi si rifà solo se serve a un insieme ancora da fare. La prova di velocità vale per la scheda su cui è
