@@ -26,15 +26,21 @@
 | banco | divisione | sistema | fascio | gruppi | sviluppo ACC | ACC | TED | TER | FER |
 |---|---|---|---|---|---|---|---|---|---|
 | wikihan | ufficiale | gru_lu_x1 | 5 | 100 | 55,87% ± 1,20 | 54,86% ± 1,14 | 0,750 ± 0,023 | 0,176 ± 0,005 | 0,070 ± 0,002 |
+| wikihan | ufficiale | gru_lu_x10 | 1 | 10 | 58,43% ± 0,89 | 57,77% ± 0,61 | 0,703 ± 0,009 | 0,165 ± 0,002 | 0,066 ± 0,001 |
+| wikihan | ufficiale | gru_lu_x10 | 5 | 10 | 58,55% ± 1,09 | 57,99% ± 0,70 | 0,696 ± 0,011 | 0,163 ± 0,003 | 0,065 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x5 | 1 | 20 | 57,80% ± 0,99 | 57,67% ± 0,74 | 0,703 ± 0,014 | 0,165 ± 0,003 | 0,066 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x5 | 5 | 20 | 57,84% ± 1,05 | 57,89% ± 0,67 | 0,696 ± 0,015 | 0,163 ± 0,004 | 0,065 ± 0,002 |
 | wikihan | ufficiale | transformer_kim_x1 | 5 | 100 | 56,69% ± 1,12 | 54,61% ± 1,10 | 0,749 ± 0,022 | 0,175 ± 0,005 | 0,070 ± 0,002 |
+| wikihan | ufficiale | transformer_kim_x1+gru_lu_x1 | 1 | 100 | 57,67% ± 1,04 | 56,68% ± 1,03 | 0,719 ± 0,018 | 0,168 ± 0,004 | 0,068 ± 0,002 |
+| wikihan | ufficiale | transformer_kim_x1+gru_lu_x1 | 5 | 100 | 57,78% ± 1,06 | 56,89% ± 1,05 | 0,712 ± 0,019 | 0,167 ± 0,004 | 0,067 ± 0,002 |
+| wikihan | ufficiale | transformer_kim_x10 | 1 | 10 | 58,96% ± 0,77 | 58,22% ± 1,06 | 0,692 ± 0,014 | 0,162 ± 0,003 | 0,065 ± 0,001 |
+| wikihan | ufficiale | transformer_kim_x10 | 5 | 10 | 59,11% ± 1,09 | 58,30% ± 0,98 | 0,686 ± 0,011 | 0,161 ± 0,003 | 0,064 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x5 | 1 | 20 | 58,77% ± 0,82 | 57,57% ± 0,77 | 0,702 ± 0,013 | 0,164 ± 0,003 | 0,066 ± 0,002 |
 | wikihan | ufficiale | transformer_kim_x5 | 5 | 20 | 58,96% ± 0,98 | 57,88% ± 0,80 | 0,694 ± 0,014 | 0,162 ± 0,003 | 0,065 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x5+gru_lu_x5 | 1 | 20 | 58,93% ± 0,73 | 58,65% ± 0,51 | 0,688 ± 0,009 | 0,161 ± 0,002 | 0,066 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x5+gru_lu_x5 | 5 | 20 | 59,01% ± 0,60 | 58,93% ± 0,59 | 0,678 ± 0,012 | 0,159 ± 0,003 | 0,065 ± 0,002 |
 
-**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa):
+**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa; dove ci sono le gare fissate prima, tra i sistemi di ciascuna):
 
 - germanico/casuale: gru_lu, fascio 1, su 5 semi: sviluppo 57,59%, prova 54,76% ± 2,41
 - germanico/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 58,65%, prova 48,50% ± 1,66
@@ -46,4 +52,5 @@
 - latino_ipa/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 27,95%, prova 16,37% ± 1,75
 - slavo/casuale: gru_lu, fascio 1, su 5 semi: sviluppo 69,04%, prova 66,86% ± 0,62
 - slavo/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 67,05%, prova 66,78% ± 1,44
-- wikihan/ufficiale: transformer_kim_x5+gru_lu_x5, fascio 5, su 20 gruppi: sviluppo 59,01%, prova 58,93% ± 0,59; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): +1,67 punti, t di Welch 7,33, p 1,6e-08
+- wikihan/ufficiale, blocco 3 (tutti i suoi sistemi): transformer_kim_x5+gru_lu_x5, fascio 5, su 20 gruppi: sviluppo 59,01%, prova 58,93% ± 0,59; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): +1,67 punti, t di Welch 7,33, p 1,6e-08
+- wikihan/ufficiale, blocco 3b (2 modelli, come Lu et al.): transformer_kim_x1+gru_lu_x1, fascio 5, su 100 gruppi: sviluppo 57,78%, prova 56,89% ± 1,05; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): -0,37 punti, t di Welch -1,73, p 0,093
