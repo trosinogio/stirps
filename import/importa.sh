@@ -34,12 +34,17 @@ scarica() {   # scarica <nome inglese della lingua> : stampa il dump di Kaikki
   local pagina file
   pagina=$(printf '%s' "$1" | sed 's/ /%20/g'); file=$(printf '%s' "$1" | tr -d ' ')
   # Kaikki toglie dal nome del file gli spazi e, per le proto-lingue, anche i trattini (ProtoGermanic)
-  curl -sf "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$file.jsonl" \
-    || curl -sf "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"
+  # un dump che si ferma a metà (meno di 1 KB/s per 5 minuti) o che non finisce in mezz'ora è un errore, non un'attesa
+  # di ore (il più lento, l'inglese di chiusura, con il filtro: 139 secondi). Con pipefail la lingua va tra le mancanti
+  local lento=(--connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 1800)
+  # il secondo indirizzo solo se è un altro: ripetere lo stesso dopo un dump interrotto darebbe al filtro le prime righe
+  # due volte
+  curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$file.jsonl" \
+    || { [[ $file == *-* ]] && curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"; }
 }
 
 echo "1/4  scarico e filtro il dump di Kaikki ($NOME)"
-scarica "$NOME" | SENZA="$DATI/senza_etimologia.tsv" FORME="$DATI/forme.tsv" ANALISI="$DATI/forme_analisi.tsv" DISCENDENTI="$DATI/discendenti.tsv" python3 filtra.py "$DATI/lemmi.jsonl" "$DATI/glosse.tsv"
+scarica "$NOME" | SENZA="$DATI/senza_etimologia.tsv" FORME="$DATI/forme.tsv" ANALISI="$DATI/forme_analisi.tsv" DISCENDENTI="$DATI/discendenti.tsv" TERMINI_DERIVATI="$DATI/termini_derivati.tsv" python3 filtra.py "$DATI/lemmi.jsonl" "$DATI/glosse.tsv"
 ARGOMENTI=()
 MANCANTI=()
 for voce in $(printf '%s' "$CHIUSURA" | sed 's/ \([a-z][a-z-]*:\)/\n\1/g' | tr ' ' '~'); do
@@ -47,28 +52,29 @@ for voce in $(printf '%s' "$CHIUSURA" | sed 's/ \([a-z][a-z-]*:\)/\n\1/g' | tr '
   echo "     chiusura delle catene: $nome"
   mkdir -p "dati/$codice"
   # un dump che Kaikki non ha per lingua (protoellenico, francone…) si cerca dopo nel dump grezzo di tutte le lingue
-  if ! scarica "$nome" | LINGUA=$codice FORME="dati/$codice/forme.tsv" VARIANTI="dati/$codice/varianti.tsv" DISCENDENTI="dati/$codice/discendenti.tsv" RADICI_CORRISPONDENTI="dati/$codice/radici_corrispondenti.tsv" MEMBRI_RADICE="dati/$codice/membri_radice.tsv" python3 filtra.py "dati/$codice/lemmi.jsonl" "dati/$codice/glosse.tsv"; then
+  if ! scarica "$nome" | LINGUA=$codice FORME="dati/$codice/forme.tsv" VARIANTI="dati/$codice/varianti.tsv" DISCENDENTI="dati/$codice/discendenti.tsv" TERMINI_DERIVATI="dati/$codice/termini_derivati.tsv" RADICI_CORRISPONDENTI="dati/$codice/radici_corrispondenti.tsv" MEMBRI_RADICE="dati/$codice/membri_radice.tsv" python3 filtra.py "dati/$codice/lemmi.jsonl" "dati/$codice/glosse.tsv"; then
     MANCANTI+=("$codice")
     continue
   fi
   ARGOMENTI+=(--chiudi "$codice=dati/$codice/lemmi.jsonl,dati/$codice/glosse.tsv,dati/$codice/forme.tsv,dati/$codice/varianti.tsv")
   ARGOMENTI+=(--discendenti "$codice=dati/$codice/discendenti.tsv")
+  ARGOMENTI+=(--termini-derivati "$codice=dati/$codice/termini_derivati.tsv")
 done
 if [ ${#MANCANTI[@]} -gt 0 ]; then
   # il dump grezzo di Wiktionary inglese ha tutte le lingue: si scarica una volta, per tutte quelle che mancano, e se ne
   # tengono solo le righe con il loro codice; un dump che manca anche lì è un avviso, e la lingua resta fuori
   echo "     dump mancanti (${MANCANTI[*]}): li cerco nel dump grezzo di tutte le lingue"
   codici=$(printf '%s|' "${MANCANTI[@]}"); codici=${codici%|}
-  if curl -sf "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" | gunzip \
+  if curl -sf --connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 7200 "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" | gunzip \
        | grep -E "\"lang_code\": ?\"($codici)\"" > dati/grezzi.jsonl; then
     for codice in "${MANCANTI[@]}"; do
       grep -E "\"lang_code\": ?\"$codice\"" dati/grezzi.jsonl \
-        | LINGUA=$codice FORME="dati/$codice/forme.tsv" VARIANTI="dati/$codice/varianti.tsv" DISCENDENTI="dati/$codice/discendenti.tsv" RADICI_CORRISPONDENTI="dati/$codice/radici_corrispondenti.tsv" MEMBRI_RADICE="dati/$codice/membri_radice.tsv" python3 filtra.py "dati/$codice/lemmi.jsonl" "dati/$codice/glosse.tsv" || true
+        | LINGUA=$codice FORME="dati/$codice/forme.tsv" VARIANTI="dati/$codice/varianti.tsv" DISCENDENTI="dati/$codice/discendenti.tsv" TERMINI_DERIVATI="dati/$codice/termini_derivati.tsv" RADICI_CORRISPONDENTI="dati/$codice/radici_corrispondenti.tsv" MEMBRI_RADICE="dati/$codice/membri_radice.tsv" python3 filtra.py "dati/$codice/lemmi.jsonl" "dati/$codice/glosse.tsv" || true
       if [ -s "dati/$codice/lemmi.jsonl" ]; then
         echo "     $codice: $(wc -l < "dati/$codice/lemmi.jsonl") voci dal dump grezzo"
         ARGOMENTI+=(--chiudi "$codice=dati/$codice/lemmi.jsonl,dati/$codice/glosse.tsv,dati/$codice/forme.tsv,dati/$codice/varianti.tsv")
         ARGOMENTI+=(--discendenti "$codice=dati/$codice/discendenti.tsv")
-  ARGOMENTI+=(--discendenti "$codice=dati/$codice/discendenti.tsv")
+        ARGOMENTI+=(--termini-derivati "$codice=dati/$codice/termini_derivati.tsv")
       else
         echo "::warning title=Chiusura::nessuna voce per $codice, nemmeno nel dump grezzo: la lingua resta fuori"
       fi
@@ -92,12 +98,16 @@ fi
 
 # i derivati trasparenti senza etimologia (aeration < aerate): le regole di stima_derivati.py, imparate dalle coppie
 # parola–base dichiarate e misurate sul 20% tenuto da parte; le basi sono le voci del pacchetto pubblicato. Con
-# IN_FAMIGLIA anche l'elenco delle voci il cui primo etimo è nel pacchetto pubblicato (abolitionist < abolition)
+# IN_FAMIGLIA anche l'elenco delle voci il cui primo etimo è nel pacchetto pubblicato (abolitionist < abolition).
+# BASE_DERIVATI è il lessemi.tsv.gz di quel pacchetto (ipotesi e relazioni accanto): il workflow Dati gli dà il pacchetto
+# su cui l'ambito è stato scelto, perché il pacchetto del ramo contiene già i derivati, che così non mancherebbero più
+# (uscirebbero) e farebbero da base a un secondo livello
+BASE_DERIVATI=${BASE_DERIVATI:-../dati/lessemi.tsv.gz}
 for d in $(echo "$DERIVATI" | tr ',' ' '); do
-  if [ -s "dati/$d/glosse.tsv" ] && [ -s ../dati/lessemi.tsv.gz ]; then
+  if [ -s "dati/$d/glosse.tsv" ] && [ -s "$BASE_DERIVATI" ]; then
     ETIMI_D=()
     case ",$IN_FAMIGLIA," in *",$d,"*) ETIMI_D=(--scrivi-etimi "$DATI/in_famiglia_$d.tsv") ;; esac
-    python3 stima_derivati.py "$d" "dati/$d/glosse.tsv" "dati/$d/lemmi.jsonl" ../dati/lessemi.tsv.gz "../dati/frequenze_$d.tsv.gz" \
+    python3 stima_derivati.py "$d" "dati/$d/glosse.tsv" "dati/$d/lemmi.jsonl" "$BASE_DERIVATI" "../dati/frequenze_$d.tsv.gz" \
       --scrivi "$DATI/derivati_$d.tsv" ${ETIMI_D[@]+"${ETIMI_D[@]}"} ${MOSTRA_DERIVATI:+--mostra "$MOSTRA_DERIVATI"} | tee "$DATI/rapporto_derivati_$d.txt"
     ARGOMENTI+=(--derivati "$d=$DATI/derivati_$d.tsv")
     if [ ${#ETIMI_D[@]} -gt 0 ]; then ARGOMENTI+=(--in-famiglia "$d=$DATI/in_famiglia_$d.tsv"); fi
@@ -106,7 +116,7 @@ done
 
 echo "2/4  leggo le etimologie"
 python3 wiktionary.py "$DATI/lemmi.jsonl" "$DATI/tsv" "$DATI/glosse.tsv" ${ARGOMENTI[@]+"${ARGOMENTI[@]}"} --passi "$PASSI" \
-  --forme-base "$LINGUA=$DATI/forme.tsv" --discendenti "$LINGUA=$DATI/discendenti.tsv" \
+  --forme-base "$LINGUA=$DATI/forme.tsv" --discendenti "$LINGUA=$DATI/discendenti.tsv" --termini-derivati "$LINGUA=$DATI/termini_derivati.tsv" \
   ${INTERE:+--intere "$INTERE"} ${SEMINA_DISCENDENTI:+--semina-discendenti "$SEMINA_DISCENDENTI"} ${RISALI:+--risali "$RISALI"} ${CON_ETIMOLOGIA:+--con-etimologia "$CON_ETIMOLOGIA"} ${SENZA_NOMI:+--senza-nomi "$SENZA_NOMI"} ${COMUNI:+--comuni "$COMUNI"} \
   $(for e in $ELENCHI; do printf -- "--elenco %s " "$e"; done) ${ESTERNI:+--esterni "$ESTERNI"} \
   ${PRECEDENTI:+--glosse-precedenti "$PRECEDENTI"} > "$DATI/rapporto_parser.json"
