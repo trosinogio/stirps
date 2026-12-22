@@ -42,6 +42,7 @@ OMOGRAFI_PER_DERIVATO_SPENTA = frozenset({'en'})
 from controlla_sensi import legate, parole, radice, VUOTE
 from filtra import LINGUE_TITOLI, glossa_di_titolo
 from array import array
+from itertools import islice
 from collections import Counter, defaultdict
 from functools import lru_cache
 
@@ -115,7 +116,10 @@ PREFISSI_ESPANSIONE = ('Inherited from ', 'Borrowed from ', 'Derived from ', 'Le
                        'Calque of ', 'Semantic loan from ', 'Phono-semantic matching of ')
 # «similar to Proto-Semitic *šabʕ-, from which it may be a borrowing» (*septḿ̥): un confronto, non un etimo
 DUBBIO_FORTE = re.compile(r'\b(uncertain|unknown|obscure|unclear|disputed|similar|resembl\w*)\b', re.I)
-DUBBIO = re.compile(r'\b(perhaps|possibly|maybe|conceivably|(?-i:may|might|could))\b', re.I)
+# (anche la proposta impersonale: «Has been suggested to derive from *sewH-» (*suH-) non è un etimo sicuro)
+PROPOSTA_IMPERSONALE = re.compile(r'\b(?:has|have|had)\s+been\s+(?:suggested|proposed|hypothesi[sz]ed|conjectured)\b|'
+                                  r'\bit\s+(?:is|was|has\s+been)\s+(?:suggested|proposed|conjectured)\b', re.I)
+DUBBIO = re.compile(r'\b(perhaps|possibly|maybe|conceivably|(?-i:may|might|could))\b|' + PROPOSTA_IMPERSONALE.pattern, re.I)
 PROBABILE = re.compile(r'\b(probably|likely)\b', re.I)
 INTERROMPE = re.compile(r'\b(or|compare|cf|cognates?|related|see|akin|influenced|contamination|alongside|versus|vs)\b', re.I)
 # «a reduplicated derivative of *keh₂n-» (*kekoh₂n-, ciconia), «a causative of *h₂erk-» (*arkeō): la catena prosegue come
@@ -154,7 +158,14 @@ PROPOSTE = re.compile(r'\bproposed\s+(?:derivations?|etymolog(?:y|ies)|explanati
                       # «Uncertain; multiple origins have been suggested, but none has received widespread approval» (*-astrijā)
                       r'\b(?:multiple|several|various|numerous|different)\s+origins\s+have\s+been\s+(?:suggested|proposed)\b|'
                       # un elenco introdotto da «possibly:» (Κολάξαϊς: «Borrowed from Proto-Scythian, possibly:\n* …\n* …»)
-                      r'\b(?:possibly|perhaps|probably)\s*:(?=[ \t]*\n[ \t]*\*)', re.I)
+                      r'\b(?:possibly|perhaps|probably)\s*:(?=[ \t]*\n[ \t]*\*)|'
+                      # il dubbio seguito da un elenco a punti: «The exact derivation is uncertain.\n* Ostensibly from *ulbanduz.
+                      # * … * Lehmann … *elpanduz» (𐌿𐌻𐌱𐌰𐌽𐌳𐌿𐍃)
+                      r'\b(?:exact|precise)\s+(?:derivation|origin|etymology)\s+is\s+(?:uncertain|unclear|unknown|disputed|debated)\b'
+                      r'(?=[^\n]*\n[ \t]*\*)|'
+                      # «Disputed; two etymologies are plausible: * From *polnos … * From *put-» (pullus)
+                      r'\b(?:two|three|four|several|multiple)\s+(?:etymologies|theories|explanations|hypotheses|derivations)\s+'
+                      r'(?:are|have\s+been|exist)\b', re.I)
 # le proposte scritte in prosa all'inizio di un'etimologia incerta: «Uncertain. Some sources say the interjection … derives
 # ultimately from German autsch … However, others say …» (ouch), «Of unclear origin. Thought to derive either from
 # dialectal охи́нить … or from … афинейский» (ахинея). Valgono solo subito dopo il dubbio, prima di ogni etimo: altrove
@@ -186,12 +197,21 @@ ANALISI = re.compile(r'\b(?:equivalent|equal)\s+to\b|\bsurface\s+analysis\b|\bsy
 # la proposta che la pagina preferisce («This is tentatively favored by De Vaan», nuntius; «The first (and more
 # probable) one», suka lettone) e quelle che scarta («Less likely, from Gothic …», amainar; «rejected by De Vaan»)
 PREFERITA = re.compile(r'\b(?:more|most)\s+(?:probable|likely|plausible|convincing)\b|\b(?:favou?red|preferred|preferable)\b', re.I)
+# la preferenza detta con un verbo: «Beekes appears to favor this derivation» (οὐρανός)
+PREFERITA_VERBO = re.compile(r'\b(?:appears?|seems?|tends?)\s+to\s+(?:favou?r|prefer)\b|\bfavou?rs\s+this\b', re.I)
+# la preferenza negata: «This is not favored by Beekes» (οὐρανός) scarta la proposta, non la preferisce
+PREFERITA_NEGATA = re.compile(r'\bnot\s+(?:be\s+)?(?:\w+\s+)?(?:favou?red|preferred|preferable|accepted)\b', re.I)
 SCARTATA = re.compile(r'\b(?:less|least)\s+(?:probable|likely|plausible|convincing)\b|'
-                      r'\b(?:unlikely|improbable|implausible|rejected|discarded|doubtful)\b', re.I)
+                      r'\b(?:unlikely|improbable|implausible|rejected|discarded|doubtful|disfavou?red)\b|' + PREFERITA_NEGATA.pattern, re.I)
 # un etimo che il testo smentisce: «Erroneously perceived as …», «not from X», «unrelated to X» (non «not directly from»,
 # né «folk etymology», che spesso è la storia vera della parola)
-NEGATA = re.compile(r'\b(?:erroneously|wrongly|mistakenly|incorrectly|falsely)\b|\bnot\s+(?:derived\s+)?from\b|'
+# (non «erroneously for araracanga» (aracanga): l'avverbio qualifica la grafia della forma citata, non la derivazione)
+GRAFIA_ERRATA = re.compile(r'\b(?:erroneously|wrongly|mistakenly|incorrectly|falsely)\s+(?:for|spelled|spelt|written|transcribed|printed|copied)\b', re.I)
+NEGATA = re.compile(r'\b(?:erroneously|wrongly|mistakenly|incorrectly|falsely)\b(?!\s+(?:for|spelled|spelt|written|transcribed|printed|copied)\b)|'
+                    r'\bnot\s+(?:derived\s+)?from\b|'
                     r'\b(?:unrelated|not\s+related|not\s+connected)\s+(?:to|with)\b', re.I)
+# una parola condivisa da più lingue, di cui il testo confronta le forme (affini_non_etimi)
+PAROLA_CONDIVISA = re.compile(r'\bwanderw[oö]rt|\bculture\s+word|\bKulturwort', re.I)
 # una parola d'esempio nella pagina di un affisso
 ESEMPIO = re.compile(r'\b(?:such\s+as|e\.\s?g\.|for\s+(?:example|instance)|analy[sz]\w*\s+of)\b', re.I)
 # il dubbio di alcuni non scarta la proposta: «One possibility is from *seh₂y- …, although some sources reject this as
@@ -266,15 +286,30 @@ def tipo_generico(tipo):
     return tipo in ('generico', 'derivazione')
 
 
-def alternativa_vera(s):
+# il dubbio sull'etimo dell'ultimo anello, prima di un «but perhaps from»: la proposta è sua, non della parola
+BUT_SULL_ANELLO = re.compile(r'\b(?:further|ultimate|beyond)\b|\b(?:of|with)\s+(?:uncertain|unknown|unclear|obscure|disputed|debated)\s+'
+                             r'(?:derivation|origin|etymology)\b|\bitself\s+of\s+(?:uncertain|unknown|unclear|obscure)\b', re.I)
+
+
+def teoria_su_un_altra_radice(connettore):
+    """L'ultima frase del connettore propone un etimo («Kloekhorst derives it instead from», «argues for … from»), non
+    un confronto: «From *bʰer-. Related to *bʰerǵʰ-» o «Compare *bʰerǵʰ-» accostano due radici, non sono due teorie."""
+    ultima = re.split(r'[.;]\s+', connettore)[-1]
+    return bool(re.search(r'\b(?:from|deriv\w*|argu\w*)\b', ultima, re.I)) and not INTERROMPE.search(ultima) \
+        and not CONFRONTO.search(ultima)
+
+
+def alternativa_vera(s, prima=''):
     """Il testo apre un'altra ipotesi (ALTERNATIVA), non solo due forme dello stesso passo unite da «or»: «From Middle Low
     German vorich or German vorig, from vor + -ig» (forrige), «the inconjugable verb or phrase حَبَّذَا» (حبذ), «from
     Proto-Celtic *stātlā or *stādlā (“heel”), from …» (sawdl) dicono una cosa sola sull'origine; «or from Latin chamūlcus»,
     «or maybe from French page» no."""
     for m in ALTERNATIVA.finditer(s):
-        if m.group().lower() == 'but' and re.search(r'\b(?:further|ultimate|beyond)\b', s[:m.start()], re.I):
+        if m.group().lower() == 'but' and BUT_SULL_ANELLO.search(prima + ' ' + s[:m.start()]):
             # «from Old English croft; further etymology uncertain, but possibly from *kruftaz» (croft): il «but» parla
-            # dell'etimo dell'etimo e la catena prosegue, non è un'altra ipotesi sulla parola
+            # dell'etimo dell'etimo e la catena prosegue, non è un'altra ipotesi sulla parola. Anche quando il dubbio sta in
+            # un modello prima del connettore («{{unc|title=Further origin uncertain}}, but possibly from λιγυρός», ligroin:
+            # prima, la frase della voce) o è detto dell'anello («*malnos, of uncertain derivation, but perhaps from *mel-»)
             continue
         if m.group().lower() != 'or' or not s[m.end():].strip():
             return True             # «Umsicht + -ig or {{af|um-|sichtig}}»: dopo «or» viene il modello dell'altra ipotesi
@@ -287,8 +322,10 @@ def alternativa_vera(s):
                 or re.match(r'\s*,?\s*(?:back-?formed|back-?formation|if)\b', dopo, re.I) \
                 or re.match(r'\s*(?:\*\s|\*\*)', dopo):
             return True
+        # («or compound of маст + оба», мостоба: un'altra analisi è un'altra ipotesi)
         if re.match(r'\s*,?\s*(?:else\s+)?(?:from|via|through|perhaps|possibly|maybe|probably|alternatively|borrowed|derived|'
-                    r'inherited|formed|coined|created|made|built|composed|by|as|rather|directly|ultimately|it|its|itself|is|was|'
+                    r'inherited|formed|coined|created|made|built|composed|compound|blend|combination|univerbation|derivative|'
+                    r'calque|clipping|shortening|contraction|by|as|rather|directly|ultimately|it|its|itself|is|was|'
                     r'a|an|the|to)\b', dopo, re.I):
             return True
     return False
@@ -460,9 +497,16 @@ def proposta_scelta(testo, inizio, elenco, viste):
     # («The first (and more probable) one», lv:suka, invece conta)
     def senza_confronti(t):
         return re.sub(r'\([^()]*\b(?:connection|cognates?|related|compare)\b[^()]*\)', ' ', t, flags=re.I)
-    preferite = [num for num, t in tratti.items() if PREFERITA.search(senza_confronti(t)) and not scartata(t)]
+    # «Beekes appears to favor this derivation» è una preferenza, «This is not favored by Beekes» no (οὐρανός: prima era
+    # scelta la seconda teoria, quella che Beekes rifiuta)
+    def preferita(t):
+        t = senza_confronti(t)
+        if PREFERITA_NEGATA.search(t):
+            return None
+        return 'preferita' if PREFERITA.search(t) else 'preferita_dal_verbo' if PREFERITA_VERBO.search(t) else None
+    preferite = [num for num, t in tratti.items() if preferita(tratti[num]) and not scartata(t)]
     if len(preferite) == 1:
-        return viste[preferite[0]][0], 'preferita'
+        return viste[preferite[0]][0], preferita(tratti[preferite[0]])
     tutte = voci or list(tratti.values())
     non_scartate = [j for j, t in enumerate(tutte, 1) if not scartata(t)]
     if not preferite and len(tutte) >= 2 and len(non_scartate) == 1 and non_scartate[0] in viste and \
@@ -1141,6 +1185,19 @@ def scheletro(forma):
     return out
 
 
+def scheletro_grafico(forma):
+    """Le consonanti di una forma attestata, a meno della grafia: d, t, th, dh, þ, ð valgono uno, c, k, q uno, le doppie
+    una sola, le vocali (e w, y, h) non contano. thonarōn e donarōn hanno lo stesso scheletro; baillier e barer no."""
+    f = norm(forma)
+    for a, b in (('th', 'd'), ('dh', 'd'), ('t', 'd'), ('ph', 'f'), ('ch', 'k'), ('c', 'k'), ('q', 'k')):
+        f = f.replace(a, b)
+    out = []
+    for ch in f:
+        if ch.isalpha() and ch not in 'aeiouyhwāēīōū' and (not out or out[-1] != ch):
+            out.append(ch)
+    return out
+
+
 def ha_la_forma_della_radice(parola, radice):
     """Le consonanti della radice compaiono, in ordine, nella parola (*trémti e *trem-; non *úp e *men-)."""
     p, r = scheletro(parola), scheletro(radice)
@@ -1255,6 +1312,10 @@ class Importatore:
         self.ipotesi = {}            # chiave -> dict (voci italiane)
         self.relazioni = []          # archi delle voci italiane
         self.intermedi = defaultdict(Counter)   # esito -> Counter((etimo, tipo, conf, forma))
+        # esito -> Counter(((etimo, tipo, affisso, conf), …)): un composto a metà catena è l'etimo dell'anello di prima
+        # («… -чьнии, … from Proto-Slavic *-ťь + *-ьňь», -шний)
+        self.intermedi_composti = defaultdict(Counter)
+        self.parti_dei_composti = set()      # le voci create dalle parti di un composto a metà catena (intermedi_composti)
         self.proposte_anelli = set()            # (forma, etimo): le ipotesi «or …» su una forma intermedia (bony < bugnon)
         self.doppioni, self.radici = set(), set()
         self.glossa_arco = {}                   # (esito, radice citata) -> la glossa con cui la pagina la cita (t=)
@@ -1270,6 +1331,7 @@ class Importatore:
         self.comuni = {}             # nella lingua principale, i lemmi senza etimologia che entrano lo stesso (--comuni it=…):
                                      # quelli del lessico di frequenza, perché l'analisi di un testo li riconosca
         self.lette = set()           # le voci di cui si è letta la pagina (voce())
+        self.voti_inversi = set()    # (forma «via», etimo): i voti dati al contrario da anello(), forme_attraverso_dall_etimo
         self.seminati = set()        # le voci entrate dall'albero dei discendenti (semina_discendenti())
         self.chiuse = set()          # (lingua, posizione) delle voci di chiusura già lette (chiudi())
         self.risalita = set()        # lingue antiche (--risali hit,xcl): entra il lemma con un etimo già nel dizionario
@@ -1285,6 +1347,7 @@ class Importatore:
         self.con_etimologia = set()  # lingue di chiusura di cui entrano tutte le voci con un'etimologia, ma non i lemmi
                                      # senza (--con-etimologia en): l'inglese ha centinaia di migliaia di lemmi vuoti
         self.prima_teoria = {}       # voce → la sua prima teoria, scritta solo a parole («From *(H)yeh₁-», iacio)
+        self.proposte_alla_pari = set()   # voci con le proposte elencate sulla parola («Proposals include: * … * …», iuxta)
         self.stat = Counter()
 
     # ---- lessemi ----
@@ -1460,6 +1523,8 @@ class Importatore:
         while re.search(r'\([^()]*\)', nudo):
             nudo = re.sub(r'\([^()]*\)', ' ', nudo)
         conf_voce = 1 if DUBBIO_FORTE.search(nudo[:60]) else 2 if DUBBIO.search(nudo[:40]) else 3
+        if PROPOSTA_IMPERSONALE.search(testo):
+            self.stat['pagine_con_proposte_impersonali'] += 1   # «Has been suggested to derive from …» (*suH-): certezza ≤ 2
         prec = k0
         catena_attiva = True
         primo = True
@@ -1491,13 +1556,20 @@ class Importatore:
         # *áptō, of unclear origin. There are a number of competing theories …», ἅπτω): le proposte sono sue
         prec_proposte = None
         attraverso_tutti = None         # la forma «through» prima di «All eventually from C» (Schäre: schēre < sker)
+        tetto_ignoto = None             # la forma della catena che il testo dice di origine ignota (bastard: bastardus)
         altra_accettata = None          # «Some researchers derive *kimdas from …»: la frase che propone l'etimo di un anello
         padre_tentato = None            # la forma di cui l'ultimo anello tentato era l'etimo (bunion: bony, per bubbone)
         either_su = None                # «absurdite, then from either …»: (forma, posizione) delle ipotesi che seguono
         pos_primo, pos_iter_prec = None, None   # dove sta il primo etimo dell'ipotesi principale
         directly_prima = False          # «borrowed directly from Latin dictiō or from …»: «directly» prima dell'ultimo anello
+        alt_preferita = None            # l'alternativa che il testo preferisce («or rather», «or more likely»)
+        # la forma confrontata di una parola condivisa («An eastern Mediterranean wanderwort of unknown origin; compare
+        # Medieval Greek πίτα … Possibly from Vulgar Latin *picta», pitë): la proposta vale anche per lei (affini_non_etimi)
+        affine_condiviso = None
+        fine_etimo = None               # dove finisce l'espansione dell'ultimo modello etimologico letto
         for t in tpl:
-            t = composto_di_catena(t, lingua_voce) or t
+            composto_c = composto_di_catena(t, lingua_voce)
+            t = composto_c or t
             n, a, e = t['n'], t['a'], t.get('e') or ''
             pos_t = testo.find(e, cursore) if e else -1
             connettore = testo[cursore:pos_t] if pos_t >= 0 else ''
@@ -1532,8 +1604,11 @@ class Importatore:
             if n in ('onom', 'onomatopoeic'):
                 origine = 'onomatopea'; continue
             if n in ('unk', 'unc') and archi and catena_attiva and not primo:
-                # «From Proto-Hellenic *áptō, of {{unk|unclear}} origin» (ἅπτω): ignoto è l'etimo, non la parola
+                # «From Proto-Hellenic *áptō, of {{unk|unclear}} origin» (ἅπτω): ignoto è l'etimo, non la parola; ma
+                # l'etimo che il testo propone poi per quella forma è una proposta, con certezza al massimo 2 (bastard:
+                # «… perhaps via Medieval Latin bastardus, of {{unk|obscure}} origin. Likely from Frankish *bāst»)
                 self.stat['ignoti_su_un_etimo'] += 1
+                tetto_ignoto = prec
                 continue
             if n in ('unk', 'unc'):
                 conf_voce = 1
@@ -1545,6 +1620,9 @@ class Importatore:
                 pos_primo = pos_iter_prec
             pos_iter_prec = pos_eff
             etimologico = n in CATENA or n in AFFISSI
+            fine_etimo_prec = fine_etimo
+            if etimologico and pos_t >= 0:
+                fine_etimo = pos_t + len(e)
             tetto_altra = False
             if etimologico:
                 frase_t = senza_incisi(testo[inizio_frase(testo, pos_eff):pos_eff])
@@ -1573,11 +1651,22 @@ class Importatore:
                     # di un'altra parola, citata per confronto
                     self.stat['etimi_di_un_altra_parola'] += 1
                     continue
-                if (parola.lstrip('*').startswith('-') or parola.endswith('-')) and etimo_di_un_esempio(frase_t):
+                termine_es = ((a.get('3') or '').strip() or (a.get('4') or '').strip()) if n in CATENA else ''
+                if (parola.lstrip('*').startswith('-') or parola.endswith('-')) and etimo_di_un_esempio(frase_t) \
+                        and (termine_es.lstrip('*').startswith('-') or termine_es.endswith('-')) \
+                        and re.search(r'\bfrom\b', frase_t[[m.end() for m in ESEMPIO.finditer(frase_t)][-1]:], re.I):
+                    # un etimo che è a sua volta un affisso spiega l'affisso, non la parola d'esempio: «A new formation
+                    # from words such as ion, from Ancient Greek -ου» (nb:-on < -ου); non gli affissi d'esempio («such as
+                    # Belarusian -віч», -vitz)
+                    self.stat['affissi_dopo_un_esempio'] += 1
+                elif (parola.lstrip('*').startswith('-') or parola.endswith('-')) and etimo_di_un_esempio(frase_t):
                     # nella pagina di un affisso, le analisi di una parola d'esempio («such as the alternative analyses of
                     # Ἑλληνισμός as either Ἕλλην + -ισμός or ἑλληνίζω + -μός», -ισμός) spiegano l'esempio, non l'affisso
                     self.stat['etimi_di_un_esempio'] += 1
                     continue
+            if etimologico and GRAFIA_ERRATA.search(re.split(r'[.;]\s+', connettore)[-1]) \
+                    and not negata(re.split(r'[.;]\s+', connettore)[-1]):
+                self.stat['grafie_errate_non_smentite'] += 1    # «New Latin, erroneously for araracanga» (aracanga)
             if etimologico and negata(re.split(r'[.;]\s+', connettore)[-1]):
                 # «Erroneously percieved as verb-object compound, composed of mangia + mele; however it is a borrowing
                 # from Sicilian Manciameli» (Mangiamele): l'etimo che il testo smentisce non è un'ipotesi
@@ -1664,6 +1753,28 @@ class Importatore:
                 # Vale solo se la parola non ha nient'altro (ripiego_analisi)
                 if n in AFFISSI and ripiego_analisi is None:
                     ripiego_analisi = (n, a)
+                if n in CATENA and n != 'radice' and not primo and catena_attiva and prec not in (None, k0) and prec in self.lessemi:
+                    # «*खण्डघर. Equivalent to کَھنْڈ + ـر, from Sanskrit खण्ड» (ur:کھنڈر): l'etimo dell'elemento è anche la
+                    # base visibile dell'ultimo anello, una forma della sua lingua che comincia con lui (*khaṇḍa-ghara)
+                    # (prima si guarda la forma del modello, senza creare la voce: un tentativo che non vota non lascia
+                    # voci senza archi, che chiudi() leggerebbe come raggiunte)
+                    lp_ = self.lessemi[prec]
+                    l_x = codice_lingua(a.get('2'))
+                    t_x = (a.get('3') or '').strip() or re.split(r'\s*[~;`]\s*|,\s+(?=\*)', (a.get('4') or '').strip(), maxsplit=1)[0].strip()
+                    np_, nx_ = norm(lp_['lemma'].lstrip('*')), norm(pulisci_parte(t_x)[0].lstrip('*')) if t_x else ''
+                    if l_x and base_lingua(l_x) == base_lingua(lp_['lingua']) and len(nx_) >= 2 \
+                            and np_.startswith(nx_) and len(np_) - len(nx_) >= 2:
+                        n_prima = len(self.lessemi)
+                        r = self.termine_catena(t, k0, lingua_voce, False, v)
+                        lx_ = self.lessemi.get(r[0]) if r is not None and r[0] != prec else None
+                        nx_ = norm(lx_['lemma'].lstrip('*')) if lx_ else ''
+                        if lx_ and base_lingua(lp_['lingua']) == base_lingua(lx_['lingua']) and len(nx_) >= 2 \
+                                and np_.startswith(nx_) and len(np_) - len(nx_) >= 2 and not self.arco_impossibile(r[0], prec):
+                            self.intermedi[prec][(r[0], 'generico', 2, None)] += 1
+                            self.stat['basi_visibili_dopo_un_analisi'] += 1
+                        elif r is not None and len(self.lessemi) > n_prima:
+                            self.togli_voce_nuova(r[0], k0)
+                            self.stat['basi_visibili_tentate_senza_voto'] += 1
                 self.stat['analisi_della_parola_non_ipotesi'] += 1
                 continue
             if etimologico and fermo_lontano is not None and primo and not principale_chiusa and pos_t < 0 and e:
@@ -1683,9 +1794,21 @@ class Importatore:
             # un confronto prima dell'«or» che apre una voce o una proposizione nuova non conta: «and influenced by Old
             # English clæmman; or * from Old English *clambrian» (clamber)
             nuova_voce = re.search(r'(?:[;.\n]|\*)\s*$', connettore[:len(connettore) - len(coda_alt)]) and coda_alt != connettore
-            alt_dopo = (not primo or principale_chiusa) and alternativa_vera(connettore) \
+            # (il tratto dopo l'etimo di prima conta per il «but»: «Further origin uncertain» è l'espansione di {{unc}}, che
+            # il cursore ha già saltato; ma non l'inizio della frase prima del primo etimo, che parla della parola: «Of
+            # uncertain origin, perhaps from A, but possibly from B» sono due ipotesi sulla parola, non B etimo di A)
+            frase_prima = testo[fine_etimo_prec:max(fine_etimo_prec, pos_t - len(connettore_grezzo))] \
+                if pos_t >= 0 and fine_etimo_prec is not None else ''
+            alt_dopo = (not primo or principale_chiusa) and alternativa_vera(connettore, frase_prima) \
                 and (DERIVA.search(connettore) or n in AFFISSI) and not CONFRONTO.search(coda_alt if nuova_voce else connettore) \
                 and '+' not in coda_alt and coda_alt.count('(') <= coda_alt.count(')')
+            but_sull_anello = etimologico and not primo and not alt_dopo and catena_attiva \
+                and re.search(r'\bbut\s+(?:possibly|perhaps|probably|maybe)\s+(?:from|an?)\s', connettore, re.I) \
+                and BUT_SULL_ANELLO.search(frase_prima + ' ' + connettore)
+            if but_sull_anello:
+                # «*malnos, of uncertain derivation, but perhaps from *mel- + *-nós» (sga:mall): la proposta è sull'ultimo
+                # anello, non sulla parola, e la catena prosegue con la certezza del tratto dopo il «but»
+                self.stat['proposte_but_sull_anello'] += 1
             # l'«or» dopo un anello della catena: un'altra ipotesi sull'etimo di una forma intermedia T, non sulla parola,
             # solo se il testo lo dice («ME absurdite, then from either Middle French absurdité, or from Late Latin
             # absurditas»; «ME clambren, then either: * … or * from Old English *clambrian»; «borrowed directly from …
@@ -1749,6 +1872,11 @@ class Importatore:
                 ramo = None
                 if archi_a:
                     alternative.append(archi_a)
+                    if alt_preferita is None and archi and len(alternative) == 1 \
+                            and re.search(r'\bor\s*,?\s*(?:rather|better|preferably)\b', coda_alt, re.I):
+                        # «Perhaps from Latin lūstrō …; or rather, given the stressed vowel /o/, from Proto-Celtic
+                        # *lowkstriko-» (lóstrego): il testo preferisce l'ipotesi dopo l'«or»
+                        alt_preferita = len(alternative) - 1
                     if pos_prima_alternativa is None:
                         pos_prima_alternativa = pos_eff
                     if n in AFFISSI:
@@ -1805,6 +1933,25 @@ class Importatore:
                 continue
             if n in AFFISSI:
                 if not primo:
+                    if prec not in (None, k0) and (composto_c or but_sull_anello):
+                        # a metà catena il composto è l'etimo dell'anello di prima, un voto con più archi: «from Old East
+                        # Slavic -чьнии, … from Proto-Slavic *-ťь + *-ьňь» (-шний: -чьнии < *-ťь + *-ьňь), «*malnos, of
+                        # uncertain derivation, but perhaps from *mel- + *-nós» (sga:mall: *malnos < *mel-, certezza 2)
+                        tratto_c = re.split(r'\bbut\b', connettore, flags=re.I)[-1] if but_sull_anello else connettore
+                        conf_c = 1 if DUBBIO_FORTE.search(tratto_c) else 2 if DUBBIO.search(tratto_c) else 3
+                        if prec in self.ipotesi or prec + '#wikt' in self.ipotesi or self.intermedi.get(prec):
+                            # la forma ha già un'etimologia o un voto semplice, e risolvi_intermedi() scarterebbe il
+                            # composto: le sue parti non diventano voci
+                            nuovi_c = None
+                            self.stat['composti_a_meta_catena_gia_decisi'] += 1
+                        else:
+                            n_prima = len(self.lessemi)
+                            nuovi_c, _, _ = self.archi_affissi(a, self.parti_affissi(n, a), prec, lingua_voce, conf_c)
+                            # le parti create qui: se il composto non vince, e nessun altro le usa, escono (risolvi_intermedi)
+                            self.parti_dei_composti.update(islice(reversed(self.lessemi), len(self.lessemi) - n_prima))
+                        if nuovi_c:
+                            self.intermedi_composti[prec][tuple((x['etimo'], x['tipo'], x['affisso'], x['conf']) for x in nuovi_c)] += 1
+                            self.stat['composti_a_meta_catena'] += 1
                     catena_attiva = False
                     continue
                 parti = self.parti_affissi(n, a)
@@ -1890,11 +2037,23 @@ class Importatore:
                 # con certezza al massimo 2 («Compare جَزَى. Or borrowed from Middle Persian …», جزية; «The meaning of
                 # “sesame oil” may derive via a chain of calques from Akkadian», حل), non l'etimo della radice
                 archi_a = self.ipotesi_alternativa(n, a, k0, lingua_voce, archi, alternative, 2, testo, pos_eff, v)
+                ramo = None
                 if archi_a:
                     alternative.append(archi_a)
                     pos_prima_alternativa = pos_eff if pos_prima_alternativa is None else pos_prima_alternativa
                     self.stat['alternative_dopo_la_radice_semitica'] += 1
-                catena_attiva, ramo = False, None
+                    if len(archi_a) == 1:
+                        # il modello che segue prosegue la catena dell'alternativa (prosegui_ramo): «Perhaps from Aramaic
+                        # זְגוּגִיתָא …, from Akkadian 𒍝𒅗𒅗𒌈» dà anche זְגוּגִיתָא < 𒍝𒅗𒅗𒌈
+                        ramo = (archi_a[0]['etimo'], None)
+                        self.stat['rami_aperti_dopo_la_radice_semitica'] += 1
+                    if re.search(r'\b(?:or|cognate)\b', senza_incisi(testo[:pos_eff]), re.I):
+                        # «Derived or cognate to Aramaic מִלָּה» (ملة), «Compare جَزَى. Or borrowed from Middle Persian»
+                        # (جزية): un'origine discussa, e la radice resta l'accolta ma con certezza al massimo 2. Non per
+                        # l'etimo di un senso (حل: «The meaning of “sesame oil” may derive via … calques from Akkadian»)
+                        conf_voce = min(conf_voce, 2)
+                        self.stat['radici_semitiche_discusse'] += 1
+                catena_attiva = False
                 continue
             if n in CATENA:
                 if in_attesa is not None and not (primo and '+' in connettore) and termine_di_catena(a):
@@ -1913,22 +2072,92 @@ class Importatore:
                 ultima_c = re.split(r'[.;]\s+', connettore)[-1]
                 m_aff = re.search(r'\b(?:related|akin|cognate)\s+(?:to|with)\b|\b(?:compare|cf)\b', ultima_c, re.I)
                 l_aff = codice_lingua(a.get('2')) or lingua_voce
-                if primo and m_aff and not re.search(r'\b(?:from|borrowed|derived|inherited)\b', ultima_c[m_aff.end():], re.I) \
+                dopo_e = testo[pos_t + len(e):] if pos_t >= 0 else ''
+                affine_proposto = None
+                if primo and m_aff:
+                    # «related to» fa parte della proposta di un etimo, non è un semplice confronto, quando: un «from» lo
+                    # precede nella stessa proposizione («From or related to Porzelke», portzelky; «perhaps from or related
+                    # to буба», bubă; «From or cognate with Avestan 𐬫𐬀𐬊𐬥𐬀», جن); tra lui e l'etimo c'è una via o una forma
+                    # («related to French côté via Middle French costé», cote; «related to or is a negated form of
+                    # *strašьnъ», năstrușnic); dopo l'etimo il testo dice «or borrowed from it» (cioarã); la forma porta il
+                    # suo etimo («or related to Vulgar Latin *toccare, itself from Frankish *tukkōn», takoj); o è l'unica
+                    # proposta della pagina, con un modello di catena e nessun «from» prima («As proposed by Palmer, may
+                    # be related to Luwian 𒈦𒈾𒀭𒍝», Παρνασός). Con certezza al massimo 2
+                    if re.search(r'\b(?:from|borrowed|derived|inherited)\b', ultima_c[:m_aff.start()], re.I):
+                        affine_proposto = 'con_il_from'
+                    elif re.search(r'\b(?:via|through|(?:negated\s+|variant\s+|alternative\s+)?form\s+of|variant\s+of)\b',
+                                   ultima_c[m_aff.end():], re.I):
+                        affine_proposto = 'con_la_via'
+                    elif re.match(r'\s*(?:\([^()]*\)\s*)*,?\s*or\s+(?:borrowed|derived|inherited|a\s+borrowing|a\s+loan)'
+                                  r'(?:\s+(?:from|of))?\s+(?:it|them)\b', dopo_e, re.I):
+                        affine_proposto = 'o_prestito'
+                    elif re.match(r'\s*(?:\([^()]*\)\s*)*,?\s*itself\s+(?:\w+\s+){0,2}from\b', dopo_e, re.I):
+                        affine_proposto = 'con_il_suo_etimo'
+                    elif re.match(r'related\b', m_aff.group(), re.I) and not archi and n in CATENA and n != 'radice' \
+                            and not re.search(r'\b(?:from|borrowed|derived|inherited|borrowing|derivative)\b',
+                                              senza_incisi(testo[:max(0, pos_t)]), re.I):
+                        affine_proposto = 'unica_proposta'
+                if primo and m_aff and not affine_proposto \
+                        and not re.search(r'\b(?:from|borrowed|derived|inherited)\b', ultima_c[m_aff.end():], re.I) \
                         and base_lingua(l_aff) != base_lingua(lingua_voce) and not discende_da(lingua_voce, l_aff):
                     # (non un'antenata: «Uncertain. Perhaps related to Proto-Indo-European *bʰelǵʰ-» (fulcio) è la proposta
                     # di un etimo, con certezza 1)
                     # «From ἄλυς. May be related to Latin alucinor» (ἀλύω): un affine non è un etimo (prima ἀλύω <
                     # alucinor, e il ciclo con alucinor < ἀλύω toglieva l'arco giusto)
                     self.stat['affini_non_etimi'] += 1
+                    if affine_condiviso is None and kt != k0 and PAROLA_CONDIVISA.search(testo):
+                        affine_condiviso = kt
                     continue
-                conf = 1 if DUBBIO_FORTE.search(connettore) else 2 if DUBBIO.search(connettore) else 3
+                if re.search(r'\b(?:(?:under|with)\s+the\s+influence\s+of|influenced\s+by|by\s+(?:the\s+)?influence\s+of|'
+                             r'contaminat\w+\s+(?:with|by|from)|(?:modified|altered|reshaped)\s+(?:after|by\s+association\s+with))\s*$',
+                             senza_incisi(ultima_c), re.I):
+                    # «derived from paroli, possibly modified under the influence of French parler» (parlay): un influsso
+                    # non è un etimo, e non continua la catena. A metà catena la ferma: «from Old French cointe, influenced
+                    # by Latin comptus, from cōmō» (quaint), cōmō è l'etimo di comptus, non di cointe
+                    self.stat['influssi_non_etimi'] += 1
+                    if not primo:
+                        catena_attiva = False
+                        self.stat['influssi_che_fermano_la_catena'] += 1
+                    continue
+                if not primo and prec in self.lessemi and kt != prec and forma_ricostruita(self.lessemi[prec]) == 'radice' \
+                        and forma_ricostruita(self.lessemi[kt]) == 'radice' and archi \
+                        and re.search(r'[.;]\s+(?=[A-Z])', connettore) and not DERIVATO_DI.search(connettore) \
+                        and not re.search(r'\b(?:extension|enlargement|extended|variant|ultimately)\b', connettore, re.I) \
+                        and (teoria_su_un_altra_radice(connettore) or self.stat.update(['radici_dopo_una_radice_confrontate'])):
+                    # una radice non ha etimi: una seconda radice dopo la prima, in un'altra frase, è un'altra teoria sulla
+                    # parola («from presumed *h₂wodh₂-. Kloekhorst derives it instead from *weth₂-», 𒌓𒋻; «… from *h₂ey- …
+                    # However, Kloekhorst rejects this and argues for … from *h₁ep-», 𒉺𒀀𒄿), non un anello da scartare
+                    archi_a = self.ipotesi_alternativa(n, a, k0, lingua_voce, archi, alternative,
+                                                       1 if DUBBIO_FORTE.search(connettore) else 2, testo, pos_eff, v)
+                    if archi_a:
+                        alternative.append(archi_a)
+                        pos_prima_alternativa = pos_eff if pos_prima_alternativa is None else pos_prima_alternativa
+                        conf_voce = min(conf_voce, 2)
+                        self.stat['radici_dopo_una_radice_come_alternative'] += 1
+                    catena_attiva, ramo = False, None
+                    continue
+                # (dopo un dubbio sull'anello, «but perhaps from» conta solo per il suo tratto: perhaps dà 2)
+                conn_conf = re.split(r'\bbut\b', connettore, flags=re.I)[-1] if but_sull_anello else connettore
+                conf = 1 if DUBBIO_FORTE.search(conn_conf) else 2 if DUBBIO.search(conn_conf) else 3
+                if affine_proposto:
+                    conf = min(conf, 2)
+                    self.stat[f'affini_proposti_come_etimi_{affine_proposto}'] += 1
                 if etimologico and tetto_altra:
                     conf = min(conf, 2)
+                if tetto_ignoto is not None and tetto_ignoto == prec and not primo and conf > 2:
+                    conf = 2
+                    self.stat['etimi_di_forme_ignote_a_certezza_2'] += 1
                 if primo and re.search(r'\bor\b', connettore, re.I):
                     conf = min(conf, 2)         # «From terra, or from Vulgar Latin *terraceus»: è un'alternativa
                     self.stat['primi_anelli_alternativi'] += 1
                 if primo:
                     padre_tentato, directly_prima = k0, False
+                    if affine_condiviso is not None and kt not in (k0, affine_condiviso) \
+                            and not discende_da(self.lessemi[kt]['lingua'], self.lessemi[affine_condiviso]['lingua']):
+                        # la forma confrontata, senza una pagina sua (il greco medievale non ha un dump), prende la stessa
+                        # proposta come voto di forma intermedia, con certezza al massimo 2: πίτα < *picta
+                        self.intermedi[affine_condiviso][(kt, tipo, min(conf, conf_voce, 2), mostra)] += 1
+                        self.stat['etimi_delle_parole_condivise_alla_forma_confrontata'] += 1
                     if kt != k0:
                         self.segna_scelta(k0, kt, scelta_t)
                         archi.append({'etimo': kt, 'esito': k0, 'tipo': tipo, 'ordine': 1,
@@ -1954,7 +2183,9 @@ class Importatore:
                             self.stat['anelli_annidati_di_ety'] += 1
                     continue
                 padre_tentato, directly_prima = prec, bool(re.search(r'\bdirectly\b', connettore, re.I))
-                esito_a = self.anello(prec, kt, tipo, conf, mostra, glossa_t, scelta_t, connettore, testo[cursore:])
+                tipo_primo = archi[-1]['tipo'] if archi and archi[-1]['etimo'] == prec else None
+                esito_a = self.anello(prec, kt, tipo, conf, mostra, glossa_t, scelta_t, connettore, testo[cursore:],
+                                      lingua_voce, tipo_primo)
                 if not esito_a:
                     catena_attiva = False
                     continue
@@ -2010,6 +2241,11 @@ class Importatore:
             if comuni:
                 archi = [{**x, 'conf': min(x['conf'], 2)} for x in comuni]
                 self.stat['etimi_comuni_alle_ipotesi'] += 1
+        if alt_preferita is not None and archi:
+            # la preferita diventa l'ipotesi principale e la prima un'alternativa, tutte e due con certezza al massimo 2
+            archi, alternative[alt_preferita] = ([{**x, 'conf': min(x['conf'], 2)} for x in alternative[alt_preferita]],
+                                                 [{**x, 'conf': min(x['conf'], 2)} for x in archi])
+            self.stat['alternative_preferite_dal_testo'] += 1
         # nessun etimo due volte nella stessa ipotesi, nessuna alternativa vuota o uguale a un'ipotesi di prima
         archi = unici(archi)
         alternative = [unici(alt, self.lessemi) for alt in alternative]
@@ -2031,8 +2267,16 @@ class Importatore:
         if not archi and origine == 'etimo':
             # con le proposte elencate sulla parola nessuna è l'ipotesi principale: se l'ipotesi della voce mancasse,
             # promuovi_alternative() accoglierebbe la prima dell'elenco, una scelta che la pagina non fa
+            if modo_proposte == 'parola':
+                self.proposte_alla_pari.add(k0)     # nessuna teoria è la principale: la scelta resta aperta
             if conf_voce == 1 or modo_proposte == 'parola':
                 origine = 'ignota'
+            elif re.search(r'\b(?:unknown|uncertain|unclear|obscure)\s+(?:\w+\s+)?(?:element|component|part)\b', senza_incisi(testo), re.I):
+                # «From ἀντι- + an unknown element» (Ἀντικύρα): il prefisso senza base non dà archi, e la parola resta
+                # d'origine ignota con la sua nota, non senza ipotesi
+                conf = conf_voce = 1
+                origine = 'ignota'
+                self.stat['elementi_ignoti_origine_ignota'] += 1
             else:
                 self.stat['senza_archi'] += 1
                 return
@@ -2043,6 +2287,16 @@ class Importatore:
             x['ipotesi'] = k0 + '#wikt'
             x['chiave'] = f'{k0}#wikt#{i}'
             self.relazioni.append(x)
+
+    def togli_voce_nuova(self, k, k0):
+        """Toglie la voce k appena creata da un tentativo che non ha dato un arco (l'ultima di self.lessemi), con quello
+        che la sua creazione ha lasciato: nessuna voce senza archi da un tentativo."""
+        if k not in self.lessemi or next(reversed(self.lessemi)) != k:
+            return
+        del self.lessemi[k]
+        self.ident_citato.pop((k0, k), None)
+        if '@' in k:
+            self.con_ident.get(k.split('@', 1)[0], set()).discard(k)
 
     def termine_catena(self, t, k0, lingua_voce, primo, v):
         """La voce dell'etimo di un modello di catena ({{inh}}, {{bor}}, {{der}}…): (voce, tipo, forma, glossa, scelta), o
@@ -2082,6 +2336,11 @@ class Importatore:
         if not termine.startswith('*') and (termine.startswith('-') or termine.endswith('-')) and not voce_affisso:
             self.stat['affissi_in_catena'] += 1   # «ex-» non è una parola: un affisso resta testo
             return None
+        if termine.startswith('*-') and not voce_affisso:
+            # nemmeno un segmento ricostruito: «Kortlandt argues that Proto-Indo-European *-dʰw- would evolve into Latin
+            # -b-» (plebs) diventava anello e cima della catena
+            self.stat['suffissi_ricostruiti_in_catena'] += 1
+            return None
         mostra = (a.get('4') or a.get('alt') or '').strip() or None
         if mostra and ',' in mostra:
             mostra = None
@@ -2119,11 +2378,14 @@ class Importatore:
             tipo = 'derivazione'        # una radice non è una parola
         return kt, tipo, mostra, glossa_t, scelta_t
 
-    def anello(self, prec, kt, tipo, conf, mostra, glossa_t, scelta_t, connettore=None, seguito=''):
+    def anello(self, prec, kt, tipo, conf, mostra, glossa_t, scelta_t, connettore=None, seguito='', lingua_voce=None,
+               tipo_primo=None):
         """Un anello della catena dopo il primo: kt è l'etimo di prec, una forma intermedia (risolvi_intermedi() conta i
         voti). False se il testo non prosegue la catena: dopo un «+», o dentro una parentesi aperta, il testo spiega un
         elemento del composto («три (… ultimately from *tréyes) + зуб (… ultimately from *ǵómbʰos)»); «or», «compare» o
-        un connettore senza «from» la interrompono. Senza connettore (una proposta sull'etimo, già scelta) niente controlli."""
+        un connettore senza «from» la interrompono. Senza connettore (una proposta sull'etimo, già scelta) niente controlli.
+        lingua_voce e tipo_primo (il tipo dell'arco dalla parola a prec, quando prec è il suo primo etimo) decidono il verso
+        di una forma «via»."""
         if connettore is not None and ('+' in connettore or connettore.count('(') > connettore.count(')')):
             self.stat['catene_ferme_al_composto'] += 1
             return False
@@ -2135,10 +2397,22 @@ class Importatore:
         elif prec is None or connettore is not None and (INTERROMPE.search(connettore) or not PROSEGUE.search(connettore)):
             self.stat['catene_interrotte'] += 1
             return False
-        if connettore is not None and re.search(r'\b(?:via|through)\b', connettore, re.I) \
-                and not re.search(r'\b(?:from|ultimately)\b', connettore, re.I) \
-                and not re.match(r'^\s*(?:\([^()]*\)\s*)?[,;]?\s*(?:(?:ultimately|probably|possibly|perhaps|itself|in\s+turn|and|'
-                                 r'borrowed|derived|inherited|a|an|borrowing|derivative|loan|term)\s+)*from\b', seguito or '', re.I):
+        via = connettore is not None and re.search(r'\b(?:via|through)\b', connettore, re.I) \
+            and not re.search(r'\b(?:from|ultimately)\b', connettore, re.I)
+        if via and prec in self.lessemi and kt in self.lessemi \
+                and discende_da(self.lessemi[prec]['lingua'], self.lessemi[kt]['lingua']):
+            # una forma «via» in una lingua antenata non è un tramite, è l'origine: «traditionally connected to ὀρῑ́νω via
+            # Proto-Indo-European *h₁er-» (Ἐρινύς) fa *Erīnū́s < *h₁er-, non un voto che dia un etimo alla radice
+            via = False
+            self.stat['forme_via_in_una_lingua_antenata'] += 1
+        if via and re.match(r'^\s*(?:\([^()]*\)\s*)?(?:and|or|/)\s+[^,.;:\n]*?\bfrom\b', seguito or '', re.I):
+            # il «from» che segue altre forme coordinate dello stesso passo: «probably via Aramaic 𐡬𐡣𐡩𐡠 (mdyʾ) and
+            # מוֹדְיָא (moḏyā) or Classical Syriac ܡܘܿܕܝܳܐ (moḏyā) from Akkadian» (almud) fa della forma un anello
+            via = False
+            self.stat['forme_via_con_il_from_dopo_le_coordinate'] += 1
+        # («possibly via X, ultimately from Y», pántlika: X resta un tramite, e Y è l'etimo di prima, non di X)
+        if via and not re.match(r'^\s*(?:\([^()]*\)\s*)?[,;]?\s*(?:(?:probably|possibly|perhaps|itself|in\s+turn|and|'
+                                r'borrowed|derived|inherited|a|an|borrowing|derivative|loan|term)\s+)*from\b', seguito or '', re.I):
             # «from Gothic þwairhs, perhaps through Italian guercio» (guirriu), «From Ancient Greek καρπός, through French
             # carpo-» (carpo- romeno): la forma «through» sta tra la parola e l'etimo di prima, non ne è l'etimo (prima:
             # þwairhs < guercio). Se la catena prosegue con «from» è un anello: «story, via Medieval Latin historia from
@@ -2149,18 +2423,38 @@ class Importatore:
                 self.stat['anelli_attraverso_con_etimo'] += 1
                 return 'dalla_forma'
             self.stat['anelli_attraverso'] += 1
+            if prec is not None and kt != prec and tipo_primo == 'eredita' and lingua_voce and prec in self.lessemi \
+                    and (base_lingua(self.lessemi[prec]['lingua']) == base_lingua(lingua_voce)
+                         or discende_da(lingua_voce, self.lessemi[prec]['lingua'])):
+                # «From Old Danish prouest, via Middle Low German provest and Old French prevost» (da:provst): l'etimo di
+                # prima è una fase antica della parola, ereditata, e la forma «via» è la strada che ha fatto lei: prouest <
+                # provest, non il contrario. Pakt < pactus («From Latin pactus, via German Pakt») resta: lì il primo arco
+                # è un prestito dalla fonte lontana
+                self.intermedi[prec][(kt, tipo if tipo != 'eredita' else 'generico', min(conf, 2), mostra)] += 1
+                self.stat['forme_via_etimo_della_fase_antica'] += 1
+                return True
             if prec is not None and kt != prec:
                 # il dato giusto è il contrario: la forma «through» viene dall'etimo di prima, con certezza al massimo 2
                 # («From Latin pactus, via German Pakt»: Pakt < pactus; sapun: σαπούνιον < sapo). Con «All eventually from
                 # C» dopo, C è l'etimo di tutte le forme (Schäre: schēre < sker, non < skären): lo dà il chiamante
                 if re.match(r'^[^.;\n]*[.;]\s*(?:all|both|each)\b[^.;\n]*?\bfrom\b', seguito or '', re.I):
                     return 'attraverso_tutti'
-                # il tipo è quello della parola dalla forma «through»: vale anche al contrario solo se la lingua della
-                # forma discende da quella dell'etimo («perhaps from Latin tostus via a Proto-Brythonic *tost», cy:tost:
-                # *tost non eredita dal latino)
-                tipo_b = tipo if tipo != 'eredita' or discende_da(self.lessemi[kt]['lingua'], self.lessemi[prec]['lingua']) \
-                    else 'generico'
+                # il tipo è quello della parola dalla forma «through», ma al contrario un'eredità vale solo se la lingua
+                # della forma discende da quella dell'etimo, e allora è un'eredità anche un prestito («From Proto-Semitic
+                # *ḥamṯ- … via Hebrew חֹמֶשׁ», syc:ܚܘܡܫܐ: l'ebraico non prende in prestito dal protosemitico); tra due lingue
+                # che non discendono l'una dall'altra è un prestito («perhaps from Latin tostus via a Proto-Brythonic
+                # *tost», cy:tost; «from Proto-Brythonic *efeiθ, via Latin effectus», cy:effaith), nella stessa un generico
+                lk, lp = self.lessemi[kt]['lingua'], self.lessemi[prec]['lingua']
+                if discende_da(lk, lp):
+                    tipo_b = 'eredita' if tipo in ('eredita', 'prestito') else tipo
+                    self.stat['forme_attraverso_eredita_dall_antenata' if tipo == 'prestito' else 'forme_attraverso_tipo_della_pagina'] += 1
+                elif tipo == 'eredita' and base_lingua(lk) != base_lingua(lp) and not discende_da(lp, lk):
+                    tipo_b = 'prestito'
+                    self.stat['forme_attraverso_prestito_non_eredita'] += 1
+                else:
+                    tipo_b = 'generico' if tipo == 'eredita' else tipo
                 self.intermedi[kt][(prec, tipo_b, min(conf, 2), None)] += 1
+                self.voti_inversi.add((kt, prec))
                 self.stat['forme_attraverso_dall_etimo'] += 1
             return 'attraverso'
         if prec in self.lessemi and tipo in TRASMISSIONE and \
@@ -2688,11 +2982,24 @@ class Importatore:
             mods = modificatori(a[k] or '')
             i = int(k) - 1
             for desc in (mods.get('pos'), mods.get('ng'), a.get(f'pos{i}'), a.get(f'ng{i}')):
-                m = re.search(r'\b(?:stem|root|combining\s+form)\s+of\s+([^\s,;()]+)', re.sub(r'<[^<>]*>', '', desc or ''))
+                # il nome intero, anche di più parole, dal corsivo della menzione: «present stem of <i …>وا کردن</i>»
+                # (واکنش: prima restava «وا», l'interiezione)
+                m = re.search(r'\b(?:stem|root|combining\s+form)\s+of\s+<i\b[^>]*>([^<]+)</i>', desc or '') or \
+                    re.search(r'\b(?:stem|root|combining\s+form)\s+of\s+([^\s,;()]+)', re.sub(r'<[^<>]*>', '', desc or ''))
                 if m and m.group(1).lower() not in ('the', 'a', 'an') and not e_affisso(m.group(1)):
                     # la lingua della parte resta: «pt:Camões<alt:Camon-><pos:stem of Camões>» (Camonian) è portoghese
                     pref = re.match(r'^[a-z]{2,3}(?:-[a-z]{2,4})*:', a[k] or '')
-                    a[k] = (pref.group(0) if pref else '') + m.group(1)
+                    lingua_p = pref.group(0)[:-1] if pref else codice_lingua(a.get('1'))
+                    idx_p = self.chiusura.get(lingua_p) or {}
+                    tema = nome_pagina(lingua_p, pulisci_parte(a[k] or '')[0]) if lingua_p else ''
+                    if tema and not e_affisso(tema) and tema in idx_p.get('lemmi', ()) and tema not in idx_p.get('omografi', {}):
+                        # il tema ha una sua pagina, senza omografi: resta l'elemento, e la sua pagina lo lega alla parola
+                        # che nomina (ناوشکن = ناو + شکن, e شکن < شکستن); کرد «nomade» ha omografi e passa a کردن
+                        self.stat['temi_con_una_loro_pagina'] += 1
+                        break
+                    if ' ' in m.group(1).strip():
+                        self.stat['temi_di_una_locuzione'] += 1
+                    a[k] = (pref.group(0) if pref else '') + m.group(1).strip()
                     self.stat['parti_dal_tema_di_una_parola'] += 1
                     break
         num = sorted((int(k), v) for k, v in a.items() if k.isdigit() and int(k) >= 2 and v)
@@ -2794,6 +3101,7 @@ class Importatore:
         self.glossa_arco = {(m(a), m(b)): g for (a, b), g in self.glossa_arco.items()}
         self.doppioni = {(m(a), m(b)) for a, b in self.doppioni}
         self.formazioni_ambigue = {m(k) for k in self.formazioni_ambigue}
+        self.proposte_alla_pari = {m(k) for k in self.proposte_alla_pari}
         self.stat['identificativi_uniti'] = len(mappa)
 
     def ha_pagina(self, k):
@@ -2810,6 +3118,7 @@ class Importatore:
             etimi_di[r['esito']].add(r['etimo'])
             if r['ipotesi'] == r['esito'] + '#wikt':
                 etimi_pagina[r['esito']].add(r['etimo'])
+        dai_voti = set()                # (esito, etimo) aggiunti a etimi_pagina dai voti, non dalle pagine
         for esito, conta in self.intermedi.items():
             if esito in self.ipotesi:     # la voce ha già una sua etimologia
                 # le ipotesi «or …» che un'altra pagina fa su questa forma (bunion: «ME bony, … or more likely from Lombard
@@ -2838,13 +3147,37 @@ class Importatore:
                 # «borrowed from Sabine nerō» dalla frase dopo la sua catena nella pagina di Nero
                 self.stat['intermedi_pie_senza_etimo'] += 1
                 continue
+            # un voto dato al contrario da una forma «via» (forme_attraverso_dall_etimo) non vale per una voce la cui
+            # pagina è stata letta senza un etimo: he:חומש, che dichiara solo la radice ח־מ־ש, prendeva *ḥamṯ- da «via
+            # Hebrew חֹמֶשׁ» nella pagina siriaca (un omografo, riunito senza le vocali)
+            if esito in self.lette:
+                for c in [c for c in conta if (esito, c[0]) in self.voti_inversi]:
+                    self.stat['intermedi_inversi_su_pagine_lette'] += 1
+                    del conta[c]
+            # un candidato che secondo la sua pagina deriva da questa forma chiuderebbe un ciclo, e togli_cicli() lascerebbe
+            # un'accolta vuota: arc:𐡬𐡣𐡩𐡠 < ar:مد (dalle pagine di almud) contro ar:مد < arc:𐡬𐡣𐡩𐡠 della pagina di مد
+            for c in [c for c in conta if esito in etimi_pagina.get(c[0], ()) and (c[0], esito) not in dai_voti]:
+                self.stat['intermedi_scartati_ciclo_con_la_pagina'] += 1
+                del conta[c]
             # gli anelli impossibili non si offrono nemmeno come alternative; un'eredità da una lingua che non è
             # un'antenata nemmeno (*ferhwō «inherited from Latin firmus», en:farm)
             for c in [c for c in conta if self.arco_impossibile(c[0], esito) or self.eredita_impossibile(c[0], esito, c[1])]:
                 self.stat[f'intermedi_scartati_{self.arco_impossibile(c[0], esito) or "eredita_da_una_non_antenata"}'] += 1
                 del conta[c]
+            # un affisso non è l'etimo intero di una parola: dalla pagina di plebs, «Kortlandt … argues that Proto-Indo-European
+            # *-dʰw- would evolve into Latin -b-» dava itc-ola:plēbēs < *-dʰw-. Qui e non in arco_impossibile(), che vale
+            # anche per le parti di {{af}} (fotografia < -grafia)
+            q_esito = ((self.lessemi.get(esito) or {}).get('lemma') or '').lstrip('*')
+            if q_esito and not (q_esito.startswith('-') or q_esito.endswith('-')):
+                for c in [c for c in conta if ((self.lessemi.get(c[0]) or {}).get('lemma') or '').lstrip('*').startswith('-')]:
+                    self.stat['intermedi_scartati_affisso_per_una_parola'] += 1
+                    del conta[c]
             if not conta:
                 continue
+            # l'ordine in cui i candidati sono stati votati la prima volta (l'ordine delle pagine): decide i pareggi
+            primo_voto = {}
+            for c in conta:
+                primo_voto.setdefault(c[0], len(primo_voto))
             # lo stesso etimo votato con certezze o forme diverse è un candidato solo, con la certezza più alta: ang:croft
             # < *kruftaz «uncertain, but possibly» dalla pagina inglese (1) e «possibly» dal medio inglese (2) diventava
             # un'accolta a 1 con la stessa parola alternativa a 2
@@ -2862,12 +3195,30 @@ class Importatore:
             # tra due candidati vince il più vicino: se *rēks discende da *h₃rḗǵs, per rēx l'etimo è *rēks
             # anche quando più voci saltano il passaggio intermedio
             candidati = {c[0] for c in conta}
+            # l'identificativo non conta: *h₂eḱs-i-s < *h₂eḱs-@axle è più vicino del candidato *h₂eḱs- (la:axis)
+            generici = {c.split('@', 1)[0] for c in candidati}
+
             def piu_vicino(voce):
                 (etimo, _, _, _), _ = voce
-                return any(e2 in candidati for (e2, _, _, _) in self.intermedi.get(etimo, {}))
-            # a pari voti vince l'ipotesi più certa (la:tortuca: tartarucchus a 2, non tartarucha a 1)
-            ordinati = sorted(conta.items(), key=lambda v: (not piu_vicino(v), -v[1], -v[0][2], v[0][0]))
-            # gli antenati del vincitore non sono un'altra ipotesi (odt:bōm < *baum, non anche < *baumaz)
+                g = etimo.split('@', 1)[0]
+                return any(e2 in candidati or (e2.split('@', 1)[0] in generici and e2.split('@', 1)[0] != g)
+                           for (e2, _, _, _) in self.intermedi.get(etimo, {}))
+
+            def lemma_di(e):
+                return (self.lessemi.get(e) or {}).get('lemma') or ''
+
+            def contiene(e):
+                # la locuzione intera vince sulla sua prima parola: de:Aquamarin < la:aqua marina, non la:aqua
+                l = self.lessemi.get(e) or {}
+                return any(x != e and (self.lessemi.get(x) or {}).get('lingua') == l.get('lingua') and lemma_di(x)
+                           and lemma_di(e).startswith(lemma_di(x) + ' ') for x in candidati)
+            # a pari voti vince l'ipotesi più certa (la:tortuca: tartarucchus a 2, non tartarucha a 1), poi la locuzione
+            # che contiene l'altro candidato, poi il primo votato: non più l'ordine alfabetico delle chiavi, che dava sempre
+            # fro-nor:-esse prima di fro:-esse e *h₂eḱs- prima di *h₂eḱs-i-s
+            ordinati = sorted(conta.items(), key=lambda v: (not piu_vicino(v), -v[1], -v[0][2], not contiene(v[0][0]),
+                                                           primo_voto.get(v[0][0], len(primo_voto))))
+            # gli antenati del vincitore non sono un'altra ipotesi (odt:bōm < *baum, non anche < *baumaz), nemmeno nella
+            # forma generica (*h₂eḱs- per *h₂eḱs-i-s < *h₂eḱs-@axle)
             if ordinati:
                 catena_v, x = set(), ordinati[0][0][0]
                 for _ in range(6):
@@ -2877,18 +3228,60 @@ class Importatore:
                         break
                     x = next(iter(sopra))
                     catena_v.add(x)
-                ordinati = ordinati[:1] + [v for v in ordinati[1:] if v[0][0] not in catena_v]
+                catena_g = {c.split('@', 1)[0] for c in catena_v}
+                ordinati = ordinati[:1] + [v for v in ordinati[1:] if v[0][0] not in catena_v and v[0][0] not in catena_g]
+            # un pareggio vero (stessi voti, stessa certezza, nessuno più vicino né locuzione dell'altro): la scelta è del
+            # primo votato, e l'accolta scende a certezza 2 con l'altro accanto (nl:door e nl:deur, dum:dōre < thuro o duri)
+            pari = len(ordinati) > 1 and not piu_vicino(ordinati[0]) and ordinati[0][1] == ordinati[1][1] \
+                and ordinati[0][0][2] == ordinati[1][0][2] and not contiene(ordinati[0][0][0])
+            if pari and ordinati[0][0][2] >= 3:
+                self.stat['intermedi_pari_voti_a_certezza_2'] += 1
             for rango, ((etimo, tipo, conf, forma), freq) in enumerate(ordinati[:3]):
                 kh = esito + ('#wikt' if rango == 0 else f'#wikt-alt{rango}')
                 self.ipotesi[kh] = {'chiave': kh, 'esito': esito, 'etichetta': 'Wiktionary' if rango == 0 else f'Wiktionary (alternativa {rango})',
                                     'stato': 'accolta' if rango == 0 and conf >= 3 else 'alternativa',
-                                    'confidenza': conf if rango == 0 else min(conf, 2), 'origine': 'etimo', 'nota': None}
+                                    'confidenza': (min(conf, 2) if pari else conf) if rango == 0 else min(conf, 2),
+                                    'origine': 'etimo', 'nota': None}
                 self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': etimo, 'esito': esito, 'tipo': tipo,
                                        'ordine': 1, 'affisso': None, 'conf': conf, 'forma': forma})
                 if rango == 0:
                     etimi_pagina[esito].add(etimo)
+                    dai_voti.add((esito, etimo))
             if len(conta) > 1:
                 self.stat['intermedi_con_alternative'] += 1
+        # i composti a metà catena (-чьнии < *-ťь + *-ьňь, *malnos < *mel- + *-nós): valgono per la forma che non ha
+        # un'etimologia sua né un voto semplice, con gli stessi controlli dei voti semplici, una volta per parte
+        for esito, cc in self.intermedi_composti.items():
+            if esito in self.ipotesi or esito + '#wikt' in self.ipotesi or self.intermedi.get(esito):
+                continue
+            if self.lessemi.get(esito, {}).get('lingua') == 'ine-pro' and (esito in self.lette or self.ha_pagina(esito)):
+                continue
+            validi = [(parti, freq) for parti, freq in cc.items()
+                      if parti and not any(self.arco_impossibile(x[0], esito) or self.eredita_impossibile(x[0], esito, x[1])
+                                           or x[0] == esito for x in parti)]
+            if not validi:
+                self.stat['intermedi_composti_scartati'] += 1
+                continue
+            parti, _ = max(validi, key=lambda v: v[1])     # a pari voti il primo letto
+            conf = min(x[3] for x in parti)
+            kh = esito + '#wikt'
+            self.ipotesi[kh] = {'chiave': kh, 'esito': esito, 'etichetta': 'Wiktionary',
+                                'stato': 'accolta' if conf >= 3 else 'alternativa', 'confidenza': conf,
+                                'origine': 'etimo', 'nota': None}
+            for i, (etimo, tipo, affisso, conf_x) in enumerate(parti):
+                self.relazioni.append({'chiave': f'{kh}#{i}', 'ipotesi': kh, 'etimo': etimo, 'esito': esito, 'tipo': tipo,
+                                       'ordine': i + 1, 'affisso': affisso, 'conf': conf_x, 'forma': None})
+            self.stat['intermedi_da_un_composto'] += 1
+        if self.parti_dei_composti:
+            # le parti di un composto scartato che nessun arco, nessuna pagina e nessuna radice dichiarata usano: voci
+            # senza archi, che il pacchetto non deve avere (un indice costruito una volta)
+            usate = {r['etimo'] for r in self.relazioni} | {r['esito'] for r in self.relazioni} | {x[1] for x in self.radici}
+            orfane = [k for k in self.parti_dei_composti if k in self.lessemi and k not in usate and k not in self.lette
+                      and k not in self.ipotesi and k + '#wikt' not in self.ipotesi]
+            for k in orfane:
+                del self.lessemi[k]
+            self.stat['parti_di_composti_scartati_tolte'] += len(orfane)
+            self.parti_dei_composti = set()
 
     # ---- radici omografe: dal nodo generico alla radice precisa ----
     def precisa_omografe(self):
@@ -3404,7 +3797,12 @@ class Importatore:
         la radice di una parola che sta a metà della catena non va in cima (quintal dichiara la radice araba di qinṭār,
         non quella di centum); una forma ricostruita non deriva dalla radice di una lingua attestata (*ḱm̥tóm non viene
         dall'arabo); una cima grande non si lega per il voto di una parola sola che le sta sotto, perché quasi sempre
-        è un composto che dichiara la radice dell'altro suo elemento (immaterial per *méh₂tēr, omicidio per *ǵʰmṓ)."""
+        è un composto che dichiara la radice dell'altro suo elemento (immaterial per *méh₂tēr, omicidio per *ǵʰmṓ).
+        Vale però il voto del figlio immediato con un solo etimo (vincio < *wi-n-k-), e la radice che la pagina di chi
+        vota scrive subito dopo la cima («*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»). Una forma che le parole dichiarano come radice è
+        una cima (*ob-). La radice dichiarata che non va in cima resta un'alternativa della prima pagina incerta della
+        catena (radici_come_alternative), e le co-forme rimaste alternative la prendono con la catena accolta
+        (co_forme_sulla_radice)."""
         # le ipotesi principali con certezza 2 sono già accolte (accogli_principali): exemplum = ex + emō, *ǵr̥h₂nóm <
         # *ǵerh₂- non prendono la radice dichiarata al posto della loro etimologia. Un'accolta senza archi («origine ignota»
         # con le proposte alternative, secus) non è un etimo: la radice dichiarata può scegliere una delle proposte
@@ -3418,7 +3816,8 @@ class Importatore:
                     accolte[h['esito']] = h['chiave']
                 else:
                     vuote[h['esito']] = kk
-            elif h['chiave'] in con_archi:
+            elif h['chiave'] in con_archi and '#wikt-alt' not in h['chiave']:
+                # (non i voti di altre pagine su una forma intermedia, #wikt-alt: non sono teorie della sua pagina)
                 altre[h['esito']].append(h)
         primo_etimo = {}
         archi_di, archi_per_ipotesi = defaultdict(list), defaultdict(list)
@@ -3427,6 +3826,7 @@ class Importatore:
                 primo_etimo.setdefault(r['esito'], r['etimo'])
             archi_di[r['ipotesi']].append(r['etimo'])
             archi_per_ipotesi[r['ipotesi']].append(r)
+        per_chiave = {h['chiave']: h for h in self.ipotesi.values()}   # self.ipotesi ha per chiave anche l'esito
         memo = {}
 
         def portata(h):
@@ -3450,51 +3850,130 @@ class Importatore:
             for y in cam:
                 memo[y] = top
             return top
+
+        def forma_nel_testo(k):
+            l = self.lessemi[k]
+            return ('*' if l['ricostruito'] else '') + l['lemma']
+
+        def nel_testo(forma, testo):
+            # la forma intera: «*der-» non è dentro «*derḱ-»
+            return re.search(re.escape(forma) + r'(?![\w\u0300-\u036f₀-₉ʰʷ])', testo)
+
+        def nota_di(parola):
+            return (per_chiave.get(accolte.get(parola, '')) or {}).get('nota') or ''
+
+        def detta_dopo_la_cima(forma, dopo):
+            # il testo subito dopo la cima, senza glosse tra parentesi, nella stessa frase: la radice entro un'ottantina
+            # di caratteri, dopo un connettore di derivazione e senza un confronto («*polh₁ús (“much”), o-grade
+            # derivative of the root *pleh₁-», «*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»)
+            tratto = re.split(r'[.;]\s', re.sub(r'\([^()]*\)', ' ', dopo), maxsplit=1)[0][:120]
+            m_r = nel_testo(forma, tratto)
+            if not m_r or m_r.start() > 80:
+                return False
+            prima_r = tratto[:m_r.start()]
+            return bool(re.search(r'\b(?:from|deriv\w*|root)\b', prima_r, re.I)) and not CONFRONTO.search(prima_r) \
+                and not INTERROMPE.search(prima_r)
         sotto = Counter(cima_di(k) for k in primo_etimo)     # quante parole salgono fino a ogni cima
         voti, diretti = defaultdict(Counter), defaultdict(Counter)
+        # le forme che le parole dichiarano come radice ({{root|sla-pro|sla-pro|*ob-}}): sono cime anche fuori dalle
+        # protolingue con radici, e non prendono la radice di un'altra parola (*ob- < *delh₁- per il voto di *odolěti)
+        dichiarate = {r for _, r in self.radici} | {r.split('@', 1)[0] for _, r in self.radici}
+        scartate, chi_vota = [], defaultdict(list)     # le radici che non vanno in cima: forse restano alternative
+        note_voti = defaultdict(list)                  # cima → il testo che le pagine di chi vota scrivono dopo di lei
         for parola, radice in self.radici:
-            cima, visti = parola, {parola}
+            cima, visti, cammino = parola, {parola}, [parola]
             while cima in primo_etimo and primo_etimo[cima] not in visti:
                 cima = primo_etimo[cima]
                 visti.add(cima)
+                cammino.append(cima)
             if radice in visti or cima == radice:
                 self.stat['radici_gia_raggiunte'] += 1
                 continue
             if visti & self.formazioni_ambigue and cima != parola:
                 # Εὔβοια dichiara *h₁es- per il prefisso εὐ-, ma la catena sale per βοῦς: la radice non va in cima
                 self.stat['radici_ambigue_non_attaccate'] += 1
+                scartate.append((parola, radice, cammino))
                 continue
             if cima in accolte:
                 continue                        # «accolte» ha già tutti gli esiti delle ipotesi accolte: niente ripassi
             if cima in vuote and not altre.get(cima) and not self.ipotesi.get(vuote[cima], {}).get('svuotata'):
                 continue                        # origine ignota senza proposte: resta ignota
-            if forma_ricostruita(self.lessemi[cima]) == 'radice':
-                self.stat['radici_dichiarate_in_conflitto'] += 1   # una radice non discende da un'altra radice
+            if forma_ricostruita(self.lessemi[cima]) == 'radice' or cima in dichiarate:
+                lc, lr_ = self.lessemi[cima], self.lessemi[radice]
+                if cima != parola and cima not in self.lette and cima not in self.ipotesi and lc['ricostruito'] \
+                        and lr_['ricostruito'] and lc['lingua'] == lr_['lingua'] \
+                        and re.search(re.escape(forma_nel_testo(cima)) + r'(?![\w\u0300-\u036f₀-₉ʰʷ])[^.;]{0,60}?\bvariant\s+of\s+'
+                                      + re.escape(forma_nel_testo(radice)) + r'(?![\w\u0300-\u036f₀-₉ʰʷ])', nota_di(parola)):
+                    # la radice senza pagina che il testo dice variante della radice dichiarata: «*terbʰ-, which appears
+                    # to be a variant of *terp-» (*terba). La variante si lega alla radice, come le ricostruzioni
+                    # alternative di unisci_varianti(), con certezza 2
+                    kh = cima + '#wikt-variante'
+                    self.ipotesi[kh] = {'chiave': kh, 'esito': cima, 'etichetta': 'Wiktionary (variante dichiarata)',
+                                        'stato': 'accolta', 'confidenza': 2, 'origine': 'etimo', 'nota': None}
+                    self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': radice, 'esito': cima, 'tipo': 'variante',
+                                           'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
+                    accolte[cima] = kh
+                    self.stat['radici_varianti_dichiarate_nel_testo'] += 1
+                    continue
+                if forma_ricostruita(lc) == 'radice':
+                    self.stat['radici_dichiarate_in_conflitto'] += 1   # una radice non discende da un'altra radice
+                else:
+                    self.stat['cime_dichiarate_come_radici'] += 1      # la cima è la radice che altre parole dichiarano
+                scartate.append((parola, radice, cammino))
                 continue
             lr = self.lessemi[radice]['lingua']
             if lr != self.lessemi[cima]['lingua'] and any(self.lessemi[x]['lingua'] == lr for x in visti if x != cima):
                 self.stat['radici_di_una_parola_intermedia'] += 1
+                scartate.append((parola, radice, cammino))
                 continue
             if self.lessemi[cima]['ricostruito'] and not self.lessemi[radice]['ricostruito']:
                 self.stat['radici_attestate_per_forme_ricostruite'] += 1
                 continue
             voti[cima][radice] += 1
-            if parola == cima:
+            chi_vota[(cima, radice)].append((parola, cammino))
+            # la pagina di chi vota scrive la cima e dopo di lei la radice («*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-», *faβros; «a
+            # derivative of *tm̥-ne-h₁-ti, a nasal-infix from *temh₁-», temnō): il passo cima → radice è suo
+            if cima != parola:
+                nota, fc = nota_di(parola), forma_nel_testo(cima)
+                m_c = nel_testo(fc, nota) if nota else None
+                if m_c:
+                    note_voti[cima].append(nota[m_c.end():])
+            if parola == cima or (primo_etimo.get(parola) == cima and parola not in self.formazioni_ambigue
+                                  and len(archi_per_ipotesi.get(accolte.get(parola), ())) == 1):
+                # anche il figlio immediato con un solo etimo (vincio < *wi-n-k-, «from the root *weyk-»): non è un
+                # composto che dichiara la radice del suo altro elemento
                 diretti[cima][radice] += 1
+                if parola != cima:
+                    self.stat['radici_votate_dal_figlio_immediato'] += 1
         for cima, conta in voti.items():
             # *leǵ- e *leǵ-@gather sono la stessa radice: la forma generica conta per l'unica variante precisa
             for r in [r for r in conta if '@' in r]:
                 generica = r.split('@', 1)[0]
                 if generica in conta and sum(1 for x in conta if x.startswith(generica + '@')) == 1:
                     conta[r] += conta.pop(generica)
+                    chi_vota[(cima, r)] += chi_vota.pop((cima, generica), [])
+                    diretti[cima][r] += diretti[cima].pop(generica, 0)
             # una maggioranza chiara, o niente: audience dichiara *h₂ew- e *dʰeh₁- (audiō = «mettere nell'orecchio»),
             # e scegliere a caso tra le due ha dato ad audientia la radice di «porre»
             (radice, n1), *resto = conta.most_common()
+            # la radice che la pagina di chi vota scrive subito dopo la cima vale da sola, se è una sola (πολύς: «*polh₁ús
+            # …, o-grade derivative of the root *pleh₁-» decide tra *pelh₁- e *pleh₁-)
+            # (solo il passo che segue la cima, nella stessa frase e con un connettore di derivazione, senza un confronto in
+            # mezzo; e non contro una maggioranza: decide un pareggio o porta oltre la soglia della cima grande la radice
+            # che è anche la più votata. «*kwikwaz. Compare Latin vīvus, from *gʷeyh₃-» non toglie *kwikwaz a *kʷek-)
+            dette = sorted(r for r in conta if any(detta_dopo_la_cima(forma_nel_testo(r), n) for n in note_voti.get(cima, ())))
+            if len(dette) == 1 and conta[dette[0]] == n1:
+                radice, n1, resto = dette[0], max(n1, 2), []
+                self.stat['radici_scritte_dopo_la_cima'] += 1
+            elif len(dette) == 1:
+                self.stat['radici_scritte_dopo_la_cima_contro_la_maggioranza'] += 1
             if resto and n1 < 2 * resto[0][1]:
                 self.stat['radici_dichiarate_senza_maggioranza'] += 1
+                scartate.extend((p_, r_, c_) for r_ in conta for p_, c_ in chi_vota[(cima, r_)])
                 continue
             if n1 < 2 and not diretti[cima][radice] and sotto[cima] >= CIMA_GRANDE:
                 self.stat['radici_con_un_solo_voto_lontano'] += 1
+                scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
                 continue
             # nella stessa lingua la cima ha la forma della sua radice: *dwóh₁ «due» non viene da *pel- «piegare»
             # (twofold), *úp non viene da *men- (i composti con mind). Il 17 novembre 2026 toglie 26 archi su circa 1.100:
@@ -3504,6 +3983,7 @@ class Importatore:
             if lc['ricostruito'] and lc['lingua'] == self.lessemi[radice]['lingua'] \
                     and not ha_la_forma_della_radice(lc['lemma'], self.lessemi[radice]['lemma']):
                 self.stat['radici_senza_la_forma_della_cima'] += 1
+                scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
                 continue
             # le teorie della pagina (le alternative): la radice dichiarata decide solo se coincide con una di loro, anche
             # in fondo alla sua catena, e allora si accoglie quella, con la sua catena e certezza al massimo 2 (secus <
@@ -3512,10 +3992,46 @@ class Importatore:
             # ripiego e la seconda resta alternativa; se non coincide con nessuna, nessuna scelta
             generica = radice.split('@', 1)[0]
             prima = self.prima_teoria.get(cima) or ''
-            colpite = [h for h in altre.get(cima, ()) if generica in portata(h)]
-            if colpite or altre.get(cima) and not ('*' + self.lessemi[radice]['lemma'] in prima and self.lessemi[radice]['ricostruito']):
-                if not colpite:
+            lr_ = self.lessemi[radice]
+
+            def tema_della_radice(h):
+                # la cima della teoria è un tema della radice, senza etimo suo: *siuniz < *sekʷ-ní- (< *sekʷ-); una forma
+                # ricostruita della lingua della radice, con un trattino interno e la forma della radice
+                for x in archi_di.get(h['chiave'], ()):
+                    top = cima_di(x)
+                    lt = self.lessemi.get(top) or {}
+                    if lt.get('ricostruito') and lt.get('lingua') == lr_['lingua'] and '-' in lt['lemma'].strip('-') \
+                            and top.split('@', 1)[0] != generica and top not in accolte \
+                            and ha_la_forma_della_radice(lt['lemma'], lr_['lemma']):
+                        return top
+                return None
+            colpite = [h for h in altre.get(cima, ()) if generica in portata(h) or tema_della_radice(h)]
+            # la teoria principale scritta solo a parole («From Proto-Indo-European *lewg-. Alternatively from *dluk-s-u-»,
+            # luxus²; smidgen) o non letta: la radice dichiarata è il suo ripiego, come se fosse la prima teoria, e le
+            # altre restano alternative. Non se la pagina dice solo che l'origine è ignota, né con le proposte elencate
+            # alla pari (iuxta: nessuna teoria è la principale)
+            nota_p = (self.ipotesi.get(cima) or {}).get('nota') or ''
+            ripiego_p = not colpite and bool(altre.get(cima)) and (cima + '#wikt') not in con_archi \
+                and cima not in self.proposte_alla_pari
+            if ripiego_p and re.match(r'^\W*(?:(?:of\s+)?unknown(?:\s+origin)?|origin\s+unknown)\b', nota_p, re.I):
+                # la pagina comincia dicendo l'origine ignota («Of unknown origin. Perhaps related to … Alternatively
+                # borrowed from Etruscan …», fulmen): la radice dichiarata non prende il posto dell'origine ignota
+                ripiego_p = False
+                self.stat['radici_ripiego_negato_origine_ignota'] += 1
+            if ripiego_p:
+                # né se la principale, scritta a parole prima della prima alternativa, nomina un altro etimo ricostruito
+                # («Disputed. From *bʰeh₂- …, through an unattested noun. Alternatively … from *dluk-s-u-»: *lewg- non è
+                # in nessuna teoria); un tema della radice (la sua forma) o la radice in un'altra notazione sì
+                testa_p = re.split(r'\b(?:alternatively|another|others?|or\s+(?:else|perhaps|possibly|maybe|from))\b',
+                                   nota_p, maxsplit=1, flags=re.I)[0]
+                if any(not ha_la_forma_della_radice(f, lr_['lemma'])
+                       for f in re.findall(r'(?<=[ (“"])\*([^\s,;.()“”"]+)', testa_p)):
+                    ripiego_p = False
+                    self.stat['radici_ripiego_negato_da_un_altro_etimo'] += 1
+            if colpite or altre.get(cima) and not ('*' + lr_['lemma'] in prima and lr_['ricostruito']):
+                if not colpite and not ripiego_p:
                     self.stat['radici_fuori_dalle_teorie'] += 1
+                    scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
                     continue
             tutte = len(colpite) > 1 and len(colpite) == len(altre.get(cima, ())) \
                 and not any(h['chiave'].endswith('#wikt') for h in colpite)
@@ -3523,9 +4039,19 @@ class Importatore:
                 # tutte le teorie, nessuna principale, arrivano alla radice dichiarata (accubito: ad- + cubitō o ad- +
                 # cubitum + -ō): scegliere sarebbe a caso, e la radice comune è il ripiego, con le teorie alternative
                 self.stat['radici_comuni_a_tutte_le_teorie'] += 1
-            elif colpite or altre.get(cima) and not ('*' + self.lessemi[radice]['lemma'] in prima and self.lessemi[radice]['ricostruito']):
+            elif colpite or altre.get(cima) and not ripiego_p and not ('*' + lr_['lemma'] in prima and lr_['ricostruito']):
                 scelta = sorted(colpite, key=lambda h: (not h['chiave'].endswith('#wikt'), -h['confidenza']))[0]
                 scelta['stato'], scelta['confidenza'] = 'accolta', min(scelta['confidenza'], 2)
+                tema = tema_della_radice(scelta) if generica not in portata(scelta) else None
+                if tema and tema + '#wikt-radice' not in self.ipotesi:
+                    # il tema in cima alla teoria scelta prende la radice: *siuniz < *sekʷ-ní- < *sekʷ-@see
+                    kt = tema + '#wikt-radice'
+                    self.ipotesi[kt] = {'chiave': kt, 'esito': tema, 'etichetta': 'Wiktionary (radice dichiarata)', 'stato': 'accolta',
+                                        'confidenza': 2, 'origine': 'etimo', 'nota': None}
+                    self.relazioni.append({'chiave': kt + '#0', 'ipotesi': kt, 'etimo': radice, 'esito': tema, 'tipo': 'generico',
+                                           'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
+                    primo_etimo[tema], accolte[tema] = radice, kt
+                    self.stat['temi_legati_alla_radice_della_teoria'] += 1
                 if '@' in radice:
                     # l'arco della teoria sul nodo generico va alla radice precisa che le parole dichiarano (Μοῦσα <
                     # *men-@think, non *men-)
@@ -3543,6 +4069,12 @@ class Importatore:
             if prima:
                 self.stat['radici_della_prima_teoria'] += 1
             nota = None
+            if ripiego_p and cima not in vuote and cima in self.ipotesi and self.ipotesi[cima]['chiave'] not in con_archi:
+                # la principale senza archi lascia il posto alla radice, con la sua nota
+                nota = self.ipotesi.pop(cima).get('nota')
+                self.stat['radici_ripiego_della_teoria_a_parole'] += 1
+            elif ripiego_p:
+                self.stat['radici_ripiego_della_teoria_a_parole'] += 1
             if cima in vuote:
                 # un'accolta rimasta vuota (per un ciclo, o l'«origine ignota» delle teorie) lascia il posto alla radice,
                 # con la sua nota
@@ -3554,6 +4086,150 @@ class Importatore:
             self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': radice, 'esito': cima, 'tipo': 'generico',
                                    'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
             self.stat['catene_chiuse_su_radice'] += 1
+        self.radici_come_alternative(scartate, accolte, altre, portata, primo_etimo, per_chiave, archi_per_ipotesi)
+        self.co_forme_sulla_radice()
+
+    def radici_come_alternative(self, scartate, accolte, altre, portata, primo_etimo, per_chiave, archi_per_ipotesi):
+        """Una radice dichiarata che la catena accolta non raggiunge e che non può andare in cima (la cima è un'altra
+        radice, una forma senza la sua forma, una cima grande con un voto solo, nessuna maggioranza) resta un'alternativa
+        della prima pagina incerta della catena (accolta con certezza al massimo 2), se quella pagina, o la pagina che la
+        dichiara, la nomina: λάσιος «Perhaps from *welH- … or *h₂welh₁-», 𒌓𒋻 «Kloekhorst derives it instead from
+        *weth₂-», *dungō «Often cited … from *dʰengʰ-». Prima di accogli_principali la radice prendeva il posto
+        dell'ipotesi incerta; ora l'ipotesi resta accolta e la radice le sta accanto, con la sua certezza e al massimo 2.
+        Una teoria alternativa che si ferma su una forma con la forma della radice (*h₁worseye- < *h₁wers-, οὐρανός)
+        prende lì la radice, come una cima."""
+        confine = r'(?![\w\u0300-\u036f₀-₉ʰʷ])'
+
+        def nomina(testo, radice):
+            g = self.lessemi[radice]['lemma'].split('@', 1)[0]
+            if not testo:
+                return False
+            if re.search(re.escape(g) + confine, testo):
+                return True
+            if not self.lessemi[radice]['ricostruito']:
+                return False
+            # la stessa radice in un'altra notazione: *tewH- e *tewh₂-, *bʰelg- e *bʰelǵ-
+            sr = scheletro(g)
+            return any(f.endswith('-') and scheletro(f) == sr for f in re.findall(r'\*[^\s,;.()“”"]+', testo))
+
+        def nota(k):
+            return (per_chiave.get(k + '#wikt') or {}).get('nota') or ''
+        fatte, n_alt = set(), Counter()
+        for parola, radice, cammino in scartate:
+            x_inc = None
+            for x in cammino:
+                hk = accolte.get(x)
+                if hk is None:
+                    if altre.get(x) and x in self.lette:
+                        x_inc = x               # origine ignota con le proposte alternative (pullus, «two etymologies»)
+                    break
+                h = per_chiave.get(hk) or {}
+                if h.get('confidenza', 3) <= 2 and hk == x + '#wikt' and x in self.lette:
+                    x_inc = x
+                    break
+            if x_inc is None or (x_inc, radice) in fatte:
+                continue
+            g_ = re.escape(self.lessemi[radice]['lemma'].split('@', 1)[0])
+            if x_inc in self.formazioni_ambigue and not re.search(r'\b(?:or|alternatively)\b[^.;]*?' + g_, nota(x_inc)):
+                # in un composto la radice dichiarata è quasi sempre quella di un elemento (Εὔβοια, *h₁es- per εὐ-):
+                # vale solo se il testo la propone come un'altra ipotesi («or perhaps a separate derivation from *wreyt-»)
+                continue
+            lettere = self.lessemi[radice]['lemma'].split()
+            if len(lettere) >= 2 and all(len(c) == 1 for c in lettere):
+                # una radice semitica non si scrive nel testo: vale se le sue consonanti stanno, in ordine, nella parola
+                # (نغمة e ن غ م, dichiarata da नग़मा), e la parola è della lingua della radice
+                it_ = iter(self.lessemi[x_inc]['lemma'])
+                if self.lessemi[x_inc]['lingua'] != self.lessemi[radice]['lingua'] or not all(c in it_ for c in lettere):
+                    continue
+            elif x_inc == parola and parola in self.lette and not nomina(nota(x_inc), radice):
+                # la pagina incerta dichiara lei la radice ({{root}}), anche senza scriverla: è la sua altra ipotesi (en:bee²
+                # «from been … *bōniz» con la radice *bʰeh₂-@speak; roa-opt:cheirar < flagrō con *bʰreHg-, la radice di fragrō)
+                self.stat['radici_alternative_della_pagina_stessa'] += 1
+            elif not (nomina(nota(x_inc), radice) or nomina(nota(parola), radice)):
+                self.stat['radici_alternative_non_nominate'] += 1
+                continue
+            generica = radice.split('@', 1)[0]
+            teorie = ([per_chiave[accolte[x_inc]]] if x_inc in accolte else []) + list(altre.get(x_inc, ()))
+            if any(generica in portata(h) for h in teorie):
+                continue
+            fatte.add((x_inc, radice))
+            # una teoria alternativa che si ferma su una forma con la forma della radice la prende in cima
+            preso = False
+            for h in altre.get(x_inc, ()):
+                for r in archi_per_ipotesi.get(h['chiave'], ()):
+                    t, visti = r['etimo'], set()
+                    while t in primo_etimo and t not in visti:
+                        visti.add(t)
+                        t = primo_etimo[t]
+                    lt = self.lessemi.get(t) or {}
+                    if t in accolte or forma_ricostruita(lt) == 'radice' or not lt.get('ricostruito') \
+                            or lt.get('lingua') != self.lessemi[radice]['lingua'] \
+                            or not ha_la_forma_della_radice(lt['lemma'], self.lessemi[radice]['lemma']) or self.arco_impossibile(radice, t):
+                        continue
+                    kh = t + '#wikt-radice'
+                    if kh not in self.ipotesi:
+                        self.ipotesi[kh] = {'chiave': kh, 'esito': t, 'etichetta': 'Wiktionary (radice dichiarata)', 'stato': 'accolta',
+                                            'confidenza': 2, 'origine': 'etimo', 'nota': None}
+                        self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': radice, 'esito': t, 'tipo': 'generico',
+                                               'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
+                        accolte[t] = kh
+                        self.stat['radici_in_cima_a_una_teoria'] += 1
+                    preso = True
+            if preso or self.arco_impossibile(radice, x_inc):
+                continue
+            n_alt[x_inc] += 1
+            kh = f'{x_inc}#wikt-radice-alt{n_alt[x_inc]}'
+            conf = min(2, per_chiave[accolte[x_inc]]['confidenza']) if x_inc in accolte else 1
+            self.ipotesi[kh] = {'chiave': kh, 'esito': x_inc, 'etichetta': 'Wiktionary (radice dichiarata)', 'stato': 'alternativa',
+                                'confidenza': conf, 'origine': 'etimo', 'nota': None}
+            self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': radice, 'esito': x_inc, 'tipo': 'generico',
+                                   'ordine': 1, 'affisso': None, 'conf': conf, 'forma': None})
+            self.stat['radici_dichiarate_come_alternative'] += 1
+
+    def co_forme_sulla_radice(self):
+        """Le co-forme rimaste alternative su una forma intermedia: gmh:donern < donarōn (accolta) o thonarōn (alternativa,
+        a pari voti). Una forma attestata della lingua dell'etimo accolto, senza ipotesi sue, prende la radice che la catena
+        accolta raggiunge e che le parole sotto dichiarano (thonarōn < *(s)tenh₂-, gibūro < *bʰuH-), come quando era lei
+        la cima. Solo se la catena accolta arriva già a quella radice: un'alternativa di un'altra famiglia non la prende.
+        E solo una co-forma, con le consonanti dell'etimo accolto a meno della grafia (scheletro_grafico): un altro etimo
+        votato da un'altra pagina (la:orca accanto a varcus, fro:baillier accanto a barer) resta senza la radice."""
+        primo_ora, alt_di = {}, defaultdict(list)
+        acc_ora = {h['esito']: h['chiave'] for h in self.ipotesi.values() if h['stato'] == 'accolta'}
+        for r in self.relazioni:
+            if r['ordine'] != 1:
+                continue
+            if acc_ora.get(r['esito']) == r['ipotesi']:
+                primo_ora.setdefault(r['esito'], r['etimo'])
+            elif '#wikt-alt' in r['ipotesi']:
+                alt_di[r['esito']].append(r['etimo'])
+        if not alt_di:
+            return
+        con_ipotesi = {h['esito'] for h in self.ipotesi.values()}
+        for parola, radice in self.radici:
+            x, visti = parola, [parola]
+            while x in primo_ora and primo_ora[x] not in visti:
+                x = primo_ora[x]
+                visti.append(x)
+            if radice.split('@', 1)[0] not in {v.split('@', 1)[0] for v in visti}:
+                continue
+            for n_ in visti:
+                m_ = primo_ora.get(n_)
+                for y in alt_di.get(n_, ()):
+                    if m_ and y not in con_ipotesi and y in self.lessemi and m_ in self.lessemi \
+                            and self.lessemi[y]['lingua'] == self.lessemi[m_]['lingua'] and not self.lessemi[y]['ricostruito']:
+                        if scheletro_grafico(self.lessemi[y]['lemma']) != scheletro_grafico(self.lessemi[m_]['lemma']):
+                            # solo una co-forma, cioè un'altra grafia dell'etimo accolto: un altro etimo della stessa
+                            # lingua (orca per varcus, baillier per barer) è un'altra teoria, non prende la radice
+                            con_ipotesi.add(y)
+                            self.stat['alternative_non_co_forme_senza_radice'] += 1
+                            continue
+                        kh = y + '#wikt-radice'
+                        self.ipotesi[kh] = {'chiave': kh, 'esito': y, 'etichetta': 'Wiktionary (radice dichiarata)', 'stato': 'accolta',
+                                            'confidenza': 2, 'origine': 'etimo', 'nota': None}
+                        self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': radice, 'esito': y, 'tipo': 'generico',
+                                               'ordine': 1, 'affisso': None, 'conf': 2, 'forma': None})
+                        con_ipotesi.add(y)
+                        self.stat['co_forme_alternative_sulla_radice'] += 1
 
     # ---- i discendenti dichiarati: l'albero, le parole nuove, le etimologie per chi non ne ha ----
     def archi_discendenti(self, percorsi):
@@ -3824,7 +4500,12 @@ class Importatore:
                         visti.add(y)
                         coda.append(y)
                 return False
-            for i, r in sorted(archi, key=lambda x: (stato.get(x[1].get('ipotesi')) != 'accolta', -(x[1].get('conf') or 0), x[0])):
+            # un calco semantico spiega un senso, non la parola: cade per primo (ar:نوبة «semantic loan from Ottoman نوبت»
+            # tagliava fa-cls:نوبت < ar:نوبة)
+            for i, r in sorted(archi, key=lambda x: (stato.get(x[1].get('ipotesi')) != 'accolta', x[1].get('tipo') == 'calco_semantico',
+                                                     -(x[1].get('conf') or 0), x[0])):
+                if r.get('tipo') == 'calco_semantico' and r['etimo'] != r['esito'] and raggiunge(r['esito'], r['etimo']):
+                    self.stat['cicli_calchi_semantici_tolti'] += 1
                 if r['etimo'] == r['esito'] or raggiunge(r['esito'], r['etimo']):
                     tolti.add(i)
                 else:
@@ -3833,9 +4514,18 @@ class Importatore:
         svuotate = {self.relazioni[i]['ipotesi'] for i in tolti}
         self.relazioni = [r for i, r in enumerate(self.relazioni) if i not in tolti]
         self.stat['archi_tolti_per_cicli'] += prima - len(self.relazioni)
-        svuotate -= {r['ipotesi'] for r in self.relazioni}
-        for h in self.ipotesi.values():
+        con_archi = {r['ipotesi'] for r in self.relazioni}
+        svuotate -= con_archi
+        for kk, h in list(self.ipotesi.items()):
             if h['chiave'] in svuotate and h['stato'] == 'accolta':
+                alt1 = self.ipotesi.get(h['esito'] + '#wikt-alt1')
+                if h['chiave'] == h['esito'] + '#wikt' and alt1 and alt1['chiave'] in con_archi and alt1['stato'] != 'accolta':
+                    # il voto più forte su una forma intermedia chiudeva un ciclo (hu:pántlika < sh:пантљика < pántlika):
+                    # vale il voto che segue (pántlika < bar:Bantl), con certezza al massimo 2
+                    alt1['stato'], alt1['confidenza'], alt1['etichetta'] = 'accolta', min(alt1['confidenza'], 2), 'Wiktionary'
+                    del self.ipotesi[kk]
+                    self.stat['intermedi_al_voto_dopo_un_ciclo'] += 1
+                    continue
                 h['origine'], h['svuotata'] = 'ignota', True
                 self.stat['accolte_svuotate_dai_cicli'] += 1
 
