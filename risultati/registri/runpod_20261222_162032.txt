@@ -1,0 +1,47 @@
+== la scheda
+NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13
+PyTorch 2.13.0+cu130 · NVIDIA GeForce RTX 4090 · prova di calcolo 92743.0
+processori: 32 (nproc ne vede 32) · memoria: 124 GB
+i risultati stanno sul volume /workspace
+senza credenziali per GitHub: i risultati si ritirano da /workspace/consegna/risultati.tgz
+ripresi dal ramo risultati-gpu: 660 risultati
+il registro dell'avvio è pubblicato (ramo risultati-gpu o archivio da ritirare)
+== lavori/blocco1.txt
+2026-12-22 16:21:50 4 insieme (dalla prova di velocità)
+2026-12-22 16:21:51 coda: 0 allenamenti e 0 insiemi, 4 insieme (40 già fatti)
+2026-12-22 16:21:51 lavori/blocco1.txt: già fatti 40
+== lavori/blocco2.txt
+2026-12-22 16:21:51 4 insieme (dalla prova di velocità)
+2026-12-22 16:21:53 coda: 0 allenamenti e 0 insiemi, 4 insieme (100 già fatti)
+2026-12-22 16:21:53 lavori/blocco2.txt: già fatti 100
+== lavori/blocco3.txt
+2026-12-22 16:21:54 4 insieme (dalla prova di velocità)
+2026-12-22 16:22:08 coda: 0 allenamenti e 0 insiemi, 4 insieme (460 già fatti)
+2026-12-22 16:22:08 lavori/blocco3.txt: già fatti 460
+== lavori/blocco3b.txt
+2026-12-22 16:22:08 4 insieme (dalla prova di velocità)
+2026-12-22 16:22:19 coda: 0 allenamenti e 120 insiemi, 4 insieme (0 già fatti)
+2026-12-22 16:22:35 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 20: fascio 1 ACC 55.08% TED 0.742, fascio 5 ACC 55.57% TED 0.728 in 0.3 min (116 in coda, 3 in corso)
+2026-12-22 16:22:37 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 21: fascio 1 ACC 57.21% TED 0.712, fascio 5 ACC 57.41% TED 0.709 in 0.3 min (115 in coda, 3 in corso)
+2026-12-22 16:22:37 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 22: fascio 1 ACC 57.21% TED 0.706, fascio 5 ACC 57.41% TED 0.700 in 0.3 min (115 in coda, 2 in corso)
+2026-12-22 16:22:37 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 23: fascio 1 ACC 56.44% TED 0.714, fascio 5 ACC 56.63% TED 0.702 in 0.3 min (115 in coda, 1 in corso)
+2026-12-22 16:22:47 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 24: fascio 1 ACC 57.12% TED 0.712, fascio 5 ACC 57.12% TED 0.717 in 0.2 min (112 in coda, 3 in corso)
+2026-12-22 16:22:49 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 25: fascio 1 ACC 57.21% TED 0.717, fascio 5 ACC 57.02% TED 0.713 in 0.2 min (111 in coda, 3 in corso)
+2026-12-22 16:22:49 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 26: fascio 1 ACC 57.21% TED 0.697, fascio 5 ACC 56.82% TED 0.705 in 0.2 min (111 in coda, 2 in corso)
+2026-12-22 16:22:50 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 27: fascio 1 ACC 56.63% TED 0.727, fascio 5 ACC 56.82% TED 0.712 in 0.2 min (111 in coda, 1 in corso)
+2026-12-22 16:23:00 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 28: fascio 1 ACC 58.57% TED 0.689, fascio 5 ACC 58.47% TED 0.690 in 0.2 min (108 in coda, 3 in corso)
+2026-12-22 16:23:02 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 29: fascio 1 ACC 55.08% TED 0.742, fascio 5 ACC 54.99% TED 0.742 in 0.2 min (107 in coda, 3 in corso)
+2026-12-22 16:23:02 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 30: fascio 1 ACC 56.92% TED 0.710, fascio 5 ACC 57.12% TED 0.698 in 0.2 min (107 in coda, 2 in corso)
+2026-12-22 16:23:02 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 31: fascio 1 ACC 58.08% TED 0.691, fascio 5 ACC 58.18% TED 0.688 in 0.2 min (107 in coda, 1 in corso)
+2026-12-22 16:23:41 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 32: fascio 1 ACC 56.44% TED 0.707, fascio 5 ACC 56.92% TED 0.704 in 0.7 min (104 in coda, 3 in corso)
+2026-12-22 16:23:51 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 33: fascio 1 ACC 57.12% TED 0.698, fascio 5 ACC 57.99% TED 0.679 in 0.2 min (103 in coda, 3 in corso)
+2026-12-22 16:23:52 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 34: fascio 1 ACC 55.95% TED 0.723, fascio 5 ACC 56.05% TED 0.722 in 0.2 min (103 in coda, 2 in corso)
+2026-12-22 16:23:52 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 35: fascio 1 ACC 58.18% TED 0.701, fascio 5 ACC 58.28% TED 0.695 in 0.2 min (103 in coda, 1 in corso)
+2026-12-22 16:23:54 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 36: fascio 1 ACC 56.82% TED 0.737, fascio 5 ACC 57.12% TED 0.727 in 0.2 min (100 in coda, 3 in corso)
+2026-12-22 16:24:04 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 37: fascio 1 ACC 57.12% TED 0.709, fascio 5 ACC 56.63% TED 0.709 in 0.2 min (99 in coda, 3 in corso)
+2026-12-22 16:24:04 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 38: fascio 1 ACC 56.05% TED 0.744, fascio 5 ACC 56.53% TED 0.737 in 0.2 min (99 in coda, 2 in corso)
+2026-12-22 16:24:04 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 39: fascio 1 ACC 55.57% TED 0.738, fascio 5 ACC 55.76% TED 0.725 in 0.2 min (99 in coda, 1 in corso)
+2026-12-22 16:24:06 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 40: fascio 1 ACC 54.89% TED 0.748, fascio 5 ACC 55.28% TED 0.746 in 0.2 min (96 in coda, 3 in corso)
+2026-12-22 16:24:16 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 41: fascio 1 ACC 57.99% TED 0.699, fascio 5 ACC 57.50% TED 0.695 in 0.2 min (95 in coda, 3 in corso)
+2026-12-22 16:24:16 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 42: fascio 1 ACC 55.86% TED 0.722, fascio 5 ACC 56.24% TED 0.725 in 0.2 min (95 in coda, 2 in corso)
+2026-12-22 16:24:16 wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 43: fascio 1 ACC 57.41% TED 0.700, fascio 5 ACC 57.70% TED 0.699 in 0.2 min (95 in coda, 1 in corso)

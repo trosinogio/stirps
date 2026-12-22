@@ -535,3 +535,4 @@ la prova di velocità è di un'altra scheda o di altri processori: si rifà
 - slavo/casuale: gru_lu, fascio 1, su 5 semi: sviluppo 69,04%, prova 66,86% ± 0,62
 - slavo/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 67,05%, prova 66,78% ± 1,44
 - wikihan/ufficiale: transformer_kim_x5+gru_lu_x5, fascio 5, su 20 gruppi: sviluppo 59,01%, prova 58,93% ± 0,59; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): +1,67 punti, t di Welch 7,33, p 1,6e-08
+== finito: l'archivio finale è in /workspace/consegna; pausa tra 3600 secondi, se nessuno la fa prima
