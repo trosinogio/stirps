@@ -8,7 +8,8 @@ dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento
 **Stato (22 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
 zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
 Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU con la ricerca a fascio supera lo stato
-dell’arte: 58,93% ± 0,59 contro 57,26% ± 0,83 (p = 1,6·10⁻⁸), ma con 10 modelli contro 2 (`rapporti/fase3.md`).
+dell’arte: 58,93% ± 0,59 contro 57,26% ± 0,83 (p = 1,6·10⁻⁸), ma con 10 modelli contro 2; con 2 modelli, un
+Transformer e un GRU, no: 56,89% ± 1,05, una differenza non significativa (p = 0,09; `rapporti/fase3.md`).
 
 ## Il metodo, in breve
 
@@ -153,7 +154,7 @@ riclassificazione: nel confronto va detto.
 l’insieme di 5 Transformer e 5 GRU con il fascio: 58,93% ± 0,59 sulla prova (TED 0,678), contro il 57,26% ± 0,83 di
 Lu et al. (TED 0,703), t di Welch 7,33, p = 1,6·10⁻⁸. Il GRU da solo con il fascio ridà il loro 54,88% (54,86% ± 1,14
 su 100 semi); 5 modelli danno 3 punti, 10 di due architetture 4. La forma giusta è tra le 5 candidate del fascio
-nell’85,6% delle serie. Da misurare: un Transformer e un GRU soli insieme, lo stesso numero di modelli di Lu et al.
+nell’85,6% delle serie.
 
 **Il blocco 3b: il confronto alla pari** (`lavori/blocco3b.txt`; regole scritte il 22 dicembre 2026, prima dei
 risultati). Dai pesi del blocco 3, senza allenamenti nuovi (se mancano i pesi di un membro, quell’insieme non parte):
@@ -164,6 +165,12 @@ stesso tipo (10 gruppi per architettura), avidi e a fascio. Due domande: (a) a p
 scelta del blocco 3 non cambia: dove `conf/stato_arte.json` elenca le gare, `riassumi` sceglie dentro ciascuna tra i
 suoi sistemi (blocco 3: i sistemi del blocco 3; blocco 3b: la coppia), e un sistema fuori dalle gare resta solo nelle
 tabelle.
+
+**Com’è andato il 3b** (22 dicembre 2026, `rapporti/fase3.md`): 14 minuti di GPU, nessun fallimento. (a) La regola
+sceglie la coppia a fascio: 56,89% ± 1,05 sulla prova (100 coppie), contro il 57,26% ± 0,83 di Lu et al.: −0,37
+punti, t di Welch −1,73, p = 0,09. Con 2 modelli non superiamo lo stato dell’arte: il guadagno del blocco 3 viene dal
+numero di modelli. (b) A 10 modelli, i 5+5 (58,93%) stanno sopra i 10 Transformer (58,30%) e i 10 GRU (57,99%):
+conta più mescolare le due architetture che raddoppiare la stessa.
 
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
@@ -216,8 +223,8 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
    codice non si copia): codificatore-decodificatore GRU (Meloni et al. 2021) e Transformer (Kim et al. 2023) in
    PyTorch, su CPU. Prima di ogni confronto devono ridare su WikiHan i numeri pubblicati, entro la loro variabilità:
    fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
-3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocco 3, fatto il 22 dicembre 2026: 58,93%
-   contro 57,26%, con 10 modelli; resta il confronto con 2), riclassificazione con la
+3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocchi 3 e 3b, fatti il 22 dicembre 2026:
+   58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
    previsione dei riflessi (Lu et al. 2024), tratti fonologici in ingresso, addestramento su più famiglie insieme
    (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
    per sistema su una GPU a noleggio.
