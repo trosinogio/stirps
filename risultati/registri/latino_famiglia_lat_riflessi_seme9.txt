@@ -5,3 +5,7 @@ latino/famiglia lat_riflessi seme 9 su cuda
   epoca 120: perdita 2.256, sviluppo ACC 0.299 TED 1.580 (migliore all’epoca 102: TED 1.541)
   epoca 180: perdita 1.634, sviluppo ACC 0.290 TED 1.586 (migliore all’epoca 102: TED 1.541)
   epoca 240: perdita 1.301, sviluppo ACC 0.302 TED 1.569 (migliore all’epoca 102: TED 1.541)
+  epoca 300: perdita 1.094, sviluppo ACC 0.304 TED 1.605 (migliore all’epoca 102: TED 1.541)
+  epoca 360: perdita 0.906, sviluppo ACC 0.286 TED 1.622 (migliore all’epoca 102: TED 1.541)
+  epoca 420: perdita 0.790, sviluppo ACC 0.304 TED 1.597 (migliore all’epoca 408: TED 1.536)
+  epoca 480: perdita 0.726, sviluppo ACC 0.300 TED 1.623 (migliore all’epoca 408: TED 1.536)
