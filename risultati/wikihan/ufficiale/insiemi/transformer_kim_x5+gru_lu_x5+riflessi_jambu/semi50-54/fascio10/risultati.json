@@ -1,0 +1,130 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "transformer_kim",
+    50
+   ],
+   [
+    "transformer_kim",
+    51
+   ],
+   [
+    "transformer_kim",
+    52
+   ],
+   [
+    "transformer_kim",
+    53
+   ],
+   [
+    "transformer_kim",
+    54
+   ],
+   [
+    "gru_lu",
+    50
+   ],
+   [
+    "gru_lu",
+    51
+   ],
+   [
+    "gru_lu",
+    52
+   ],
+   [
+    "gru_lu",
+    53
+   ],
+   [
+    "gru_lu",
+    54
+   ]
+  ],
+  "tipo": "transformer_kim_x5+gru_lu_x5"
+ },
+ "candidate": 3,
+ "codice": "d881e36f44bc2abdd52b1b8b0f4e7e0ba7adaeef",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 20,
+ "membri": [
+  [
+   "transformer_kim",
+   50
+  ],
+  [
+   "transformer_kim",
+   51
+  ],
+  [
+   "transformer_kim",
+   52
+  ],
+  [
+   "transformer_kim",
+   53
+  ],
+  [
+   "transformer_kim",
+   54
+  ],
+  [
+   "gru_lu",
+   50
+  ],
+  [
+   "gru_lu",
+   51
+  ],
+  [
+   "gru_lu",
+   52
+  ],
+  [
+   "gru_lu",
+   53
+  ],
+  [
+   "gru_lu",
+   54
+  ],
+  [
+   "riflessi_jambu",
+   6
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.5938104448742747,
+   "BCFS": 0.7633739498548888,
+   "FER": 0.05827966432474629,
+   "NED": 0.14801510546191396,
+   "TED": 0.6750483558994197,
+   "TER": 0.1558731576596695,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.6156824782187803,
+   "BCFS": 0.7734765595835795,
+   "FER": 0.059465296395591304,
+   "NED": 0.14007744433688285,
+   "TED": 0.633107454017425,
+   "TER": 0.14829931972789115,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  4,
+  0.6,
+  0.597678916827853
+ ],
+ "peso": 0.765,
+ "riflesso": [
+  "riflessi_jambu",
+  6
+ ],
+ "tipo": "transformer_kim_x5+gru_lu_x5+riflessi_jambu"
+}

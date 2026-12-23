@@ -1,0 +1,58 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "gru_lu",
+    24
+   ]
+  ],
+  "tipo": "gru_lu_x1"
+ },
+ "candidate": 4,
+ "codice": "d881e36f44bc2abdd52b1b8b0f4e7e0ba7adaeef",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 20,
+ "membri": [
+  [
+   "gru_lu",
+   24
+  ],
+  [
+   "riflessi_jambu",
+   4
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.574468085106383,
+   "BCFS": 0.750758550863032,
+   "FER": 0.06302449258391882,
+   "NED": 0.16077645758496822,
+   "TED": 0.7311411992263056,
+   "TER": 0.1688253684680661,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.5730880929332043,
+   "BCFS": 0.7525917644350584,
+   "FER": 0.0684080528249429,
+   "NED": 0.1546005623933988,
+   "TED": 0.7037754114230397,
+   "TER": 0.16485260770975058,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  4,
+  0.3,
+  0.5822050290135397
+ ],
+ "peso": 1.725,
+ "riflesso": [
+  "riflessi_jambu",
+  4
+ ],
+ "tipo": "gru_lu_x1+riflessi_jambu"
+}

@@ -1,0 +1,66 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "transformer_kim",
+    24
+   ],
+   [
+    "gru_lu",
+    24
+   ]
+  ],
+  "tipo": "transformer_kim_x1+gru_lu_x1"
+ },
+ "candidate": 4,
+ "codice": "d881e36f44bc2abdd52b1b8b0f4e7e0ba7adaeef",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 20,
+ "membri": [
+  [
+   "transformer_kim",
+   24
+  ],
+  [
+   "gru_lu",
+   24
+  ],
+  [
+   "riflessi_jambu",
+   4
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.5899419729206963,
+   "BCFS": 0.7610630459289207,
+   "FER": 0.05718188914910226,
+   "NED": 0.14984802431610944,
+   "TED": 0.6808510638297872,
+   "TER": 0.15721304153640017,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.6001936108422071,
+   "BCFS": 0.7633495380336021,
+   "FER": 0.06503202263926125,
+   "NED": 0.14481630018900107,
+   "TED": 0.6631171345595354,
+   "TER": 0.15532879818594103,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  4,
+  0.6,
+  0.5880077369439072
+ ],
+ "peso": 1.095,
+ "riflesso": [
+  "riflessi_jambu",
+  4
+ ],
+ "tipo": "transformer_kim_x1+gru_lu_x1+riflessi_jambu"
+}
