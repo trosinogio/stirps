@@ -1,2 +1,4 @@
 wikihan/ufficiale insieme gru_lu_x1 semi 23 su cuda
   fascio 5: prova ACC 0.5508 TED 0.7260 (sviluppo ACC 0.5667, 8.6 s)
+wikihan/ufficiale insieme gru_lu_x1 semi 23 su cuda
+  fascio 10: prova ACC 0.5508 TED 0.7260 (sviluppo ACC 0.5667, 5.2 s)
