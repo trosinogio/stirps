@@ -72,7 +72,7 @@ def main():
     p.add_argument('--nome', required=True)
     p.add_argument('--massimo', type=float, default=0.34, help='dollari l’ora')
     p.add_argument('--riprova', type=int, default=0, metavar='MINUTI', help='finché una scheda non si libera')
-    p.add_argument('--avvio', type=int, default=8, metavar='MINUTI', help='quanto aspettare che il pod parta davvero')
+    p.add_argument('--avvio', type=int, default=20, metavar='MINUTI', help='quanto aspettare che il pod parta davvero')
     p.add_argument('--volume', type=int, default=20, help='GB su /workspace, che restano con la pausa')
     p.add_argument('--processori', type=int, default=8)
     p.add_argument('--pesi-da', metavar='POD', help='un pod in pausa che consegna i suoi pesi (scripts/pesi.py)')
