@@ -135,7 +135,8 @@ EOF
 fi
 if [ -z "${PARALLELI:-}" ] && [ ! -f risultati/velocita.json ]; then
   echo "== prova di velocità"
-  python -m ricostruzione velocita --dispositivo cuda --fili "$FILI" || exit 1
+  # al più 12: il DPD più grande vuole oltre 1 GB di memoria della scheda, che ne ha 24
+  python -m ricostruzione velocita --paralleli 2,4,8,12 --dispositivo cuda --fili "$FILI" || exit 1
 fi
 
 for blocco in "${BLOCCHI[@]}"; do
