@@ -1,2 +1,4 @@
 wikihan/ufficiale insieme gru_lu_x1 semi 38 su cuda
   fascio 5: prova ACC 0.5208 TED 0.8151 (sviluppo ACC 0.5551, 7.6 s)
+wikihan/ufficiale insieme gru_lu_x1 semi 38 su cuda
+  fascio 10: prova ACC 0.5208 TED 0.8151 (sviluppo ACC 0.5551, 5.3 s)

@@ -2759,3 +2759,5 @@ wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 23 su cuda
 2026-12-22 16:22:29,315 [INFO] Model <jaeger> was compiled successfully.
   fascio 1: prova ACC 0.5644 TED 0.7144 (sviluppo ACC 0.5648, 11.1 s)
   fascio 5: prova ACC 0.5663 TED 0.7018 (sviluppo ACC 0.5725, 15.0 s)
+wikihan/ufficiale insieme transformer_kim_x1+gru_lu_x1 semi 23 su cuda
+  fascio 10: prova ACC 0.5663 TED 0.7018 (sviluppo ACC 0.5725, 8.3 s)
