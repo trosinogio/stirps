@@ -1,2 +1,13 @@
 latino/famiglia gru_lu seme 5 su cuda
   epoca 50: perdita 0.502, sviluppo ACC 0.252 TED 1.744 (migliore all’epoca 46: TED 1.598)
+  epoca 100: perdita 0.338, sviluppo ACC 0.265 TED 1.650 (migliore all’epoca 87: TED 1.513)
+  epoca 150: perdita 0.236, sviluppo ACC 0.274 TED 1.538 (migliore all’epoca 136: TED 1.440)
+  epoca 200: perdita 0.182, sviluppo ACC 0.265 TED 1.573 (migliore all’epoca 136: TED 1.440)
+  epoca 250: perdita 0.141, sviluppo ACC 0.278 TED 1.521 (migliore all’epoca 136: TED 1.440)
+  epoca 300: perdita 0.105, sviluppo ACC 0.269 TED 1.534 (migliore all’epoca 136: TED 1.440)
+  epoca 350: perdita 0.093, sviluppo ACC 0.265 TED 1.585 (migliore all’epoca 136: TED 1.440)
+  epoca 400: perdita 0.071, sviluppo ACC 0.239 TED 1.688 (migliore all’epoca 136: TED 1.440)
+  epoca 450: perdita 0.060, sviluppo ACC 0.269 TED 1.620 (migliore all’epoca 136: TED 1.440)
+  epoca 500: perdita 0.052, sviluppo ACC 0.256 TED 1.632 (migliore all’epoca 136: TED 1.440)
+  epoca 550: perdita 0.045, sviluppo ACC 0.269 TED 1.628 (migliore all’epoca 136: TED 1.440)
+  prova: ACC 0.3074 TED 1.4180 TER 0.2215 (epoca 136, 559.4 s, 1057673 parametri)
