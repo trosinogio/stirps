@@ -45,7 +45,7 @@ def main():
     with open(os.path.join(RADICE, 'scripts', 'avvio_pod.sh'), 'rb') as f:
         avvio = base64.b64encode(f.read()).decode()
     s = json.dumps
-    schede = ['NVIDIA ' + (n if n.startswith('RTX A') else 'GeForce ' + n) for n in a.schede.split(',')]
+    schede = ['NVIDIA ' + (n if n.startswith('RTX A') or 'Ada' in n else 'GeForce ' + n) for n in a.schede.split(',')]
     ingresso = (f'name: {s(a.nome)}, imageName: {s(IMMAGINE)}, cloudType: {a.nuvola}, '
                 f'gpuCount: 1, volumeInGb: {a.volume}, containerDiskInGb: 30, minVcpuCount: {a.processori}, '
                 f'minMemoryInGb: 24, volumeMountPath: "/workspace", ports: "8000/http,22/tcp", startSsh: true, '
