@@ -1,0 +1,2 @@
+latino/famiglia insieme lat_trans_dpd_pi_x1 semi 4 su cuda
+  fascio 10: prova ACC 0.3074 TED 1.3033 (sviluppo ACC 0.2991, 5.4 s)

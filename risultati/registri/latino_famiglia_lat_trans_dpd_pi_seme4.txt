@@ -20,3 +20,5 @@ latino/famiglia lat_trans_dpd_pi seme 4 su cuda
   epoca 1020: perdita 0.309, sviluppo ACC 0.295 TED 1.560 (migliore all’epoca 738: TED 1.406)
   epoca 1080: perdita 0.297, sviluppo ACC 0.303 TED 1.581 (migliore all’epoca 738: TED 1.406)
   epoca 1140: perdita 0.289, sviluppo ACC 0.295 TED 1.543 (migliore all’epoca 738: TED 1.406)
+  epoca 1200: perdita 0.253, sviluppo ACC 0.291 TED 1.521 (migliore all’epoca 738: TED 1.406)
+  prova: ACC 0.3033 TED 1.3279 TER 0.2074 (epoca 738, 3989.3 s, 6238836 parametri)
