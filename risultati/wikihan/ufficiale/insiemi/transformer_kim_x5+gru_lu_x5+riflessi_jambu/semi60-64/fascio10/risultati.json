@@ -46,7 +46,7 @@
   "tipo": "transformer_kim_x5+gru_lu_x5"
  },
  "candidate": 3,
- "codice": "d881e36f44bc2abdd52b1b8b0f4e7e0ba7adaeef",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
  "divisione": "ufficiale",
  "fascio": 10,
  "gruppi_per_i_pesi": 20,
@@ -126,5 +126,6 @@
   "riflessi_jambu",
   8
  ],
+ "sviluppo_incrociato": 0.597678916827853,
  "tipo": "transformer_kim_x5+gru_lu_x5+riflessi_jambu"
 }

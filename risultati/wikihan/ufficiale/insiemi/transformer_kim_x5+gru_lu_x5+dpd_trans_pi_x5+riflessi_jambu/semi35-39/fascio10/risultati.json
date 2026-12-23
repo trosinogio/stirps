@@ -1,0 +1,171 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "transformer_kim",
+    35
+   ],
+   [
+    "transformer_kim",
+    36
+   ],
+   [
+    "transformer_kim",
+    37
+   ],
+   [
+    "transformer_kim",
+    38
+   ],
+   [
+    "transformer_kim",
+    39
+   ],
+   [
+    "gru_lu",
+    35
+   ],
+   [
+    "gru_lu",
+    36
+   ],
+   [
+    "gru_lu",
+    37
+   ],
+   [
+    "gru_lu",
+    38
+   ],
+   [
+    "gru_lu",
+    39
+   ],
+   [
+    "dpd_trans_pi",
+    35
+   ],
+   [
+    "dpd_trans_pi",
+    36
+   ],
+   [
+    "dpd_trans_pi",
+    37
+   ],
+   [
+    "dpd_trans_pi",
+    38
+   ],
+   [
+    "dpd_trans_pi",
+    39
+   ]
+  ],
+  "tipo": "transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5"
+ },
+ "candidate": 3,
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 4,
+ "membri": [
+  [
+   "transformer_kim",
+   35
+  ],
+  [
+   "transformer_kim",
+   36
+  ],
+  [
+   "transformer_kim",
+   37
+  ],
+  [
+   "transformer_kim",
+   38
+  ],
+  [
+   "transformer_kim",
+   39
+  ],
+  [
+   "gru_lu",
+   35
+  ],
+  [
+   "gru_lu",
+   36
+  ],
+  [
+   "gru_lu",
+   37
+  ],
+  [
+   "gru_lu",
+   38
+  ],
+  [
+   "gru_lu",
+   39
+  ],
+  [
+   "dpd_trans_pi",
+   35
+  ],
+  [
+   "dpd_trans_pi",
+   36
+  ],
+  [
+   "dpd_trans_pi",
+   37
+  ],
+  [
+   "dpd_trans_pi",
+   38
+  ],
+  [
+   "dpd_trans_pi",
+   39
+  ],
+  [
+   "riflessi_jambu",
+   3
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.6054158607350096,
+   "BCFS": 0.7703723756123295,
+   "FER": 0.05649882903981265,
+   "NED": 0.14375518098922355,
+   "TED": 0.6537717601547389,
+   "TER": 0.15096025011165698,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.6079380445304937,
+   "BCFS": 0.7716318218757039,
+   "FER": 0.06032171581769437,
+   "NED": 0.14194901581155212,
+   "TED": 0.6398838334946757,
+   "TER": 0.14988662131519273,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  2,
+  0.9,
+  0.6073500967117988
+ ],
+ "peso": 0.45,
+ "riflesso": [
+  "riflessi_jambu",
+  3
+ ],
+ "sviluppo_incrociato": 0.6073500967117988,
+ "tipo": "transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu"
+}

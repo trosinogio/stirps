@@ -1,0 +1,75 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "transformer_kim",
+    22
+   ],
+   [
+    "gru_lu",
+    22
+   ],
+   [
+    "dpd_trans_pi",
+    22
+   ]
+  ],
+  "tipo": "transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1"
+ },
+ "candidate": 3,
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 20,
+ "membri": [
+  [
+   "transformer_kim",
+   22
+  ],
+  [
+   "gru_lu",
+   22
+  ],
+  [
+   "dpd_trans_pi",
+   22
+  ],
+  [
+   "riflessi_jambu",
+   2
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.5918762088974855,
+   "BCFS": 0.7589938127982591,
+   "FER": 0.05793813427010148,
+   "NED": 0.15100856590218292,
+   "TED": 0.6866537717601547,
+   "TER": 0.15855292541313087,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.6001936108422071,
+   "BCFS": 0.7665991114127825,
+   "FER": 0.06269859001092244,
+   "NED": 0.14535564467800674,
+   "TED": 0.6582768635043562,
+   "TER": 0.15419501133786848,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  2,
+  0.3,
+  0.5957446808510638
+ ],
+ "peso": 0.675,
+ "riflesso": [
+  "riflessi_jambu",
+  2
+ ],
+ "sviluppo_incrociato": 0.586073500967118,
+ "tipo": "transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu"
+}

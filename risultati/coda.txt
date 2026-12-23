@@ -1350,3 +1350,4 @@
 2026-12-23 23:43:42 wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu semi 25-29, riflessi seme 1: ottimo sullo sviluppo con 4 candidate e peso 0.3: ACC 60.93% in 0.1 min (0 in coda, 2 in corso)
 2026-12-23 23:43:42 wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu semi 30-34, riflessi seme 2: ottimo sullo sviluppo con 4 candidate e peso 0.3: ACC 61.51% in 0.1 min (0 in coda, 1 in corso)
 2026-12-23 23:43:42 wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu semi 35-39, riflessi seme 3: ottimo sullo sviluppo con 2 candidate e peso 0.9: ACC 60.74% in 0.1 min (0 in coda, 0 in corso)
+2026-12-23 23:43:48 lavori/blocco4c.txt: fatti 48

@@ -1,0 +1,59 @@
+{
+ "banco": "wikihan",
+ "base": {
+  "membri": [
+   [
+    "dpd_trans_pi",
+    33
+   ]
+  ],
+  "tipo": "dpd_trans_pi_x1"
+ },
+ "candidate": 3,
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "divisione": "ufficiale",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 20,
+ "membri": [
+  [
+   "dpd_trans_pi",
+   33
+  ],
+  [
+   "dpd_trans_pi",
+   33
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.5957446808510638,
+   "BCFS": 0.76807612534937,
+   "FER": 0.05808450429352068,
+   "NED": 0.1466933775444414,
+   "TED": 0.6653771760154739,
+   "TER": 0.15364001786511836,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.5953533397870281,
+   "BCFS": 0.7617396155968758,
+   "FER": 0.06299647502730613,
+   "NED": 0.1483381736043885,
+   "TED": 0.6708615682478218,
+   "TER": 0.15714285714285714,
+   "n": 1033
+  }
+ },
+ "ottimo": [
+  2,
+  0.9,
+  0.6073500967117988
+ ],
+ "peso": 0.975,
+ "riflesso": [
+  "dpd_trans_pi",
+  33
+ ],
+ "sviluppo_incrociato": 0.5938104448742747,
+ "tipo": "dpd_trans_pi_x1+dpd_trans_pi"
+}

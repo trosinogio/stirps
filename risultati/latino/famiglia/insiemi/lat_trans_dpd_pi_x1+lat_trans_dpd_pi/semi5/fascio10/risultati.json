@@ -1,0 +1,59 @@
+{
+ "banco": "latino",
+ "base": {
+  "membri": [
+   [
+    "lat_trans_dpd_pi",
+    5
+   ]
+  ],
+  "tipo": "lat_trans_dpd_pi_x1"
+ },
+ "candidate": 3,
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "divisione": "famiglia",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 10,
+ "membri": [
+  [
+   "lat_trans_dpd_pi",
+   5
+  ],
+  [
+   "lat_trans_dpd_pi",
+   5
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.3162393162393162,
+   "BCFS": 0.6933131021743317,
+   "FER": null,
+   "NED": 0.2127495960829294,
+   "TED": 1.4273504273504274,
+   "TER": 0.2222222222222222,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.3360655737704918,
+   "BCFS": 0.7116924850401429,
+   "FER": null,
+   "NED": 0.19246105670285998,
+   "TED": 1.3155737704918034,
+   "TER": 0.20550576184379002,
+   "n": 244
+  }
+ },
+ "ottimo": [
+  2,
+  0.3,
+  0.32051282051282054
+ ],
+ "peso": 1.11,
+ "riflesso": [
+  "lat_trans_dpd_pi",
+  5
+ ],
+ "sviluppo_incrociato": 0.3162393162393162,
+ "tipo": "lat_trans_dpd_pi_x1+lat_trans_dpd_pi"
+}

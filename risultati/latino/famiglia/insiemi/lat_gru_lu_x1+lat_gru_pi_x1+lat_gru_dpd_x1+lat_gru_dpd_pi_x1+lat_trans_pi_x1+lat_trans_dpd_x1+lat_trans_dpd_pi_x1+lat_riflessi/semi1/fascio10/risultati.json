@@ -1,0 +1,107 @@
+{
+ "banco": "latino",
+ "base": {
+  "membri": [
+   [
+    "lat_gru_lu",
+    1
+   ],
+   [
+    "lat_gru_pi",
+    1
+   ],
+   [
+    "lat_gru_dpd",
+    1
+   ],
+   [
+    "lat_gru_dpd_pi",
+    1
+   ],
+   [
+    "lat_trans_pi",
+    1
+   ],
+   [
+    "lat_trans_dpd",
+    1
+   ],
+   [
+    "lat_trans_dpd_pi",
+    1
+   ]
+  ],
+  "tipo": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1"
+ },
+ "candidate": 3,
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "divisione": "famiglia",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 10,
+ "membri": [
+  [
+   "lat_gru_lu",
+   1
+  ],
+  [
+   "lat_gru_pi",
+   1
+  ],
+  [
+   "lat_gru_dpd",
+   1
+  ],
+  [
+   "lat_gru_dpd_pi",
+   1
+  ],
+  [
+   "lat_trans_pi",
+   1
+  ],
+  [
+   "lat_trans_dpd",
+   1
+  ],
+  [
+   "lat_trans_dpd_pi",
+   1
+  ],
+  [
+   "lat_riflessi",
+   1
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.3803418803418803,
+   "BCFS": 0.7241655446793884,
+   "FER": null,
+   "NED": 0.18438043438043436,
+   "TED": 1.235042735042735,
+   "TER": 0.19228210246174318,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.3770491803278688,
+   "BCFS": 0.7311883704297131,
+   "FER": null,
+   "NED": 0.17467044567454404,
+   "TED": 1.180327868852459,
+   "TER": 0.18437900128040974,
+   "n": 244
+  }
+ },
+ "ottimo": [
+  2,
+  0.6,
+  0.3974358974358974
+ ],
+ "peso": 0.75,
+ "riflesso": [
+  "lat_riflessi",
+  1
+ ],
+ "sviluppo_incrociato": 0.3803418803418803,
+ "tipo": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi"
+}
