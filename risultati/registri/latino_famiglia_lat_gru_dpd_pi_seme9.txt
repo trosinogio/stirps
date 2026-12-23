@@ -8,3 +8,4 @@ latino/famiglia lat_gru_dpd_pi seme 9 su cuda
   epoca 420: perdita 0.197, sviluppo ACC 0.218 TED 1.791 (migliore all’epoca 126: TED 1.603)
   epoca 480: perdita 0.138, sviluppo ACC 0.201 TED 1.833 (migliore all’epoca 126: TED 1.603)
   epoca 540: perdita 0.127, sviluppo ACC 0.265 TED 1.684 (migliore all’epoca 126: TED 1.603)
+  epoca 600: perdita 0.085, sviluppo ACC 0.256 TED 1.739 (migliore all’epoca 126: TED 1.603)
