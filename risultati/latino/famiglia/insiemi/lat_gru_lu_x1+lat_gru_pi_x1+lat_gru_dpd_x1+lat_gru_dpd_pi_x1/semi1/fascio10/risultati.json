@@ -1,0 +1,48 @@
+{
+ "alfa": 0.7079,
+ "banco": "latino",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "fascio": 10,
+ "membri": [
+  [
+   "lat_gru_lu",
+   1
+  ],
+  [
+   "lat_gru_pi",
+   1
+  ],
+  [
+   "lat_gru_dpd",
+   1
+  ],
+  [
+   "lat_gru_dpd_pi",
+   1
+  ]
+ ],
+ "misure": {
+  "dev": {
+   "ACC": 0.3247863247863248,
+   "BCFS": 0.6982868572190363,
+   "FER": null,
+   "NED": 0.20744039910706577,
+   "TED": 1.3803418803418803,
+   "TER": 0.21490352628077178,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.36885245901639346,
+   "BCFS": 0.7237072186441054,
+   "FER": null,
+   "NED": 0.18154850613867007,
+   "TED": 1.2172131147540983,
+   "TER": 0.19014084507042253,
+   "n": 244
+  }
+ },
+ "secondi": 5.0,
+ "tipo": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1"
+}

@@ -1,0 +1,89 @@
+{
+ "banco": "latino",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "clip": null,
+   "epoche": 1025,
+   "eps": 1e-08,
+   "lotto": 128,
+   "lr": 0.000873519,
+   "pesi": {
+    "cringe": 0.132215,
+    "cringe_k": 4,
+    "ponte": 0.737857,
+    "ricostruzione": 0.581409,
+    "riflessi_oro": 0.347298,
+    "riflessi_previsti": 1.14669
+   },
+   "registra_ogni": 60,
+   "riscaldamento": 123,
+   "valuta_ogni": 3,
+   "weight_decay": 0.0
+  },
+  "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 21 (tutte le etichette) per le lingue romanze (Rom-phon, 6.071 serie di addestramento). Il nostro latino ne ha 1.830: epoche, riscaldamento e rampa per 3,32, così gli aggiornamenti sono quanti nell’articolo, e si valuta ogni 3 epoche; l’architettura è rifatta da zero (dpd.py)",
+  "modello": {
+   "dim": 128,
+   "dim_emb": 256,
+   "dropout": 0.29226,
+   "ff": 512,
+   "rete": "gru",
+   "riflessi": {
+    "dim": 64,
+    "dropout": 0.158923
+   },
+   "strati": 2,
+   "tipo": "dpd"
+  },
+  "nome": "lat_gru_dpd",
+  "riferimento": {
+   "ACC": 0.5763,
+   "banco": "wikihan",
+   "dev_std": 0.0122,
+   "divisione": "ufficiale",
+   "fonte": "sul nostro latino non ci sono numeri pubblicati: il DPD del latino dipende da dpd_trans_pi, che su WikiHan deve ridare il numero di Lu, Xie, Mortensen 2024 (tabella 15)",
+   "nome": "dpd_trans_pi"
+  }
+ },
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "epoca_migliore": 57,
+ "misure": {
+  "dev": {
+   "ACC": 0.28205128205128205,
+   "BCFS": 0.6722774527625833,
+   "FER": null,
+   "NED": 0.21740157990157988,
+   "TED": 1.4871794871794872,
+   "TER": 0.2315369261477046,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.3114754098360656,
+   "BCFS": 0.6854397615655953,
+   "FER": null,
+   "NED": 0.21335604286423956,
+   "TED": 1.4262295081967213,
+   "TER": 0.22279129321382843,
+   "n": 244
+  }
+ },
+ "parametri": 3063552,
+ "riflessi": {
+  "dev": {
+   "ACC": 0.15647226173541964,
+   "TED": 2.072546230440967,
+   "n": 703
+  },
+  "test": {
+   "ACC": 0.19917582417582416,
+   "TED": 1.8695054945054945,
+   "n": 728
+  }
+ },
+ "secondi": 4424.0,
+ "secondi_per_epoca": 4.78,
+ "seme": 0
+}
