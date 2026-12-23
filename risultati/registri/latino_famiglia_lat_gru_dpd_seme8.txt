@@ -1,1 +1,4 @@
 latino/famiglia lat_gru_dpd seme 8 su cuda
+  epoca 60: perdita 0.689, sviluppo ACC 0.265 TED 1.662 (migliore all’epoca 48: TED 1.581)
+  epoca 120: perdita 0.344, sviluppo ACC 0.282 TED 1.543 (migliore all’epoca 75: TED 1.483)
+  epoca 180: perdita 0.157, sviluppo ACC 0.282 TED 1.637 (migliore all’epoca 75: TED 1.483)

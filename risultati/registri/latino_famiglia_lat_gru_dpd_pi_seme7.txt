@@ -14,3 +14,5 @@ latino/famiglia lat_gru_dpd_pi seme 7 su cuda
   epoca 780: perdita 0.041, sviluppo ACC 0.226 TED 1.838 (migliore all’epoca 33: TED 1.581)
   epoca 840: perdita 0.028, sviluppo ACC 0.231 TED 1.833 (migliore all’epoca 33: TED 1.581)
   epoca 900: perdita 0.018, sviluppo ACC 0.205 TED 1.803 (migliore all’epoca 33: TED 1.581)
+  epoca 960: perdita 0.016, sviluppo ACC 0.231 TED 1.799 (migliore all’epoca 33: TED 1.581)
+  prova: ACC 0.3074 TED 1.4631 TER 0.2286 (epoca 33, 7971.9 s, 3473536 parametri)
