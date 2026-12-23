@@ -1,0 +1,62 @@
+{
+ "banco": "latino",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "clip": null,
+   "coerenza": {
+    "rampa": 30,
+    "scala": 83.2533
+   },
+   "epoche": 1257,
+   "eps": 1e-08,
+   "lotto": 256,
+   "lr": 0.000868119,
+   "registra_ogni": 60,
+   "riscaldamento": 129,
+   "valuta_ogni": 3,
+   "weight_decay": 0.0
+  },
+  "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 21 (tutte le etichette) per le lingue romanze (Rom-phon, 6.071 serie di addestramento). Il nostro latino ne ha 1.830: epoche, riscaldamento e rampa per 3,32, così gli aggiornamenti sono quanti nell’articolo, e si valuta ogni 3 epoche; l’architettura è rifatta da zero (dpd.py)",
+  "modello": {
+   "dim": 128,
+   "dim_emb": 320,
+   "dropout": 0.288762,
+   "ff": 512,
+   "rete": "gru",
+   "riflessi": null,
+   "strati": 2,
+   "tipo": "dpd"
+  },
+  "nome": "lat_gru_pi"
+ },
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "epoca_migliore": 150,
+ "misure": {
+  "dev": {
+   "ACC": 0.28205128205128205,
+   "BCFS": 0.6695668861020885,
+   "FER": null,
+   "NED": 0.22562468395801727,
+   "TED": 1.4957264957264957,
+   "TER": 0.2328675981370592,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.319672131147541,
+   "BCFS": 0.6791803707661612,
+   "FER": null,
+   "NED": 0.21296616634731388,
+   "TED": 1.471311475409836,
+   "TER": 0.22983354673495518,
+   "n": 244
+  }
+ },
+ "parametri": 1579456,
+ "secondi": 1576.1,
+ "secondi_per_epoca": 1.243,
+ "seme": 2
+}

@@ -1,0 +1,1 @@
+latino/famiglia lat_gru_lu seme 0 su cuda
