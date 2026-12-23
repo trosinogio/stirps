@@ -1,0 +1,2 @@
+latino/famiglia riclassifica lat_trans_dpd_pi_x1+lat_trans_dpd_pi semi 0, riflessi seme 0 su cuda
+  ottimo sullo sviluppo: 2 candidate, peso 0.9, ACC 0.3333 (4.8 s)

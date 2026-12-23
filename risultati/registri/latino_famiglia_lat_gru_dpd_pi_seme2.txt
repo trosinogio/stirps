@@ -1,0 +1,1 @@
+latino/famiglia lat_gru_dpd_pi seme 2 su cuda
