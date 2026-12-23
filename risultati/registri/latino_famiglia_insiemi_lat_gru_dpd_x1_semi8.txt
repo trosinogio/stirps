@@ -1,0 +1,1 @@
+latino/famiglia insieme lat_gru_dpd_x1 semi 8 su cuda
