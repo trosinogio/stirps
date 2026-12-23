@@ -1,57 +1,48 @@
 {
- "consigliati": 4,
+ "consigliati": 8,
  "misure": [
   {
    "paralleli": 2,
-   "allenamenti_ora": 26.3,
-   "minuti": 0.3,
+   "allenamenti_ora": 13.6,
+   "minuti": 0.5,
    "secondi_per_epoca": {
-    "transformer_kim": 1.441,
-    "gru_lu": 0.451
+    "transformer_kim": 3.863,
+    "gru_lu": 0.701
    },
    "riusciti": 2
   },
   {
    "paralleli": 4,
-   "allenamenti_ora": 36.2,
-   "minuti": 0.3,
+   "allenamenti_ora": 31.5,
+   "minuti": 0.4,
    "secondi_per_epoca": {
-    "transformer_kim": 1.64,
-    "gru_lu": 0.907
+    "transformer_kim": 3.882,
+    "gru_lu": 0.563
    },
    "riusciti": 4
   },
   {
    "paralleli": 8,
-   "allenamenti_ora": 32.7,
-   "minuti": 0.4,
+   "allenamenti_ora": 50.2,
+   "minuti": 0.5,
    "secondi_per_epoca": {
-    "transformer_kim": 3.581,
-    "gru_lu": 2.033
+    "transformer_kim": 3.799,
+    "gru_lu": 0.799
    },
    "riusciti": 8
   },
   {
    "paralleli": 12,
-   "allenamenti_ora": 37.8,
-   "minuti": 0.5,
-   "secondi_per_epoca": {
-    "transformer_kim": 4.94,
-    "gru_lu": 2.798
-   },
-   "riusciti": 12
-  },
-  {
-   "paralleli": 16,
-   "allenamenti_ora": 33.8,
+   "allenamenti_ora": 40.8,
    "minuti": 0.7,
    "secondi_per_epoca": {
-    "transformer_kim": 7.172,
-    "gru_lu": 3.976
+    "transformer_kim": 6.013,
+    "gru_lu": 1.706
    },
-   "riusciti": 16
+   "riusciti": 12
   }
  ],
- "processori": 32,
- "scheda": "NVIDIA GeForce RTX 4090"
+ "processori": 16,
+ "mps": true,
+ "scheda": "NVIDIA GeForce RTX 3090"
 }

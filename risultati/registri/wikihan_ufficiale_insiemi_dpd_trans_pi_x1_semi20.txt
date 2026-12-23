@@ -1,0 +1,2 @@
+wikihan/ufficiale insieme dpd_trans_pi_x1 semi 20 su cuda
+  fascio 10: prova ACC 0.5886 TED 0.6796 (sviluppo ACC 0.5880, 9.9 s)

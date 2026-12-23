@@ -1,0 +1,11 @@
+wikihan/ufficiale dpd_trans_pi seme 22 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 40: perdita 0.908, sviluppo ACC 0.522 TED 0.791 (migliore all’epoca 40: TED 0.791)
+  epoca 80: perdita 0.717, sviluppo ACC 0.569 TED 0.733 (migliore all’epoca 74: TED 0.708)
+  epoca 120: perdita 0.634, sviluppo ACC 0.569 TED 0.716 (migliore all’epoca 85: TED 0.706)
+  epoca 160: perdita 0.556, sviluppo ACC 0.573 TED 0.718 (migliore all’epoca 154: TED 0.667)
+  epoca 200: perdita 0.499, sviluppo ACC 0.584 TED 0.685 (migliore all’epoca 154: TED 0.667)
+  epoca 240: perdita 0.454, sviluppo ACC 0.584 TED 0.694 (migliore all’epoca 228: TED 0.663)
+  epoca 280: perdita 0.417, sviluppo ACC 0.590 TED 0.691 (migliore all’epoca 252: TED 0.663)
+  prova: ACC 0.5895 TED 0.6718 TER 0.1574 (epoca 300, 3144.5 s, 2664008 parametri)

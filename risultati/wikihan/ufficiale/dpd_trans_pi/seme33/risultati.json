@@ -1,0 +1,91 @@
+{
+ "banco": "wikihan",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "clip": null,
+   "coerenza": {
+    "rampa": 14,
+    "scala": 142.031
+   },
+   "epoche": 315,
+   "eps": 1e-08,
+   "lotto": 64,
+   "lr": 0.000799695,
+   "pesi": {
+    "cringe": 0.285122,
+    "cringe_k": 4,
+    "ponte": 0.544226,
+    "ricostruzione": 1.42654,
+    "riflessi_oro": 0.413371,
+    "riflessi_previsti": 0.821429
+   },
+   "registra_ogni": 40,
+   "riscaldamento": 22,
+   "valuta_ogni": 1,
+   "weight_decay": 1e-07
+  },
+  "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 20 (tutte le etichette) per WikiHan; l’architettura è rifatta da zero (dpd.py)",
+  "modello": {
+   "dim_emb": 128,
+   "dropout": 0.30555,
+   "ff": 512,
+   "rete": "transformer",
+   "riflessi": {
+    "dropout": 0.180434
+   },
+   "strati": 2,
+   "teste": 8,
+   "tipo": "dpd"
+  },
+  "nome": "dpd_trans_pi",
+  "riferimento": {
+   "ACC": 0.5763,
+   "banco": "wikihan",
+   "dev_std": 0.0122,
+   "divisione": "ufficiale",
+   "fonte": "Lu, Xie, Mortensen 2024, tabella 15 (Trans-DPD-ΠM, 10 allenamenti); la deviazione standard non è pubblicata: qui la più alta tra i sistemi dello stesso banco"
+  }
+ },
+ "dispositivo": "cuda",
+ "divisione": "ufficiale",
+ "epoca_migliore": 267,
+ "misure": {
+  "dev": {
+   "ACC": 0.5899419729206963,
+   "BCFS": 0.7695524288219809,
+   "FER": 0.055742583918813426,
+   "NED": 0.1448880906327715,
+   "TED": 0.6537717601547389,
+   "TER": 0.15096025011165698,
+   "n": 517
+  },
+  "test": {
+   "ACC": 0.5876089060987415,
+   "BCFS": 0.7574112581790888,
+   "FER": 0.0645789891768444,
+   "NED": 0.15174249757986447,
+   "TED": 0.686350435624395,
+   "TER": 0.16077097505668933,
+   "n": 1033
+  }
+ },
+ "parametri": 2664008,
+ "riflessi": {
+  "dev": {
+   "ACC": 0.6619943932719263,
+   "TED": 0.5470564677613136,
+   "n": 2497
+  },
+  "test": {
+   "ACC": 0.6652952067475828,
+   "TED": 0.5365151203456079,
+   "n": 4861
+  }
+ },
+ "secondi": 3162.1,
+ "secondi_per_epoca": 10.07,
+ "seme": 33
+}
