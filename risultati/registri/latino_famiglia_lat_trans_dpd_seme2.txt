@@ -12,3 +12,5 @@ latino/famiglia lat_trans_dpd seme 2 su cuda
   epoca 540: perdita 0.030, sviluppo ACC 0.274 TED 1.688 (migliore all’epoca 309: TED 1.462)
   epoca 600: perdita 0.030, sviluppo ACC 0.239 TED 1.701 (migliore all’epoca 309: TED 1.462)
   epoca 660: perdita 0.012, sviluppo ACC 0.295 TED 1.667 (migliore all’epoca 309: TED 1.462)
+  epoca 720: perdita 0.010, sviluppo ACC 0.274 TED 1.701 (migliore all’epoca 309: TED 1.462)
+  prova: ACC 0.2459 TED 1.5533 TER 0.2426 (epoca 309, 2656.8 s, 11452532 parametri)

@@ -12,3 +12,5 @@ latino/famiglia lat_trans_dpd seme 3 su cuda
   epoca 540: perdita 0.027, sviluppo ACC 0.299 TED 1.607 (migliore all’epoca 252: TED 1.530)
   epoca 600: perdita 0.017, sviluppo ACC 0.308 TED 1.628 (migliore all’epoca 252: TED 1.530)
   epoca 660: perdita 0.013, sviluppo ACC 0.303 TED 1.620 (migliore all’epoca 252: TED 1.530)
+  epoca 720: perdita 0.008, sviluppo ACC 0.291 TED 1.624 (migliore all’epoca 252: TED 1.530)
+  prova: ACC 0.2992 TED 1.4344 TER 0.2241 (epoca 252, 2671.4 s, 11452532 parametri)
