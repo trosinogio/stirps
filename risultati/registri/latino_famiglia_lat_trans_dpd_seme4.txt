@@ -1,3 +1,5 @@
 latino/famiglia lat_trans_dpd seme 4 su cuda
 /usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
   return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 60: perdita 0.373, sviluppo ACC 0.256 TED 1.756 (migliore all’epoca 57: TED 1.709)
+  epoca 120: perdita 0.226, sviluppo ACC 0.265 TED 1.679 (migliore all’epoca 90: TED 1.620)
