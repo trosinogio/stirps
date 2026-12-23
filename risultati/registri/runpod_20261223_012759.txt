@@ -5,3 +5,37 @@ processori: 32 (nproc ne vede 32) · memoria: 124 GB
 i risultati stanno sul volume /workspace
 senza credenziali per GitHub: i risultati si ritirano da /workspace/consegna/risultati.tgz
 ripresi dal ramo risultati-gpu: 900 risultati
+il registro dell'avvio è pubblicato (ramo risultati-gpu o archivio da ritirare)
+== lavori/blocco1.txt
+2026-12-23 01:29:59 4 insieme (dalla prova di velocità)
+2026-12-23 01:30:00 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 4 insieme (40 già fatti)
+2026-12-23 01:30:00 lavori/blocco1.txt: già fatti 40
+== lavori/blocco2.txt
+2026-12-23 01:30:01 4 insieme (dalla prova di velocità)
+2026-12-23 01:30:04 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 4 insieme (100 già fatti)
+2026-12-23 01:30:04 lavori/blocco2.txt: già fatti 100
+== lavori/blocco3.txt
+2026-12-23 01:30:05 4 insieme (dalla prova di velocità)
+2026-12-23 01:30:22 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 4 insieme (460 già fatti)
+2026-12-23 01:30:22 lavori/blocco3.txt: già fatti 460
+== lavori/blocco3b.txt
+2026-12-23 01:30:23 4 insieme (dalla prova di velocità)
+2026-12-23 01:30:31 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 4 insieme (120 già fatti)
+2026-12-23 01:30:31 lavori/blocco3b.txt: già fatti 120
+== lavori/blocco5.txt
+2026-12-23 01:30:31 4 insieme (dalla prova di velocità)
+2026-12-23 01:30:46 coda: 20 allenamenti, 60 insiemi e 60 riclassificazioni, 4 insieme (0 già fatti)
+2026-12-23 01:30:56 wikihan/ufficiale riflessi_jambu seme 0: fallito (uscita 1), si ritenta in fondo alla coda
+2026-12-23 01:30:56 wikihan/ufficiale riflessi_jambu seme 1: fallito (uscita 1), si ritenta in fondo alla coda
+2026-12-23 01:30:59 wikihan/ufficiale riflessi_jambu seme 3: fallito (uscita 1), si ritenta in fondo alla coda
+2026-12-23 01:45:15 wikihan/ufficiale riflessi_jambu seme 2: ACC 68.05% TED 0.506 in 14.5 min (136 in coda, 3 in corso)
+2026-12-23 01:45:15 wikihan/ufficiale riflessi_jambu seme 4: ACC 67.52% TED 0.510 in 14.3 min (136 in coda, 2 in corso)
+2026-12-23 01:45:15 wikihan/ufficiale riflessi_jambu seme 5: ACC 68.01% TED 0.503 in 14.3 min (136 in coda, 1 in corso)
+2026-12-23 01:45:17 wikihan/ufficiale riflessi_jambu seme 6: ACC 67.74% TED 0.509 in 14.3 min (133 in coda, 3 in corso)
+2026-12-23 01:59:35 wikihan/ufficiale riflessi_jambu seme 7: ACC 67.85% TED 0.511 in 14.3 min (132 in coda, 3 in corso)
+2026-12-23 01:59:35 wikihan/ufficiale riflessi_jambu seme 8: ACC 67.99% TED 0.505 in 14.3 min (132 in coda, 2 in corso)
+2026-12-23 01:59:35 wikihan/ufficiale riflessi_jambu seme 9: ACC 67.27% TED 0.515 in 14.3 min (132 in coda, 1 in corso)
+2026-12-23 01:59:35 wikihan/ufficiale riflessi_jambu seme 10: ACC 67.87% TED 0.509 in 14.3 min (132 in coda, 0 in corso)
+2026-12-23 02:13:53 wikihan/ufficiale riflessi_jambu seme 11: ACC 68.11% TED 0.506 in 14.3 min (128 in coda, 3 in corso)
+2026-12-23 02:13:54 wikihan/ufficiale riflessi_jambu seme 12: ACC 68.38% TED 0.499 in 14.3 min (128 in coda, 2 in corso)
+2026-12-23 02:13:54 wikihan/ufficiale riflessi_jambu seme 13: ACC 67.95% TED 0.506 in 14.3 min (128 in coda, 1 in corso)

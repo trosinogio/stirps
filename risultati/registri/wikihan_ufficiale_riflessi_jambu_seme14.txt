@@ -1,0 +1,13 @@
+wikihan/ufficiale riflessi_jambu seme 14 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 40: perdita 1.768, sviluppo ACC 0.652 TED 0.549 (migliore all’epoca 39: TED 0.541)
+  epoca 80: perdita 1.372, sviluppo ACC 0.672 TED 0.528 (migliore all’epoca 78: TED 0.516)
+  epoca 120: perdita 1.175, sviluppo ACC 0.674 TED 0.523 (migliore all’epoca 81: TED 0.515)
+  epoca 160: perdita 1.031, sviluppo ACC 0.667 TED 0.541 (migliore all’epoca 81: TED 0.515)
+  epoca 200: perdita 0.942, sviluppo ACC 0.662 TED 0.549 (migliore all’epoca 81: TED 0.515)
+  epoca 240: perdita 0.896, sviluppo ACC 0.658 TED 0.553 (migliore all’epoca 81: TED 0.515)
+  epoca 280: perdita 0.846, sviluppo ACC 0.653 TED 0.559 (migliore all’epoca 81: TED 0.515)
+  epoca 320: perdita 0.797, sviluppo ACC 0.656 TED 0.561 (migliore all’epoca 81: TED 0.515)
+  epoca 360: perdita 0.769, sviluppo ACC 0.656 TED 0.563 (migliore all’epoca 81: TED 0.515)
+  prova: ACC 0.6789 TED 0.5081 TER 0.1499 (epoca 81, 851.8 s, 551452 parametri)
