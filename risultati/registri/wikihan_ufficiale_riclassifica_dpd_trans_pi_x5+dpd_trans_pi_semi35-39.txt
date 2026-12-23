@@ -1,0 +1,2 @@
+wikihan/ufficiale riclassifica dpd_trans_pi_x5+dpd_trans_pi semi 35-39, riflessi seme 35 su cuda
+  ottimo sullo sviluppo: 2 candidate, peso 1.2, ACC 0.6151 (6.3 s)

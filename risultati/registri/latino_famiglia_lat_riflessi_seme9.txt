@@ -1,0 +1,7 @@
+latino/famiglia lat_riflessi seme 9 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 60: perdita 3.621, sviluppo ACC 0.289 TED 1.575 (migliore all’epoca 60: TED 1.575)
+  epoca 120: perdita 2.256, sviluppo ACC 0.299 TED 1.580 (migliore all’epoca 102: TED 1.541)
+  epoca 180: perdita 1.634, sviluppo ACC 0.290 TED 1.586 (migliore all’epoca 102: TED 1.541)
+  epoca 240: perdita 1.301, sviluppo ACC 0.302 TED 1.569 (migliore all’epoca 102: TED 1.541)
