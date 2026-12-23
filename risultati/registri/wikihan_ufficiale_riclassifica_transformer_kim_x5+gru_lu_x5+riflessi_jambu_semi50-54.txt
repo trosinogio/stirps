@@ -1,0 +1,2 @@
+wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+riflessi_jambu semi 50-54, riflessi seme 6 su cuda
+  ottimo sullo sviluppo: 4 candidate, peso 0.6, ACC 0.5977 (3.9 s)

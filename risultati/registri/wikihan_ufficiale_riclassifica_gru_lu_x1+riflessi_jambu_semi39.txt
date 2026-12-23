@@ -1,0 +1,2 @@
+wikihan/ufficiale riclassifica gru_lu_x1+riflessi_jambu semi 39, riflessi seme 19 su cuda
+  ottimo sullo sviluppo: 4 candidate, peso 1.2, ACC 0.5667 (3.9 s)
