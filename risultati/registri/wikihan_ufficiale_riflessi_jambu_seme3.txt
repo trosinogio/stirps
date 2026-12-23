@@ -1242,3 +1242,16 @@ Traceback (most recent call last):
     return pickle.load(fp)
            ^^^^^^^^^^^^^^^
 EOFError: Ran out of input
+wikihan/ufficiale riflessi_jambu seme 3 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 40: perdita 1.780, sviluppo ACC 0.650 TED 0.546 (migliore all’epoca 38: TED 0.542)
+  epoca 80: perdita 1.367, sviluppo ACC 0.671 TED 0.525 (migliore all’epoca 79: TED 0.509)
+  epoca 120: perdita 1.161, sviluppo ACC 0.670 TED 0.532 (migliore all’epoca 79: TED 0.509)
+  epoca 160: perdita 1.036, sviluppo ACC 0.660 TED 0.548 (migliore all’epoca 79: TED 0.509)
+  epoca 200: perdita 0.939, sviluppo ACC 0.658 TED 0.542 (migliore all’epoca 79: TED 0.509)
+  epoca 240: perdita 0.880, sviluppo ACC 0.656 TED 0.551 (migliore all’epoca 79: TED 0.509)
+  epoca 280: perdita 0.826, sviluppo ACC 0.652 TED 0.560 (migliore all’epoca 79: TED 0.509)
+  epoca 320: perdita 0.793, sviluppo ACC 0.650 TED 0.567 (migliore all’epoca 79: TED 0.509)
+  epoca 360: perdita 0.781, sviluppo ACC 0.649 TED 0.568 (migliore all’epoca 79: TED 0.509)
+  prova: ACC 0.6774 TED 0.5131 TER 0.1513 (epoca 79, 648.2 s, 551452 parametri)
