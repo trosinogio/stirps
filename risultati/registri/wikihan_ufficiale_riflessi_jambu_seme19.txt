@@ -6,3 +6,8 @@ wikihan/ufficiale riflessi_jambu seme 19 su cuda
   epoca 120: perdita 1.169, sviluppo ACC 0.669 TED 0.529 (migliore all’epoca 74: TED 0.509)
   epoca 160: perdita 1.056, sviluppo ACC 0.672 TED 0.529 (migliore all’epoca 74: TED 0.509)
   epoca 200: perdita 0.940, sviluppo ACC 0.664 TED 0.541 (migliore all’epoca 74: TED 0.509)
+  epoca 240: perdita 0.888, sviluppo ACC 0.658 TED 0.549 (migliore all’epoca 74: TED 0.509)
+  epoca 280: perdita 0.848, sviluppo ACC 0.651 TED 0.564 (migliore all’epoca 74: TED 0.509)
+  epoca 320: perdita 0.805, sviluppo ACC 0.652 TED 0.564 (migliore all’epoca 74: TED 0.509)
+  epoca 360: perdita 0.784, sviluppo ACC 0.651 TED 0.566 (migliore all’epoca 74: TED 0.509)
+  prova: ACC 0.6778 TED 0.5153 TER 0.1520 (epoca 74, 516.9 s, 551452 parametri)
