@@ -1,0 +1,2 @@
+latino/famiglia riclassifica lat_gru_dpd_x1+lat_gru_dpd semi 6, riflessi seme 6 su cuda
+  ottimo sullo sviluppo: 2 candidate, peso 1.2, ACC 0.3376 (2.4 s)

@@ -1,0 +1,1 @@
+latino/famiglia lat_gru_dpd seme 8 su cuda
