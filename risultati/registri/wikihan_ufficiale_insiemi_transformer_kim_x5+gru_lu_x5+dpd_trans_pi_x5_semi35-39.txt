@@ -1,0 +1,2 @@
+wikihan/ufficiale insieme transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5 semi 35-39 su cuda
+  fascio 10: prova ACC 0.6031 TED 0.6544 (sviluppo ACC 0.5996, 50.7 s)
