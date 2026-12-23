@@ -1,0 +1,36 @@
+# Blocco 4, il latino con il DPD: i suoi quattro modelli dipendono dal cancello di WikiHan (la chiave «riferimento» delle
+# configurazioni). Senza, partono lo stesso i modelli senza DPD e il loro insieme di tre.
+
+# i DPD, 10 semi (prima i più lunghi)
+latino famiglia conf/lat_gru_dpd_pi.json 0-9
+latino famiglia conf/lat_gru_dpd.json 0-9
+latino famiglia conf/lat_trans_dpd.json 0-9
+latino famiglia conf/lat_trans_dpd_pi.json 0-9
+
+# ogni modello da solo con il fascio
+insiemi latino famiglia conf/lat_gru_lu.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_trans_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_dpd.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_dpd_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_trans_dpd.json 0-9 1 10
+insiemi latino famiglia conf/lat_trans_dpd_pi.json 0-9 1 10
+
+# ogni DPD riclassificato con la sua stessa rete dei riflessi
+riclassifica latino famiglia conf/lat_gru_dpd.json 0-9 1 10 conf/lat_gru_dpd.json 0-9
+riclassifica latino famiglia conf/lat_gru_dpd_pi.json 0-9 1 10 conf/lat_gru_dpd_pi.json 0-9
+riclassifica latino famiglia conf/lat_trans_dpd.json 0-9 1 10 conf/lat_trans_dpd.json 0-9
+riclassifica latino famiglia conf/lat_trans_dpd_pi.json 0-9 1 10 conf/lat_trans_dpd_pi.json 0-9
+
+# gli insiemi, un modello per tipo con lo stesso seme: i tre senza DPD, gli stessi tre con il DPD, i quattro GRU, tutti e
+# sette
+insiemi latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_trans_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json+conf/lat_trans_dpd_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json 0-9 1 10
+insiemi latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json+conf/lat_trans_pi.json+conf/lat_trans_dpd.json+conf/lat_trans_dpd_pi.json 0-9 1 10
+
+# e gli stessi quattro riclassificati con il modello dei riflessi
+riclassifica latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_trans_pi.json 0-9 1 10 conf/lat_riflessi.json 0-9
+riclassifica latino famiglia conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json+conf/lat_trans_dpd_pi.json 0-9 1 10 conf/lat_riflessi.json 0-9
+riclassifica latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json 0-9 1 10 conf/lat_riflessi.json 0-9
+riclassifica latino famiglia conf/lat_gru_lu.json+conf/lat_gru_pi.json+conf/lat_gru_dpd.json+conf/lat_gru_dpd_pi.json+conf/lat_trans_pi.json+conf/lat_trans_dpd.json+conf/lat_trans_dpd_pi.json 0-9 1 10 conf/lat_riflessi.json 0-9

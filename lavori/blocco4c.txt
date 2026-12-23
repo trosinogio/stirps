@@ -1,0 +1,11 @@
+# Blocco 4, il DPD dentro l'insieme del blocco 5, su WikiHan. Oltre ai DPD di blocco4.txt servono i pesi dei blocchi 3 e 5
+# (transformer_kim e gru_lu, semi 20-39; riflessi_jambu, semi 0-19): su un pod nuovo arrivano dal volume del vecchio
+# (scripts/pesi.py). Senza, questi lavori non partono.
+
+# la coppia Transformer + GRU del blocco 5 più un DPD con lo stesso seme
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json+conf/dpd_trans_pi.json 20-39 1 10
+riclassifica wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json+conf/dpd_trans_pi.json 20-39 1 10 conf/riflessi_jambu.json 0-19
+
+# l'insieme di 5 + 5 più cinque DPD: i primi 4 gruppi del blocco 5
+insiemi wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json+conf/dpd_trans_pi.json 20-39 5 10
+riclassifica wikihan ufficiale conf/transformer_kim.json+conf/gru_lu.json+conf/dpd_trans_pi.json 20-39 5 10 conf/riflessi_jambu.json 0-3

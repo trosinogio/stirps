@@ -1,0 +1,31 @@
+{
+ "nome": "lat_trans_pi",
+ "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 21 (tutte le etichette) per le lingue romanze (Rom-phon, 6.071 serie di addestramento). Il nostro latino ne ha 1.830: epoche, riscaldamento e rampa per 3,32, così gli aggiornamenti sono quanti nell’articolo, e si valuta ogni 3 epoche; l’architettura è rifatta da zero (dpd.py)",
+ "modello": {
+  "tipo": "dpd",
+  "rete": "transformer",
+  "dim_emb": 320,
+  "teste": 8,
+  "strati": 2,
+  "ff": 512,
+  "dropout": 0.156623,
+  "riflessi": null
+ },
+ "allenamento": {
+  "lr": 0.000685481,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 1e-07,
+  "lotto": 64,
+  "epoche": 979,
+  "riscaldamento": 109,
+  "clip": null,
+  "valuta_ogni": 3,
+  "registra_ogni": 60,
+  "coerenza": {
+   "rampa": 100,
+   "scala": 67.8525
+  }
+ }
+}

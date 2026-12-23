@@ -10,6 +10,7 @@
         --fascio 10 --riflessi conf/riflessi_jambu.json --seme-riflessi 0
     python -m ricostruzione concludi [--risultati risultati]            # candidate e peso dei riclassificati
     python -m ricostruzione riassumi [--risultati risultati]
+    python -m ricostruzione confronta --banco latino --divisione famiglia --a lat_gru_dpd_x1:10 --b gru_lu   # parole
     python -m ricostruzione velocita [--paralleli 2,4,8,12,16]          # quanti allenamenti insieme sulla GPU
     python -m ricostruzione coda --lavori lavori/blocco1.txt [--paralleli auto] [--ramo risultati-gpu]
     python -m ricostruzione spingi --ramo risultati-gpu                 # i risultati su un ramo di GitHub
@@ -98,7 +99,8 @@ def comando_velocita(a):
     registro = registro_su(os.path.join(risultati, 'coda.txt'))
     esito = coda.velocita(a.conf.split(','), a.banco, a.divisione, [int(n) for n in a.paralleli.split(',')], a.epoche,
                           os.path.abspath(a.dati), a.dispositivo, a.fili, registro)
-    esito['processori'] = coda.processori()             # la prova vale per questa scheda e questi processori
+    esito['processori'] = coda.processori()             # la prova vale per questa scheda e questi processori,
+    esito['mps'] = os.environ.get('MPS_ATTIVO') == '1'  # e con o senza MPS (runpod.sh)
     try:
         import torch
         esito['scheda'] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'
@@ -154,7 +156,7 @@ def comando_insieme(a):
         sys.exit(f'mancano i pesi: {", ".join(mancanti)}')
     print(f'{a.banco}/{a.divisione} insieme {nome} semi {coda.intervallo(semi)} su {dispositivo}', file=sys.stderr)
     esiti = neurale.valuta_insieme(pesi, a.banco, a.divisione, a.dati, uscita, gruppo.fasci,
-                                   neurale.ALFA if a.alfa is None else a.alfa, dispositivo,
+                                   neurale.ALFE.get(a.banco, neurale.ALFA) if a.alfa is None else a.alfa, dispositivo,
                                    tipo=nome, membri=[[n, s] for n in nomi for s in semi])
     for k, r in esiti.items():
         t = r['misure']['test']
@@ -190,6 +192,39 @@ def comando_riclassifica(a):
                              riflesso=[nome_riflessi, a.seme_riflessi])
     b, w, acc = r['ottimo']
     print(f'  ottimo sullo sviluppo: {b} candidate, peso {w}, ACC {acc:.4f} ({r["secondi"]} s)', file=sys.stderr)
+
+
+def quote_esatte(a, sistema, oro):
+    """({parola: quota di allenamenti che la ricostruiscono esatta}, quanti allenamenti) di un sistema sulla prova. Un
+    sistema è una configurazione («gru_lu») o un insieme con il suo fascio («lat_gru_dpd_x1:10»)."""
+    import glob
+    nome, _, fascio = sistema.partition(':')
+    base = os.path.join(a.risultati, a.banco, a.divisione)
+    file = glob.glob(glob.escape(os.path.join(base, 'insiemi', nome)) + f'/*/fascio{fascio}/previsioni_{a.parte}.tsv' if fascio
+                     else glob.escape(os.path.join(base, nome)) + f'/seme*/previsioni_{a.parte}.tsv')
+    if not file:
+        sys.exit(f'nessuna previsione di {sistema} in {base}')
+    giuste = dict.fromkeys(oro, 0)
+    for p in file:
+        with open(p, encoding='utf-8') as f:
+            for k, prev in (r.rstrip('\n').split('\t') for r in f):
+                giuste[k] += prev == oro[k]
+    return {k: n / len(file) for k, n in giuste.items()}, len(file)
+
+
+def comando_confronta(a):
+    from . import statistica
+    _, serie = dati.leggi(a.dati, a.banco, a.divisione)
+    oro = {s.chiave: ' '.join(s.proto) for s in serie if s.parte == a.parte}
+    (qa, na), (qb, nb) = quote_esatte(a, a.a, oro), quote_esatte(a, a.b, oro)
+    famiglia = dati.famiglie(a.dati, a.banco)
+    d, basso, alto, p = statistica.bootstrap_famiglie(qa, qb, famiglia, a.giri)
+    n = len(oro)
+    print(f'{a.banco}/{a.divisione}, {a.parte}: {n} parole in {len({famiglia[k] for k in oro})} famiglie')
+    for nome, q, volte in ((a.a, qa, na), (a.b, qb, nb)):
+        print(f'  {nome}: {100 * sum(q.values()) / n:.2f}% (media di {volte} allenamenti)')
+    print(f'  differenza {100 * d:+.2f} punti, intervallo al 95% da {100 * basso:+.2f} a {100 * alto:+.2f}, p {p:.2g} '
+          f'({a.giri} estrazioni di famiglie intere)')
 
 
 def main():
@@ -229,7 +264,7 @@ def main():
     n.add_argument('--conf', required=True, help='una o più configurazioni, separate da virgole')
     n.add_argument('--semi', required=True, help='gli stessi semi per ogni configurazione')
     n.add_argument('--fasci', default='1,5', help='le ampiezze del fascio; 1 è la decodifica avida')
-    n.add_argument('--alfa', type=float, help='la normalizzazione per lunghezza (di solito neurale.ALFA, Lu et al. su WikiHan)')
+    n.add_argument('--alfa', type=float, help='la normalizzazione per lunghezza (di solito quella del banco, neurale.ALFE)')
     n.add_argument('--dispositivo', default='auto', help='auto, cpu, cuda')
     n.add_argument('--fili', type=int, help='i fili di calcolo su CPU')
     n.add_argument('--dati', default=DATI)
@@ -251,6 +286,15 @@ def main():
     o.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
     r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    f = s.add_parser('confronta', help='due sistemi sulle stesse parole, con l\'intervallo per famiglie di parole')
+    f.add_argument('--banco', required=True, choices=list(dati.BANCHI))
+    f.add_argument('--divisione', required=True)
+    f.add_argument('--a', required=True, help='una configurazione (gru_lu) o un insieme e il suo fascio (gru_lu_x1:10)')
+    f.add_argument('--b', required=True)
+    f.add_argument('--parte', default='test', choices=('dev', 'test'))
+    f.add_argument('--giri', type=int, default=10000)
+    f.add_argument('--dati', default=DATI)
+    f.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     q = s.add_parser('coda', help='un file di lavori, più allenamenti insieme, con il cancello e la spinta su GitHub')
     q.add_argument('--lavori', required=True)
     q.add_argument('--paralleli', default='auto', help='quanti insieme; auto: dalla prova di velocità (o 4)')
@@ -299,6 +343,8 @@ def main():
         comando_insieme(a)
     elif a.comando == 'riclassifica':
         comando_riclassifica(a)
+    elif a.comando == 'confronta':
+        comando_confronta(a)
     elif a.comando == 'concludi':
         from . import neurale
         neurale.concludi(a.risultati, a.dati)

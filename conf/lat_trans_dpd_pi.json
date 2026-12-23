@@ -1,0 +1,49 @@
+{
+ "nome": "lat_trans_dpd_pi",
+ "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 21 (tutte le etichette) per le lingue romanze (Rom-phon, 6.071 serie di addestramento). Il nostro latino ne ha 1.830: epoche, riscaldamento e rampa per 3,32, così gli aggiornamenti sono quanti nell’articolo, e si valuta ogni 3 epoche; l’architettura è rifatta da zero (dpd.py)",
+ "modello": {
+  "tipo": "dpd",
+  "rete": "transformer",
+  "dim_emb": 256,
+  "teste": 8,
+  "strati": 2,
+  "ff": 512,
+  "dropout": 0.241801,
+  "riflessi": {
+   "dropout": 0.292052
+  }
+ },
+ "allenamento": {
+  "lr": 0.000677706,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 1e-07,
+  "lotto": 128,
+  "epoche": 1211,
+  "riscaldamento": 10,
+  "clip": null,
+  "valuta_ogni": 3,
+  "registra_ogni": 60,
+  "pesi": {
+   "ricostruzione": 1.47341,
+   "ponte": 0.190611,
+   "riflessi_oro": 0.510514,
+   "riflessi_previsti": 1.40514,
+   "cringe": 0.095416,
+   "cringe_k": 1
+  },
+  "coerenza": {
+   "rampa": 96,
+   "scala": 64.8925
+  }
+ },
+ "riferimento": {
+  "banco": "wikihan",
+  "divisione": "ufficiale",
+  "nome": "dpd_trans_pi",
+  "ACC": 0.5763,
+  "dev_std": 0.0122,
+  "fonte": "sul nostro latino non ci sono numeri pubblicati: il DPD del latino dipende da dpd_trans_pi, che su WikiHan deve ridare il numero di Lu, Xie, Mortensen 2024 (tabella 15)"
+ }
+}

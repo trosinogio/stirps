@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # La GPU a blocchi, su un pod RunPod con l'immagine PyTorch (PyTorch e CUDA ci sono già):
-#   1. controlla la scheda (se CUDA non risponde si ferma: quel pod va terminato) e se i risultati stanno su un volume;
+#   1. controlla la scheda (se CUDA non risponde si ferma: quel pod va terminato) e se i risultati stanno su un volume,
+#      e avvia MPS, se c'è, perché gli allenamenti insieme usino la scheda davvero insieme;
 #   2. riprende i risultati già sul ramo di GitHub: i lavori fatti non si rifanno, e il cancello ha i suoi numeri;
 #   3. la prova di velocità: quanti allenamenti insieme (risultati/velocita.json; non si rifà se c'è già);
 #   4. i blocchi di lavori in ordine (lavori/*.txt) con la coda: il cancello, i lavori già fatti saltati, gli insiemi
@@ -9,15 +10,19 @@
 #      (risultati/riassunto.md) e l'ultima spinta;
 #   6. se i risultati sono al sicuro (sul ramo di GitHub o su un volume), mette in pausa il pod.
 # I pesi dei modelli (modello.pt) non vanno sul ramo: restano sul disco del pod, e senza un volume si perdono con la
-# pausa (gli insiemi già fatti restano; gli allenamenti che servono a insiemi non ancora fatti si rifanno).
+# pausa (gli insiemi già fatti restano; gli allenamenti che servono a insiemi non ancora fatti si rifanno). Un pod
+# riacceso senza scheda li consegna soltanto (scripts/pesi.py), e un pod nuovo li prende da lì (PESI_DA, l'indirizzo).
 #
-#   bash scripts/runpod.sh                          # i blocchi 1, 2, 3, 3b e 5 (quelli già fatti si saltano)
+#   bash scripts/runpod.sh                          # tutti i blocchi in ordine (i lavori già fatti si saltano)
 #   bash scripts/runpod.sh lavori/blocco3.txt       # un blocco solo
 #   PAUSA=0 PARALLELI=8 bash scripts/runpod.sh      # senza la pausa alla fine e senza la prova di velocità
 # Altre variabili: RAMO_RISULTATI (risultati-gpu), FILI (1: fili di CPU per allenamento).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ $# -gt 0 ]; then BLOCCHI=("$@"); else BLOCCHI=(lavori/blocco1.txt lavori/blocco2.txt lavori/blocco3.txt lavori/blocco3b.txt lavori/blocco5.txt); fi
+if [ $# -gt 0 ]; then BLOCCHI=("$@"); else
+  BLOCCHI=(lavori/blocco{1,2,3,3b,5,4,4b,4c}.txt)
+fi
+PESI_DI=lavori/blocco4c.txt                     # i lavori che usano pesi fatti su un altro pod
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
 FILI=${FILI:-1}
 PAUSA=${PAUSA:-1}
@@ -29,6 +34,10 @@ exec > >(tee -a "risultati/registri/runpod_$(date -u +%Y%m%d_%H%M%S).txt") 2>&1
 
 echo "== la scheda"
 if ! nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; then
+  if [ -n "$CONSEGNA" ] && python3 scripts/pesi.py consegna --verso "$CONSEGNA/pesi" "$PESI_DI"; then
+    echo "== senza scheda: i pesi si prendono da $CONSEGNA/pesi per ${ATTESA_PESI:-3600} secondi"
+    sleep "${ATTESA_PESI:-3600}"; exit 0
+  fi
   echo "nvidia-smi non risponde: termina questo pod e creane un altro"; exit 1
 fi
 if ! python - <<'EOF'
@@ -40,6 +49,32 @@ EOF
 then
   echo "CUDA non funziona: termina questo pod e creane un altro"; exit 1
 fi
+# MPS: senza, i processi usano la scheda a turno, e 4 o 16 insieme fanno gli stessi allenamenti l'ora; con MPS le loro
+# operazioni girano insieme. Se il servizio non parte, o due processi insieme non calcolano, si fa senza (MPS=0 lo salta).
+MPS_ATTIVO=0
+if [ "${MPS:-1}" = 1 ] && command -v nvidia-cuda-mps-control > /dev/null; then
+  export CUDA_MPS_PIPE_DIRECTORY=/tmp/nvidia-mps CUDA_MPS_LOG_DIRECTORY=/tmp/nvidia-log
+  mkdir -p "$CUDA_MPS_PIPE_DIRECTORY" "$CUDA_MPS_LOG_DIRECTORY"
+  nvidia-cuda-mps-control -d
+  prova_mps() {
+    timeout 120 python -c "import torch; x = torch.randn(512, 512, device='cuda')
+for _ in range(200): x = (x @ x).tanh()
+assert torch.isfinite(x).all()"
+  }
+  prova_mps & UNO=$!
+  prova_mps & DUE=$!
+  wait $UNO; ESITO_UNO=$?
+  wait $DUE; ESITO_DUE=$?
+  if [ $ESITO_UNO = 0 ] && [ $ESITO_DUE = 0 ]; then
+    MPS_ATTIVO=1; echo "MPS: attivo"
+  else
+    echo "MPS: non funziona, si fa senza"; echo quit | timeout 30 nvidia-cuda-mps-control
+    unset CUDA_MPS_PIPE_DIRECTORY CUDA_MPS_LOG_DIRECTORY
+  fi
+else
+  echo "MPS: non c'è o è spento"
+fi
+export MPS_ATTIVO
 PROCESSORI=$(python -c "from ricostruzione.coda import processori; print(processori())")
 echo "processori: $PROCESSORI (nproc ne vede $(nproc)) · memoria: $(free -g | awk '/Mem:/{print $2}') GB"
 VOLUME=0
@@ -78,19 +113,24 @@ if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risulta
   git archive FETCH_HEAD risultati | tar -x --skip-old-files \
     && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
 fi
+if [ -n "${PESI_DA:-}" ]; then
+  python3 scripts/pesi.py prendi --da "$PESI_DA" "$PESI_DI" \
+    || echo "ATTENZIONE: i pesi dell'altro pod non sono arrivati: i lavori di $PESI_DI non partiranno"
+fi
 # un segno di vita subito, prima delle ore di calcolo
 pubblica && echo "il registro dell'avvio è pubblicato (ramo $RAMO o archivio da ritirare)"
-# la prova di velocità vale per la scheda e i processori su cui è stata fatta (la prima, del 21 dicembre 2026, non li
-# scriveva: si rifà)
+# la prova di velocità vale per la scheda e i processori su cui è stata fatta, con o senza MPS (le prime non lo scrivevano:
+# senza)
 if [ -z "${PARALLELI:-}" ] && [ -f risultati/velocita.json ]; then
   SCHEDA=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)
-  if ! python - "$SCHEDA" "$PROCESSORI" <<'EOF'
+  if ! python - "$SCHEDA" "$PROCESSORI" "$MPS_ATTIVO" <<'EOF'
 import json, sys
 v = json.load(open('risultati/velocita.json', encoding='utf-8'))
-sys.exit(0 if (v.get('scheda'), v.get('processori')) == (sys.argv[1], int(sys.argv[2])) else 1)
+qui = (sys.argv[1], int(sys.argv[2]), sys.argv[3] == '1')
+sys.exit(0 if (v.get('scheda'), v.get('processori'), v.get('mps', False)) == qui else 1)
 EOF
   then
-    echo "la prova di velocità è di un'altra scheda o di altri processori: si rifà"; rm -f risultati/velocita.json
+    echo "la prova di velocità è di un'altra scheda, di altri processori o senza MPS: si rifà"; rm -f risultati/velocita.json
   fi
 fi
 if [ -z "${PARALLELI:-}" ] && [ ! -f risultati/velocita.json ]; then

@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 try:
     import torch
@@ -147,6 +148,44 @@ class Gare(unittest.TestCase):
         self.assertEqual(len(confronto), 1)
         self.assertIn('su 2 gruppi appaiati', confronto[0])            # xr 55% e 57%, y 50% e 51%: +5,5 punti
         self.assertIn('+5,50 punti, t appaiato', confronto[0])
+
+    def test_riferimenti_della_gara(self):
+        """Una gara può avere i suoi riferimenti: un numero pubblicato, o un nostro allenamento di partenza, preso dai suoi
+        semi; il banco può non avere un numero pubblicato."""
+        for g, acc in enumerate((0.40, 0.42)):
+            uscita = os.path.join(self.risultati, 'b', 'd', 'partenza', f'seme{g}')
+            os.makedirs(uscita)
+            with open(os.path.join(uscita, 'risultati.json'), 'w', encoding='utf-8') as f:
+                json.dump({'banco': 'b', 'divisione': 'd', 'conf': {'nome': 'partenza'}, 'epoca_migliore': 1,
+                           'misure': {p: {'ACC': acc, 'TED': 1.0} for p in ('dev', 'test')}}, f)
+        gara = {'nome': 'A', 'sistemi': ['x'], 'riferimenti': [{'sistema': 'P', 'ACC': 0.5, 'dev_std': 0.01, 'n': 10},
+                                                                {'base': 'partenza'}, {'base': 'mai_vista'}]}
+        testo = neurale.riassumi(self.risultati, stato_arte={'b': {'d': {'gare': [gara]}}})
+        scelta = next(r for r in testo.splitlines() if r.startswith('- b/d, A: x'))
+        self.assertIn('contro P (50,00% ± 1,00 su 10): +10,50 punti', scelta)
+        self.assertIn('contro partenza (41,00% ± 1,41 su 2): +19,50 punti', scelta)
+        self.assertNotIn('mai_vista', scelta)
+
+    def test_sviluppo_incrociato(self):
+        """In una gara tra riclassificati e no vale, dei riclassificati, lo sviluppo a metà incrociate: xr ha l'80% con b e
+        peso scelti sulle stesse parole, ma il 55% incrociato, e vince x (60%). Senza la richiesta vale l'altro. Due sistemi
+        fatti con modelli diversi ma con gli stessi semi si confrontano a coppie."""
+        for g in range(2):
+            uscita = os.path.join(self.risultati, 'b', 'd', 'insiemi', 'xr', f'semi{g}', 'fascio5')
+            os.makedirs(uscita)
+            with open(os.path.join(uscita, 'risultati.json'), 'w', encoding='utf-8') as f:
+                json.dump({'banco': 'b', 'divisione': 'd', 'tipo': 'xr', 'fascio': 5, 'membri': [['m', g], ['n', g], ['r', 7]],
+                           'base': {'membri': [['m', g], ['n', g]]}, 'sviluppo_incrociato': 0.55,
+                           'misure': {p: {'ACC': 0.8, 'TED': 1.0} for p in ('dev', 'test')}}, f)
+        gara = {'nome': 'A', 'sistemi': ['x', 'xr']}
+        confronto = {'nome': 'C', 'sistema': 'xr', 'fascio': 5, 'base': 'y'}
+        testo = neurale.riassumi(self.risultati, stato_arte={'b': {'d': {'gare': [gara], 'confronti': [confronto]}}})
+        self.assertIn('- b/d, A: xr, fascio 5', testo)
+        self.assertNotIn('classifica', testo)
+        self.assertIn('+29,50 punti', next(r for r in testo.splitlines() if r.startswith('- b/d, C:')))      # y: 50% e 51%
+        testo = neurale.riassumi(self.risultati, stato_arte={'b': {'d': {'gare': [{**gara, 'sviluppo': 'incrociato'}]}}})
+        self.assertIn('- b/d, A: x, fascio 5, su 2 gruppi: sviluppo 60,50%', testo)
+        self.assertIn('x 60,50% · xr 55,00%', testo)
 
 
 @unittest.skipIf(neurale is None, 'PyTorch non è installato')
@@ -312,9 +351,78 @@ class Riclassificazione(unittest.TestCase):
             self.assertEqual((r['candidate'], r['peso'], r['gruppi_per_i_pesi']), (3, 0.6, 2))
             self.assertEqual(r['misure']['test']['ACC'], 1.0)               # -0,1 contro -0,3 + 0,6
             self.assertEqual(r['base']['tipo'], 'base_x1')
+        with mock.patch.object(neurale.misure, 'misura', side_effect=AssertionError):
+            neurale.concludi(self.risultati, self.dati, registro=lambda x: None)            # niente di nuovo da misurare
+        with gzip.open(os.path.join(uscite[0], 'riflessi_test.tsv.gz'), 'wt', encoding='utf-8') as f:
+            f.write('k7\t1\t-0.10000\t-0.20000\t2\t2\t-9.0\tc c c\n')
+        neurale.concludi(self.risultati, self.dati, registro=lambda x: None)                # cambia solo il primo gruppo
+        esatte = []
+        for uscita in uscite:
+            with open(os.path.join(uscita, 'fascio3', 'risultati.json'), encoding='utf-8') as f:
+                esatte.append(json.load(f)['misure']['test']['ACC'])
+        self.assertEqual(esatte, [0.0, 1.0])
         testo = neurale.riassumi(self.risultati, stato_arte={})
         self.assertIn('| minimo | ufficiale | rifl | 1 |', testo)          # nella tabella dei modelli dei riflessi
         self.assertIn('| minimo | ufficiale | base_x1+rifl | 3 | 2 |', testo)
+
+    def test_sviluppo_a_meta_incrociate(self):
+        """Lo sviluppo incrociato rifatto qui alla lettera: le famiglie intere in una metà o nell'altra, b e peso (la media
+        degli ottimi dei gruppi) da una metà, l'esattezza sull'altra."""
+        import hashlib
+        import random
+        cartella, risultati = tempfile.mkdtemp(), tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, cartella, True)
+        self.addCleanup(shutil.rmtree, risultati, True)
+        with open(os.path.join(cartella, 'fam.tsv'), 'w', encoding='utf-8') as f:
+            f.write('chiave\tfamiglia\tdivisione\tprotoforma\tA\n')
+            for i in range(60):
+                f.write(f'k{i}\tf{i // 3}\tdev\tg\tg\n')
+        dati.BANCHI['fam'] = {'file': 'fam.tsv', 'divisioni': {'d': 'divisione'}, 'ipa': False}
+        self.addCleanup(dati.BANCHI.pop, 'fam')
+        caso, gruppi = random.Random(3), []
+        for g in range(3):
+            uscita = os.path.join(risultati, 'fam', 'd', 'insiemi', 's', f'semi{g}')
+            os.makedirs(uscita)
+            candidate, giuste = {}, {b: {w: 0 for w in neurale.GRIGLIA_PESI} for b in neurale.GRIGLIA_CANDIDATE}
+            for i in range(60):
+                punti = sorted((round(-caso.random(), 5) for _ in range(10)), reverse=True)
+                buona = caso.randrange(12)                      # il posto della forma giusta, a volte fuori dalle dieci
+                candidate[i] = [(p, caso.randrange(3) if j != buona else 2, 'g' if j == buona else 'x')
+                                for j, p in enumerate(punti)]
+            for p in ('dev', 'test'):
+                with gzip.open(os.path.join(uscita, f'riflessi_{p}.tsv.gz'), 'wt', encoding='utf-8') as f:
+                    for i, cc in candidate.items() if p == 'dev' else ():
+                        for j, (n, ridate, seg) in enumerate(cc, 1):
+                            f.write(f'k{i}\t{j}\t{n:.5f}\t-1.0\t{ridate}\t2\t-1.0\t{seg}\n')
+            neurale.scrivi_json(os.path.join(uscita, 'griglia.json'), {
+                'banco': 'fam', 'divisione': 'd', 'tipo': 's', 'membri': [['m', g], ['r', g]], 'base': None, 'riflesso': None,
+                'fascio': 10, 'ottimo': [2, 0.3, 0.5]})
+            gruppi.append(candidate)
+
+        def esatta(cc, b, w):
+            punti = [n + w * r / 2 for n, r, _ in cc[:b]]
+            return cc[punti.index(max(punti))][2] == 'g'
+        prima = [i for i in range(60) if hashlib.sha256(f'f{i // 3}'.encode()).digest()[0] < 128]
+        seconda = [i for i in range(60) if i not in prima]
+        self.assertTrue(prima and seconda)
+        attese = [0] * 3
+        for qui, altrove in ((prima, seconda), (seconda, prima)):
+            ottimi = []
+            for candidate in gruppi:
+                voci = [(sum(esatta(candidate[i], b, w) for i in qui), -b, -w) for b in neurale.GRIGLIA_CANDIDATE
+                        for w in neurale.GRIGLIA_PESI]
+                ottimi.append(max(voci))
+            b = int(sum(-o[1] for o in ottimi) / 3 + 0.5)
+            w = sum(-o[2] for o in ottimi) / 3
+            for g, candidate in enumerate(gruppi):
+                attese[g] += sum(esatta(candidate[i], b, w) for i in altrove)
+        neurale.concludi(risultati, cartella, registro=lambda x: None)
+        for g in range(3):
+            with open(os.path.join(risultati, 'fam', 'd', 'insiemi', 's', f'semi{g}', 'fascio10', 'risultati.json'),
+                      encoding='utf-8') as f:
+                r = json.load(f)
+            self.assertAlmostEqual(r['sviluppo_incrociato'], attese[g] / 60)
+            self.assertEqual((r['candidate'], r['peso']), (2, 0.3))     # b e peso del sistema restano dagli ottimi interi
 
 
 if __name__ == '__main__':

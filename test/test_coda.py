@@ -69,6 +69,10 @@ class Coda(unittest.TestCase):
             scrivi_risultato(os.path.join(self.risultati, 'wikihan', 'ufficiale', 'finto', f'seme{s}'), 0.53)
         self.assertFalse(coda.cancello(conf, altro, self.risultati)[0])
         self.assertTrue(coda.cancello({'nome': 'x'}, altro, self.risultati)[0])     # senza riferimento
+        figlia = {'nome': 'figlia', 'riferimento': {**conf['riferimento'], 'nome': conf['nome']}}
+        self.assertEqual(coda.cancello(figlia, altro, self.risultati), coda.cancello(conf, altro, self.risultati))
+        orfana = {'nome': 'orfana', 'riferimento': conf['riferimento']}             # vale il suo nome: nessun seme
+        self.assertIsNone(coda.cancello(orfana, altro, self.risultati)[0])
 
     def test_processori(self):
         self.assertGreaterEqual(coda.processori(), 1)
@@ -251,6 +255,23 @@ class Statistica(unittest.TestCase):
         self.assertAlmostEqual(t, 4.242641, places=5)
         self.assertAlmostEqual(p, 0.01324, places=4)
         self.assertEqual(statistica.appaiato([0.0, 0.0])[3], 1.0)
+
+    def test_bootstrap_famiglie(self):
+        """Senza differenze niente; una differenza dappertutto si vede; la stessa differenza media tutta in una famiglia sola
+        no: con altre famiglie potrebbe non esserci."""
+        parole = [f'p{i}' for i in range(40)]
+        zero, da_sola = dict.fromkeys(parole, 0.0), {p: p for p in parole}
+        self.assertEqual(statistica.bootstrap_famiglie(zero, zero, da_sola, 200), (0.0, 0.0, 0.0, 1.0))
+        ovunque = {p: 0.25 for p in parole}
+        d, basso, alto, p = statistica.bootstrap_famiglie(ovunque, zero, da_sola, 500)
+        self.assertEqual((d, basso, alto), (0.25, 0.25, 0.25))
+        self.assertLess(p, 0.01)
+        una = {p: float(i < 10) for i, p in enumerate(parole)}              # 10 parole su 40, tutte della stessa famiglia
+        famiglia = {p: 'cantus' if i < 10 else p for i, p in enumerate(parole)}
+        d, basso, _, p = statistica.bootstrap_famiglie(una, zero, famiglia, 2000)
+        self.assertEqual((d, basso), (0.25, 0.0))
+        self.assertGreater(p, 0.05)
+        self.assertLess(statistica.bootstrap_famiglie(una, zero, da_sola, 2000)[3], 0.01)
 
 
 if __name__ == '__main__':

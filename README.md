@@ -8,9 +8,10 @@ dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento
 **Stato (23 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
 zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
 Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU, riclassificato con la previsione dei
-riflessi, arriva al 60,55% ± 0,55, sopra tutti i numeri pubblicati che abbiamo trovato (57,63% con gli stessi dati, 58,58%
-con dati aumentati), ma con 11 modelli contro 1 o 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il 57,26% di Lu,
-Wang, Mortensen (57,36% ± 0,79), e un modello solo resta al 55% (`rapporti/fase3.md`).
+riflessi, arriva al 60,55% ± 0,55, sopra tutti i numeri pubblicati che abbiamo trovato (57,63% con gli stessi dati,
+58,58% con dati aumentati), ma con 11 modelli contro 1 o 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il 57,26%
+di Lu, Wang, Mortensen (57,36% ± 0,79), e un modello solo resta al 55% (`rapporti/fase3.md`). Il prossimo passo,
+pronto ma non ancora fatto, è il blocco 4: il DPD, il modello solo con il numero più alto, e il latino.
 
 ## Il metodo, in breve
 
@@ -132,16 +133,16 @@ insieme (`ricostruzione/coda.py`):
   il numero di core: tra i pod con la stessa scheda, conviene quello con più vCPU;
 - **il cancello:** una configurazione con un riferimento pubblicato (la chiave `riferimento`) va sugli altri banchi
   solo se su WikiHan la media dell’ACC di prova, su almeno 10 semi, non sta sotto la media pubblicata meno una
-  deviazione standard;
+  deviazione standard; il riferimento può nominare un’altra configurazione, da cui quella dipende;
 - **i risultati al sicuro:** ogni 10 allenamenti vanno sul ramo `risultati-gpu` di GitHub, da dove si leggono e si
   analizzano senza toccare il pod; alla fine il pod si mette in pausa da solo, se i risultati sono sul ramo o su un
   volume.
 
-I blocchi, ciascuno deciso dai risultati del precedente: 1. WikiHan, 20 semi per modello (il cancello);
-2. i banchi di Stirps con gli iperparametri di WikiHan, 5 semi (la prima misura sui nostri dati); 3. gli insiemi e la
-ricerca a fascio su WikiHan (qui sotto); 4. gli iperparametri per i banchi di Stirps, scelti sullo sviluppo, poi 20
-semi; 5. le altre tecniche per superare lo stato dell’arte (riclassificazione con la previsione dei riflessi, tratti
-fonologici); 6. l’indoeuropeo. Il codice nuovo si scrive e si collauda su CPU; il pod si accende solo per i blocchi.
+I blocchi, ciascuno deciso dai risultati del precedente: 1. WikiHan, 20 semi per modello (il cancello); 2. i banchi di
+Stirps con gli iperparametri di WikiHan, 5 semi (la prima misura sui nostri dati); 3. gli insiemi e la ricerca a
+fascio su WikiHan (qui sotto); 5. la riclassificazione con la previsione dei riflessi, venuta prima del blocco 4; 4.
+il DPD e il latino, con gli iperparametri pubblicati per le lingue romanze; 6. l’indoeuropeo. Il codice nuovo si
+scrive e si collauda su CPU; il pod si accende solo per i blocchi.
 
 **Il blocco 3: insiemi e fascio** (`lavori/blocco3.txt`). Ogni allenamento salva i pesi del modello scelto
 (`modello.pt`), che restano sul disco del pod e non vanno sul ramo. Un insieme decodifica con la media delle
@@ -224,6 +225,53 @@ p = 4·10⁻¹⁶), con 11 modelli contro 2. (c) La riclassificazione aggiunge 1
 p = 2·10⁻⁸) e 2,42 al GRU da solo. La coppia con i riflessi, 3 modelli, fa il 59,03% ± 0,80, quanto i 10 modelli senza
 riflessi.
 
+**Il blocco 4: il DPD e il latino** (`lavori/blocco4.txt`, `blocco4b.txt`, `blocco4c.txt`; regole scritte il 23
+dicembre 2026, prima dei risultati). Il DPD di Lu, Xie, Mortensen (ACL 2024) è il modello solo con il numero più alto
+su WikiHan con gli stessi dati. Una rete impara insieme la ricostruzione e i riflessi, e un ponte tra le due fa
+sentire alla ricostruzione se dalla sua protoforma si ridanno le figlie. Con la coerenza (ΠM) vede di ogni serie due
+versioni disturbate, con le figlie in ordine casuale e a volte una in meno, e deve dare la stessa risposta. È rifatto
+da zero in `ricostruzione/dpd.py`, per il solo caso con tutte le protoforme date: il loro repository,
+[cmu-llab/dpd](https://github.com/cmu-llab/dpd), non ha una licenza, quindi si è letto e non copiato. Il numero dei
+parametri è quello della loro tabella 22 per tutti gli 11 modelli provati, tranne le righe dell’embedding delle
+lingue.
+
+- **WikiHan, il cancello:** `conf/dpd_trans_pi.json`, il Transformer con il DPD e la coerenza, con i loro
+  iperparametri, 20 semi (20–39). La media dell’ACC di prova, con la decodifica avida come la loro, non deve stare
+  sotto 57,63 − 1,22 = 56,41% (la loro deviazione standard non è pubblicata: 1,22 è la più alta tra i sistemi di
+  WikiHan). Se non passa, la coda non fa partire il DPD del latino, e si cerca l’errore.
+- **WikiHan, un modello solo:** la proposta è una, senza scelte: il DPD con il fascio di 10, riclassificato con la sua
+  stessa rete dei riflessi, b e w fissati come nel blocco 5. La sua prova si confronta con il 57,63% (un modello, gli
+  stessi dati) e con il 58,58% ± 0,70 (due modelli, dati aumentati), con il t di Welch. Quattro insiemi di cinque DPD,
+  solo descrittivi.
+- **WikiHan, dentro l’insieme** (`blocco4c.txt`): un DPD in più nella coppia riclassificata del blocco 5 (59,03%), gli
+  stessi semi, 20 gruppi: il t appaiato dice se aggiunge qualcosa. Cinque DPD in più nei primi 4 gruppi dell’insieme
+  da 60,55%: solo descrittivo, 4 gruppi sono pochi.
+- **Il latino, i modelli** (`latino`, divisione per famiglia: 1.830 serie di addestramento, 234 di sviluppo, 244 di
+  prova). Sui nostri dati non ci sono numeri pubblicati: il punto di partenza è il GRU con gli iperparametri di
+  WikiHan (`rapporti/fase2.md`: 33,61% ± 1,12 su 5 semi, che diventano 10). I modelli nuovi hanno gli iperparametri
+  pubblicati per il latino dalle lingue romanze: il GRU di Lu, Wang, Mortensen (`lat_gru_lu`), e di Lu, Xie, Mortensen
+  il GRU e il Transformer con la coerenza (`lat_gru_pi`, `lat_trans_pi`), con il DPD (`lat_gru_dpd`, `lat_trans_dpd`)
+  e con tutti e due (`lat_gru_dpd_pi`, `lat_trans_dpd_pi`). Il loro banco ha 6.071 serie di addestramento e il nostro
+  1.830: le epoche sono 3,32 volte le loro, così gli aggiornamenti sono altrettanti. Nessuna ricerca di iperparametri
+  sui nostri dati.
+- **Il latino, i sistemi:** diciannove, ciascuno su 10 gruppi (il gruppo i ha i modelli del seme i), con il fascio di
+  10 e la normalizzazione per lunghezza che Lu et al. usano per le lingue romanze (0,7079): i sette modelli da soli; i
+  quattro DPD riclassificati da sé; quattro insiemi con un modello per tipo (i tre senza DPD, gli stessi tre con il
+  DPD, i quattro GRU, tutti e sette); gli stessi quattro insiemi riclassificati con un modello dei riflessi allenato a
+  parte (`lat_riflessi`).
+- **La scelta, sullo sviluppo:** la media più alta dell’ACC. Dei riclassificati, b e w vengono dallo sviluppo, e
+  misurarli lì li favorirebbe: per loro vale lo sviluppo a metà incrociate, cioè le famiglie di parole divise in due
+  metà e su ciascuna l’esattezza con b e w scelti sull’altra. Solo del sistema scelto si confronta la prova con il
+  punto di partenza.
+- **Il miglioramento conta** se passa due prove: il t di Welch tra gli allenamenti (p < 0,05), e l’intervallo al 95%
+  della differenza riestraendo le famiglie di parole della prova (`python -m ricostruzione confronta`), che non deve
+  comprendere lo zero. La prima dice che non dipende dai semi, la seconda che non dipende dalle 244 parole.
+- **Altri due confronti sul latino,** appaiati sugli stessi semi: i tre modelli con il DPD contro gli stessi tre
+  senza, e l’insieme di sette con la riclassificazione contro lo stesso senza. Il resto si riporta, ma non decide
+  niente.
+
+Sono 105 allenamenti, 158 insiemi (90 di un modello solo, per averne il fascio) e 128 riclassificazioni.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -233,7 +281,7 @@ password è il token, e resta sul disco del pod (non nel repository).
 git config --global credential.helper store
 git clone -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git /workspace/ricostruzione
 cd /workspace/ricostruzione && tmux new -s gpu
-bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, blocchi 1-5, pausa
+bash scripts/runpod.sh      # scheda, volume, prova della spinta, risultati ripresi dal ramo, i blocchi, pausa
 ```
 
 Senza nessuno al terminale e senza credenziali sul pod: il comando d’avvio del pod scrive ed esegue
@@ -245,6 +293,13 @@ il pod con l’API di RunPod; se nessuno lo fa, il pod si mette in pausa da solo
 lì non c’è una GPU libera riprova ogni 10 minuti. Se non si libera, le vie sono la migrazione su un’altra macchina
 (dalla console di RunPod, che copia `/workspace` su un pod nuovo, con un altro identificativo) o l’avvio senza GPU
 (`podResumeZeroGpu`), che serve solo a recuperare i file.
+
+Un pod nuovo si crea con `scripts/crea_pod.py`; nella nuvola «community» la stessa scheda costa meno della metà (il 23
+dicembre 2026 0,34 dollari l’ora contro 0,89), e per noi va bene: il pod non ha credenziali e i dati sono pubblici.
+Gli servono solo i risultati sul ramo, tranne quando un insieme usa pesi fatti su un altro pod (il blocco 4c): allora
+si riaccende il vecchio senza scheda (`SENZA_SCHEDA=1 scripts/riprendi_pod.sh <vecchio>`), che consegna i suoi pesi
+per HTTP con le loro impronte (`scripts/pesi.py`), e si crea il nuovo con `--pesi-da <vecchio>`. Dove c’è, `runpod.sh`
+avvia NVIDIA MPS, così gli allenamenti usano la scheda insieme e non a turno, e rifà la prova di velocità.
 
 `runpod.sh` riprende prima i risultati già sul ramo `risultati-gpu`: i lavori fatti si saltano, e un allenamento fatto
 ma senza i pesi si rifà solo se serve a un insieme ancora da fare. La prova di velocità vale per la scheda su cui è
@@ -262,6 +317,7 @@ python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni 
 python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
 python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json,conf/gru_lu.json --semi 20-24 --fasci 1,5
 python -m ricostruzione riassumi                             # media e deviazione standard, e la scelta sullo sviluppo
+python -m ricostruzione confronta --banco latino --divisione famiglia --a lat_gru_dpd_x1:10 --b gru_lu   # sulle parole
 python -m ricostruzione coda --lavori lavori/blocco1.txt --paralleli 8 --ramo risultati-gpu   # la coda (su GPU)
 python -m unittest discover -s test                          # il collaudo (i test dei modelli neurali vogliono PyTorch)
 ```
@@ -277,10 +333,10 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
    fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
 3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocchi 3 e 3b, fatti il 22 dicembre 2026:
    58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
-   previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), il DPD di Lu,
-   Xie, Mortensen (ACL 2024) come modello di base, tratti fonologici in ingresso, addestramento su più famiglie insieme
-   (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
-   per sistema su una GPU a noleggio.
+   previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), il DPD di Lu, Xie, Mortensen
+   (ACL 2024) su WikiHan e sul latino (blocco 4, pronto), tratti fonologici in ingresso, addestramento su più famiglie
+   insieme (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20
+   allenamenti per sistema su una GPU a noleggio.
 4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
    ricostruzioni nuove proposte dal modello da guardare una per una.
 

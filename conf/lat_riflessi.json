@@ -1,0 +1,33 @@
+{
+ "nome": "lat_riflessi",
+ "compito": "riflessi",
+ "fonte": "iperparametri di Lu, Wang, Mortensen 2024 per il latino dalle lingue romanze nella grafia (cmu-llab/reranked-reconstruction, best_hparams/p2d-Nromance_orto-JambuTransformer); epoche e riscaldamento per 3,32, come per gli altri modelli del latino (lat_*), e si valuta ogni 3 epoche; l’architettura è quella di conf/riflessi_jambu.json",
+ "modello": {
+  "tipo": "transformer",
+  "dim": 64,
+  "teste": 4,
+  "strati_cod": 7,
+  "strati_dec": 7,
+  "ff": 110,
+  "dropout": 0.25153720468969937,
+  "dropout_attenzione": 0.1,
+  "prenorm": true,
+  "embedding_separati": true,
+  "lingua": false
+ },
+ "allenamento": {
+  "lr": 0.0016433508371314594,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "eps": 1e-09,
+  "weight_decay": 0.0,
+  "lotto": 32,
+  "lotto_per_serie": true,
+  "perdita": "somma_per_esempio",
+  "epoche": 876,
+  "riscaldamento": 30,
+  "clip": null,
+  "valuta_ogni": 3,
+  "registra_ogni": 60
+ }
+}

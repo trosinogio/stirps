@@ -25,6 +25,12 @@ class Serie:
         self.chiave, self.parte, self.proto, self.figlie = chiave, parte, proto, figlie
 
 
+def famiglie(cartella, banco):
+    """{chiave: famiglia} di un banco; dove la colonna non c'è (WikiHan) ogni serie fa da sé."""
+    with open(os.path.join(cartella, BANCHI[banco]['file']), encoding='utf-8', newline='') as f:
+        return {r['chiave']: r.get('famiglia', r['chiave']) for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)}
+
+
 def leggi(cartella, banco, divisione):
     """Le serie di un banco di prova: (lingue figlie, [Serie]); figlie è {lingua: segmenti} senza le mancanti."""
     conf = BANCHI[banco]

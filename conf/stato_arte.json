@@ -24,6 +24,15 @@
      "sistemi": ["gru_lu_x1+riflessi_jambu", "transformer_kim_x1+gru_lu_x1+riflessi_jambu",
                  "transformer_kim_x5+gru_lu_x5+riflessi_jambu"],
      "fasci": [10]
+    },
+    {
+     "nome": "blocco 4 (il DPD, un modello solo che si riclassifica da sé)",
+     "sistemi": ["dpd_trans_pi_x1+dpd_trans_pi"],
+     "fasci": [10],
+     "riferimenti": [
+      {"sistema": "Trans-DPD-ΠM di Lu, Xie, Mortensen 2024 (la deviazione standard non è pubblicata: qui 1,22, la più alta tra i sistemi dello stesso banco)", "ACC": 0.5763, "dev_std": 0.0122, "n": 10},
+      {"sistema": "GRU a fascio con riclassificazione GRU e dati aumentati di Lu, Wang, Mortensen 2024", "ACC": 0.5858, "dev_std": 0.0070, "n": 20}
+     ]
     }
    ],
    "confronti": [
@@ -36,6 +45,69 @@
      "nome": "la riclassificazione sull'insieme del blocco 3",
      "sistema": "transformer_kim_x5+gru_lu_x5+riflessi_jambu", "fascio": 10,
      "base": "transformer_kim_x5+gru_lu_x5", "fascio_base": 5
+    },
+    {
+     "nome": "il DPD riclassificato da sé",
+     "sistema": "dpd_trans_pi_x1+dpd_trans_pi", "fascio": 10,
+     "base": "dpd_trans_pi_x1"
+    },
+    {
+     "nome": "un DPD in più nella coppia riclassificata del blocco 5",
+     "sistema": "transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu", "fascio": 10,
+     "base": "transformer_kim_x1+gru_lu_x1+riflessi_jambu"
+    },
+    {
+     "nome": "cinque DPD in più nell’insieme riclassificato del blocco 5",
+     "sistema": "transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu", "fascio": 10,
+     "base": "transformer_kim_x5+gru_lu_x5+riflessi_jambu"
+    }
+   ]
+  }
+ },
+ "latino": {
+  "famiglia": {
+   "gare": [
+    {
+     "nome": "blocco 2 (gli iperparametri di WikiHan)",
+     "sistemi": ["gru_lu", "transformer_kim"],
+     "fasci": [1]
+    },
+    {
+     "nome": "blocco 4 (il latino)",
+     "sistemi": ["lat_gru_lu_x1",
+                 "lat_gru_pi_x1",
+                 "lat_gru_dpd_x1",
+                 "lat_gru_dpd_pi_x1",
+                 "lat_trans_pi_x1",
+                 "lat_trans_dpd_x1",
+                 "lat_trans_dpd_pi_x1",
+                 "lat_gru_dpd_x1+lat_gru_dpd",
+                 "lat_gru_dpd_pi_x1+lat_gru_dpd_pi",
+                 "lat_trans_dpd_x1+lat_trans_dpd",
+                 "lat_trans_dpd_pi_x1+lat_trans_dpd_pi",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1",
+                 "lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1+lat_riflessi",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_riflessi",
+                 "lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1+lat_riflessi",
+                 "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi"],
+     "fasci": [10],
+     "sviluppo": "incrociato",
+     "riferimenti": [{"base": "gru_lu"}]
+    }
+   ],
+   "confronti": [
+    {
+     "nome": "gli stessi tre modelli con il DPD e senza",
+     "sistema": "lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1", "fascio": 10,
+     "base": "lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1"
+    },
+    {
+     "nome": "la riclassificazione dell’insieme di sette",
+     "sistema": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi", "fascio": 10,
+     "base": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1"
     }
    ]
   }

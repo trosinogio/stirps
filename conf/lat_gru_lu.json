@@ -1,0 +1,25 @@
+{
+ "nome": "lat_gru_lu",
+ "fonte": "iperparametri di Lu, Wang, Mortensen 2024 per il latino dalle lingue romanze nella grafia (cmu-llab/reranked-reconstruction, best_hparams/d2p-Nromance_orto-GRU_beam); epoche e riscaldamento per 3,32, come per gli altri modelli del latino (lat_*), e si valuta ogni 3 epoche",
+ "modello": {
+  "tipo": "gru",
+  "dim_emb": 283,
+  "dim": 255,
+  "strati": 1,
+  "dropout": 0.4890048032614728,
+  "ff": 311
+ },
+ "allenamento": {
+  "lr": 0.0005688545452216957,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 0.0,
+  "lotto": 256,
+  "epoche": 1009,
+  "riscaldamento": 166,
+  "clip": null,
+  "valuta_ogni": 3,
+  "registra_ogni": 60
+ }
+}

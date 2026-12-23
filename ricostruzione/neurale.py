@@ -25,6 +25,7 @@ della candidata è quello del fascio più un peso per la quota di figlie attesta
 """
 import copy
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -43,6 +44,8 @@ PAD, INIZIO, FINE, IGNOTO, SEP = range(len(SPECIALI))
 # la normalizzazione per lunghezza del fascio: il valore che Lu et al. hanno scelto sullo sviluppo di WikiHan per il GRU
 # (d2p_beam_search_alpha in best_hparams/d2p-wikihan-GRU_beam.pkl di cmu-llab/reranked-reconstruction)
 ALFA = 0.9126
+# per il latino il valore che hanno scelto per le lingue romanze nella grafia (d2p-Nromance_orto-GRU_beam.pkl)
+ALFE = {'latino': 0.7079}
 # la griglia della riclassificazione di Lu et al. (reranking_grid_search.py di cmu-llab/reranked-reconstruction): quante
 # candidate del fascio e il peso dei riflessi (il punteggio del fascio ha peso 1)
 GRIGLIA_CANDIDATE = (2, 4, 6, 8, 10)
@@ -154,19 +157,30 @@ def posizionale(n, d):
     return pe
 
 
+def posizioni_per_figlia(lin):
+    """La posizione di ogni segmento dentro la sua figlia: riparte da zero dove cambia la lingua."""
+    j = torch.arange(lin.size(1), device=lin.device).expand_as(lin)
+    comincia = torch.ones_like(lin, dtype=torch.bool)
+    comincia[:, 1:] = lin[:, 1:] != lin[:, :-1]
+    return j - torch.where(comincia, j, 0).cummax(1).values
+
+
 class ModelloTransformer(nn.Module):
     """Il Transformer di Kim et al. (2023). Le opzioni servono al modello dei riflessi della riclassificazione di Lu et
     al., il Transformer di Arora et al. (2023, «JambuTransformer»): prenorm (la normalizzazione prima di ogni
     sottostrato, e una alla fine del codificatore e del decodificatore), embedding_separati (uno per l'ingresso e uno
     per l'uscita), lingua=False (la lingua entra solo come segno in testa, senza l'embedding su ogni segmento),
-    dropout_attenzione (fisso nell'attenzione: 0,1 in Jambu). Senza opzioni i pesi hanno gli stessi nomi di prima, e
-    i modelli già allenati si caricano."""
+    dropout_attenzione (fisso nell'attenzione: 0,1 in Jambu). E al DPD (dpd.py): tabella (gli embedding dei segmenti
+    condivisi con un'altra rete) e stile_dpd (la normalizzazione alla fine di codificatore e decodificatore, le posizioni
+    che ripartono a ogni figlia, l'embedding della lingua scalato e aggiunto dopo il dropout). Senza opzioni i pesi hanno
+    gli stessi nomi di prima, e i modelli già allenati si caricano."""
 
     def __init__(self, n_voc, n_lingue, dim=128, teste=8, strati_cod=2, strati_dec=5, ff=647, dropout=0.17,
-                 lung_max=512, prenorm=False, embedding_separati=False, lingua=True, dropout_attenzione=None):
+                 lung_max=512, prenorm=False, embedding_separati=False, lingua=True, dropout_attenzione=None,
+                 tabella=None, stile_dpd=False):
         super().__init__()
-        self.dim = dim
-        self.emb = nn.Embedding(n_voc, dim, padding_idx=PAD)
+        self.dim, self.stile_dpd = dim, stile_dpd
+        self.emb = nn.Embedding(n_voc, dim, padding_idx=PAD) if tabella is None else tabella
         self.emb_uscita = nn.Embedding(n_voc, dim, padding_idx=PAD) if embedding_separati else None
         self.lingua = nn.Embedding(n_lingue + 1, dim, padding_idx=0) if lingua else None
         self.register_buffer('pos', posizionale(lung_max, dim), persistent=False)
@@ -175,25 +189,48 @@ class ModelloTransformer(nn.Module):
         if dropout_attenzione is not None:              # le copie degli strati lo ereditano
             strato_cod.self_attn.dropout = dropout_attenzione
             strato_dec.self_attn.dropout = strato_dec.multihead_attn.dropout = dropout_attenzione
-        self.cod = nn.TransformerEncoder(strato_cod, strati_cod, norm=nn.LayerNorm(dim) if prenorm else None,
+        finale = prenorm or stile_dpd
+        self.cod = nn.TransformerEncoder(strato_cod, strati_cod, norm=nn.LayerNorm(dim) if finale else None,
                                          enable_nested_tensor=False)
-        self.dec = nn.TransformerDecoder(strato_dec, strati_dec, norm=nn.LayerNorm(dim) if prenorm else None)
+        self.dec = nn.TransformerDecoder(strato_dec, strati_dec, norm=nn.LayerNorm(dim) if finale else None)
         self.fuori = nn.Linear(dim, n_voc)
         self.drop = nn.Dropout(dropout)
 
-    def codifica(self, src, lin):
-        x = self.emb(src) * math.sqrt(self.dim)
-        if self.lingua is not None:
-            x = x + self.lingua(lin)
-        x = x + self.pos[: src.size(1)]
-        return self.cod(self.drop(x), src_key_padding_mask=src.eq(PAD))
+    def vettori(self, ids):
+        """Gli embedding dei segmenti come entrano nella rete."""
+        return self.emb(ids) * math.sqrt(self.dim)
 
-    def decodifica(self, memoria, src, tgt):
+    def codifica(self, src, lin):
+        x = self.vettori(src)
+        if self.stile_dpd:
+            x = self.drop(x + self.pos[posizioni_per_figlia(lin)])
+            if self.lingua is not None:
+                x = x + self.lingua(lin) * math.sqrt(self.dim)
+        else:
+            if self.lingua is not None:
+                x = x + self.lingua(lin)
+            x = self.drop(x + self.pos[: src.size(1)])
+        return self.cod(x, src_key_padding_mask=src.eq(PAD))
+
+    def stati(self, memoria, maschera, tgt):
+        """Gli stati finali del decodificatore, con l'uscita forzata; maschera: i posti da ignorare della memoria."""
         y = (self.emb_uscita or self.emb)(tgt) * math.sqrt(self.dim) + self.pos[: tgt.size(1)]
         causale = torch.triu(torch.ones(tgt.size(1), tgt.size(1), dtype=torch.bool, device=tgt.device), 1)
-        h = self.dec(self.drop(y), memoria, tgt_mask=causale, tgt_is_causal=True,
-                            tgt_key_padding_mask=tgt.eq(PAD), memory_key_padding_mask=src.eq(PAD))
-        return self.fuori(h)
+        return self.dec(self.drop(y), memoria, tgt_mask=causale, tgt_is_causal=True,
+                        tgt_key_padding_mask=tgt.eq(PAD), memory_key_padding_mask=maschera)
+
+    def decodifica(self, memoria, src, tgt):
+        return self.fuori(self.stati(memoria, src.eq(PAD), tgt))
+
+    def forzata(self, src, lin, tgt_in, lung=None):
+        """(logit, stati finali del decodificatore) con l'uscita forzata."""
+        h = self.stati(self.codifica(src, lin), src.eq(PAD), tgt_in)
+        return self.fuori(h), h
+
+    def forzata_da_vettori(self, x, maschera, tgt_in, lung=None):
+        """Come forzata(), ma l'ingresso è già in vettori (il ponte del DPD): i logit."""
+        memoria = self.cod(self.drop(x + self.pos[: x.size(1)]), src_key_padding_mask=maschera)
+        return self.fuori(self.stati(memoria, maschera, tgt_in))
 
     def forward(self, src, lin, tgt_in, lung=None):
         return self.decodifica(self.codifica(src, lin), src, tgt_in)
@@ -226,14 +263,25 @@ class ModelloTransformer(nn.Module):
 class Incorporamento(nn.Module):
     """Il segmento e la sua lingua: i due embedding affiancati e riportati alla dimensione di uno."""
 
-    def __init__(self, n_voc, n_lingue, dim):
+    def __init__(self, n_voc, n_lingue, dim, tabella=None):
         super().__init__()
-        self.segmento = nn.Embedding(n_voc, dim, padding_idx=PAD)
+        self.segmento = nn.Embedding(n_voc, dim, padding_idx=PAD) if tabella is None else tabella
         self.lingua = nn.Embedding(n_lingue + 2, dim, padding_idx=0)
         self.unisci = nn.Linear(2 * dim, dim)
 
     def forward(self, ids, lingue):
         return self.unisci(torch.cat([self.segmento(ids), self.lingua(lingue)], -1))
+
+
+class SoloSegmento(nn.Module):
+    """Il segmento senza la lingua: la rete dei riflessi del DPD con la GRU."""
+
+    def __init__(self, tabella):
+        super().__init__()
+        self.segmento = tabella
+
+    def forward(self, ids, lingue=None):
+        return self.segmento(ids)
 
 
 class ModelloGRU(nn.Module):
@@ -244,14 +292,15 @@ class ModelloGRU(nn.Module):
     passo prima; un percettrone a due strati nascosti classifica la somma di uscita e contesto. Il dropout cade
     sull'ingresso (anche quello che entra nei valori dell'attenzione), sugli stati del codificatore, sull'ingresso e
     sull'uscita del decodificatore, non sul contesto: senza il dropout sui valori dell'attenzione il modello impara a
-    memoria (sulla prova di WikiHan il 48,1% invece del 55%, seme 0)."""
+    memoria (sulla prova di WikiHan il 48,1% invece del 55%, seme 0). Per il DPD (dpd.py): tabella (gli embedding dei
+    segmenti condivisi con un'altra rete) e lingua=False (i soli segmenti)."""
 
-    def __init__(self, n_voc, n_lingue, dim_emb=509, dim=81, strati=1, dropout=0.4, ff=218):
+    def __init__(self, n_voc, n_lingue, dim_emb=509, dim=81, strati=1, dropout=0.4, ff=218, tabella=None, lingua=True):
         super().__init__()
         self.dim = dim
         self.proto = n_lingue + 1                       # l'indice di lingua della protolingua
         self.separatore = n_lingue + 2                  # e quello del segno d'inizio
-        self.emb = Incorporamento(n_voc, n_lingue + 1, dim_emb)
+        self.emb = Incorporamento(n_voc, n_lingue + 1, dim_emb, tabella) if lingua else SoloSegmento(tabella)
         self.cod = nn.GRU(dim_emb, dim, num_layers=strati, batch_first=True)
         self.dec = nn.GRU(dim_emb + dim, dim, num_layers=strati, batch_first=True)
         self.q = nn.Linear(dim, dim, bias=False)
@@ -261,17 +310,22 @@ class ModelloGRU(nn.Module):
                                         nn.Linear(ff, n_voc, bias=False))
         self.drop = nn.Dropout(dropout)
 
+    def vettori(self, ids):
+        """Gli embedding dei segmenti come entrano nella rete dei riflessi (senza la lingua)."""
+        return self.emb(ids)
+
     def codifica(self, src, lin, lung=None):
-        x = self.drop(self.emb(src, lin))
-        if lung is None:
-            lung = src.ne(PAD).sum(1).cpu()
+        return self.codifica_vettori(self.drop(self.emb(src, lin)), src.ne(PAD).sum(1).cpu() if lung is None else lung)
+
+    def codifica_vettori(self, x, lung):
         out, stato = self.cod(pack_padded_sequence(x, lung, batch_first=True, enforce_sorted=False))
-        out, _ = pad_packed_sequence(out, batch_first=True, total_length=src.size(1))
+        out, _ = pad_packed_sequence(out, batch_first=True, total_length=x.size(1))
         out = self.drop(out)
         valori = self.v(x) + self.k(out)
         return out, valori, stato
 
     def passo(self, y, stato, ctx, memoria):
+        """Un passo del decodificatore, per la decodifica: (logit, stato, contesto)."""
         chiavi, valori, maschera = memoria
         lingua = torch.where(y.eq(INIZIO), self.separatore, self.proto)
         o, stato = self.dec(self.drop(torch.cat([self.emb(y, lingua), ctx], -1)), stato)
@@ -293,12 +347,32 @@ class ModelloGRU(nn.Module):
         return lo[:, -1].log_softmax(-1), {**s, 'stato': stato, 'ctx': ctx}
 
     def forward(self, src, lin, tgt_in, lung=None):
-        memoria, stato, ctx = self.inizio(src, lin, lung)
-        uscite = []
-        for t in range(tgt_in.size(1)):
-            lo, stato, ctx = self.passo(tgt_in[:, t:t + 1], stato, ctx, memoria)
-            uscite.append(lo)
-        return torch.cat(uscite, 1)
+        return self.forzata(src, lin, tgt_in, lung)[0]
+
+    def forzata(self, src, lin, tgt_in, lung=None):
+        """(logit, uscite della GRU del decodificatore) con l'uscita forzata."""
+        return self.scorri(*self.inizio(src, lin, lung), tgt_in)
+
+    def forzata_da_vettori(self, x, maschera, tgt_in, lung=None):
+        """Come forzata(), ma l'ingresso è già in vettori (il ponte del DPD): i logit."""
+        chiavi, valori, stato = self.codifica_vettori(self.drop(x), lung)
+        return self.scorri((chiavi, valori, maschera), stato, stato[-1].unsqueeze(1), tgt_in)[0]
+
+    def scorri(self, memoria, stato, ctx, tgt_in):
+        """Il decodificatore su tutta l'uscita forzata: gli stessi calcoli di passo(), ma nel ciclo restano solo la GRU e
+        l'attenzione; gli embedding e il classificatore si fanno una volta per tutti i posti (sulla scheda, dove il tempo
+        se ne va nel lanciare le operazioni, quasi la metà)."""
+        chiavi, valori, maschera = memoria
+        chiavi, maschera = chiavi.transpose(1, 2), maschera.unsqueeze(1)
+        dentro = self.emb(tgt_in, torch.where(tgt_in.eq(INIZIO), self.separatore, self.proto))
+        uscite, contesti = [], []
+        for y in dentro.split(1, 1):
+            o, stato = self.dec(self.drop(torch.cat([y, ctx], -1)), stato)
+            ctx = torch.bmm(torch.bmm(self.q(o), chiavi).masked_fill(maschera, -1e9).softmax(-1), valori)
+            uscite.append(o)
+            contesti.append(ctx)
+        o = self.drop(torch.cat(uscite, 1))
+        return self.classifica(o + torch.cat(contesti, 1)), o
 
     @torch.no_grad()
     def genera(self, src, lin, lung_max, lung=None):
@@ -317,9 +391,10 @@ class ModelloGRU(nn.Module):
 
 
 def xavier(modello):
-    """L'inizializzazione di Xavier per tutte le matrici, come Kim et al. e Lu et al.; l'embedding del riempimento a zero."""
-    for p in modello.parameters():
-        if p.dim() > 1:
+    """L'inizializzazione di Xavier per tutte le matrici, come Kim et al. e Lu et al.; l'embedding del riempimento a zero.
+    Il ponte del DPD resta com'è, con l'inizializzazione di PyTorch."""
+    for nome, p in modello.named_parameters():
+        if p.dim() > 1 and not nome.startswith('ponte.'):
             nn.init.xavier_uniform_(p)
     with torch.no_grad():
         for m in modello.modules():
@@ -329,6 +404,9 @@ def xavier(modello):
 
 def costruisci_modello(conf, n_voc, n_lingue):
     m = conf['modello']
+    if m['tipo'] == 'dpd':
+        from . import dpd
+        return dpd.ModelloDPD(n_voc, n_lingue, m)
     if m['tipo'] == 'transformer':
         return ModelloTransformer(n_voc, n_lingue, m['dim'], m['teste'], m['strati_cod'], m['strati_dec'], m['ff'],
                                   m['dropout'], prenorm=m.get('prenorm', False),
@@ -524,14 +602,33 @@ def valuta_insieme(percorsi, banco, divisione, cartella_dati, uscita, fasci=(1, 
     return esiti
 
 
+def rete_dei_riflessi(modello):
+    """(la rete che dalla protoforma prevede le figlie, la funzione che ne scrive l'ingresso): il modello dei riflessi
+    stesso, o la rete dei riflessi dentro un DPD."""
+    if getattr(modello, 'p2d', None) is not None:
+        from . import dpd
+        return modello.p2d, dpd.ingresso_riflesso
+    return modello, ingresso_riflesso
+
+
+def misura_riflessi(modello, voc, lingue, serie, dispositivo, lung_max):
+    """Quanto la rete dei riflessi ridà le figlie attestate partendo dalla protoforma giusta (decodifica avida)."""
+    rete, scrivi = rete_dei_riflessi(modello)
+    figlie = [(s.proto, l, i, s.figlie[l]) for s in serie for i, l in enumerate(lingue, 1) if l in s.figlie]
+    prev = decodifica(rete, [scrivi(p, l, i, voc) for p, l, i, _ in figlie], voc, dispositivo, lung_max)
+    m = misure.misura([(f, x) for (_, _, _, f), x in zip(figlie, prev)])
+    return {k: m[k] for k in ('n', 'ACC', 'TED')}
+
+
 @torch.no_grad()
 def logp_riflessi(modello, voc, lingue, coppie, dispositivo, dim_lotto=512):
     """coppie: [(protoforma candidata, lingua, forma della figlia)] → [(log-probabilità della forma, segmenti contati)]:
     quanto il modello dei riflessi si aspetta quella forma da quella protoforma, con la forzatura dell'insegnante, la
     fine compresa."""
     modello.eval()
+    modello, scrivi = rete_dei_riflessi(modello)
     indice = {l: i for i, l in enumerate(lingue, 1)}
-    insieme = Insieme([(ingresso_riflesso(c, l, indice[l], voc), [INIZIO] + [voc[t] for t in f] + [FINE])
+    insieme = Insieme([(scrivi(c, l, indice[l], voc), [INIZIO] + [voc[t] for t in f] + [FINE])
                        for c, l, f in coppie], dispositivo)
     out = []
     for src, lin, tgt, lung in insieme.lotti(list(range(len(insieme))), dim_lotto):
@@ -564,6 +661,19 @@ def scegli(candidate, b, peso):
     return migliore[1] if migliore else []
 
 
+def ottimo(sviluppo):
+    """La griglia di candidate e pesi su [(oro, candidate della serie)]: ([[b, peso, ACC]], la voce migliore; a pari
+    esattezza b e poi peso più piccoli)."""
+    griglia = [[b, w, sum(scegli(lista, b, w) == oro for oro, lista in sviluppo) / len(sviluppo)]
+               for b in GRIGLIA_CANDIDATE for w in GRIGLIA_PESI]
+    return griglia, max(griglia, key=lambda g: (g[2], -g[0], -g[1]))
+
+
+def media_degli_ottimi(ottimi):
+    """b e peso di un sistema: la media degli ottimi [b, peso, …] dei suoi gruppi, b arrotondato con la metà in su."""
+    return (math.floor(sum(o[0] for o in ottimi) / len(ottimi) + 0.5 + 1e-9), sum(o[1] for o in ottimi) / len(ottimi))
+
+
 def scrivi_json(percorso, r):
     """Un risultato in JSON, scritto in un file temporaneo e poi rinominato: chi lo aspetta non lo trova mai a metà."""
     with open(percorso + '.tmp', 'w', encoding='utf-8') as f:
@@ -580,10 +690,14 @@ def riclassifica(file_candidate, pesi_riflessi, banco, divisione, cartella_dati,
     piccoli), in uscita/griglia.json. b e peso del sistema, la media degli ottimi dei suoi gruppi, li fissa concludi()."""
     inizio = time.time()
     modello, c = carica(pesi_riflessi, dispositivo)
-    voc, lung_max = Vocabolario(c['simboli']), c['lung_max']
+    voc = Vocabolario(c['simboli'])
     lingue, serie = dati.leggi(cartella_dati, banco, divisione)
     if c['lingue'] != lingue:
         raise ValueError(f'{pesi_riflessi}: lingue diverse da quelle del banco')
+    if c['conf'].get('compito') != 'riflessi' and getattr(modello, 'p2d', None) is None:
+        raise ValueError(f'{pesi_riflessi}: non è un modello dei riflessi né un DPD')
+    rete, scrivi = rete_dei_riflessi(modello)
+    lung_max = max(len(f) for s in serie if s.parte == 'train' for f in s.figlie.values()) + 5
     indice = {l: i for i, l in enumerate(lingue, 1)}
     os.makedirs(uscita, exist_ok=True)
     sviluppo = []
@@ -591,8 +705,8 @@ def riclassifica(file_candidate, pesi_riflessi, banco, divisione, cartella_dati,
         parte = [s for s in serie if s.parte == p]
         cand = leggi_candidate(file_candidate[p])
         coppie = sorted({(tuple(x[2]), l) for s in parte for x in cand.get(s.chiave, []) for l in s.figlie})
-        ridate = dict(zip(coppie, decodifica(modello, [ingresso_riflesso(list(x), l, indice[l], voc) for x, l in coppie],
-                                             voc, dispositivo, lung_max, dim_lotto)))
+        ridate = dict(zip(coppie, decodifica(rete, [scrivi(list(x), l, indice[l], voc) for x, l in coppie], voc,
+                                             dispositivo, lung_max, dim_lotto)))
         lp = iter(logp_riflessi(modello, voc, lingue, [(x[2], l, f) for s in parte for x in cand.get(s.chiave, [])
                                                        for l, f in s.figlie.items()], dispositivo, dim_lotto))
         with gzip.open(os.path.join(uscita, f'riflessi_{p}.tsv.gz'), 'wt', encoding='utf-8', compresslevel=9) as f:
@@ -605,12 +719,10 @@ def riclassifica(file_candidate, pesi_riflessi, banco, divisione, cartella_dati,
                     lista.append((n, giuste, len(s.figlie), seg))
                 if p == 'dev':
                     sviluppo.append((s.proto, lista))
-    griglia = [[b, w, sum(scegli(lista, b, w) == oro for oro, lista in sviluppo) / len(sviluppo)]
-               for b in GRIGLIA_CANDIDATE for w in GRIGLIA_PESI]
+    griglia, migliore = ottimo(sviluppo)
     r = {'banco': banco, 'divisione': divisione, 'tipo': tipo, 'membri': membri, 'base': base, 'riflesso': riflesso,
-         'fascio': fascio_di(file_candidate['dev']), 'griglia': griglia,
-         'ottimo': max(griglia, key=lambda g: (g[2], -g[0], -g[1])), 'dispositivo': str(dispositivo),
-         'codice': versione_codice(), 'secondi': round(time.time() - inizio, 1)}
+         'fascio': fascio_di(file_candidate['dev']), 'griglia': griglia, 'ottimo': migliore,
+         'dispositivo': str(dispositivo), 'codice': versione_codice(), 'secondi': round(time.time() - inizio, 1)}
     scrivi_json(os.path.join(uscita, 'griglia.json'), r)
     return r
 
@@ -635,7 +747,12 @@ def concludi(cartella, cartella_dati, registro=print):
     """La seconda metà della riclassificazione: per ogni sistema riclassificato (i gruppi con griglia.json), b e peso
     sono la media degli ottimi sullo sviluppo dei suoi gruppi (b arrotondato, la metà in su), come Lu et al. hanno
     fissato i loro; con quelli, per ogni gruppo, le previsioni e le misure di sviluppo e prova in fascio<k>/ (k il fascio
-    delle candidate). Si può rifare: con più gruppi, la media cambia e le misure si riscrivono."""
+    delle candidate). Si può rifare: con più gruppi la media cambia, e si rimisura solo dove cambiano le previsioni (la FER
+    è lenta).
+
+    Lo sviluppo così misurato è ottimista, perché b e peso vengono da lì. Per confrontarlo con quello di un sistema senza
+    riclassificazione c'è «sviluppo_incrociato»: lo sviluppo diviso in due metà per famiglie di parole, e su ciascuna metà
+    l'esattezza con b e peso scelti, nello stesso modo, sull'altra."""
     sistemi = {}
     for radice, _, file in os.walk(cartella):
         if 'griglia.json' in file:
@@ -643,24 +760,46 @@ def concludi(cartella, cartella_dati, registro=print):
                 g = json.load(f)
             sistemi.setdefault((g['banco'], g['divisione'], g['tipo']), []).append((radice, g))
     for (banco, divisione, tipo), gg in sorted(sistemi.items()):
-        b = math.floor(sum(g['ottimo'][0] for _, g in gg) / len(gg) + 0.5 + 1e-9)
-        w = sum(g['ottimo'][1] for _, g in gg) / len(gg)
+        b, w = media_degli_ottimi([g['ottimo'] for _, g in gg])
         _, serie = dati.leggi(cartella_dati, banco, divisione)
         parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test')}
+        famiglia = dati.famiglie(cartella_dati, banco)
+        prima = {s.chiave: hashlib.sha256(famiglia[s.chiave].encode()).digest()[0] < 128 for s in parti['dev']}
+        riflessi = {radice: {p: leggi_riflessi(os.path.join(radice, f'riflessi_{p}.tsv.gz')) for p in parti}
+                    for radice, _ in gg}
+        incrociate = dict.fromkeys(riflessi, 0)
+        for scelta in (True, False):
+            di_scelta = [s for s in parti['dev'] if prima[s.chiave] == scelta]
+            bm, wm = media_degli_ottimi([ottimo([(s.proto, r['dev'].get(s.chiave, [])) for s in di_scelta])[1]
+                                         for r in riflessi.values()]) if di_scelta else (b, w)
+            for radice, r in riflessi.items():
+                incrociate[radice] += sum(scegli(r['dev'].get(s.chiave, []), bm, wm) == s.proto
+                                          for s in parti['dev'] if prima[s.chiave] != scelta)
         for radice, g in sorted(gg):
             uscita = os.path.join(radice, f'fascio{g["fascio"]}')
             os.makedirs(uscita, exist_ok=True)
             r = {k: g[k] for k in ('banco', 'divisione', 'tipo', 'membri', 'base', 'riflesso', 'fascio', 'ottimo')}
             r.update({'candidate': b, 'peso': round(w, 6), 'gruppi_per_i_pesi': len(gg), 'codice': versione_codice(),
-                      'misure': {}})
+                      'sviluppo_incrociato': incrociate[radice] / len(parti['dev']), 'misure': {}})
+            finale, vecchie = os.path.join(uscita, 'risultati.json'), {}
+            if os.path.exists(finale):
+                with open(finale, encoding='utf-8') as f:
+                    vecchie = json.load(f)['misure']
             for p, v in parti.items():
-                rifl = leggi_riflessi(os.path.join(radice, f'riflessi_{p}.tsv.gz'))
-                prev = [scegli(rifl.get(s.chiave, []), b, w) for s in v]
+                prev = [scegli(riflessi[radice][p].get(s.chiave, []), b, w) for s in v]
+                testo = ''.join(f'{s.chiave}\t{" ".join(x)}\n' for s, x in zip(v, prev))
+                file = os.path.join(uscita, f'previsioni_{p}.tsv')
+                if p in vecchie and os.path.exists(file):
+                    with open(file, encoding='utf-8') as f:
+                        if f.read() == testo:
+                            r['misure'][p] = vecchie[p]
+                            continue
+                    os.remove(finale)                   # se ci si ferma a metà, niente misure di previsioni diverse
+                    vecchie = {}
                 r['misure'][p] = misure.misura([(s.proto, x) for s, x in zip(v, prev)], ipa=dati.BANCHI[banco]['ipa'])
-                with open(os.path.join(uscita, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:
-                    for s, x in zip(v, prev):
-                        f.write(f'{s.chiave}\t{" ".join(x)}\n')
-            scrivi_json(os.path.join(uscita, 'risultati.json'), r)
+                with open(file, 'w', encoding='utf-8') as f:
+                    f.write(testo)
+            scrivi_json(finale, r)
         registro(f'{banco}/{divisione} {tipo}: {len(gg)} gruppi, candidate {b}, peso dei riflessi {w:.4f}')
     return sistemi
 
@@ -671,7 +810,8 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
     modello dei riflessi della riclassificazione), e le misure sono sulle forme delle figlie. Nell'allenamento,
     «lotto_per_serie» conta il lotto in serie (con tutte le loro figlie) invece che in esempi, e «perdita»:
     «somma_per_esempio» somma l'entropia incrociata sui segmenti e la divide per gli esempi del lotto (come Jambu)
-    invece di farne la media sui segmenti."""
+    invece di farne la media sui segmenti. Il DPD e la coerenza (dpd.py) compongono da sé i loro lotti, contati in serie;
+    del DPD si misura anche la rete dei riflessi, dalla protoforma giusta («riflessi» nei risultati)."""
     random.seed(seme)
     torch.manual_seed(seme)
     torch.use_deterministic_algorithms(True, warn_only=True)
@@ -711,26 +851,41 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
     perdita = nn.CrossEntropyLoss(ignore_index=PAD, reduction='sum' if somma_per_esempio else 'mean')
     ordine = random.Random(seme)
     insiemi = {p: Insieme(v, dispositivo) for p, v in es.items()}
+    e_dpd = conf['modello']['tipo'] == 'dpd'
+    if e_dpd:
+        from . import dpd
+        serie_dpd = dpd.Serie(parti['train'], lingue, voc, dispositivo)
+
+    def perdite_dpd(epoca):
+        """Le perdite dei lotti di un'epoca del DPD, una alla volta: la successiva si calcola dopo il passo."""
+        indici = list(range(len(serie_dpd)))
+        ordine.shuffle(indici)
+        for i in range(0, len(indici), a['lotto']):
+            yield dpd.perdita(modello, serie_dpd, indici[i:i + a['lotto']], a, epoca - 1)
+
+    def perdite(lotti):
+        for src, lin, tgt, lung in lotti:
+            logits = modello(src, lin, tgt[:, :-1], lung)
+            l = perdita(logits.reshape(-1, logits.size(-1)), tgt[:, 1:].reshape(-1))
+            yield l / src.size(0) if somma_per_esempio else l
     migliore, stato_migliore, inizio, durate = None, None, time.time(), []
     for epoca in range(1, epoche + 1):
         t0 = time.time()
         for g in ott.param_groups:
             g['lr'] = a['lr'] * fattore(epoca - 1)
         modello.train()
-        if per_serie:
+        if e_dpd:
+            passi = perdite_dpd(epoca)
+        elif per_serie:
             ordine.shuffle(gruppi)
-            lotti = insiemi['train'].lotti_di([[j for g in gruppi[i:i + a['lotto']] for j in g]
-                                               for i in range(0, len(gruppi), a['lotto'])])
+            passi = perdite(insiemi['train'].lotti_di([[j for g in gruppi[i:i + a['lotto']] for j in g]
+                                                       for i in range(0, len(gruppi), a['lotto'])]))
         else:
             indici = list(range(len(es['train'])))
             ordine.shuffle(indici)
-            lotti = insiemi['train'].lotti(indici, a['lotto'])
+            passi = perdite(insiemi['train'].lotti(indici, a['lotto']))
         somma = torch.zeros((), dtype=torch.float64, device=dispositivo)   # letta una volta per epoca, non a ogni passo
-        for src, lin, tgt, lung in lotti:
-            logits = modello(src, lin, tgt[:, :-1], lung)
-            l = perdita(logits.reshape(-1, logits.size(-1)), tgt[:, 1:].reshape(-1))
-            if somma_per_esempio:
-                l = l / src.size(0)
+        for l in passi:
             ott.zero_grad()
             l.backward()
             if a.get('clip', 1.0):                      # null: nessun taglio dei gradienti, come Lu et al.
@@ -763,6 +918,10 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         with open(os.path.join(uscita, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:
             for c, x in zip(chiavi[p], prev):
                 f.write(f'{c}\t{" ".join(x)}\n')
+    if e_dpd and modello.p2d is not None:
+        risultati['riflessi'] = {p: misura_riflessi(modello, voc, lingue, parti[p], dispositivo,
+                                                    max(len(f) for s in parti['train'] for f in s.figlie.values()) + 5)
+                                 for p in ('dev', 'test')}
     with open(os.path.join(uscita, 'risultati.json'), 'w', encoding='utf-8') as f:
         json.dump(risultati, f, ensure_ascii=False, indent=1, sort_keys=True)
     return risultati
@@ -789,12 +948,18 @@ def _numero(x, formato):
     return format(x, formato).replace('.', ',')
 
 
+def _semi_di(r):
+    """I semi dei modelli di un insieme (senza quello dei riflessi): due sistemi sugli stessi semi si confrontano a coppie."""
+    return tuple(sorted({s for _, s in (r.get('base') or r)['membri']}))
+
+
 def riassumi(cartella, stato_arte=None):
     """Le tabelle dei risultati, media ± deviazione standard: gli allenamenti per banco, divisione e configurazione (sui
     semi), gli insiemi e i modelli con il fascio per sistema e ampiezza del fascio (sui gruppi). Poi, per ogni banco, il
     sistema scelto sullo sviluppo con la regola fissata prima dei risultati (la media più alta dell'ACC di sviluppo, a
     pari merito la TED di sviluppo più bassa) e la sua prova, confrontata con lo stato dell'arte se c'è (il t di Welch
-    dalle medie e dalle deviazioni standard)."""
+    dalle medie e dalle deviazioni standard). In una gara tra riclassificati e no («sviluppo»: «incrociato») per i
+    riclassificati vale lo sviluppo a metà incrociate di concludi(), e si scrive la classifica."""
     from . import statistica
     if stato_arte is None:
         p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'conf', 'stato_arte.json')
@@ -835,42 +1000,58 @@ def riassumi(cartella, stato_arte=None):
                          f'{_cella(rr, "test", "TED")} | {_cella(rr, "test", "TER")} | {_cella(rr, "test", "FER")} |')
     # le gare: dove lo stato dell'arte le elenca (fissate prima dei risultati), si sceglie dentro ciascuna tra i suoi
     # sistemi, e un sistema che non è in nessuna gara resta solo nelle tabelle; altrove si sceglie tra tutti
-    scelte = {}
+    scelte, classifiche = {}, {}
     for (b, d, n, k), rr in list(allenamenti.items()) + list(insiemi.items()):
         gare = stato_arte.get(b, {}).get(d, {}).get('gare')
         dove = ([(i, g['nome']) for i, g in enumerate(gare) if n in g['sistemi'] and k in g.get('fasci', [k])]
                 if gare else [(0, '')])
-        dev_acc = _media_dev([r['misure']['dev']['ACC'] for r in rr])[0]
         dev_ted = _media_dev([r['misure']['dev']['TED'] for r in rr])[0]
-        chiave = (dev_acc, -dev_ted)
         for i, gara in dove:
+            incrociato = bool(gare) and gare[i].get('sviluppo') == 'incrociato'
+            dev_acc = _media_dev([r['sviluppo_incrociato'] if incrociato and 'sviluppo_incrociato' in r
+                                  else r['misure']['dev']['ACC'] for r in rr])[0]
+            chiave = (dev_acc, -dev_ted)
+            if incrociato:
+                classifiche.setdefault((b, d, i, gara), []).append((chiave, n))
             if (b, d, i, gara) not in scelte or chiave > scelte[(b, d, i, gara)][0]:
                 scelte[(b, d, i, gara)] = (chiave, n, k, rr)
     if scelte:
         righe += ['', '**Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa; '
                       'dove ci sono le gare fissate prima, tra i sistemi di ciascuna):', '']
-    for (b, d, _, gara), ((dev_acc, _), n, k, rr) in sorted(scelte.items()):
+    for (b, d, i, gara), ((dev_acc, _), n, k, rr) in sorted(scelte.items()):
         acc = [r['misure']['test']['ACC'] for r in rr]
         m, sd = _media_dev(acc)
         unita = 'gruppi' if len(rr[0].get('membri') or []) > 1 else 'semi'
         testo = (f'- {b}/{d}{", " + gara if gara else ""}: {n}, fascio {k}, su {len(rr)} {unita}: sviluppo '
                  f'{_percento(dev_acc)}, prova {_percento(m)} ± {_numero(100 * sd, ".2f")}')
-        rif = stato_arte.get(b, {}).get(d)
-        if rif and len(acc) > 1:
+        # i riferimenti della gara (numeri pubblicati, o un nostro allenamento di partenza: «base»); senza, quello del banco
+        banco = stato_arte.get(b, {}).get(d, {})
+        riferimenti = next((g['riferimenti'] for g in banco.get('gare', []) if g['nome'] == gara and 'riferimenti' in g),
+                           [banco] if 'ACC' in banco else [])
+        for rif in riferimenti if len(acc) > 1 else []:
+            if 'base' in rif:
+                di_base = [r['misure']['test']['ACC'] for r in allenamenti.get((b, d, rif['base'], 1), [])]
+                if len(di_base) < 2:
+                    continue
+                mb, sb = _media_dev(di_base)
+                rif = {'sistema': rif['base'], 'ACC': mb, 'dev_std': sb, 'n': len(di_base)}
             t, _, p = statistica.welch(m, sd, len(acc), rif['ACC'], rif['dev_std'], rif['n'])
             testo += (f'; contro {rif["sistema"]} ({_percento(rif["ACC"])} ± {_numero(100 * rif["dev_std"], ".2f")} su '
                       f'{rif["n"]}): {_numero(100 * (m - rif["ACC"]), "+.2f")} punti, t di Welch {_numero(t, ".2f")}, '
                       f'p {_numero(p, ".2g")}')
         righe.append(testo)
-    # i confronti appaiati fissati prima: un sistema contro la sua base sugli stessi gruppi (la riclassificazione contro
-    # le candidate che riordina), con il t di Student per dati appaiati
+        if (b, d, i, gara) in classifiche:
+            righe.append('  - la classifica sullo sviluppo (dei riclassificati, quello a metà incrociate): ' + ' · '.join(
+                f'{nome} {_percento(acc_dev)}' for (acc_dev, _), nome in sorted(classifiche[(b, d, i, gara)], reverse=True)))
+    # i confronti appaiati fissati prima: un sistema contro la sua base sugli stessi semi (la riclassificazione contro
+    # le candidate che riordina, un insieme con e senza un modello), con il t di Student per dati appaiati
     confronti = [(b, d, c) for b, dd in stato_arte.items() for d, v in dd.items() for c in v.get('confronti', [])]
     testi = []
     for b, d, c in confronti:
         sis = insiemi.get((b, d, c['sistema'], c['fascio']), [])
-        basi = {json.dumps(r['membri']): r for r in insiemi.get((b, d, c['base'], c.get('fascio_base', c['fascio'])), [])}
-        coppie = [(r['misure']['test']['ACC'], basi[json.dumps(r['base']['membri'])]['misure']['test']['ACC'])
-                  for r in sis if json.dumps(r.get('base', {}).get('membri')) in basi]
+        basi = {_semi_di(r): r for r in insiemi.get((b, d, c['base'], c.get('fascio_base', c['fascio'])), [])}
+        coppie = [(r['misure']['test']['ACC'], basi[_semi_di(r)]['misure']['test']['ACC'])
+                  for r in sis if _semi_di(r) in basi]
         if len(coppie) > 1:
             m, t, _, p = statistica.appaiato([x - y for x, y in coppie])
             testi.append(f'- {b}/{d}, {c["nome"]}: {c["sistema"]} (fascio {c["fascio"]}) contro {c["base"]} (fascio '

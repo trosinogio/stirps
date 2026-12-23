@@ -1,0 +1,23 @@
+# Blocco 4: il DPD (Lu, Xie, Mortensen 2024) e il latino. Le regole sono nel README, scritte prima dei risultati.
+# Qui WikiHan, dove il DPD deve ridare il suo numero pubblicato, e i modelli del latino che non ne dipendono. Il latino
+# con il DPD è in blocco4b.txt, e parte solo se il cancello è passato; il DPD dentro l'insieme del blocco 5 in
+# blocco4c.txt.
+
+# il DPD con la coerenza su WikiHan, 20 semi (20-39: quelli delle coppie del blocco 5)
+wikihan ufficiale conf/dpd_trans_pi.json 20-39
+
+# da solo con il fascio, poi riclassificato con la sua stessa rete dei riflessi
+insiemi wikihan ufficiale conf/dpd_trans_pi.json 20-39 1 10
+riclassifica wikihan ufficiale conf/dpd_trans_pi.json 20-39 1 10 conf/dpd_trans_pi.json 20-39
+
+# cinque insieme, con i riflessi del primo
+insiemi wikihan ufficiale conf/dpd_trans_pi.json 20-39 5 10
+riclassifica wikihan ufficiale conf/dpd_trans_pi.json 20-39 5 10 conf/dpd_trans_pi.json 20,25,30,35
+
+# il latino senza il DPD, 10 semi (prima i più lunghi): il modello dei riflessi, il Transformer con la coerenza, il GRU
+# con la coerenza, il GRU di Lu, Wang, Mortensen per le lingue romanze, e il nostro punto di partenza, che ne ha già 5
+latino famiglia conf/lat_riflessi.json 0-9
+latino famiglia conf/lat_trans_pi.json 0-9
+latino famiglia conf/lat_gru_pi.json 0-9
+latino famiglia conf/lat_gru_lu.json 0-9
+latino famiglia conf/gru_lu.json 5-9

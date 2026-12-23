@@ -5,6 +5,7 @@
 # si ferma e lo dice. In tutto resta sotto TOTALE secondi (7000): segui_pod.sh ha il tempo che avanza.
 #
 #   scripts/riprendi_pod.sh <id del pod>      # REMOTO, PYTHON, OGNI (300) e RAMO_RISULTATI vanno a segui_pod.sh
+#   SENZA_SCHEDA=1 scripts/riprendi_pod.sh <id del pod>    # solo per consegnare i pesi (scripts/pesi.py): non si segue
 set -u
 POD=$1
 RIPROVA=${RIPROVA:-600}
@@ -12,6 +13,10 @@ ATTESA=${ATTESA:-5400}
 TOTALE=${TOTALE:-7000}
 cd "$(dirname "$0")/.."
 graphql() { curl -sS -m 90 -H 'Content-Type: application/json' https://api.runpod.io/graphql -d "{\"query\":\"$1\"}"; }
+if [ "${SENZA_SCHEDA:-0}" = 1 ]; then
+  graphql "mutation { podResumeZeroGpu(input: {podId: \\\"$POD\\\"}) { id desiredStatus costPerHr } }"; echo
+  exit 0
+fi
 while :; do
   r=$(graphql "mutation { podResume(input: {podId: \\\"$POD\\\", gpuCount: 1}) { id desiredStatus } }")
   stato=$(graphql "query { pod(input: {podId: \\\"$POD\\\"}) { desiredStatus } }")

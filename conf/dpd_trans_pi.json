@@ -1,0 +1,48 @@
+{
+ "nome": "dpd_trans_pi",
+ "fonte": "iperparametri di Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction»), tabella 20 (tutte le etichette) per WikiHan; l’architettura è rifatta da zero (dpd.py)",
+ "modello": {
+  "tipo": "dpd",
+  "rete": "transformer",
+  "dim_emb": 128,
+  "teste": 8,
+  "strati": 2,
+  "ff": 512,
+  "dropout": 0.30555,
+  "riflessi": {
+   "dropout": 0.180434
+  }
+ },
+ "allenamento": {
+  "lr": 0.000799695,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 1e-07,
+  "lotto": 64,
+  "epoche": 315,
+  "riscaldamento": 22,
+  "clip": null,
+  "valuta_ogni": 1,
+  "registra_ogni": 40,
+  "pesi": {
+   "ricostruzione": 1.42654,
+   "ponte": 0.544226,
+   "riflessi_oro": 0.413371,
+   "riflessi_previsti": 0.821429,
+   "cringe": 0.285122,
+   "cringe_k": 4
+  },
+  "coerenza": {
+   "rampa": 14,
+   "scala": 142.031
+  }
+ },
+ "riferimento": {
+  "banco": "wikihan",
+  "divisione": "ufficiale",
+  "ACC": 0.5763,
+  "dev_std": 0.0122,
+  "fonte": "Lu, Xie, Mortensen 2024, tabella 15 (Trans-DPD-ΠM, 10 allenamenti); la deviazione standard non è pubblicata: qui la più alta tra i sistemi dello stesso banco"
+ }
+}

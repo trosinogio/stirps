@@ -168,12 +168,12 @@ di quello di 5 (0 differenze su 20.660 serie per sistema), ma in circa il 30% de
 
 ## Prossimi passi
 
-- **Blocco 4, i banchi di Stirps:** gli iperparametri scelti sullo sviluppo per il latino dalle lingue romanze, e poi tutto
-  il sistema (insieme e riflessi), che su WikiHan vale quasi 6 punti sopra un modello da solo.
-- **Modelli di base più forti, il DPD** (Lu, Xie, Mortensen, ACL 2024): una rete sola impara insieme la protoforma e, da
-  quella, le figlie. Su WikiHan, con la coerenza tra due versioni disturbate dell’ingresso (ΠM), vale 3 punti più del
-  Transformer da solo; sul latino dalle lingue romanze il GRU passa dal 51,92% al 56,20%, più di quanto dà la
-  riclassificazione (53,95%). Per il latino è la prima cosa da provare; dentro il nostro insieme il guadagno può sommarsi.
+- **Blocco 4, il DPD e il latino** (preparato il 23 dicembre 2026: le regole sono nel README). Il DPD (Lu, Xie, Mortensen,
+  ACL 2024) è una rete sola che impara insieme la protoforma e, da quella, le figlie. Su WikiHan, con la coerenza tra due
+  versioni disturbate dell’ingresso (ΠM), vale 3 punti più del Transformer da solo; sul latino dalle lingue romanze il GRU
+  passa dal 51,92% al 56,20%, più di quanto dà la riclassificazione (53,95%). Prima su WikiHan, dove deve ridare il numero
+  pubblicato; poi sul nostro latino, con gli iperparametri pubblicati per le lingue romanze, da solo e negli insiemi con i
+  riflessi, che su WikiHan valgono quasi 6 punti sopra un modello da solo.
 - **Dati aumentati:** il nostro modello dei riflessi può riempire le figlie mancanti dell’addestramento; con un’idea simile
   Lu, Wang, Mortensen passano dal 57,14% al 58,58%.
 - **Una riclassificazione più fine, senza GPU:** la log-probabilità delle forme vere secondo il modello dei riflessi è già

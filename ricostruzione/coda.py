@@ -8,7 +8,9 @@ lavoro fallito si ritenta una volta, in fondo alla coda.
 
 Il cancello: una configurazione con un riferimento pubblicato (la chiave «riferimento» del suo file) va sugli altri
 banchi solo se sul banco di riferimento la media dell'ACC di prova, su almeno 10 semi, non sta sotto la media
-pubblicata meno una deviazione standard. Un modello che non ridà i numeri pubblicati non si usa altrove.
+pubblicata meno una deviazione standard. Un modello che non ridà i numeri pubblicati non si usa altrove. Il
+riferimento può nominare un'altra configurazione («nome»): il DPD del latino, senza un numero pubblicato sui nostri dati,
+dipende da quello di WikiHan.
 
 Il file dei lavori: una riga per gruppo di allenamenti, «banco divisione configurazione semi»; «#» comincia un
 commento. Una riga «insiemi» chiede gli insiemi di modelli già allenati: «insiemi banco divisione conf[+conf…] semi
@@ -183,11 +185,12 @@ def cancello(conf, lavoro, risultati):
     rif = conf.get('riferimento')
     if not rif or (lavoro.banco, lavoro.divisione) == (rif['banco'], rif['divisione']):
         return True, 'senza cancello'
-    acc = acc_di_prova(risultati, rif['banco'], rif['divisione'], conf['nome'])
+    nome = rif.get('nome', conf['nome'])
+    acc = acc_di_prova(risultati, rif['banco'], rif['divisione'], nome)
     if len(acc) < MINIMO_CANCELLO:
-        return None, f'sul banco di riferimento {rif["banco"]} ci sono {len(acc)} semi su almeno {MINIMO_CANCELLO}'
+        return None, f'sul banco di riferimento {rif["banco"]} {nome} ha {len(acc)} semi su almeno {MINIMO_CANCELLO}'
     media, soglia = sum(acc) / len(acc), rif['ACC'] - rif['dev_std']
-    motivo = (f'{rif["banco"]}: media {100 * media:.2f}% su {len(acc)} semi, pubblicata {100 * rif["ACC"]:.2f}% ± '
+    motivo = (f'{rif["banco"]}, {nome}: media {100 * media:.2f}% su {len(acc)} semi, pubblicata {100 * rif["ACC"]:.2f}% ± '
               f'{100 * rif["dev_std"]:.2f}, soglia {100 * soglia:.2f}%')
     return media >= soglia, motivo
 
