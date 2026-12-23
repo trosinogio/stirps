@@ -15,3 +15,4 @@ latino/famiglia lat_riflessi seme 9 su cuda
   epoca 720: perdita 0.459, sviluppo ACC 0.284 TED 1.629 (migliore all’epoca 576: TED 1.533)
   epoca 780: perdita 0.391, sviluppo ACC 0.287 TED 1.610 (migliore all’epoca 576: TED 1.533)
   epoca 840: perdita 0.376, sviluppo ACC 0.287 TED 1.634 (migliore all’epoca 576: TED 1.533)
+  prova: ACC 0.3104 TED 1.5069 TER 0.2557 (epoca 576, 7279.2 s, 564926 parametri)

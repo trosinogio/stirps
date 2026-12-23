@@ -1,0 +1,64 @@
+{
+ "banco": "latino",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.98,
+   "clip": null,
+   "epoche": 876,
+   "eps": 1e-09,
+   "lotto": 32,
+   "lotto_per_serie": true,
+   "lr": 0.0016433508371314594,
+   "perdita": "somma_per_esempio",
+   "registra_ogni": 60,
+   "riscaldamento": 30,
+   "valuta_ogni": 3,
+   "weight_decay": 0.0
+  },
+  "compito": "riflessi",
+  "fonte": "iperparametri di Lu, Wang, Mortensen 2024 per il latino dalle lingue romanze nella grafia (cmu-llab/reranked-reconstruction, best_hparams/p2d-Nromance_orto-JambuTransformer); epoche e riscaldamento per 3,32, come per gli altri modelli del latino (lat_*), e si valuta ogni 3 epoche; l’architettura è quella di conf/riflessi_jambu.json",
+  "modello": {
+   "dim": 64,
+   "dropout": 0.25153720468969937,
+   "dropout_attenzione": 0.1,
+   "embedding_separati": true,
+   "ff": 110,
+   "lingua": false,
+   "prenorm": true,
+   "strati_cod": 7,
+   "strati_dec": 7,
+   "teste": 4,
+   "tipo": "transformer"
+  },
+  "nome": "lat_riflessi"
+ },
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "epoca_migliore": 576,
+ "misure": {
+  "dev": {
+   "ACC": 0.2972972972972973,
+   "BCFS": 0.6388650460155215,
+   "FER": null,
+   "NED": 0.24836389704810757,
+   "TED": 1.5334281650071124,
+   "TER": 0.263505255438768,
+   "n": 703
+  },
+  "test": {
+   "ACC": 0.31043956043956045,
+   "BCFS": 0.642166426030571,
+   "FER": null,
+   "NED": 0.24215650421007565,
+   "TED": 1.5068681318681318,
+   "TER": 0.2557109557109557,
+   "n": 728
+  }
+ },
+ "parametri": 564926,
+ "secondi": 7279.2,
+ "secondi_per_epoca": 9.6,
+ "seme": 9
+}

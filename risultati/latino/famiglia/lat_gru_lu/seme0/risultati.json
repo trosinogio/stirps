@@ -1,0 +1,56 @@
+{
+ "banco": "latino",
+ "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "clip": null,
+   "epoche": 1009,
+   "eps": 1e-08,
+   "lotto": 256,
+   "lr": 0.0005688545452216957,
+   "registra_ogni": 60,
+   "riscaldamento": 166,
+   "valuta_ogni": 3,
+   "weight_decay": 0.0
+  },
+  "fonte": "iperparametri di Lu, Wang, Mortensen 2024 per il latino dalle lingue romanze nella grafia (cmu-llab/reranked-reconstruction, best_hparams/d2p-Nromance_orto-GRU_beam); epoche e riscaldamento per 3,32, come per gli altri modelli del latino (lat_*), e si valuta ogni 3 epoche",
+  "modello": {
+   "dim": 255,
+   "dim_emb": 283,
+   "dropout": 0.4890048032614728,
+   "ff": 311,
+   "strati": 1,
+   "tipo": "gru"
+  },
+  "nome": "lat_gru_lu"
+ },
+ "dispositivo": "cuda",
+ "divisione": "famiglia",
+ "epoca_migliore": 135,
+ "misure": {
+  "dev": {
+   "ACC": 0.28205128205128205,
+   "BCFS": 0.6581267971501787,
+   "FER": null,
+   "NED": 0.22338494838494838,
+   "TED": 1.5341880341880343,
+   "TER": 0.23885562208915503,
+   "n": 234
+  },
+  "test": {
+   "ACC": 0.36475409836065575,
+   "BCFS": 0.6971538664628311,
+   "FER": null,
+   "NED": 0.20242072362974,
+   "TED": 1.3524590163934427,
+   "TER": 0.2112676056338028,
+   "n": 244
+  }
+ },
+ "parametri": 1773652,
+ "secondi": 841.3,
+ "secondi_per_epoca": 0.835,
+ "seme": 0
+}
