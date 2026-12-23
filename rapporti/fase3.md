@@ -1,4 +1,27 @@
-# Fase 3: oltre lo stato dell’arte (blocchi 3 e 3b, insiemi e fascio su WikiHan)
+# Fase 3: oltre lo stato dell’arte (blocchi 3, 3b e 5 su WikiHan: insiemi, fascio, riclassificazione)
+
+## In breve (23 dicembre 2026)
+
+La prova ufficiale di WikiHan, 1.033 serie; media ± deviazione standard su 20 gruppi indipendenti:
+
+| sistema | modelli | ACC | TED | contro il 57,26% |
+|---|---|---|---|---|
+| GRU a fascio + riflessi, pubblicato (Lu, Wang, Mortensen 2024) | 2 | 57,26% ± 0,83 | 0,703 | |
+| lo stesso, rifatto da noi (blocco 5) | 2 | 57,36% ± 0,79 | 0,699 | +0,10 (p = 0,71) |
+| 5 Transformer + 5 GRU (blocco 3) | 10 | 58,93% ± 0,59 | 0,678 | +1,67 (p = 1,6·10⁻⁸) |
+| 1 Transformer + 1 GRU + riflessi (blocco 5) | 3 | 59,03% ± 0,80 | 0,671 | +1,77 (p = 4·10⁻⁸) |
+| **5 Transformer + 5 GRU + riflessi (blocco 5)** | 11 | **60,55% ± 0,55** | **0,648** | **+3,29 (p = 4·10⁻¹⁶)** |
+
+Due limiti, da dire ogni volta che si cita il 60,55%:
+
+- **il numero di modelli:** 11 contro 2. Con 2 modelli ridiamo il numero pubblicato, non lo superiamo;
+- **lo stato dell’arte è da verificare:** il 57,26% è il numero più alto che conosciamo, non è detto che sia il più alto
+  pubblicato. Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction») provano su WikiHan
+  anche il caso con tutte le etichette, e le loro tabelle non le abbiamo ancora lette (da qui arxiv.org e
+  aclanthology.org non si raggiungono). Una ricerca del 23 dicembre 2026 non ha trovato lavori del 2025–2026 con un
+  numero su questo banco.
+
+## Il blocco 3: insiemi e fascio
 
 22 dicembre 2026. Codice `4ed19a6`; un pod RunPod con una RTX 4090 e 16 vCPU, 4 allenamenti insieme (la prova di
 velocità: 37,8 l’ora al massimo; in pratica 30, perché anche gli insiemi prendono il loro turno sulla scheda). 200
@@ -6,7 +29,7 @@ allenamenti e 260 insiemi in 6 ore e 35 minuti, nessun fallimento, circa 6 dolla
 consegnato i risultati in un archivio sul suo indirizzo HTTP, ritirato da fuori ogni mezz’ora e spinto sul ramo
 `risultati-gpu` (`scripts/avvio_pod.sh`, `scripts/segui_pod.sh`), che alla fine l’ha messo in pausa.
 
-## Il risultato
+### Il risultato
 
 La regola fissata nel README prima dei risultati (tra tutti i sistemi, la media più alta dell’ACC di sviluppo sui 20
 gruppi) sceglie l’insieme di 5 Transformer e 5 GRU con il fascio. Prova ufficiale di WikiHan (1.033 serie):
@@ -24,7 +47,7 @@ al. con 2 (un GRU che propone le candidate e un Transformer che le riordina). Co
 Transformer e un GRU, il blocco 3b (qui sotto) non supera lo stato dell’arte: 56,89% ± 1,05, una differenza non
 significativa (p = 0,09). Il guadagno viene dal numero di modelli: il risultato vale con 10.
 
-## Tutti i sistemi
+### Tutti i sistemi
 
 Media ± deviazione standard sui gruppi (sui semi per i modelli da soli: 120 con la decodifica avida, blocchi 1 e 3;
 100 con il fascio, blocco 3):
@@ -54,7 +77,9 @@ Che cosa dicono:
    prima nel 58,9% delle serie di prova, tra le prime 2 nel 74,7%, tra le prime 3 nell’80,5%, tra le 5 nell’85,6%
    (± 0,3–0,6 sui gruppi). Le candidate sono salvate (`candidate_test.tsv.gz`, con la log-probabilità). A Lu et al.
    la riclassificazione ha dato 2,4 punti sul GRU a fascio.
-5. **Gli errori che restano:** nel 6,7% dei casi sbaglia solo il tono, nel 34,3% un solo segmento, nel 59,0% di più.
+5. **Gli errori che restano:** nel 6,7% dei casi sbaglia solo il tono, nel 34,3% un altro segmento è sostituito, nel
+   12,5% c’è un segmento in più o in meno, nel 46,5% di più. (Corretto il 23 dicembre: la prima versione contava i
+   segmenti in più o in meno sotto «di più», che risultava il 59,0%.)
 
 ## Il blocco 3b: il confronto alla pari
 
@@ -86,9 +111,57 @@ circa 25 centesimi (dopo quattro ore d’attesa che sulla macchina del pod si li
    sullo sviluppo (59,11% contro 59,01%), che sulla prova fanno il 58,30%: ancora sopra il 57,26%, ma 0,6 punti sotto
    il sistema scelto.
 
+## Il blocco 5: la riclassificazione con la previsione dei riflessi
+
+23 dicembre 2026, codice `d881e36`, con le regole scritte nel README prima dei risultati. 20 allenamenti del modello dei
+riflessi (14 minuti l’uno, 4 insieme), 60 fasci di 10 e 60 riclassificazioni in un’ora e mezza di GPU, 1,43 dollari. Tre
+allenamenti sono morti all’avvio per la cache di LingPy, scritta e letta da più processi insieme su un pod appena
+acceso: la coda li ha rifatti da sola, e ora la cache si prepara prima (`012d633`).
+
+**Il modello dei riflessi** ridà esatte il 67,79% ± 0,37 delle forme delle figlie sulla prova (20 semi); quello di Lu et
+al. il 67,64%.
+
+| base (fascio 10, 20 gruppi) | b | w | sviluppo ACC: senza → con | prova ACC: senza → con | prova TED: senza → con |
+|---|---|---|---|---|---|
+| GRU (Lu et al. rifatti) | 4 | 1,725 | 56,00% → 57,00% | 54,94% → 57,36% ± 0,79 | 0,747 → 0,699 |
+| 1 Transformer + 1 GRU | 4 | 1,095 | 57,96% → 58,62% | 56,94% → 59,03% ± 0,80 | 0,710 → 0,671 |
+| **5 Transformer + 5 GRU** | 3 | 0,765 | 59,01% → **59,78%** | 58,93% → **60,55% ± 0,55** | 0,678 → **0,648** |
+
+Le tre domande fissate prima:
+
+- **(a) Il cancello è passato.** Lu et al. rifatti danno il 57,36% ± 0,79, contro il 57,26% ± 0,83 pubblicato (la soglia
+  era il 56,43%). Con i loro b e w, 7 e 1,26, al posto dei nostri, il 57,28%.
+- **(b) La gara:** sullo sviluppo vince l’insieme di 5 + 5 con i riflessi. Sulla prova fa il 60,55% ± 0,55: +3,29 punti sul
+  57,26%, t di Welch 14,78, p = 4·10⁻¹⁶. Il peggiore dei 20 gruppi fa il 59,54%.
+- **(c) La riclassificazione aggiunge qualcosa all’insieme:** +1,62 punti sugli stessi 20 gruppi (t appaiato 9,12,
+  p = 2·10⁻⁸); sul GRU da solo +2,42 (t appaiato 14,81, p = 7·10⁻¹²).
+
+Che cosa dicono, fuori dalle domande (solo descrittivo):
+
+1. **Un modello dei riflessi vale quanto otto ricostruttori in più.** La coppia con i riflessi, 3 modelli, fa il 59,03%; i
+   10 modelli senza riflessi il 58,93% (differenza 0,10, p = 0,67).
+2. **I due guadagni si sommano, ma non per intero:** +2,42 sul GRU, +2,09 sulla coppia, +1,62 sull’insieme. Più la base è
+   buona, meno pesano i riflessi nella scelta fatta sullo sviluppo (w da 1,73 a 0,77).
+3. **Resta molto margine.** Per l’insieme la forma giusta è tra le prime 3 candidate nell’80,5% delle serie di prova, e
+   tra le prime 10 nel 90,2%: dei 21,6 punti tra la prima e le prime 3 la riclassificazione ne prende 1,6. In media, per
+   gruppo, corregge 28 serie e ne rompe 11.
+4. **Gli errori che restano** sono dello stesso tipo: solo il tono 6,8%, un altro segmento sostituito 34,7%, un segmento
+   in più o in meno 13,1%, di più 45,5%.
+5. **Il guadagno sulla prova è più grande che sullo sviluppo** (per l’insieme +1,62 contro +0,77), il contrario di quello
+   che le regole temevano. Una spiegazione probabile, non dimostrata: i ricostruttori si scelgono all’epoca migliore
+   sullo sviluppo, quindi lì partono gonfiati (il GRU 56,0% contro il 54,9% della prova), e la riclassificazione rompe
+   una parte di quei colpi di fortuna (per l’insieme rompe l’1,5% delle serie di sviluppo e l’1,1% di quelle di prova).
+
+**I controlli**, con uno script a parte che non usa il codice del progetto: le stesse previsioni e le stesse esattezze in
+tutti i 60 gruppi. Con i riflessi rimescolati tra le candidate di ogni serie l’esattezza crolla (l’insieme dal 60,55% al
+52,3%, il GRU dal 57,36% al 39,7%): il guadagno viene dai riflessi. Il fascio di 10 dà sempre la stessa prima candidata
+di quello di 5 (0 differenze su 20.660 serie per sistema), ma in circa il 30% delle serie le prime 5 cambiano.
+
 ## Prossimi passi
 
-- **Blocco 5, la riclassificazione** delle candidate salvate con un modello che dalla protoforma prevede i riflessi
-  (come Lu et al.), sopra il nostro insieme. Il blocco 3b dice che a pari numero di modelli il vantaggio sparisce: la
-  riclassificazione è il pezzo che manca, e resta da vedere se il suo guadagno si somma a quello dell’insieme.
-- **Blocco 4:** gli iperparametri per i banchi di Stirps, scelti sullo sviluppo, poi 20 semi.
+- **Lo stato dell’arte:** leggere le tabelle di Lu, Xie, Mortensen (ACL 2024) per il caso con tutte le etichette, prima di
+  scrivere altrove che lo superiamo.
+- **Blocco 4, i banchi di Stirps:** gli iperparametri scelti sullo sviluppo per il latino dalle lingue romanze, e poi tutto
+  il sistema (insieme e riflessi), che su WikiHan vale quasi 6 punti sopra un modello da solo.
+- **Una riclassificazione più fine, senza GPU:** la log-probabilità delle forme vere secondo il modello dei riflessi è già
+  salvata per ogni candidata; un punteggio che la usa si prova sullo sviluppo, con regole nuove scritte prima.

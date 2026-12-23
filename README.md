@@ -5,11 +5,12 @@ La ricostruzione automatica delle protoforme dalle serie di parole affini: dato 
 etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di Wiktionary), e il confronto con lo stato
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
-**Stato (22 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
+**Stato (23 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
 zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
-Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU con la ricerca a fascio supera lo stato
-dell’arte: 58,93% ± 0,59 contro 57,26% ± 0,83 (p = 1,6·10⁻⁸), ma con 10 modelli contro 2; con 2 modelli, un
-Transformer e un GRU, no: 56,89% ± 1,05, una differenza non significativa (p = 0,09; `rapporti/fase3.md`).
+Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU, riclassificato con la previsione dei
+riflessi, arriva al 60,55% ± 0,55 contro il 57,26% ± 0,83 di Lu, Wang, Mortensen (2024), il numero più alto che
+conosciamo (p = 4·10⁻¹⁶), ma con 11 modelli contro 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il loro numero,
+57,36% ± 0,79 (`rapporti/fase3.md`).
 
 ## Il metodo, in breve
 
@@ -75,6 +76,10 @@ allenamenti; da confermare sulle tabelle dell’articolo, che da qui non si ragg
 | GRU con riclassificazione Transformer (Lu et al. 2024) | **57,26%** | **0,703** | 0,165 | 0,066 |
 
 Le deviazioni standard sui 20 allenamenti vanno da 0,8 a 1,2 punti di ACC.
+
+**Da verificare:** Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction») provano su WikiHan
+anche il caso con tutte le etichette. Le loro tabelle non le abbiamo ancora lette: finché non si leggono, il 57,26% è il
+numero più alto che conosciamo, non per forza lo stato dell’arte.
 
 I modelli di base di qui (`rapporti/basi.md`) danno su WikiHan 0% di ACC e 3,30 di TED: copiare una varietà moderna non
 basta mai.
@@ -207,6 +212,13 @@ Il metodo di Lu, Wang, Mortensen (2024), rifatto dalla lettura del loro reposito
 La prima metà, sul pod, scrive per ogni candidata anche la log-probabilità delle forme vere secondo il modello dei
 riflessi: serve per analisi successive, fuori da queste regole. Circa 2 ore di GPU.
 
+**Com’è andato il blocco 5** (23 dicembre 2026, `rapporti/fase3.md`): un’ora e mezza di GPU, 1,43 dollari. (a) Il cancello è
+passato: Lu et al. rifatti danno il 57,36% ± 0,79, contro il 57,26% ± 0,83 pubblicato. (b) La gara la vince l’insieme di
+5 + 5 con i riflessi (b = 3, w = 0,765): 60,55% ± 0,55 sulla prova, TED 0,648, +3,29 punti sul 57,26% (t di Welch 14,78,
+p = 4·10⁻¹⁶), con 11 modelli contro 2. (c) La riclassificazione aggiunge 1,62 punti all’insieme (t appaiato 9,12,
+p = 2·10⁻⁸) e 2,42 al GRU da solo. La coppia con i riflessi, 3 modelli, fa il 59,03% ± 0,80, quanto i 10 modelli senza
+riflessi.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -260,7 +272,7 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
    fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
 3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocchi 3 e 3b, fatti il 22 dicembre 2026:
    58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
-   previsione dei riflessi (Lu et al. 2024), tratti fonologici in ingresso, addestramento su più famiglie insieme
+   previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), tratti fonologici in ingresso, addestramento su più famiglie insieme
    (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
    per sistema su una GPU a noleggio.
 4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
