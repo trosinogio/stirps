@@ -2,24 +2,33 @@
 
 ## In breve (23 dicembre 2026)
 
-La prova ufficiale di WikiHan, 1.033 serie; media ± deviazione standard su 20 gruppi indipendenti:
+La prova ufficiale di WikiHan, 1.033 serie; media ± deviazione standard (i nostri su 20 gruppi indipendenti, i
+pubblicati su 20 allenamenti, il DPD-ΠM su 10):
 
-| sistema | modelli | ACC | TED | contro il 57,26% |
-|---|---|---|---|---|
-| GRU a fascio + riflessi, pubblicato (Lu, Wang, Mortensen 2024) | 2 | 57,26% ± 0,83 | 0,703 | |
-| lo stesso, rifatto da noi (blocco 5) | 2 | 57,36% ± 0,79 | 0,699 | +0,10 (p = 0,71) |
-| 5 Transformer + 5 GRU (blocco 3) | 10 | 58,93% ± 0,59 | 0,678 | +1,67 (p = 1,6·10⁻⁸) |
-| 1 Transformer + 1 GRU + riflessi (blocco 5) | 3 | 59,03% ± 0,80 | 0,671 | +1,77 (p = 4·10⁻⁸) |
-| **5 Transformer + 5 GRU + riflessi (blocco 5)** | 11 | **60,55% ± 0,55** | **0,648** | **+3,29 (p = 4·10⁻¹⁶)** |
+| sistema | modelli (parametri) | ACC | TED |
+|---|---|---|---|
+| *pubblicato:* GRU a fascio + riflessi (Lu, Wang, Mortensen 2024), il riferimento fissato prima dei blocchi | 2 | 57,26% ± 0,83 | 0,703 |
+| *pubblicato:* Transformer DPD-ΠM (Lu, Xie, Mortensen, ACL 2024), il più alto con gli stessi dati | 1 (2,7 milioni) | 57,63% (± non dato) | 0,697 |
+| *pubblicato:* GRU a fascio + riflessi con dati aumentati (Lu, Wang, Mortensen 2024), il più alto trovato | 2 | 58,58% ± 0,70 | 0,682 |
+| GRU a fascio + riflessi, rifatto da noi (blocco 5) | 2 (1,7 milioni) | 57,36% ± 0,79 | 0,699 |
+| 5 Transformer + 5 GRU (blocco 3) | 10 (16,0 milioni) | 58,93% ± 0,59 | 0,678 |
+| 1 Transformer + 1 GRU + riflessi (blocco 5) | 3 (3,8 milioni) | 59,03% ± 0,80 | 0,671 |
+| **5 Transformer + 5 GRU + riflessi (blocco 5)** | 11 (16,6 milioni) | **60,55% ± 0,55** | **0,648** |
 
-Due limiti, da dire ogni volta che si cita il 60,55%:
+**Il 60,55% sta sopra tutti i numeri pubblicati che abbiamo trovato:**
 
-- **il numero di modelli:** 11 contro 2. Con 2 modelli ridiamo il numero pubblicato, non lo superiamo;
-- **lo stato dell’arte è da verificare:** il 57,26% è il numero più alto che conosciamo, non è detto che sia il più alto
-  pubblicato. Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction») provano su WikiHan
-  anche il caso con tutte le etichette, e le loro tabelle non le abbiamo ancora lette (da qui arxiv.org e
-  aclanthology.org non si raggiungono). Una ricerca del 23 dicembre 2026 non ha trovato lavori del 2025–2026 con un
-  numero su questo banco.
+- +3,29 punti sul 57,26%, il confronto fissato prima dei risultati (t di Welch 14,78, p = 4·10⁻¹⁶);
+- +2,92 sul 57,63%, che non ha una deviazione standard pubblicata. Supponendola di 1,22 punti, la più alta tra i sistemi
+  dello stesso banco, p = 2·10⁻⁵; la differenza smetterebbe di essere significativa solo sopra i 4 punti;
+- +1,97 sul 58,58%, che usa anche dati di addestramento in più (t di Welch 9,90, p = 8·10⁻¹²).
+
+Gli ultimi due confronti sono venuti dopo i risultati. Il riferimento dei blocchi era il migliore con gli stessi dati nel
+repository di Lu, Wang, Mortensen, l’unica fonte che avevamo, non il numero più alto pubblicato: ce ne siamo accorti il 23
+dicembre, leggendo le tabelle degli articoli (README, «I numeri da battere»).
+
+**Dove non siamo primi: con pochi modelli.** Da soli i nostri modelli fanno il 54,4–54,9%, sotto il DPD-ΠM, che è un
+modello solo; con 2 ridiamo il 57,26%. La coppia con i riflessi, 3 modelli, sta 1,40 punti sopra il 57,63% (p = 0,006, con
+la stessa ipotesi sulla deviazione) e 0,45 sopra il 58,58%, una differenza non significativa (p = 0,07).
 
 ## Il blocco 3: insiemi e fascio
 
@@ -37,14 +46,14 @@ gruppi) sceglie l’insieme di 5 Transformer e 5 GRU con il fascio. Prova uffici
 | sistema | ACC | TED |
 |---|---|---|
 | **5 Transformer + 5 GRU, fascio 5** (20 gruppi indipendenti) | **58,93% ± 0,59** | **0,678** |
-| stato dell’arte: GRU a fascio riclassificato con la previsione dei riflessi (Lu, Wang, Mortensen 2024; 20 allenamenti) | 57,26% ± 0,83 | 0,703 |
+| il riferimento: GRU a fascio riclassificato con la previsione dei riflessi (Lu, Wang, Mortensen 2024; 20 allenamenti) | 57,26% ± 0,83 | 0,703 |
 
 +1,67 punti, t di Welch 7,33, p = 1,6·10⁻⁸; anche la TED scende. Il sistema scelto sullo sviluppo è anche il migliore
 sulla prova.
 
 **Il confronto non è alla pari nel numero di modelli:** il nostro sistema decodifica con 10 modelli, quello di Lu et
 al. con 2 (un GRU che propone le candidate e un Transformer che le riordina). Con lo stesso numero di modelli, un
-Transformer e un GRU, il blocco 3b (qui sotto) non supera lo stato dell’arte: 56,89% ± 1,05, una differenza non
+Transformer e un GRU, il blocco 3b (qui sotto) non supera il riferimento: 56,89% ± 1,05, una differenza non
 significativa (p = 0,09). Il guadagno viene dal numero di modelli: il risultato vale con 10.
 
 ### Tutti i sistemi
@@ -97,7 +106,7 @@ circa 25 centesimi (dopo quattro ore d’attesa che sulla macchina del pod si li
 | 10 GRU | 5 | 10 | 58,55% ± 1,09 | 57,99% ± 0,70 | 0,696 |
 | 5 Transformer + 5 GRU (blocco 3) | 5 | 20 | 59,01% ± 0,60 | 58,93% ± 0,59 | 0,678 |
 
-1. **A pari numero di modelli non superiamo lo stato dell’arte.** La regola sceglie sullo sviluppo la coppia a fascio
+1. **A pari numero di modelli non superiamo il riferimento.** La regola sceglie sullo sviluppo la coppia a fascio
    (57,78% contro 57,67%): sulla prova 56,89% ± 1,05 su 100 coppie indipendenti (ogni modello sta in una coppia
    sola), contro il 57,26% ± 0,83 di Lu et al.: −0,37 punti, t di Welch −1,73, p = 0,09, e la TED un po’ più alta
    (0,712 contro 0,703). Unire un Transformer e un GRU dà 2 punti sopra un modello da solo; a Lu et al. la
@@ -159,9 +168,13 @@ di quello di 5 (0 differenze su 20.660 serie per sistema), ma in circa il 30% de
 
 ## Prossimi passi
 
-- **Lo stato dell’arte:** leggere le tabelle di Lu, Xie, Mortensen (ACL 2024) per il caso con tutte le etichette, prima di
-  scrivere altrove che lo superiamo.
 - **Blocco 4, i banchi di Stirps:** gli iperparametri scelti sullo sviluppo per il latino dalle lingue romanze, e poi tutto
   il sistema (insieme e riflessi), che su WikiHan vale quasi 6 punti sopra un modello da solo.
+- **Modelli di base più forti, il DPD** (Lu, Xie, Mortensen, ACL 2024): una rete sola impara insieme la protoforma e, da
+  quella, le figlie. Su WikiHan, con la coerenza tra due versioni disturbate dell’ingresso (ΠM), vale 3 punti più del
+  Transformer da solo; sul latino dalle lingue romanze il GRU passa dal 51,92% al 56,20%, più di quanto dà la
+  riclassificazione (53,95%). Per il latino è la prima cosa da provare; dentro il nostro insieme il guadagno può sommarsi.
+- **Dati aumentati:** il nostro modello dei riflessi può riempire le figlie mancanti dell’addestramento; con un’idea simile
+  Lu, Wang, Mortensen passano dal 57,14% al 58,58%.
 - **Una riclassificazione più fine, senza GPU:** la log-probabilità delle forme vere secondo il modello dei riflessi è già
   salvata per ogni candidata; un punteggio che la usa si prova sullo sviluppo, con regole nuove scritte prima.

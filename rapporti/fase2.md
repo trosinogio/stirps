@@ -16,7 +16,7 @@ Prova ufficiale (1.033 serie), media ± deviazione standard sui 20 semi:
 I due modelli, rifatti da zero dalla descrizione degli articoli, ridanno i numeri pubblicati: le differenze stanno
 dentro la variabilità tra i semi (da 52,1% a 56,1% il Transformer, da 51,8% a 56,1% il GRU), e tutti e due passano il
 cancello (soglie 53,40% e 53,81%). Il GRU pubblicato usa la ricerca a fascio, il nostro la decodifica avida: il fascio
-arriva con il blocco 3. Lo stato dell’arte resta più su: 57,26% ± 0,83 (riclassificazione con la previsione dei
+arriva con il blocco 3. Il loro sistema migliore resta più su: 57,26% ± 0,83 (riclassificazione con la previsione dei
 riflessi, Lu, Wang, Mortensen 2024).
 
 **Una stima a costo zero, che ha deciso il blocco 3.** Ogni allenamento salva le sue previsioni. Con il voto a

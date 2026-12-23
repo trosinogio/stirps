@@ -6,7 +6,7 @@
    "dev_std": 0.0083,
    "n": 20,
    "TED": 0.703,
-   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS (GRU a fascio riclassificato con il JambuTransformer di Arora et al.), media e deviazione standard su 20 allenamenti",
+   "fonte": "stats.ipynb di cmu-llab/reranked-reconstruction: S.GRUBS_JTRANS (GRU a fascio riclassificato con il JambuTransformer di Arora et al.), media e deviazione standard su 20 allenamenti; il riferimento fissato prima dei blocchi 3, 3b e 5, non il numero più alto pubblicato (README, «I numeri da battere»)",
    "gare": [
     {
      "nome": "blocco 3 (tutti i suoi sistemi)",

@@ -8,9 +8,9 @@ dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento
 **Stato (23 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
 zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
 Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU, riclassificato con la previsione dei
-riflessi, arriva al 60,55% ± 0,55 contro il 57,26% ± 0,83 di Lu, Wang, Mortensen (2024), il numero più alto che
-conosciamo (p = 4·10⁻¹⁶), ma con 11 modelli contro 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il loro numero,
-57,36% ± 0,79 (`rapporti/fase3.md`).
+riflessi, arriva al 60,55% ± 0,55, sopra tutti i numeri pubblicati che abbiamo trovato (57,63% con gli stessi dati, 58,58%
+con dati aumentati), ma con 11 modelli contro 1 o 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il 57,26% di Lu,
+Wang, Mortensen (57,36% ± 0,79), e un modello solo resta al 55% (`rapporti/fase3.md`).
 
 ## Il metodo, in breve
 
@@ -63,23 +63,28 @@ dell’oro; **NED** la distanza normalizzata sulla forma più lunga; **FER** il 
 (PanPhon, solo IPA); **BCFS** il B-cubed F di LingRex. I segmenti (`segmenti.py`): un carattere con i suoi diacritici,
 le lettere modificatrici e i pedici (h₂, kʷ, ḗ, t͡ɕʰ); per WikiHan quelli del banco di prova.
 
-**I numeri da battere** su WikiHan (prova ufficiale, 1.033 serie), dai quaderni del repository di Lu et al.
-(`stats.ipynb` di [cmu-llab/reranked-reconstruction](https://github.com/cmu-llab/reranked-reconstruction), media su 20
-allenamenti; da confermare sulle tabelle dell’articolo, che da qui non si raggiunge):
+**I numeri da battere** su WikiHan (prova ufficiale, 1.033 serie), dalle tabelle degli articoli, lette il 23 dicembre 2026:
+Lu, Wang, Mortensen (LREC-COLING 2024, tabelle 3 e 19, 20 allenamenti; gli stessi numeri di `stats.ipynb` di
+[cmu-llab/reranked-reconstruction](https://github.com/cmu-llab/reranked-reconstruction)) e, per il DPD-ΠM, Lu, Xie,
+Mortensen (ACL 2024, tabella 15, 10 allenamenti):
 
-| sistema | ACC | TED | TER | FER |
-|---|---|---|---|---|
-| GRU (Meloni et al. 2021) | 55,58% | 0,736 | 0,172 | 0,069 |
-| Transformer (Kim et al. 2023) | 54,62% | 0,745 | 0,175 | 0,070 |
-| GRU con ricerca a fascio (Lu et al. 2024; gli iperparametri di `conf/gru_lu.json`) | 54,88% | 0,751 | 0,176 | 0,070 |
-| GRU con riclassificazione (Lu et al. 2024) | 57,14% | 0,705 | 0,165 | 0,066 |
-| GRU con riclassificazione Transformer (Lu et al. 2024) | **57,26%** | **0,703** | 0,165 | 0,066 |
+| sistema | modelli | ACC | TED | TER | FER |
+|---|---|---|---|---|---|
+| GRU (Meloni et al. 2021) | 1 | 55,58% | 0,736 | 0,172 | 0,069 |
+| Transformer (Kim et al. 2023) | 1 | 54,62% | 0,745 | 0,175 | 0,070 |
+| GRU con ricerca a fascio (gli iperparametri di `conf/gru_lu.json`) | 1 | 54,88% | 0,751 | 0,176 | 0,070 |
+| GRU a fascio con riclassificazione GRU | 2 | 57,14% | 0,705 | 0,165 | 0,066 |
+| GRU a fascio con riclassificazione Transformer | 2 | 57,26% | 0,703 | 0,165 | 0,066 |
+| **Transformer DPD-ΠM**, il più alto con gli stessi dati | 1 | **57,63%** | **0,697** | 0,163 | 0,063 |
+| **GRU a fascio con riclassificazione GRU, dati aumentati** (WikiHan-aug) | 2 | **58,58%** | **0,682** | 0,160 | 0,063 |
 
-Le deviazioni standard sui 20 allenamenti vanno da 0,8 a 1,2 punti di ACC.
+Le deviazioni standard vanno da 0,7 a 1,2 punti di ACC; quella del DPD-ΠM non è pubblicata. WikiHan-aug ha la stessa prova,
+ma nell’addestramento un modello riempie le figlie che mancano.
 
-**Da verificare:** Lu, Xie, Mortensen (ACL 2024, «Semisupervised Neural Proto-Language Reconstruction») provano su WikiHan
-anche il caso con tutte le etichette. Le loro tabelle non le abbiamo ancora lette: finché non si leggono, il 57,26% è il
-numero più alto che conosciamo, non per forza lo stato dell’arte.
+**Il riferimento dei blocchi 3, 3b e 5**, il 57,26%, è stato fissato prima di leggere queste tabelle: era il migliore con
+gli stessi dati nel repository di Lu, Wang, Mortensen, l’unica fonte che avevamo, non il numero più alto pubblicato. I
+numeri da battere sono il 57,63% con gli stessi dati e il 58,58% con dati aumentati. Il 23 dicembre 2026 abbiamo cercato anche su arXiv e tra i titoli degli atti dell’ACL
+Anthology dal 2024 al 2026 (quasi 40.000): nessun altro numero su WikiHan.
 
 I modelli di base di qui (`rapporti/basi.md`) danno su WikiHan 0% di ACC e 3,30 di TED: copiare una varietà moderna non
 basta mai.
@@ -173,7 +178,7 @@ tabelle.
 
 **Com’è andato il 3b** (22 dicembre 2026, `rapporti/fase3.md`): 14 minuti di GPU, nessun fallimento. (a) La regola
 sceglie la coppia a fascio: 56,89% ± 1,05 sulla prova (100 coppie), contro il 57,26% ± 0,83 di Lu et al.: −0,37
-punti, t di Welch −1,73, p = 0,09. Con 2 modelli non superiamo lo stato dell’arte: il guadagno del blocco 3 viene dal
+punti, t di Welch −1,73, p = 0,09. Con 2 modelli non superiamo il riferimento: il guadagno del blocco 3 viene dal
 numero di modelli. (b) A 10 modelli, i 5+5 (58,93%) stanno sopra i 10 Transformer (58,30%) e i 10 GRU (57,99%):
 conta più mescolare le due architetture che raddoppiare la stessa.
 
@@ -272,7 +277,8 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
    fatto il 21 dicembre 2026 (20 semi ciascuno sulla GPU).
 3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocchi 3 e 3b, fatti il 22 dicembre 2026:
    58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
-   previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), tratti fonologici in ingresso, addestramento su più famiglie insieme
+   previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), il DPD di Lu,
+   Xie, Mortensen (ACL 2024) come modello di base, tratti fonologici in ingresso, addestramento su più famiglie insieme
    (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20 allenamenti
    per sistema su una GPU a noleggio.
 4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
