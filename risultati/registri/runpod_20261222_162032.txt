@@ -198,3 +198,4 @@ il registro dell'avvio è pubblicato (ramo risultati-gpu o archivio da ritirare)
 - slavo/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 67,05%, prova 66,78% ± 1,44
 - wikihan/ufficiale, blocco 3 (tutti i suoi sistemi): transformer_kim_x5+gru_lu_x5, fascio 5, su 20 gruppi: sviluppo 59,01%, prova 58,93% ± 0,59; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): +1,67 punti, t di Welch 7,33, p 1,6e-08
 - wikihan/ufficiale, blocco 3b (2 modelli, come Lu et al.): transformer_kim_x1+gru_lu_x1, fascio 5, su 100 gruppi: sviluppo 57,78%, prova 56,89% ± 1,05; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): -0,37 punti, t di Welch -1,73, p 0,093
+== finito: l'archivio finale è in /workspace/consegna; pausa tra 3600 secondi, se nessuno la fa prima

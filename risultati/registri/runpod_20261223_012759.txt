@@ -1,0 +1,7 @@
+== la scheda
+NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13
+PyTorch 2.13.0+cu130 · NVIDIA GeForce RTX 4090 · prova di calcolo 92589.4
+processori: 32 (nproc ne vede 32) · memoria: 124 GB
+i risultati stanno sul volume /workspace
+senza credenziali per GitHub: i risultati si ritirano da /workspace/consegna/risultati.tgz
+ripresi dal ramo risultati-gpu: 900 risultati
