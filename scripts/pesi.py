@@ -63,7 +63,7 @@ def consegna(lavori, risultati, verso):
     return len(righe)
 
 
-def scarica(url, destinazione, tentativi=4, attesa=5):
+def scarica(url, destinazione, tentativi=4, attesa=10):
     richiesta = urllib.request.Request(url, headers={'User-Agent': 'stirps-ricostruzione/1.0'})
     for n in range(1, tentativi + 1):
         try:
@@ -73,7 +73,7 @@ def scarica(url, destinazione, tentativi=4, attesa=5):
         except OSError:                                 # anche URLError e i tempi scaduti
             if n == tentativi:
                 raise
-            time.sleep(attesa * n)
+            time.sleep(attesa)
 
 
 def prendi(lavori, risultati, da):
@@ -82,7 +82,7 @@ def prendi(lavori, risultati, da):
     da = da.rstrip('/')
     os.makedirs(risultati, exist_ok=True)
     indice = os.path.join(risultati, 'indice_pesi.tmp')
-    scarica(f'{da}/indice.tsv', indice)
+    scarica(f'{da}/indice.tsv', indice, tentativi=20, attesa=30)            # l'altro pod può partire dopo di questo
     with open(indice, encoding='utf-8') as f:
         la = {p: h for h, _, p in (r.rstrip('\n').split('\t') for r in f)}
     os.remove(indice)

@@ -135,8 +135,10 @@ EOF
 fi
 if [ -z "${PARALLELI:-}" ] && [ ! -f risultati/velocita.json ]; then
   echo "== prova di velocità"
-  # al più 12: il DPD più grande vuole oltre 1 GB di memoria della scheda, che ne ha 24
-  python -m ricostruzione velocita --paralleli 2,4,8,12 --dispositivo cuda --fili "$FILI" || exit 1
+  # al più uno ogni 2 GB di memoria della scheda: il DPD più grande ne vuole oltre 1
+  PROVE=2,4,8
+  [ "$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -n 1)" -gt 20000 ] && PROVE=2,4,8,12
+  python -m ricostruzione velocita --paralleli "$PROVE" --dispositivo cuda --fili "$FILI" || exit 1
 fi
 
 for blocco in "${BLOCCHI[@]}"; do
