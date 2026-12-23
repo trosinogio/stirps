@@ -79,7 +79,9 @@ def scarica(url, destinazione, tentativi=4, attesa=10):
 def prendi(lavori, risultati, da):
     """Scarica i pesi che qui mancano e che l'indice ha, ciascuno controllato con la sua impronta e messo al suo posto solo
     quando è intero. (presi, già qui, che non ci sono nemmeno là)."""
-    da = da.rstrip('/')
+    da, tutti = da.rstrip('/'), servono(lavori)
+    if all(os.path.exists(os.path.join(risultati, p)) for p in tutti):
+        return 0, len(tutti), []                                            # non serve nemmeno chiedere l'indice
     os.makedirs(risultati, exist_ok=True)
     indice = os.path.join(risultati, 'indice_pesi.tmp')
     scarica(f'{da}/indice.tsv', indice, tentativi=20, attesa=30)            # l'altro pod può partire dopo di questo
@@ -88,7 +90,7 @@ def prendi(lavori, risultati, da):
     os.remove(indice)
     presi = qui = 0
     mancano = []
-    for p in servono(lavori):
+    for p in tutti:
         finale = os.path.join(risultati, p)
         if os.path.exists(finale):
             qui += 1

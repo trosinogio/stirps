@@ -113,10 +113,11 @@ if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risulta
   git archive FETCH_HEAD risultati | tar -x --skip-old-files \
     && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
 fi
-if [ -n "${PESI_DA:-}" ]; then
-  python3 scripts/pesi.py prendi --da "$PESI_DA" "$PESI_DI" \
-    || echo "ATTENZIONE: i pesi dell'altro pod non sono arrivati: i lavori di $PESI_DI non partiranno"
-fi
+prendi_pesi() {                                 # quelli dell'altro pod: adesso, e se mancano ancora prima di usarli
+  [ -z "${PESI_DA:-}" ] || python3 scripts/pesi.py prendi --da "$PESI_DA" "$PESI_DI" \
+    || echo "ATTENZIONE: i pesi dell'altro pod non sono arrivati: senza, i lavori di $PESI_DI non partono"
+}
+prendi_pesi
 # un segno di vita subito, prima delle ore di calcolo
 pubblica && echo "il registro dell'avvio è pubblicato (ramo $RAMO o archivio da ritirare)"
 # la prova di velocità vale per la scheda e i processori su cui è stata fatta, con o senza MPS (le prime non lo scrivevano:
@@ -143,6 +144,7 @@ fi
 
 for blocco in "${BLOCCHI[@]}"; do
   echo "== $blocco"
+  [ "$blocco" = "$PESI_DI" ] && prendi_pesi
   python -m ricostruzione coda --lavori "$blocco" --paralleli "${PARALLELI:-auto}" --fili "$FILI" --dispositivo cuda \
     ${PUBBLICA[@]+"${PUBBLICA[@]}"}
 done

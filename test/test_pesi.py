@@ -69,6 +69,11 @@ class Pesi(unittest.TestCase):
                 self.assertEqual(f.read(), b'gia qui' if i == 0 else bytes([i]) * 1000)
         self.assertEqual([x for _, _, f in os.walk(self.nuovo) for x in f if x != 'modello.pt'], [])
 
+    def test_se_ci_sono_tutti_non_si_chiede_niente(self):
+        for p in self.attesi:
+            self.scrivi(self.nuovo, p, b'qui')
+        self.assertEqual(pesi.prendi([self.lavori], self.nuovo, 'http://127.0.0.1:1/nessuno'), (0, 6, []))
+
     def test_impronta_sbagliata(self):
         self.scrivi(self.vecchio, self.attesi[1], b'giusto')
         pesi.consegna([self.lavori], self.vecchio, self.consegna)

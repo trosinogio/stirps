@@ -294,12 +294,12 @@ lì non c’è una GPU libera riprova ogni 10 minuti. Se non si libera, le vie s
 (dalla console di RunPod, che copia `/workspace` su un pod nuovo, con un altro identificativo) o l’avvio senza GPU
 (`podResumeZeroGpu`), che serve solo a recuperare i file.
 
-Un pod nuovo si crea con `scripts/crea_pod.py`; nella nuvola «community» la stessa scheda costa meno della metà (il 23
-dicembre 2026 0,34 dollari l’ora contro 0,89), e per noi va bene: il pod non ha credenziali e i dati sono pubblici.
-Gli servono solo i risultati sul ramo, tranne quando un insieme usa pesi fatti su un altro pod (il blocco 4c): allora
-si riaccende il vecchio senza scheda (`SENZA_SCHEDA=1 scripts/riprendi_pod.sh <vecchio>`), che consegna i suoi pesi
-per HTTP con le loro impronte (`scripts/pesi.py`), e si crea il nuovo con `--pesi-da <vecchio>`. Dove c’è, `runpod.sh`
-avvia NVIDIA MPS, così gli allenamenti usano la scheda insieme e non a turno, e rifà la prova di velocità.
+Un pod nuovo si crea con `scripts/crea_pod.py`: prende la prima scheda libera entro un prezzo (0,34 dollari l’ora), nella
+nuvola «sicura» o in quella «community», riprova finché una si libera, e se il pod non parte davvero lo elimina e ne
+prende un altro. Gli servono solo i risultati sul ramo, tranne quando un insieme usa pesi fatti su un altro pod (il blocco
+4c): con `--pesi-da <vecchio>` lo script riaccende il vecchio senza scheda per qualche minuto, e quello consegna i suoi
+pesi per HTTP con le loro impronte (`scripts/pesi.py`). Dove c’è, `runpod.sh` avvia NVIDIA MPS, così gli allenamenti
+usano la scheda insieme e non a turno, e rifà la prova di velocità.
 
 `runpod.sh` riprende prima i risultati già sul ramo `risultati-gpu`: i lavori fatti si saltano, e un allenamento fatto
 ma senza i pesi si rifà solo se serve a un insieme ancora da fare. La prova di velocità vale per la scheda su cui è
