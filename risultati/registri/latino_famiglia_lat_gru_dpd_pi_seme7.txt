@@ -1,0 +1,7 @@
+latino/famiglia lat_gru_dpd_pi seme 7 su cuda
+  epoca 60: perdita 1.117, sviluppo ACC 0.235 TED 1.701 (migliore all’epoca 33: TED 1.581)
+  epoca 120: perdita 0.789, sviluppo ACC 0.252 TED 1.615 (migliore all’epoca 33: TED 1.581)
+  epoca 180: perdita 0.564, sviluppo ACC 0.244 TED 1.637 (migliore all’epoca 33: TED 1.581)
+  epoca 240: perdita 0.414, sviluppo ACC 0.256 TED 1.679 (migliore all’epoca 33: TED 1.581)
+  epoca 300: perdita 0.304, sviluppo ACC 0.239 TED 1.679 (migliore all’epoca 33: TED 1.581)
+  epoca 360: perdita 0.244, sviluppo ACC 0.261 TED 1.846 (migliore all’epoca 33: TED 1.581)
