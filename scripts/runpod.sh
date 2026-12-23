@@ -32,13 +32,18 @@ CONSEGNA=${CONSEGNA:-}                          # la cartella dell'archivio da r
 mkdir -p risultati/registri
 exec > >(tee -a "risultati/registri/runpod_$(date -u +%Y%m%d_%H%M%S).txt") 2>&1
 
+scarta() {                                      # una macchina guasta: il pod si ferma subito, e chi l'ha creato
+  echo "$1: termina questo pod e creane un altro"         # (crea_pod.py) lo vede fermo, lo elimina e ne prende un altro
+  [ "$PAUSA" = 1 ] && [ -n "${RUNPOD_POD_ID:-}" ] && runpodctl stop pod "$RUNPOD_POD_ID"
+  exit 1
+}
 echo "== la scheda"
 if ! nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; then
   if [ -n "$CONSEGNA" ] && python3 scripts/pesi.py consegna --verso "$CONSEGNA/pesi" "$PESI_DI"; then
     echo "== senza scheda: i pesi si prendono da $CONSEGNA/pesi per ${ATTESA_PESI:-3600} secondi"
     sleep "${ATTESA_PESI:-3600}"; exit 0
   fi
-  echo "nvidia-smi non risponde: termina questo pod e creane un altro"; exit 1
+  scarta "nvidia-smi non risponde"
 fi
 if ! python - <<'EOF'
 import torch
@@ -47,7 +52,7 @@ x = torch.randn(2048, 2048, device='cuda')
 print('PyTorch', torch.__version__, '·', torch.cuda.get_device_name(0), '· prova di calcolo', round(float((x @ x).norm()), 1))
 EOF
 then
-  echo "CUDA non funziona: termina questo pod e creane un altro"; exit 1
+  scarta "CUDA non funziona"
 fi
 # MPS: senza, i processi usano la scheda a turno, e 4 o 16 insieme fanno gli stessi allenamenti l'ora; con MPS le loro
 # operazioni girano insieme. Se il servizio non parte, o due processi insieme non calcolano, si fa senza (MPS=0 lo salta).

@@ -6,8 +6,9 @@ rete per api.runpod.io: qui non passa nessuna chiave). Costa dal momento in cui 
 
 Prende la prima scheda libera, nell'ordine di SCHEDE, che non costi più di --massimo dollari l'ora, nella nuvola «sicura» o in
 quella «community» (costa meno, e per noi va bene: il pod non ha credenziali, e i dati sono pubblici). Le schede economiche vanno
-e vengono: con --riprova si ricomincia ogni 30 secondi per quei minuti. Un pod può anche restare fermo a scaricare la sua immagine:
-se non parte entro --avvio minuti lo script elimina quello che ha appena creato, vuoto, e passa a un'altra scheda. Con --pesi-da,
+e vengono: con --riprova si ricomincia ogni 30 secondi per quei minuti. Una macchina può anche restare ferma a scaricare
+l'immagine, o avere CUDA guasta (allora scripts/runpod.sh ferma il pod da dentro): se il pod non parte entro --avvio minuti, o si
+ferma nei primi 4, lo script elimina quello che ha appena creato, vuoto, e passa a un'altra scheda. Con --pesi-da,
 appena il pod nuovo è partito riaccende l'altro senza scheda, perché gli consegni i suoi pesi (scripts/pesi.py), e lo rimette in
 pausa dopo --consegna minuti. Con --prova stampa solo i prezzi di adesso e la richiesta."""
 import argparse
@@ -67,6 +68,17 @@ def partito(pod, minuti):
     return False
 
 
+def regge(pod, minuti=4):
+    """Il pod è ancora acceso dopo i controlli iniziali della scheda: se CUDA non funziona si ferma da solo."""
+    fine = time.time() + 60 * minuti
+    while time.time() < fine:
+        time.sleep(15)
+        d = chiedi('{ pod(input: {podId: %s}) { desiredStatus } }' % s(pod)).get('data') or {}
+        if (d.get('pod') or {}).get('desiredStatus') != 'RUNNING':
+            return False
+    return True
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--nome', required=True)
@@ -109,12 +121,15 @@ def main():
                 continue
             pod = r['data']['podFindAndDeployOnDemand']
             print(time.strftime('%H:%M:%S', time.gmtime()), nuvola, json.dumps(pod), flush=True)
-            if not partito(pod['id'], a.avvio):
+            guasto = f'non è partito in {a.avvio} minuti'
+            if partito(pod['id'], a.avvio):
+                guasto = '' if regge(pod['id']) else 'si è fermato ai controlli della scheda'
+            if guasto:
                 chiedi('mutation { podTerminate(input: {podId: %s}) }' % s(pod['id']))
                 fermi.add((scheda, nuvola))
-                print(f'{pod["id"]} non è partito in {a.avvio} minuti: eliminato, era vuoto', flush=True)
+                print(time.strftime('%H:%M:%S', time.gmtime()), pod['id'], guasto + ': eliminato, era vuoto', flush=True)
                 continue
-            print(time.strftime('%H:%M:%S', time.gmtime()), pod['id'], 'è partito', flush=True)
+            print(time.strftime('%H:%M:%S', time.gmtime()), pod['id'], 'è partito, e la scheda funziona', flush=True)
             if a.pesi_da:
                 r = chiedi('mutation { podResumeZeroGpu(input: {podId: %s}) { desiredStatus costPerHr } }' % s(a.pesi_da))
                 print(a.pesi_da, json.dumps(r), flush=True)
