@@ -54,6 +54,13 @@ def misura(coppie, ipa=False):
     return out
 
 
+def prepara():
+    """LingRex (per la BCFS) usa LingPy, che al primo uso prepara i suoi modelli e li scrive in una cache senza
+    protezioni: su una macchina nuova più processi insieme la leggono a metà, e muoiono con «EOFError: Ran out of input»
+    (3 dei primi 4 allenamenti del blocco 5). Si chiama una volta, da un processo solo, prima di lanciarne tanti."""
+    misura([(['a'], ['a'])])
+
+
 def formatta(m):
     """Una riga di tabella: ACC in percentuale, le distanze con tre decimali."""
     def f(k, pct=False):

@@ -145,13 +145,18 @@ class Coda(unittest.TestCase):
             os.remove(diario)
             return righe
 
+        def prepara():                          # la cache di LingPy: una volta, prima di ogni processo
+            with open(diario, 'a', encoding='utf-8') as f:
+                f.write('prepara\n')
+
         g = coda.Gruppo('wikihan', 'ufficiale', (self.conf,), (0, 1), (1, 5))
         lavori = [coda.Lavoro('wikihan', 'ufficiale', self.conf, 0), coda.Lavoro('wikihan', 'ufficiale', self.conf, 1), g]
         corri = lambda: coda.esegui(lavori, 3, self.risultati, self.tmp, registro=lambda x: None, attesa=0.05)
         with mock.patch.object(coda, 'comando', finto):
-            conti = corri()                     # tre posti: l'insieme aspetta comunque i due allenamenti
+            with mock.patch.object(coda.misure, 'prepara', prepara):
+                conti = corri()                 # tre posti: l'insieme aspetta comunque i due allenamenti
             self.assertEqual((conti['fatti'], conti['falliti']), (3, 0))
-            self.assertEqual(diario_e_azzera(), ['allenamento', 'allenamento', 'insieme'])
+            self.assertEqual(diario_e_azzera(), ['prepara', 'allenamento', 'allenamento', 'insieme'])
             for s in (0, 1):                    # un pod nuovo: i risultati ripresi dal ramo, i pesi no
                 os.remove(coda.pesi(self.risultati, lavori[s], 'finto'))
             self.assertEqual(corri()['già fatti'], 3)                               # l'insieme è fatto: niente da rifare

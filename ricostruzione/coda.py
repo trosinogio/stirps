@@ -37,6 +37,8 @@ import sys
 import tempfile
 import time
 
+from . import misure
+
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MINIMO_CANCELLO = 10
 
@@ -365,6 +367,8 @@ def esegui(lavori, paralleli, risultati, dati, dispositivo='cuda', fili=1, epoch
     n_ricl = sum(isinstance(l, Riclassifica) for l in da_fare)
     registro(f'coda: {len(da_fare) - n_insiemi - n_ricl} allenamenti, {n_insiemi} insiemi e {n_ricl} riclassificazioni, '
              f'{paralleli} insieme ({conti["già fatti"]} già fatti)')
+    if da_fare:
+        misure.prepara()                                # la cache di LingPy, prima dei processi insieme
     while da_fare or attivi:
         while len(attivi) < paralleli:
             lav = next((l for l in da_fare if pronto(l)), None)
@@ -431,7 +435,7 @@ def velocita(confs, banco, divisione, paralleli, epoche, dati, dispositivo='cuda
     temporanea. Dai secondi per epoca di ciascuno, quanti allenamenti completi l'ora farebbe il pod con N processi.
     Consiglia il più piccolo N che arriva al 95% del massimo."""
     epoche_piene = {c: leggi_conf(c)['allenamento']['epoche'] for c in confs}
-    misure = []
+    prove = []
     for n in paralleli:
         with tempfile.TemporaryDirectory(prefix='velocita') as tmp:
             lavori = [Lavoro(banco, divisione, confs[i % len(confs)], i) for i in range(n)]
@@ -448,13 +452,13 @@ def velocita(confs, banco, divisione, paralleli, epoche, dati, dispositivo='cuda
         m = {'paralleli': n, 'allenamenti_ora': round(l_ora, 1), 'minuti': round((time.time() - t0) / 60, 1),
              'secondi_per_epoca': {k: round(sorted(v)[len(v) // 2], 3) for k, v in per_epoca.items()},
              'riusciti': sum(len(v) for v in per_epoca.values())}
-        misure.append(m)
+        prove.append(m)
         registro(f'{n} insieme: {m["allenamenti_ora"]} allenamenti completi l’ora; secondi per epoca '
                  f'{m["secondi_per_epoca"]} ({m["riusciti"]} riusciti su {n})')
-    validi = [m for m in misure if m['riusciti'] == m['paralleli']]
+    validi = [m for m in prove if m['riusciti'] == m['paralleli']]
     if not validi:
-        return {'consigliati': None, 'misure': misure}
+        return {'consigliati': None, 'misure': prove}
     massimo = max(m['allenamenti_ora'] for m in validi)
     scelta = min(m['paralleli'] for m in validi if m['allenamenti_ora'] >= 0.95 * massimo)
     registro(f'consigliati: {scelta} insieme ({massimo} allenamenti l’ora al massimo)')
-    return {'consigliati': scelta, 'misure': misure}
+    return {'consigliati': scelta, 'misure': prove}
