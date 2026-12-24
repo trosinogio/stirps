@@ -9,3 +9,6 @@ pie/piega4 pie_trans seme 1 su cuda
   epoca 60: perdita 0.783, sviluppo ACC 0.102 TED 2.583 (migliore all’epoca 47: TED 2.394)
   epoca 70: perdita 0.714, sviluppo ACC 0.142 TED 2.472 (migliore all’epoca 65: TED 2.378)
   epoca 80: perdita 0.657, sviluppo ACC 0.157 TED 2.488 (migliore all’epoca 65: TED 2.378)
+  epoca 90: perdita 0.608, sviluppo ACC 0.197 TED 2.378 (migliore all’epoca 90: TED 2.378)
+  epoca 100: perdita 0.582, sviluppo ACC 0.173 TED 2.457 (migliore all’epoca 95: TED 2.362)
+  prova: ACC 0.1475 TED 2.4180 TER 0.4196 (epoca 95, 827.2 s, 2058766 parametri)
