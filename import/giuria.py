@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""I voti alle glosse di una prova di definisci.py (tipo «sensi»): più modelli sulle stesse voci, giudicati alla cieca.
+"""I voti alle glosse di un lotto «sensi» di definisci.py: i modelli e la glossa di oggi, giudicati alla cieca.
 
-  giuria.py schede CARTELLA [BLOCCHI]   le voci con le glosse dei modelli e quella di oggi, mescolate, per due giudici
-  giuria.py controlla CARTELLA G B      le voci del blocco B del giudice G che mancano o sono votate male
-  giuria.py salva CARTELLA              i voti in import/claude/esiti/sensi_prova.giudizi.tsv.gz
-  giuria.py conti                       le quote per modello, dai voti salvati
+  giuria.py schede CARTELLA BLOCCHI [PER_LINGUA]   le voci con le glosse mescolate, per due giudici
+  giuria.py controlla CARTELLA G B                 le voci del blocco B del giudice G che mancano o sono votate male
+  giuria.py salva CARTELLA                         i voti in import/claude/esiti/<lotto>.giudizi.tsv.gz
+  giuria.py conti                                  le quote per modello, dai voti salvati
+
+Il lotto è sensi_prova (tutte le 1.000 voci) o quello dato con --lotto: di un lotto grande si giudicano PER_LINGUA voci
+scelte a caso per ogni lingua che ne ha almeno 400, e le quote di tutto il lotto pesano ogni lingua per le sue voci.
 
 Un giudice legge voci_G_B.txt e scrive giudizi_G_B.txt, una riga per voce con un voto per ogni lettera («402 A3 B1»):
 3 giusta (il significato principale, in buon italiano), 2 accettabile (resa imprecisa, o un altro significato comune quasi
@@ -18,8 +21,9 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import definisci as d
 
-LOTTO = os.path.join(QUI, 'claude', 'sensi_prova.jsonl.gz')
-ESITI = os.path.join(QUI, 'claude', 'esiti', 'sensi_prova.')
+NOME = sys.argv.pop(sys.argv.index('--lotto') + 1) if '--lotto' in sys.argv else 'sensi_prova'
+LOTTO = os.path.join(QUI, 'claude', NOME + '.jsonl.gz')
+ESITI = os.path.join(QUI, 'claude', 'esiti', NOME + '.')
 VOTI = ESITI + 'giudizi.tsv.gz'
 LETTERE = 'ABCDEFGH'
 impronta = lambda x: hashlib.sha1(x.encode('utf-8')).hexdigest()
@@ -35,9 +39,19 @@ def leggi():
     voci = [json.loads(r) for r in gzip.open(LOTTO, 'rt', encoding='utf-8')]
     autori = {}
     for f in sorted(glob.glob(ESITI + 'claude-*.tsv.gz')):
-        autori[os.path.basename(f)[len('sensi_prova.claude-'):-len('.tsv.gz')]] = {k: c[1] for k, c in d.leggi_tsv(f).items()}
-    autori['oggi'] = {v['chiave']: d.pulisci(v['attuale']) for v in voci}
+        autori[os.path.basename(f)[len(NOME + '.claude-'):-len('.tsv.gz')]] = {k: c[1] for k, c in d.leggi_tsv(f).items()}
+    if 'attuale' in voci[0]:
+        autori['oggi'] = {v['chiave']: d.pulisci(v['attuale']) for v in voci}
+    else:                                                      # un lotto vero non la porta: è la traduzione di OPUS-MT
+        glosse = {v['chiave']: v['originale'] for v in voci}
+        autori['oggi'] = {r[0]: d.pulisci(r[2]) for r in d.righe_pacchetto(os.path.join(QUI, '..', 'dati'), 'glosse_tradotte')
+                          if len(r) > 2 and r[2] and r[0] in glosse and r[1] in ('', glosse[r[0]])}
     return voci, autori
+
+
+def per_lingua(voci):
+    lingue = collections.Counter(v['lingua'] for v in voci)
+    return {l: n for l, n in lingue.most_common() if n >= 400}
 
 
 def candidati(v, autori, giudice):
@@ -62,10 +76,18 @@ def voti_di(cartella, giudice, blocco='*'):
     return voti, male
 
 
-def schede(cartella, blocchi=4):
+def schede(cartella, blocchi=4, quante=0):
     voci, autori = leggi()
     os.makedirs(cartella, exist_ok=True)
     mescolate = sorted(range(len(voci)), key=lambda i: impronta('blocco' + voci[i]['chiave']))   # ogni blocco ha voci di tutte le celle
+    if quante:
+        restano = {l: quante for l in per_lingua(voci)}
+        scelte = []
+        for i in mescolate:
+            if restano.get(voci[i]['lingua'], 0):
+                restano[voci[i]['lingua']] -= 1
+                scelte.append(i)
+        mescolate = scelte
     for g in '12':
         for b in range(blocchi):
             with open(f'{cartella}/voci_{g}_{b + 1}.txt', 'w', encoding='utf-8') as f:
@@ -102,6 +124,8 @@ def salva(cartella):
             if set(voti.get(n, {})) != set(viste):
                 saltate += 1
                 continue
+            if not viste:                                      # nessuna glossa, neanche oggi: conta come mancata per tutti
+                voto[voci[n - 1]['chiave'], ''] = ['', '']
             for l, glossa in viste.items():
                 voto[voci[n - 1]['chiave'], uguale(glossa)][g] = str(voti[n][l])
     righe = ['\t'.join([k, glossa.replace('\\', '\\\\'), *x]) for (k, glossa), x in sorted(voto.items())]
@@ -115,19 +139,28 @@ def conti():
     # una voce senza glossa conta come mancata (−1); una glossa mai votata resta fuori
     di = {a: {v['chiave']: voto.get((v['chiave'], uguale(g[v['chiave']])), [None, None]) if g.get(v['chiave']) else [-1, -1]
               for v in voci} for a, g in autori.items()}
+    pesi = {} if 'cella' in voci[0] else per_lingua(voci)
+    votate = {k for k, _ in voto}
+    voci = [v for v in voci if v['chiave'] in votate]
     gruppi = {'tutte': lambda v: True, 'con più sensi': lambda v: len(v['sensi']) > 1, 'italiane': lambda v: v['chiave'].startswith('enwikt:it:')}
-    gruppi.update({c: (lambda v, c=c: v['cella'].startswith(c)) for c in ('comuni', 'altre', 'rifare', 'riferimento')})
+    gruppi.update({l: (lambda v, l=l: v['lingua'] == l) for l in pesi} or
+                  {c: (lambda v, c=c: v['cella'].startswith(c)) for c in ('comuni', 'altre', 'rifare', 'riferimento')})
     largo = max(map(len, autori)) + 2
     for soglia, titolo in ((3, 'giuste'), (2, 'giuste o accettabili')):
         print(f'\n{titolo}, primo e secondo giudice'.ljust(16 + len(titolo)) + '\n' + ' ' * 20 + ''.join(a.rjust(largo) for a in autori))
         for nome, dentro in gruppi.items():
             scelte = [v['chiave'] for v in voci if dentro(v)]
             quota = lambda a, g: (lambda q: f'{sum(x >= soglia for x in q) / max(1, len(q)):.0%}')([di[a][k][g] for k in scelte if di[a][k][g] is not None])
+            if pesi and nome in ('tutte', 'con più sensi'):    # la media del lotto: ogni lingua pesa per le sue voci
+                peso = {v['chiave']: pesi[v['lingua']] / sum(x['lingua'] == v['lingua'] and dentro(x) for x in voci) for v in voci if dentro(v)}
+                quota = lambda a, g: f"{sum(p for k, p in peso.items() if (di[a][k][g] or 0) >= soglia) / sum(peso.values()):.0%}"
             print(f'{nome:14}{len(scelte):5} ' + ''.join(f'{quota(a, 0)}/{quota(a, 1)}'.rjust(largo) for a in autori))
     print('\nvoci in cui la riga è meglio della colonna (somma dei due giudici)\n' + ' ' * 20 + ''.join(a.rjust(largo) for a in autori))
     somma = {a: {k: sum(x) for k, x in q.items() if None not in x} for a, q in di.items()}
     for a in autori:
         print(a.ljust(20) + ''.join(str(sum(x > somma[b][k] for k, x in somma[a].items() if k in somma[b])).rjust(largo) for b in autori))
+    if pesi:
+        return
     # le voci con una glossa scritta da persone (Wikizionario): quante volte c'è una parola piena in comune
     vuote = set('della delle dello degli dell nella nelle come cosa qualcosa qualcuno essere fare una uno che con per non più '
                 'molto anche alla allo agli alle dal dalla parte modo tipo persona azione relativo relativa'.split())
@@ -141,4 +174,5 @@ if __name__ == '__main__':
     comandi = {'schede': schede, 'controlla': controlla, 'salva': salva, 'conti': conti}
     if len(sys.argv) < 2 or sys.argv[1] not in comandi:
         sys.exit(__doc__)
-    comandi[sys.argv[1]](*(int(x) if sys.argv[1] == 'schede' and i else x for i, x in enumerate(sys.argv[2:])))
+    comandi[sys.argv[1]](*(int(x) if sys.argv[1] == 'schede' and i else x
+                           for i, x in enumerate(x for x in sys.argv[2:] if x != '--lotto')))
