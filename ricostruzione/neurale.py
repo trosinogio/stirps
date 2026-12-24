@@ -1194,7 +1194,8 @@ def riassumi(cartella, stato_arte=None):
                 f'{nome} {_percento(acc_dev)}' for (acc_dev, _), nome in sorted(classifiche[(b, d, i, gara)], reverse=True)))
     # i confronti appaiati fissati prima: un sistema contro la sua base sugli stessi semi (la riclassificazione contro
     # le candidate che riordina, un insieme con e senza un modello), con il t di Student per dati appaiati
-    confronti = [(b, d, c) for b, dd in stato_arte.items() for d, v in dd.items() for c in v.get('confronti', [])]
+    confronti = [(b, d, c) for b, dd in stato_arte.items() if b != 'pie' for d, v in dd.items()
+                 for c in v.get('confronti', [])]       # quelli del banco «pie» li fa pieghe.py
     testi = []
     for b, d, c in confronti:
         sis = insiemi.get((b, d, c['sistema'], c['fascio']), [])

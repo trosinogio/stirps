@@ -185,7 +185,7 @@ class Pieghe(unittest.TestCase):
         self.assertEqual(pieghe.lasca('p h₂ t ḗ r'.split()), pieghe.lasca('p h̥₂ t ē r'.split()))
         self.assertNotEqual(pieghe.lasca('p h₂ t ḗ r'.split()), pieghe.lasca('p h₂ t é r'.split()))
 
-    def scrivi(self, radice, piega, nome, seme, giuste, banco, fascio=None):
+    def scrivi(self, radice, piega, nome, seme, giuste, banco, fascio=None, conf=None):
         d = os.path.join(radice, 'pie', f'piega{piega}', *((nome, f'seme{seme}') if fascio is None else
                                                           ('insiemi', nome.removesuffix('~p'), f'semi{seme}', fascio)))
         os.makedirs(d)
@@ -194,7 +194,7 @@ class Pieghe(unittest.TestCase):
                 for c in banco.parole[p][piega]:
                     f.write(f'{c}\t{" ".join(banco.oro[c]) if giuste(c) else "x"}\n')
         with open(os.path.join(d, 'risultati.json'), 'w', encoding='utf-8') as f:
-            f.write('{}')
+            json.dump({'banco': 'pie', 'conf': conf or {}, 'misure': {'test': {'n': 10, 'ACC': 0.3, 'TED': 1.5}}}, f)
 
     def test_le_cinque_insieme(self):
         """L'esattezza è sulle parole di tutte le pieghe; un gruppo a cui ne manca una non entra; il confronto conta solo se
@@ -211,6 +211,8 @@ class Pieghe(unittest.TestCase):
                     self.scrivi(tmp, k, 'sistema~p', seme, lambda c: True, banco, 'fascio10-p')
             for k in range(3):
                 self.scrivi(tmp, k, 'monco', 0, lambda c: True, banco)
+            for k in range(ie.PIEGHE):
+                self.scrivi(tmp, k, 'riflessi', 0, lambda c: True, banco, conf={'nome': 'riflessi', 'compito': 'riflessi'})
             tutti, banco = pieghe.tabella(tmp, DATI)
             self.assertEqual(set(tutti), {('tanto', 1), ('poco', 1), ('sistema~p', 10)})
             self.assertEqual({m['test']['ACC'] for m in tutti[('sistema~p', 10)].values()}, {1.0})
@@ -224,6 +226,9 @@ class Pieghe(unittest.TestCase):
             testo = pieghe.riassumi(tmp, DATI, [{'nome': 'prova', 'a': 'sistema~p:10', 'b': 'poco'}])
             self.assertIn('**conta**', testo)
             self.assertIn('| sistema~p | 10 | 3 |', testo)
+            self.assertIn('ridà esatte il 30,00% delle figlie', testo)
+            if neurale is not None:                         # il riassunto degli altri banchi lascia stare questo
+                self.assertNotIn('pie', neurale.riassumi(tmp))
 
 
 if __name__ == '__main__':

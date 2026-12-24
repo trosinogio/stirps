@@ -26,13 +26,26 @@ def forme(percorso):
         return {k: v.split(' ') if v else [] for k, v in ((r.rstrip('\n').split('\t') + [''])[:2] for r in f)}
 
 
-def raccogli(risultati):
-    """{(sistema, fascio): {gruppo: {piega: cartella}}}: gli allenamenti da soli (fascio 1) e gli insiemi."""
-    base, out = os.path.join(risultati, 'pie'), {}
+def allenamenti(risultati):
+    """[(piega, cartella, risultati.json)] degli allenamenti da soli."""
     for k in range(indoeuropeo.PIEGHE):
-        for f in glob.glob(os.path.join(glob.escape(base), f'piega{k}', '*', 'seme*', 'risultati.json')):
-            d = os.path.dirname(f)
+        for f in sorted(glob.glob(os.path.join(glob.escape(os.path.join(risultati, 'pie')), f'piega{k}', '*', 'seme*', 'risultati.json'))):
+            with open(f, encoding='utf-8') as g:
+                yield k, os.path.dirname(f), json.load(g)
+
+
+def dei_riflessi(r):
+    return r.get('conf', {}).get('compito') == 'riflessi'
+
+
+def raccogli(risultati):
+    """{(sistema, fascio): {gruppo: {piega: cartella}}}: gli allenamenti da soli (fascio 1) e gli insiemi; non i modelli dei
+    riflessi, che ricostruiscono le figlie."""
+    base, out = os.path.join(risultati, 'pie'), {}
+    for k, d, r in allenamenti(risultati):
+        if not dei_riflessi(r):
             out.setdefault((os.path.basename(os.path.dirname(d)), 1), {}).setdefault(os.path.basename(d)[4:], {})[k] = d
+    for k in range(indoeuropeo.PIEGHE):
         for f in glob.glob(os.path.join(glob.escape(base), f'piega{k}', 'insiemi', '*', '*', 'fascio*', 'risultati.json')):
             d = os.path.dirname(f)
             fascio, _, criterio = os.path.basename(d)[len('fascio'):].partition('-')
@@ -152,6 +165,15 @@ def riassumi(risultati, cartella_dati, confronti=()):
         righe.append(f'| {nome} | {fascio} | {len(gruppi)} | {cella("dev", "ACC")} | {_pct(acc[0])}% ± {_pct(acc[1])} | '
                      + f'{ted[0]:.3f}'.replace('.', ',') + ' | '
                      + ' | '.join(cella('test', k) for k in ('lasca', '2 rami', '3 rami', '4+ rami')) + f' | {cella("altre", "ACC")} |')
+    riflessi = {}
+    for _, _, r in allenamenti(risultati):
+        if dei_riflessi(r):
+            riflessi.setdefault(r['conf']['nome'], []).append(r['misure']['test'])
+    for nome, mm in sorted(riflessi.items()):
+        n_figlie = sum(m['n'] for m in mm)
+        righe += ['', f'Il modello dei riflessi ({nome}, {len(mm)} allenamenti): dalla protoforma giusta ridà esatte il '
+                  f'{_pct(sum(m["ACC"] * m["n"] for m in mm) / n_figlie)}% delle figlie delle parole di prova, distanza media '
+                  + f'{sum(m["TED"] * m["n"] for m in mm) / n_figlie:.3f}.'.replace('.', ',', 1)]
     testi = []
     for c in confronti:
         a, b = ((s.partition(':')[0], int(s.partition(':')[2] or 1)) for s in (c['a'], c['b']))
