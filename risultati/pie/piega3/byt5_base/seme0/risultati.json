@@ -1,0 +1,62 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "epoche": 30,
+   "fascio": 5,
+   "lotto": 16,
+   "lr": 0.0003,
+   "pazienza": 6,
+   "riscaldamento": 1,
+   "weight_decay": 0.0
+  },
+  "fonte": "il metodo di Kalinowski e Malykh (Dialogue 2026, 10.29003/2075-7182-2026-24-163-170): ByT5-base rifinito sulle serie di parole affini con il segno della lingua; dell'articolo si sono letti solo il riassunto e gli estratti, quindi gli iperparametri sono nostri, fissati prima dei risultati: AdamW, passo 3e-4 che scende linearmente a zero, lotti da 16, 30 epoche al massimo, ci si ferma dopo 6 epoche senza un miglioramento sullo sviluppo",
+  "nome": "byt5_base",
+  "pesi": "google/byt5-base"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega3",
+ "epoca_migliore": 29,
+ "misure": {
+  "altre": {
+   "ACC": 0.09859154929577464,
+   "BCFS": 0.4654533196896055,
+   "FER": null,
+   "NED": 0.4310392658984208,
+   "TED": 2.887323943661972,
+   "TER": 0.45454545454545453,
+   "n": 71
+  },
+  "dev": {
+   "ACC": 0.2283464566929134,
+   "BCFS": 0.5787166674691302,
+   "FER": null,
+   "NED": 0.33021809773778277,
+   "TED": 2.1338582677165356,
+   "TER": 0.3528645833333333,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.16037735849056603,
+   "BCFS": 0.526028530340962,
+   "FER": null,
+   "NED": 0.3823262952979934,
+   "TED": 2.3773584905660377,
+   "TER": 0.40514469453376206,
+   "n": 106
+  },
+  "test_intermedie": {
+   "ACC": 0.16037735849056603,
+   "BCFS": 0.5767392381728682,
+   "FER": null,
+   "NED": 0.33844850118435027,
+   "TED": 2.0283018867924527,
+   "TER": 0.34565916398713825,
+   "n": 106
+  }
+ },
+ "parametri": 581653248,
+ "secondi": 864.5,
+ "seme": 0
+}

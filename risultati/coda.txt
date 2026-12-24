@@ -1642,3 +1642,93 @@
 2026-12-24 12:41:35 pie/piega4 pie_gru_senza seme 4: ACC 11.48% TED 2.615 in 7.2 min (0 in coda, 2 in corso)
 2026-12-24 12:41:44 pie/piega4 pie_gru_senza seme 2: ACC 10.66% TED 2.631 in 7.4 min (0 in coda, 1 in corso)
 2026-12-24 12:41:44 pie/piega4 pie_gru_senza seme 3: ACC 9.02% TED 2.779 in 7.4 min (0 in coda, 0 in corso)
+2026-12-24 12:41:51 lavori/blocco6.txt: fatti 260
+2026-12-24 12:44:20   epoca 1: perdita 3.192, sviluppo ACC 0.016 TED 3.835 (migliore all’epoca 1), 37 s
+2026-12-24 12:44:50   epoca 2: perdita 1.020, sviluppo ACC 0.039 TED 2.858 (migliore all’epoca 2), 67 s
+2026-12-24 12:45:20   epoca 3: perdita 0.796, sviluppo ACC 0.118 TED 2.669 (migliore all’epoca 3), 97 s
+2026-12-24 12:45:49   epoca 4: perdita 0.649, sviluppo ACC 0.142 TED 2.583 (migliore all’epoca 4), 126 s
+2026-12-24 12:46:17   epoca 5: perdita 0.529, sviluppo ACC 0.142 TED 2.417 (migliore all’epoca 5), 155 s
+2026-12-24 12:46:46   epoca 6: perdita 0.433, sviluppo ACC 0.134 TED 2.433 (migliore all’epoca 5), 183 s
+2026-12-24 12:47:16   epoca 7: perdita 0.354, sviluppo ACC 0.197 TED 2.252 (migliore all’epoca 7), 213 s
+2026-12-24 12:47:45   epoca 8: perdita 0.287, sviluppo ACC 0.157 TED 2.441 (migliore all’epoca 7), 242 s
+2026-12-24 12:48:13   epoca 9: perdita 0.236, sviluppo ACC 0.150 TED 2.260 (migliore all’epoca 7), 271 s
+2026-12-24 12:48:42   epoca 10: perdita 0.196, sviluppo ACC 0.150 TED 2.504 (migliore all’epoca 7), 299 s
+2026-12-24 12:49:10   epoca 11: perdita 0.167, sviluppo ACC 0.181 TED 2.339 (migliore all’epoca 7), 327 s
+2026-12-24 12:49:38   epoca 12: perdita 0.134, sviluppo ACC 0.118 TED 2.504 (migliore all’epoca 7), 356 s
+2026-12-24 12:50:07   epoca 13: perdita 0.110, sviluppo ACC 0.134 TED 2.504 (migliore all’epoca 7), 384 s
+2026-12-24 12:50:10 pie/piega0 byt5_base seme 0: ACC 10.78% TED 2.824 in 6.4 min
+2026-12-24 12:50:41   epoca 1: perdita 3.225, sviluppo ACC 0.024 TED 3.874 (migliore all’epoca 1), 29 s
+2026-12-24 12:51:10   epoca 2: perdita 1.019, sviluppo ACC 0.055 TED 2.921 (migliore all’epoca 2), 59 s
+2026-12-24 12:51:40   epoca 3: perdita 0.811, sviluppo ACC 0.071 TED 2.882 (migliore all’epoca 3), 88 s
+2026-12-24 12:52:09   epoca 4: perdita 0.657, sviluppo ACC 0.110 TED 2.598 (migliore all’epoca 4), 117 s
+2026-12-24 12:52:37   epoca 5: perdita 0.544, sviluppo ACC 0.165 TED 2.205 (migliore all’epoca 5), 146 s
+2026-12-24 12:53:06   epoca 6: perdita 0.439, sviluppo ACC 0.126 TED 2.378 (migliore all’epoca 5), 174 s
+2026-12-24 12:53:34   epoca 7: perdita 0.358, sviluppo ACC 0.094 TED 2.638 (migliore all’epoca 5), 202 s
+2026-12-24 12:54:02   epoca 8: perdita 0.298, sviluppo ACC 0.094 TED 2.575 (migliore all’epoca 5), 231 s
+2026-12-24 12:54:31   epoca 9: perdita 0.244, sviluppo ACC 0.110 TED 2.591 (migliore all’epoca 5), 260 s
+2026-12-24 12:55:00   epoca 10: perdita 0.196, sviluppo ACC 0.118 TED 2.441 (migliore all’epoca 5), 288 s
+2026-12-24 12:55:28   epoca 11: perdita 0.167, sviluppo ACC 0.150 TED 2.386 (migliore all’epoca 5), 316 s
+2026-12-24 12:55:31 pie/piega1 byt5_base seme 0: ACC 14.14% TED 2.364 in 5.3 min
+2026-12-24 12:56:02   epoca 1: perdita 3.140, sviluppo ACC 0.016 TED 3.457 (migliore all’epoca 1), 29 s
+2026-12-24 12:56:31   epoca 2: perdita 1.029, sviluppo ACC 0.047 TED 2.969 (migliore all’epoca 2), 58 s
+2026-12-24 12:57:00   epoca 3: perdita 0.803, sviluppo ACC 0.094 TED 2.732 (migliore all’epoca 3), 87 s
+2026-12-24 12:57:29   epoca 4: perdita 0.654, sviluppo ACC 0.157 TED 2.354 (migliore all’epoca 4), 116 s
+2026-12-24 12:57:56   epoca 5: perdita 0.534, sviluppo ACC 0.110 TED 2.559 (migliore all’epoca 4), 143 s
+2026-12-24 12:58:24   epoca 6: perdita 0.433, sviluppo ACC 0.118 TED 2.504 (migliore all’epoca 4), 172 s
+2026-12-24 12:58:53   epoca 7: perdita 0.351, sviluppo ACC 0.150 TED 2.386 (migliore all’epoca 4), 200 s
+2026-12-24 12:59:21   epoca 8: perdita 0.279, sviluppo ACC 0.134 TED 2.496 (migliore all’epoca 4), 228 s
+2026-12-24 12:59:49   epoca 9: perdita 0.232, sviluppo ACC 0.134 TED 2.276 (migliore all’epoca 9), 256 s
+2026-12-24 13:00:17   epoca 10: perdita 0.189, sviluppo ACC 0.173 TED 2.394 (migliore all’epoca 9), 284 s
+2026-12-24 13:00:45   epoca 11: perdita 0.157, sviluppo ACC 0.150 TED 2.472 (migliore all’epoca 9), 312 s
+2026-12-24 13:01:13   epoca 12: perdita 0.132, sviluppo ACC 0.165 TED 2.370 (migliore all’epoca 9), 340 s
+2026-12-24 13:01:41   epoca 13: perdita 0.108, sviluppo ACC 0.165 TED 2.323 (migliore all’epoca 9), 368 s
+2026-12-24 13:02:09   epoca 14: perdita 0.089, sviluppo ACC 0.157 TED 2.323 (migliore all’epoca 9), 397 s
+2026-12-24 13:02:37   epoca 15: perdita 0.079, sviluppo ACC 0.157 TED 2.283 (migliore all’epoca 9), 425 s
+2026-12-24 13:02:41 pie/piega2 byt5_base seme 0: ACC 12.24% TED 2.571 in 7.1 min
+2026-12-24 13:03:11   epoca 1: perdita 3.204, sviluppo ACC 0.055 TED 3.299 (migliore all’epoca 1), 28 s
+2026-12-24 13:03:38   epoca 2: perdita 1.020, sviluppo ACC 0.071 TED 2.898 (migliore all’epoca 2), 55 s
+2026-12-24 13:04:07   epoca 3: perdita 0.815, sviluppo ACC 0.102 TED 2.661 (migliore all’epoca 3), 85 s
+2026-12-24 13:04:38   epoca 4: perdita 0.678, sviluppo ACC 0.079 TED 2.764 (migliore all’epoca 3), 116 s
+2026-12-24 13:05:09   epoca 5: perdita 0.553, sviluppo ACC 0.126 TED 2.559 (migliore all’epoca 5), 146 s
+2026-12-24 13:05:40   epoca 6: perdita 0.452, sviluppo ACC 0.173 TED 2.496 (migliore all’epoca 6), 178 s
+2026-12-24 13:06:10   epoca 7: perdita 0.366, sviluppo ACC 0.142 TED 2.449 (migliore all’epoca 7), 208 s
+2026-12-24 13:06:40   epoca 8: perdita 0.303, sviluppo ACC 0.173 TED 2.386 (migliore all’epoca 8), 238 s
+2026-12-24 13:07:09   epoca 9: perdita 0.241, sviluppo ACC 0.165 TED 2.433 (migliore all’epoca 8), 266 s
+2026-12-24 13:07:38   epoca 10: perdita 0.201, sviluppo ACC 0.173 TED 2.276 (migliore all’epoca 10), 296 s
+2026-12-24 13:08:07   epoca 11: perdita 0.168, sviluppo ACC 0.173 TED 2.323 (migliore all’epoca 10), 325 s
+2026-12-24 13:08:36   epoca 12: perdita 0.133, sviluppo ACC 0.173 TED 2.409 (migliore all’epoca 10), 353 s
+2026-12-24 13:09:04   epoca 13: perdita 0.114, sviluppo ACC 0.181 TED 2.512 (migliore all’epoca 10), 382 s
+2026-12-24 13:09:33   epoca 14: perdita 0.100, sviluppo ACC 0.165 TED 2.433 (migliore all’epoca 10), 410 s
+2026-12-24 13:10:02   epoca 15: perdita 0.082, sviluppo ACC 0.213 TED 2.228 (migliore all’epoca 15), 439 s
+2026-12-24 13:10:30   epoca 16: perdita 0.069, sviluppo ACC 0.197 TED 2.307 (migliore all’epoca 15), 468 s
+2026-12-24 13:10:58   epoca 17: perdita 0.059, sviluppo ACC 0.205 TED 2.291 (migliore all’epoca 15), 496 s
+2026-12-24 13:11:26   epoca 18: perdita 0.054, sviluppo ACC 0.197 TED 2.323 (migliore all’epoca 15), 524 s
+2026-12-24 13:11:54   epoca 19: perdita 0.044, sviluppo ACC 0.189 TED 2.276 (migliore all’epoca 15), 551 s
+2026-12-24 13:12:23   epoca 20: perdita 0.037, sviluppo ACC 0.197 TED 2.213 (migliore all’epoca 20), 580 s
+2026-12-24 13:12:51   epoca 21: perdita 0.029, sviluppo ACC 0.181 TED 2.315 (migliore all’epoca 20), 608 s
+2026-12-24 13:13:20   epoca 22: perdita 0.029, sviluppo ACC 0.220 TED 2.142 (migliore all’epoca 22), 637 s
+2026-12-24 13:13:48   epoca 23: perdita 0.026, sviluppo ACC 0.173 TED 2.346 (migliore all’epoca 22), 665 s
+2026-12-24 13:14:16   epoca 24: perdita 0.018, sviluppo ACC 0.197 TED 2.276 (migliore all’epoca 22), 693 s
+2026-12-24 13:14:44   epoca 25: perdita 0.018, sviluppo ACC 0.205 TED 2.220 (migliore all’epoca 22), 722 s
+2026-12-24 13:15:13   epoca 26: perdita 0.016, sviluppo ACC 0.197 TED 2.252 (migliore all’epoca 22), 750 s
+2026-12-24 13:15:42   epoca 27: perdita 0.013, sviluppo ACC 0.220 TED 2.118 (migliore all’epoca 27), 779 s
+2026-12-24 13:16:10   epoca 28: perdita 0.012, sviluppo ACC 0.213 TED 2.142 (migliore all’epoca 27), 807 s
+2026-12-24 13:16:39   epoca 29: perdita 0.011, sviluppo ACC 0.220 TED 2.094 (migliore all’epoca 29), 837 s
+2026-12-24 13:17:07   epoca 30: perdita 0.009, sviluppo ACC 0.220 TED 2.118 (migliore all’epoca 29), 864 s
+2026-12-24 13:17:10 pie/piega3 byt5_base seme 0: ACC 16.04% TED 2.377 in 14.4 min
+2026-12-24 13:17:40   epoca 1: perdita 3.125, sviluppo ACC 0.024 TED 3.598 (migliore all’epoca 1), 28 s
+2026-12-24 13:18:08   epoca 2: perdita 1.042, sviluppo ACC 0.126 TED 2.638 (migliore all’epoca 2), 56 s
+2026-12-24 13:18:36   epoca 3: perdita 0.801, sviluppo ACC 0.079 TED 2.701 (migliore all’epoca 2), 83 s
+2026-12-24 13:19:03   epoca 4: perdita 0.651, sviluppo ACC 0.118 TED 2.465 (migliore all’epoca 4), 111 s
+2026-12-24 13:19:32   epoca 5: perdita 0.532, sviluppo ACC 0.150 TED 2.535 (migliore all’epoca 4), 139 s
+2026-12-24 13:19:59   epoca 6: perdita 0.426, sviluppo ACC 0.118 TED 2.630 (migliore all’epoca 4), 167 s
+2026-12-24 13:20:26   epoca 7: perdita 0.345, sviluppo ACC 0.126 TED 2.575 (migliore all’epoca 4), 193 s
+2026-12-24 13:20:53   epoca 8: perdita 0.278, sviluppo ACC 0.150 TED 2.496 (migliore all’epoca 4), 221 s
+2026-12-24 13:21:21   epoca 9: perdita 0.224, sviluppo ACC 0.181 TED 2.142 (migliore all’epoca 9), 249 s
+2026-12-24 13:21:49   epoca 10: perdita 0.184, sviluppo ACC 0.173 TED 2.394 (migliore all’epoca 9), 276 s
+2026-12-24 13:22:16   epoca 11: perdita 0.152, sviluppo ACC 0.150 TED 2.504 (migliore all’epoca 9), 303 s
+2026-12-24 13:22:43   epoca 12: perdita 0.129, sviluppo ACC 0.157 TED 2.339 (migliore all’epoca 9), 331 s
+2026-12-24 13:23:11   epoca 13: perdita 0.102, sviluppo ACC 0.181 TED 2.331 (migliore all’epoca 9), 358 s
+2026-12-24 13:23:38   epoca 14: perdita 0.088, sviluppo ACC 0.189 TED 2.315 (migliore all’epoca 9), 386 s
+2026-12-24 13:24:05   epoca 15: perdita 0.077, sviluppo ACC 0.228 TED 2.252 (migliore all’epoca 9), 413 s
+2026-12-24 13:24:09 pie/piega4 byt5_base seme 0: ACC 16.39% TED 2.336 in 6.9 min
