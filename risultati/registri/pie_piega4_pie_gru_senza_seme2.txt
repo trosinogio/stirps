@@ -1,0 +1,1 @@
+pie/piega4 pie_gru_senza seme 2 su cuda
