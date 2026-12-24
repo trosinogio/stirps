@@ -1,0 +1,71 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "campione": {
+    "aiuto": 1.0,
+    "intermedie": 0.5,
+    "nude": 0.25,
+    "togli": 0.3
+   },
+   "clip": null,
+   "epoche": 400,
+   "eps": 1e-08,
+   "lotto": 256,
+   "lr": 0.0005688545452216957,
+   "registra_ogni": 40,
+   "riscaldamento": 20,
+   "valuta_ogni": 2,
+   "weight_decay": 0.0
+  },
+  "fonte": "il GRU più grande di conf/lat_gru_lu.json (iperparametri di Lu, Wang, Mortensen 2024 per le lingue romanze) sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+  "modello": {
+   "dim": 255,
+   "dim_emb": 283,
+   "dropout": 0.4890048032614728,
+   "ff": 311,
+   "strati": 1,
+   "tipo": "gru"
+  },
+  "nome": "pie_gru2"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega2",
+ "epoca_migliore": 312,
+ "misure": {
+  "altre": {
+   "ACC": 0.09333333333333334,
+   "BCFS": 0.47545398964339597,
+   "FER": null,
+   "NED": 0.41653294853294853,
+   "TED": 2.76,
+   "TER": 0.44420600858369097,
+   "n": 75
+  },
+  "dev": {
+   "ACC": 0.14960629921259844,
+   "BCFS": 0.5550001228131087,
+   "FER": null,
+   "NED": 0.35402449693788274,
+   "TED": 2.236220472440945,
+   "TER": 0.3697916666666667,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.09183673469387756,
+   "BCFS": 0.49838211265626126,
+   "FER": null,
+   "NED": 0.415877065111759,
+   "TED": 2.5918367346938775,
+   "TER": 0.42978003384094754,
+   "n": 98
+  }
+ },
+ "parametri": 1958619,
+ "secondi": 961.9,
+ "secondi_per_epoca": 2.285,
+ "seme": 0
+}
