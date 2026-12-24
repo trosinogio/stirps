@@ -21,7 +21,11 @@ parola di prova vanno nel blocco «D» (sviluppo, 15%) o in uno dei cinque blocc
 sceglie sempre su D, e si addestra sul resto; ogni parola è nella prova una volta sola, e quelle di D mai. Le righe di ogni
 tipo della stessa famiglia, o che hanno in comune una figlia con una parola di prova, stanno nel suo blocco: fuori
 dall'addestramento quando il blocco è la prova o lo sviluppo. Le altre («-») ci sono sempre.
-"""
+
+Wiktionary ha spesso la stessa parola in due pagine, con due notazioni (*bʰr̥s-tí-s e *bʰr̥stís, *wiHrós e *wih₁rós): 125 parole
+di prova ne avevano una copia tra quelle di addestramento, e il modello le avrebbe imparate a memoria. Due parole
+indoeuropee uguali a meno dell'accento e di quale laringale (lasca()) stanno quindi nello stesso blocco, e le parole senza
+figlie che distano un segmento da una parola di prova non entrano affatto."""
 import csv
 import hashlib
 import json
@@ -82,6 +86,19 @@ def protoforma(lemma):
             return None
     seg = segmenta(f)
     return seg if seg and 'h' not in seg else None          # una h senza pedice non è un segmento indoeuropeo
+
+
+def lasca(segmenti):
+    """Una protoforma senza accenti e con le laringali tutte uguali: due notazioni della stessa parola, o due ipotesi vicine."""
+    f = unicodedata.normalize('NFD', ' '.join(segmenti)).replace('\u0301', '')
+    return re.sub('h̥?[₁₂₃]|H', 'H', f)
+
+
+def vicine(segmenti):
+    """Le forme a cui una protoforma somiglia per un segmento: lei senza un segmento, e con un segmento coperto. Due forme a
+    distanza 0 o 1 ne hanno almeno una in comune."""
+    t = tuple(lasca(segmenti).split(' '))
+    return {t} | {t[:i] + t[i + 1:] for i in range(len(t))} | {t[:i] + ('*',) + t[i + 1:] for i in range(len(t))}
 
 
 def sillabico(translit):
@@ -191,13 +208,18 @@ def costruisci(pacchetto):
         if firma not in viste:
             viste.add(firma)
             uniche.append(r)
-    return uniche
+    # le parole senza figlie troppo vicine a una parola di prova: possono esserne un'altra notazione
+    prova = [(tuple(lasca(r['protoforma']).split(' ')), vicine(r['protoforma'])) for r in uniche if r['tipo'] == 'prova']
+    intere, simili = {t for t, _ in prova}, set().union(*(v for _, v in prova))
+    return [r for r in uniche if r['tipo'] != 'pie' or r['figlie'] or r['intermedie']
+            or not (tuple(lasca(r['protoforma']).split(' ')) in simili or vicine(r['protoforma']) & intere
+                    or {v for v in vicine(r['protoforma']) if '*' in v} & simili)]
 
 
 def blocchi(righe):
-    """Il blocco di ogni riga: «D», «0»…«4», o «-» se né la sua famiglia né le sue voci toccano una parola di prova. Le righe
-    legate da una famiglia o da una voce in comune stanno insieme; il blocco viene dall'impronta della famiglia che viene
-    prima in ordine alfabetico tra quelle con una parola di prova."""
+    """Il blocco di ogni riga: «D», «0»…«4», o «-» se niente la lega a una parola di prova. Le righe legate da una famiglia, da
+    una voce in comune o (tra parole indoeuropee) dalla stessa forma a meno di accento e laringale stanno insieme; il blocco
+    viene dall'impronta della famiglia che viene prima in ordine alfabetico tra quelle con una parola di prova."""
     padre = {}
 
     def capo(x):
@@ -206,7 +228,8 @@ def blocchi(righe):
             x = padre[x]
         return x
     for i, r in enumerate(righe):
-        for k in [f'famiglia:{r["famiglia"]}'] + [f'voce:{p}' for p in sorted(r['parenti'])]:
+        stessa = [f'forma:{lasca(r["protoforma"])}'] if r['bersaglio'] == PROTO else []
+        for k in [f'famiglia:{r["famiglia"]}'] + stessa + [f'voce:{p}' for p in sorted(r['parenti'])]:
             a, b = capo(i), capo(k)
             if a != b:
                 padre[b] = a

@@ -307,6 +307,47 @@ WikiHan il modello solo sale dal 59,82% al 61,10% ± 0,60 (+1,28 punti, t appaia
 +2,52 sul 58,58%. Il latino sale dal 38,20% al 40,57% ± 1,74 (+2,38, t appaiato 3,46, p = 0,007). Gli altri salgono anche
 loro: i 2 modelli di Lu et al. al 59,21%, i 4 del blocco 4 al 61,51%, gli 11 del blocco 5 al 61,26%.
 
+**Il blocco 6: l’indoeuropeo** (`lavori/blocco6.txt` e `byt5`; regole scritte il 24 dicembre 2026, prima dei risultati).
+Finora l’indoeuropeo aveva solo il primo giro del blocco 2: il 5,13% ± 3,27, con 750 serie di addestramento e 78 parole di
+prova. Un terzo di quelle parole ha le figlie in un ramo solo, dove il metodo comparativo non ha niente da confrontare, e un
+quarto ha i trattini tra i morfemi, che nessuna figlia può dire.
+
+- **Il banco nuovo** (`pie`, `ricostruzione/indoeuropeo.py`, dallo stesso pacchetto dati): la prova sono le **654 parole
+  indoeuropee attestate in almeno due rami**, in 508 famiglie. In ingresso solo lingue attestate, al massimo quattro per
+  ramo, le più antiche prima. La protoforma è senza trattini e senza le parentesi dei segmenti facoltativi.
+- **La prova è a rotazione:** 127 parole (il blocco D) servono sempre e solo alle scelte; le altre 527 sono divise in cinque
+  pieghe per famiglie, e ciascuna fa da prova una volta, con modelli che non hanno visto né lei né le sue parenti. Il
+  risultato di un sistema è quello sulle 527 parole insieme.
+- **Niente copie:** Wiktionary ha spesso la stessa parola in due pagine con due notazioni (\*bʰr̥s-tí-s e \*bʰr̥stís). 125 parole
+  di prova ne avevano una tra quelle di addestramento, e un modello le avrebbe imparate a memoria: ce ne siamo accorti
+  preparando il blocco. Le forme uguali a meno dell’accento e di quale laringale stanno nella stessa piega, e le parole senza
+  figlie che distano un segmento da una parola di prova sono fuori dal banco. Un test lo controlla.
+- **I dati di addestramento** non sono più solo quelle serie: anche le altre parole indoeuropee (una figlia sola, le sole forme
+  delle protolingue intermedie, o nessuna figlia, da cui si impara com’è fatta una parola indoeuropea), e 18.858 serie d’aiuto
+  che ricostruiscono le protolingue intermedie (protogermanico, protoslavo, protoceltico, protoindoiranico…) dalle stesse
+  lingue figlie. A ogni epoca se ne estrae una parte, e metà delle volte a una serie si toglie qualche figlia
+  (`neurale.Campione`). Le serie latine restano fuori: le lingue romanze non sono tra le figlie dell’indoeuropeo.
+- **Un numero pubblicato c’è, ma non si confronta:** Kalinowski e Malykh (Dialogue 2026) dichiarano il 21,6% di forme esatte con
+  ByT5-base, un modello già allenato su testi del web, su 361 serie di un banco loro (IE-CoR, Wiktionary, Köbler,
+  EtymologyDB), che non abbiamo trovato pubblicato. Dell’articolo abbiamo letto il riassunto e gli estratti. Il loro metodo si
+  rifà sulle nostre pieghe (`ricostruzione/byt5.py`, `conf/byt5_base.json`). Un’avvertenza: i testi del web possono contenere
+  le pagine di Wiktionary da cui vengono le risposte; i nostri modelli partono da zero.
+- **I sistemi:** il *punto di partenza* è il GRU del blocco 2 (`gru_lu`) con la sua regola, le sole parole con almeno due
+  figlie; tre tipi con tutti i dati, con gli iperparametri pubblicati (`pie_gru`, `pie_gru2`, `pie_trans`); il GRU senza le
+  serie d’aiuto (`pie_gru_senza`); il modello dei riflessi (`pie_riflessi`). 5 semi per tipo e per piega, 150 allenamenti. ByT5
+  con 2 semi.
+- **La proposta è una, senza scelte:** un modello per tipo, il fascio di 10, le candidate riordinate con la probabilità delle
+  figlie (il criterio del blocco 6a; candidate e peso dalla media degli ottimi su D, piega per piega): 4 modelli, 5 gruppi.
+- **Le domande,** tutte sulle stesse 527 parole: (1) la principale, la proposta contro il punto di partenza; (2) la proposta
+  contro ByT5; (3) il GRU con tutti i dati contro il punto di partenza, cioè quanto valgono i dati; (4) il GRU con e senza le
+  serie d’aiuto; (5) la proposta con e senza i riflessi.
+- **Un miglioramento conta** se passa due prove, come sul latino: tra i gruppi (p < 0,05: t appaiato se i semi sono gli stessi,
+  altrimenti di Welch), e tra le famiglie di parole (l’intervallo al 95% riestraendole non comprende lo zero).
+- **Solo descrittivi:** i quindici modelli insieme con i riflessi (un gruppo); l’esattezza per numero di rami; quella «lasca», a
+  meno dell’accento e di quale laringale; le parole con un ramo solo; la prova con anche le protolingue intermedie in ingresso,
+  che è l’uso vero in Stirps ma non è onesta come misura, perché quelle forme sono state ricostruite conoscendo già
+  l’indoeuropeo; la sicurezza di ogni forma proposta.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la

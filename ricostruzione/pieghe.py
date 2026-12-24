@@ -14,18 +14,11 @@ ramo solo (la parte «altre»), che non decidono niente."""
 import glob
 import json
 import os
-import re
-import unicodedata
 
 from . import dati, indoeuropeo, misure, statistica
+from .indoeuropeo import lasca
 
 PARTI = ('dev', 'test', 'altre')
-
-
-def lasca(segmenti):
-    """La forma senza accenti e con le laringali tutte uguali."""
-    f = unicodedata.normalize('NFD', ' '.join(segmenti)).replace('\u0301', '')
-    return re.sub('h̥?[₁₂₃]|H', 'H', f)
 
 
 def forme(percorso):

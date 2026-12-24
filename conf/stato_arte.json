@@ -1,4 +1,15 @@
 {
+ "pie": {
+  "pieghe": {
+   "confronti": [
+    {"nome": "(1) la proposta contro il punto di partenza", "a": "pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10", "b": "gru_lu"},
+    {"nome": "(2) la proposta contro ByT5, il metodo pubblicato", "a": "pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10", "b": "byt5_base"},
+    {"nome": "(3) i dati: lo stesso GRU con tutti i dati", "a": "pie_gru", "b": "gru_lu"},
+    {"nome": "(4) le serie d’aiuto", "a": "pie_gru", "b": "pie_gru_senza"},
+    {"nome": "(5) i riflessi", "a": "pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10", "b": "pie_gru_x1+pie_gru2_x1+pie_trans_x1:10"}
+   ]
+  }
+ },
  "wikihan": {
   "ufficiale": {
    "sistema": "GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024)",

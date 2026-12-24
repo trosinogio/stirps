@@ -1,0 +1,70 @@
+# Blocco 6, l'indoeuropeo: il banco «pie» a rotazione (README, «Il blocco 6»). Ogni sistema su tutte e cinque le pieghe con gli
+# stessi semi: un gruppo è un seme. Prima i modelli della domanda principale, piega per piega; poi il resto.
+
+# il punto di partenza (il GRU del blocco 2, sulle parole con almeno due figlie), i tre tipi con tutti i dati e i riflessi
+pie piega0 conf/gru_lu.json 0-4
+pie piega1 conf/gru_lu.json 0-4
+pie piega2 conf/gru_lu.json 0-4
+pie piega3 conf/gru_lu.json 0-4
+pie piega4 conf/gru_lu.json 0-4
+pie piega0 conf/pie_gru.json 0-4
+pie piega1 conf/pie_gru.json 0-4
+pie piega2 conf/pie_gru.json 0-4
+pie piega3 conf/pie_gru.json 0-4
+pie piega4 conf/pie_gru.json 0-4
+pie piega0 conf/pie_gru2.json 0-4
+pie piega1 conf/pie_gru2.json 0-4
+pie piega2 conf/pie_gru2.json 0-4
+pie piega3 conf/pie_gru2.json 0-4
+pie piega4 conf/pie_gru2.json 0-4
+pie piega0 conf/pie_trans.json 0-4
+pie piega1 conf/pie_trans.json 0-4
+pie piega2 conf/pie_trans.json 0-4
+pie piega3 conf/pie_trans.json 0-4
+pie piega4 conf/pie_trans.json 0-4
+pie piega0 conf/pie_riflessi.json 0-4
+pie piega1 conf/pie_riflessi.json 0-4
+pie piega2 conf/pie_riflessi.json 0-4
+pie piega3 conf/pie_riflessi.json 0-4
+pie piega4 conf/pie_riflessi.json 0-4
+
+# la proposta: un modello per tipo, il fascio di 10, riordinato con la probabilità delle figlie
+insiemi pie piega0 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10
+riclassifica pie piega0 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega1 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10
+riclassifica pie piega1 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega2 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10
+riclassifica pie piega2 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega3 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10
+riclassifica pie piega3 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega4 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10
+riclassifica pie piega4 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 1 10 conf/pie_riflessi.json 0-4
+
+# tutti e quindici insieme, un gruppo solo (descrittivo), e il GRU da solo con il fascio
+insiemi pie piega0 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10
+riclassifica pie piega0 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10 conf/pie_riflessi.json 0
+insiemi pie piega0 conf/pie_gru.json 0-4 1 10
+riclassifica pie piega0 conf/pie_gru.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega1 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10
+riclassifica pie piega1 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10 conf/pie_riflessi.json 0
+insiemi pie piega1 conf/pie_gru.json 0-4 1 10
+riclassifica pie piega1 conf/pie_gru.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega2 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10
+riclassifica pie piega2 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10 conf/pie_riflessi.json 0
+insiemi pie piega2 conf/pie_gru.json 0-4 1 10
+riclassifica pie piega2 conf/pie_gru.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega3 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10
+riclassifica pie piega3 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10 conf/pie_riflessi.json 0
+insiemi pie piega3 conf/pie_gru.json 0-4 1 10
+riclassifica pie piega3 conf/pie_gru.json 0-4 1 10 conf/pie_riflessi.json 0-4
+insiemi pie piega4 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10
+riclassifica pie piega4 conf/pie_gru.json+conf/pie_gru2.json+conf/pie_trans.json 0-4 5 10 conf/pie_riflessi.json 0
+insiemi pie piega4 conf/pie_gru.json 0-4 1 10
+riclassifica pie piega4 conf/pie_gru.json 0-4 1 10 conf/pie_riflessi.json 0-4
+
+# senza le serie d’aiuto: quanto valgono
+pie piega0 conf/pie_gru_senza.json 0-4
+pie piega1 conf/pie_gru_senza.json 0-4
+pie piega2 conf/pie_gru_senza.json 0-4
+pie piega3 conf/pie_gru_senza.json 0-4
+pie piega4 conf/pie_gru_senza.json 0-4

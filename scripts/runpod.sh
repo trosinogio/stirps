@@ -15,12 +15,13 @@
 #
 #   bash scripts/runpod.sh                          # tutti i blocchi in ordine (i lavori già fatti si saltano)
 #   bash scripts/runpod.sh lavori/blocco3.txt       # un blocco solo
+#   bash scripts/runpod.sh lavori/blocco6.txt byt5  # il blocco 6 e il suo confronto con ByT5
 #   PAUSA=0 PARALLELI=8 bash scripts/runpod.sh      # senza la pausa alla fine e senza la prova di velocità
 # Altre variabili: RAMO_RISULTATI (risultati-gpu), FILI (1: fili di CPU per allenamento).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 if [ $# -gt 0 ]; then BLOCCHI=("$@"); else
-  BLOCCHI=(lavori/blocco{1,2,3,3b,5,4,4b,4c}.txt)
+  BLOCCHI=(lavori/blocco{1,2,3,3b,5,4,4b,4c,6}.txt byt5)       # byt5: il metodo pubblicato per l'indoeuropeo (byt5.py)
 fi
 PESI_DI=lavori/blocco4c.txt                     # i lavori che usano pesi fatti su un altro pod
 RAMO=${RAMO_RISULTATI:-risultati-gpu}
@@ -149,6 +150,11 @@ fi
 
 for blocco in "${BLOCCHI[@]}"; do
   echo "== $blocco"
+  if [ "$blocco" = byt5 ]; then                 # uno alla volta: il modello occupa quasi tutta la scheda
+    python -m pip install -q "transformers==5.27.1" && python -m ricostruzione byt5 --semi "${SEMI_BYT5:-0-1}" --dispositivo cuda \
+      || echo "ATTENZIONE: ByT5 non è finito"
+    pubblica; continue
+  fi
   [ "$blocco" = "$PESI_DI" ] && prendi_pesi
   python -m ricostruzione coda --lavori "$blocco" --paralleli "${PARALLELI:-auto}" --fili "$FILI" --dispositivo cuda \
     ${PUBBLICA[@]+"${PUBBLICA[@]}"}
