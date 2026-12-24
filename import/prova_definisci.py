@@ -78,9 +78,12 @@ with tempfile.TemporaryDirectory() as cartella:
     pacchetto('frequenze_en', [['en', 'boiler', '900', '10', 'x'], ['en', 'Bank', '80', '99', 'x']])
     pacchetto('lingue', [['en', 'English'], ['it', 'Italian'], ['ine-pro', 'Proto-Indo-European']])
 
+    esiti = os.path.join(cartella, 'esiti')
+    os.makedirs(esiti)
+
     def lotto(gruppo):
         f = os.path.join(cartella, gruppo + '.jsonl.gz')
-        d.lotto_sensi(dati, gruppo, f)
+        d.lotto_sensi(dati, gruppo, f, esiti)
         return {v['chiave']: v for v in map(json.loads, gzip.open(f, 'rt', encoding='utf-8'))}
 
     comuni, altre, rifare = lotto('comuni'), lotto('altre'), lotto('rifare')
@@ -96,6 +99,13 @@ with tempfile.TemporaryDirectory() as cartella:
                                  '3. (derogatory, slang) An old woman.'), d.riga(boiler, 7)
     assert d.riga(rifare['enwikt:en:run'], 1).endswith('1. (verb, intransitive) To move swiftly.\n2. (noun) Act of running.')
     assert d.riga(altre['enwikt:ine-pro:*bʰer-'], 1).endswith('*bʰer-\n1. to carry'), 'senza la pagina vale la glossa della voce'
+    # ciò che un lotto «sensi» del registro ha già visto non rientra in nessun gruppo, neanche se è rimasto vuoto; rientra se
+    # la glossa inglese è cambiata, e un confronto (con lo sforzo nel nome) non conta
+    d.scrivi_gz(b'enwikt:en:run\tTo move swiftly.\tcorrere\t\tm\t1\nenwikt:en:bank\tun\xe2\x80\x99altra\tbanca\t\tm\t1\n'
+                b'enwikt:en:boiler\tA person who boils something.\t\t\tm\t0\n', os.path.join(esiti, 'sensi_uno.modello.tsv.gz'))
+    d.scrivi_gz(b'enwikt:en:bank:2\tx\tx\t\tm\t1\n' + ''.join(f"{k}\t{v['originale']}\tx\t\tm\t1\n" for k, v in altre.items()).encode(),
+                os.path.join(esiti, 'sensi_due.modello.low.tsv.gz'))
+    assert set(lotto('comuni')) == {'enwikt:en:bank', 'enwikt:en:bank:2'} and not lotto('rifare') and set(lotto('altre')) == set(altre)
     # troppi sensi: escono prima quelli rari, e i numeri restano quelli della pagina
     molti = [[f's{n}', 'obsolete' if n in (2, 5) else ''] for n in range(1, 16)]
     assert [n for n, _ in d.sensi_da_mandare(molti)] == [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14]

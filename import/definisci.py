@@ -338,7 +338,7 @@ def righe_pacchetto(dati, nome):
             yield ['' if x == '\\N' else x.replace('\\\\', '\\') for x in r.rstrip('\n').split('\t')]
 
 
-def lotto_sensi(dati, gruppo, uscita):
+def lotto_sensi(dati, gruppo, uscita, esiti=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'claude', 'esiti')):
     voci = {}                                                  # chiave → lingua, lemma, ricostruito, traslitterazione, pos, glossa
     omografi = Counter()
     for r in righe_pacchetto(dati, 'lessemi'):
@@ -368,8 +368,17 @@ def lotto_sensi(dati, gruppo, uscita):
         s = json.loads(sensi[k].replace('\\\\', '\\')).get('s') if k in sensi else None
         return s or []
 
+    # le voci che un lotto «sensi» del registro ha già visto con tutti i significati, anche se le ha lasciate vuote: non si
+    # pagano due volte, e «rifare» non riscrive con un modello più economico una glossa di Sonnet
+    viste = set()
+    for f in glob.glob(os.path.join(esiti, 'sensi_*.tsv.gz')) if gruppo != 'prova' else ():
+        if os.path.basename(f).count('.') == 3:                # con lo sforzo nel nome è un confronto, che nel registro non sta
+            viste.update(k for k, x in leggi_tsv(f).items() if k in voci and x[0] == voci[k][5])
+
     gruppi = {}
     for k, (lingua, lemma, _, _, pos, _) in voci.items():
+        if k in viste:
+            continue
         per_pos = wikizionario.get((lingua, lemma), {}) if omografi[lingua, lemma] == 1 else {}
         w = 'noun' if pos.startswith('s') else WPOS.get(pos)
         umana = (per_pos.get(w) or (per_pos.get('adj') if w == 'num' else None)) if w else \
