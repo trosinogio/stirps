@@ -1,0 +1,30 @@
+{
+ "nome": "pie_gru",
+ "fonte": "conf/gru_lu.json sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+ "modello": {
+  "tipo": "gru",
+  "dim_emb": 509,
+  "dim": 81,
+  "strati": 1,
+  "dropout": 0.405043866500839,
+  "ff": 218
+ },
+ "allenamento": {
+  "lr": 0.0006299801732993107,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "weight_decay": 0.0,
+  "lotto": 128,
+  "epoche": 300,
+  "riscaldamento": 10,
+  "clip": null,
+  "valuta_ogni": 2,
+  "registra_ogni": 30,
+  "campione": {
+   "nude": 0.25,
+   "intermedie": 0.5,
+   "togli": 0.3,
+   "aiuto": 1.0
+  }
+ }
+}

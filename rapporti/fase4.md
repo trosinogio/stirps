@@ -1,5 +1,8 @@
 # Fase 4: un modello solo su WikiHan, e il latino (blocco 4)
 
+Dopo questo blocco un criterio nuovo per riordinare le candidate ha alzato tutti questi numeri: il modello solo al 61,10%, i 4
+modelli al 61,51%, il latino al 40,57% (`rapporti/fase5.md`).
+
 ## In breve (24 dicembre 2026)
 
 **WikiHan con pochi modelli.** Prova ufficiale, 1.033 serie; media ± deviazione standard (i nostri su 20 gruppi):

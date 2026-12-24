@@ -1,0 +1,31 @@
+{
+ "nome": "pie_trans",
+ "fonte": "conf/transformer_kim.json sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+ "modello": {
+  "tipo": "transformer",
+  "dim": 128,
+  "teste": 8,
+  "strati_cod": 2,
+  "strati_dec": 5,
+  "ff": 647,
+  "dropout": 0.17088613414795506
+ },
+ "allenamento": {
+  "lr": 0.0007477451432818815,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "weight_decay": 1e-07,
+  "lotto": 32,
+  "epoche": 100,
+  "riscaldamento": 16,
+  "clip": 1.0,
+  "valuta_ogni": 1,
+  "registra_ogni": 10,
+  "campione": {
+   "nude": 0.25,
+   "intermedie": 0.5,
+   "togli": 0.3,
+   "aiuto": 1.0
+  }
+ }
+}

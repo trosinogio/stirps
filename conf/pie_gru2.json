@@ -1,0 +1,31 @@
+{
+ "nome": "pie_gru2",
+ "fonte": "il GRU più grande di conf/lat_gru_lu.json (iperparametri di Lu, Wang, Mortensen 2024 per le lingue romanze) sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+ "modello": {
+  "tipo": "gru",
+  "dim_emb": 283,
+  "dim": 255,
+  "strati": 1,
+  "dropout": 0.4890048032614728,
+  "ff": 311
+ },
+ "allenamento": {
+  "lr": 0.0005688545452216957,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "eps": 1e-08,
+  "weight_decay": 0.0,
+  "lotto": 256,
+  "epoche": 400,
+  "riscaldamento": 20,
+  "clip": null,
+  "valuta_ogni": 2,
+  "registra_ogni": 40,
+  "campione": {
+   "nude": 0.25,
+   "intermedie": 0.5,
+   "togli": 0.3,
+   "aiuto": 1.0
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "nome": "byt5_base",
+ "fonte": "il metodo di Kalinowski e Malykh (Dialogue 2026, 10.29003/2075-7182-2026-24-163-170): ByT5-base rifinito sulle serie di parole affini con il segno della lingua; dell'articolo si sono letti solo il riassunto e gli estratti, quindi gli iperparametri sono nostri, fissati prima dei risultati: AdamW, passo 3e-4 che scende linearmente a zero, lotti da 16, 30 epoche al massimo, ci si ferma dopo 6 epoche senza un miglioramento sullo sviluppo",
+ "pesi": "google/byt5-base",
+ "allenamento": {
+  "lr": 0.0003,
+  "weight_decay": 0.0,
+  "lotto": 16,
+  "epoche": 30,
+  "riscaldamento": 1,
+  "pazienza": 6,
+  "fascio": 5
+ }
+}

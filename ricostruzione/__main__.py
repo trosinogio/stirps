@@ -2,9 +2,11 @@
 
     python -m ricostruzione costruisci --stirps ../stirps [--compiti latino,germanico,slavo,indoeuropeo]
     python -m ricostruzione wikihan --sorgente ../reranked-reconstruction
+    python -m ricostruzione indoeuropeo --stirps ../stirps               # il banco «pie» (indoeuropeo.py)
     python -m ricostruzione basi [--banchi wikihan,latino,…] [--rapporto rapporti/basi.md]
     python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv [--parte test]
     python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json --semi 0-19
+    python -m ricostruzione byt5 [--divisioni piega0] [--semi 0]         # il metodo pubblicato per l'indoeuropeo
     python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/a.json,conf/b.json --semi 20-24
     python -m ricostruzione riclassifica --banco wikihan --divisione ufficiale --conf conf/gru_lu.json --semi 20 \
         --fascio 10 --riflessi conf/riflessi_jambu.json --seme-riflessi 0
@@ -186,7 +188,11 @@ def comando_riclassifica(a):
     print(f'{a.banco}/{a.divisione} riclassifica {nome} semi {coda.intervallo(semi)}, riflessi seme {a.seme_riflessi} '
           f'su {dispositivo}', file=sys.stderr)
     base = [[n, s] for n in nomi for s in semi]
-    r = neurale.riclassifica(dict(zip(('dev', 'test'), candidate)), pesi, a.banco, a.divisione, a.dati,
+    candidate = dict(zip(('dev', 'test'), candidate))
+    altre = os.path.join(os.path.dirname(candidate['test']), 'candidate_altre.tsv.gz')      # il banco «pie»
+    if os.path.exists(altre):
+        candidate['altre'] = altre
+    r = neurale.riclassifica(candidate, pesi, a.banco, a.divisione, a.dati,
                              coda.cartella(a.risultati, lavoro, nome), dispositivo, tipo=nome,
                              membri=base + [[nome_riflessi, a.seme_riflessi]], base={'tipo': nome_base, 'membri': base},
                              riflesso=[nome_riflessi, a.seme_riflessi])
@@ -199,6 +205,8 @@ def quote_esatte(a, sistema, oro):
     sistema è una configurazione («gru_lu») o un insieme con il suo fascio («lat_gru_dpd_x1:10»)."""
     import glob
     nome, _, fascio = sistema.partition(':')
+    if nome.endswith('~p'):                             # riclassificato con la probabilità delle figlie (neurale.concludi)
+        nome, fascio = nome[:-2], fascio + '-p'
     base = os.path.join(a.risultati, a.banco, a.divisione)
     file = glob.glob(glob.escape(os.path.join(base, 'insiemi', nome)) + f'/*/fascio{fascio}/previsioni_{a.parte}.tsv' if fascio
                      else glob.escape(os.path.join(base, nome)) + f'/seme*/previsioni_{a.parte}.tsv')
@@ -213,7 +221,15 @@ def quote_esatte(a, sistema, oro):
 
 
 def comando_confronta(a):
-    from . import statistica
+    from . import pieghe, statistica
+    if a.banco == 'pie':                                # le cinque pieghe insieme, qualunque sia la divisione scritta
+        tutti, banco = pieghe.tabella(a.risultati, a.dati)
+        sistemi = [(s.partition(':')[0], int(s.partition(':')[2] or 1)) for s in (a.a, a.b)]
+        mancano = [f'{n}:{k}' for n, k in sistemi if (n, k) not in tutti]
+        if mancano:
+            sys.exit(f'senza tutte e cinque le pieghe: {", ".join(mancano)}')
+        print(pieghe.riassumi(a.risultati, a.dati, [{'nome': 'confronto', 'a': a.a, 'b': a.b}]).split('\n')[-1])
+        return
     _, serie = dati.leggi(a.dati, a.banco, a.divisione)
     oro = {s.chiave: ' '.join(s.proto) for s in serie if s.parte == a.parte}
     (qa, na), (qb, nb) = quote_esatte(a, a.a, oro), quote_esatte(a, a.b, oro)
@@ -237,8 +253,11 @@ def main():
     w = s.add_parser('wikihan', help='WikiHan con la divisione dei lavori di riferimento')
     w.add_argument('--sorgente', required=True, help=f'una copia di cmu-llab/reranked-reconstruction al commit {wikihan.COMMIT}')
     w.add_argument('--uscita', default=DATI)
+    ie = s.add_parser('indoeuropeo', help='il banco «pie»: le parole indoeuropee con la prova a rotazione')
+    ie.add_argument('--stirps', required=True, help='la copia di trosinogio/stirps da cui vengono gli altri banchi')
+    ie.add_argument('--uscita', default=DATI)
     b = s.add_parser('basi', help='i modelli di base su tutti i banchi di prova')
-    b.add_argument('--banchi', default=','.join(dati.BANCHI))
+    b.add_argument('--banchi', default=','.join(x for x in dati.BANCHI if x != 'pie'))
     b.add_argument('--dati', default=DATI)
     b.add_argument('--rapporto')
     v = s.add_parser('valuta', help='le misure di un file di previsioni (chiave, segmenti separati da spazi)')
@@ -258,6 +277,13 @@ def main():
     t.add_argument('--rifai', action='store_true', help='rifà anche gli allenamenti già fatti')
     t.add_argument('--dati', default=DATI)
     t.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    y = s.add_parser('byt5', help='ByT5 rifinito sul banco «pie», il metodo pubblicato (byt5.py; vuole transformers)')
+    y.add_argument('--conf', default='conf/byt5_base.json')
+    y.add_argument('--divisioni', default='', help='separate da virgole; senza, tutte e cinque le pieghe')
+    y.add_argument('--semi', default='0')
+    y.add_argument('--dispositivo', default='auto', help='auto, cpu, cuda')
+    y.add_argument('--dati', default=DATI)
+    y.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     n = s.add_parser('insieme', help='un insieme di modelli già allenati (la media delle probabilità), avido e a fascio')
     n.add_argument('--banco', required=True, choices=list(dati.BANCHI))
     n.add_argument('--divisione', required=True)
@@ -286,6 +312,7 @@ def main():
     o.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
     r = s.add_parser('riassumi', help='la tabella dei risultati: media e deviazione standard sui semi')
     r.add_argument('--risultati', default=os.path.join(RADICE, 'risultati'))
+    r.add_argument('--dati', default=DATI)
     f = s.add_parser('confronta', help='due sistemi sulle stesse parole, con l\'intervallo per famiglie di parole')
     f.add_argument('--banco', required=True, choices=list(dati.BANCHI))
     f.add_argument('--divisione', required=True)
@@ -335,10 +362,21 @@ def main():
                   + (f', IPA {c["serie_ipa"]}' if 'serie_ipa' in c else ''))
     elif a.comando == 'wikihan':
         print(f'wikihan: {wikihan.converti(a.sorgente, a.uscita)} serie')
+    elif a.comando == 'indoeuropeo':
+        from . import indoeuropeo
+        conti = indoeuropeo.scrivi(a.stirps, a.uscita)
+        indoeuropeo.aggiorna_manifesto(a.stirps, a.uscita, conti)
+        print(f'pie: {conti["righe"]} righe, {conti["per_tipo"]}, prova per blocco {conti["prova_per_blocco"]}')
     elif a.comando == 'basi':
         comando_basi(a)
     elif a.comando == 'allena':
         comando_allena(a)
+    elif a.comando == 'byt5':
+        import torch
+        from . import byt5
+        dispositivo = ('cuda' if torch.cuda.is_available() else 'cpu') if a.dispositivo == 'auto' else a.dispositivo
+        byt5.tutte(coda.leggi_conf(a.conf), a.divisioni.split(',') if a.divisioni else byt5.DIVISIONI, coda.semi(a.semi), a.dati,
+                   a.risultati, dispositivo, registro_su(os.path.join(os.path.abspath(a.risultati), 'coda.txt')))
     elif a.comando == 'insieme':
         comando_insieme(a)
     elif a.comando == 'riclassifica':
@@ -349,8 +387,14 @@ def main():
         from . import neurale
         neurale.concludi(a.risultati, a.dati)
     elif a.comando == 'riassumi':
-        from . import neurale
+        import json
+        from . import neurale, pieghe
         print(neurale.riassumi(a.risultati))
+        if os.path.isdir(os.path.join(a.risultati, 'pie')):
+            with open(os.path.join(RADICE, 'conf', 'stato_arte.json'), encoding='utf-8') as f:
+                fissati = pieghe.confronti_fissati(json.load(f))
+            print('\n' + pieghe.riassumi(a.risultati, a.dati, fissati))
+            pieghe.salva_misure(a.risultati, a.dati)
     elif a.comando == 'coda':
         comando_coda(a)
     elif a.comando == 'velocita':

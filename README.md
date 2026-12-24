@@ -8,10 +8,10 @@ dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento
 **Stato (24 dicembre 2026):** dati, divisioni, misure e modelli di base; i modelli di riferimento, rifatti da zero,
 ridanno su WikiHan i numeri pubblicati o li superano (20 semi ciascuno sulla GPU). Su WikiHan stiamo sopra tutti i numeri
 pubblicati che abbiamo trovato (57,63% con gli stessi dati, 58,58% con dati aumentati) anche con un modello solo: il DPD
-riordinato dalla sua stessa rete dei riflessi fa il 59,82% ± 0,72 (`rapporti/fase4.md`); con 4 modelli il 60,26% ± 0,54,
-con 11 il 60,55% ± 0,55 (`rapporti/fase3.md`). Sul latino dalle lingue romanze, il banco nostro, un insieme di sette
-modelli con i riflessi passa dal 33,61% al 38,20% ± 1,56, e molti errori che restano sono forme del latino tardo. Il
-prossimo passo è l’indoeuropeo, dove per ora c’è solo il primo giro del blocco 2: il 5% (`rapporti/fase2.md`).
+che riordina le sue candidate con la probabilità delle figlie fa il 61,10% ± 0,60, e con 4 modelli si arriva al 61,51% ±
+0,57 (`rapporti/fase5.md`). Sul latino dalle lingue romanze, il banco nostro, un insieme di sette modelli con i riflessi
+passa dal 33,61% al 40,57% ± 1,74, e molti errori che restano sono forme del latino tardo (`rapporti/fase4.md`). Il
+prossimo passo è l’indoeuropeo, il blocco 6: il banco nuovo e le regole sono pronti, i risultati no.
 
 ## Il metodo, in breve
 
@@ -301,6 +301,11 @@ WikiHan e del latino fa da 0,7 a 2,2 punti più del vecchio.
 - **Gli altri** (i 2 modelli di Lu et al., i 4 del blocco 4, gli 11 del blocco 5) si riportano e non decidono niente.
 - **Che cosa decide:** se i due confronti, WikiHan con un modello solo e latino, danno tutti e due un guadagno con
   p < 0,05, il criterio nuovo è quello dell’indoeuropeo; altrimenti resta il vecchio.
+
+**Com’è andato il blocco 6a** (24 dicembre 2026, `rapporti/fase5.md`): il criterio nuovo passa tutti e due i confronti. Su
+WikiHan il modello solo sale dal 59,82% al 61,10% ± 0,60 (+1,28 punti, t appaiato 7,16, p = 8·10⁻⁷): +3,47 sul 57,63% e
++2,52 sul 58,58%. Il latino sale dal 38,20% al 40,57% ± 1,74 (+2,38, t appaiato 3,46, p = 0,007). Gli altri salgono anche
+loro: i 2 modelli di Lu et al. al 59,21%, i 4 del blocco 4 al 61,51%, gli 11 del blocco 5 al 61,26%.
 
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di

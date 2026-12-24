@@ -32,6 +32,7 @@ import os
 import random
 import subprocess
 import time
+import unicodedata
 
 import torch
 from torch import nn
@@ -50,6 +51,10 @@ ALFE = {'latino': 0.7079}
 # candidate del fascio e il peso dei riflessi (il punteggio del fascio ha peso 1)
 GRIGLIA_CANDIDATE = (2, 4, 6, 8, 10)
 GRIGLIA_PESI = tuple(round(0.3 * i, 1) for i in range(1, 15))
+# il secondo criterio (blocco 6): non quante figlie il modello dei riflessi ridà esatte, ma quanto si aspetta quelle vere, la
+# loro log-probabilità divisa per i loro segmenti; i pesi di questa scala, e il segno in coda al nome del sistema
+GRIGLIA_PROBABILITA = (0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0)
+SEGNO_PROBABILITA = '~p'
 
 
 class Vocabolario:
@@ -64,20 +69,26 @@ class Vocabolario:
         return self.indice.get(s, IGNOTO)
 
 
-def ingresso(s, lingue, voc):
+def ingresso(s, lingue, voc, figlie=None):
+    """L'ingresso di una serie: le sue figlie, o quelle date (il banco «pie» in addestramento ne toglie e ne aggiunge). In
+    testa va il segno della lingua da ricostruire quando non è quella del banco, o quando non ci sono figlie."""
+    figlie = s.figlie if figlie is None else figlie
     ids, ling = [], []
+    if s.bersaglio or not figlie:
+        ids, ling = [voc[f'<bersaglio:{s.bersaglio}>']], [0]
     for i, l in enumerate(lingue, 1):
-        if l in s.figlie:
-            seq = [voc[f'<lingua:{l}>']] + [voc[t] for t in s.figlie[l]] + [SEP]
+        if l in figlie:
+            seq = [voc[f'<lingua:{l}>']] + [voc[t] for t in figlie[l]] + [SEP]
             ids += seq
             ling += [i] * len(seq)
     return ids, ling
 
 
-def ingresso_riflesso(proto, lingua, i, voc):
+def ingresso_riflesso(proto, lingua, i, voc, bersaglio=None):
     """L'ingresso del modello dei riflessi: il segno della lingua figlia da prevedere, la protoforma e il separatore;
-    ogni segmento porta l'embedding di quella lingua (i, da 1 come in ingresso())."""
-    ids = [voc[f'<lingua:{lingua}>']] + [voc[t] for t in proto] + [SEP]
+    ogni segmento porta l'embedding di quella lingua (i, da 1 come in ingresso()). Con il bersaglio (le serie d'aiuto del
+    banco «pie») anche il segno della protolingua da cui si parte, se non è quella del banco."""
+    ids = [voc[f'<lingua:{lingua}>']] + ([voc[f'<bersaglio:{bersaglio}>']] if bersaglio else []) + [voc[t] for t in proto] + [SEP]
     return ids, [i] * len(ids)
 
 
@@ -116,6 +127,71 @@ def lotto(esempi, dispositivo):
     return src.to(dispositivo), lin.to(dispositivo), tgt.to(dispositivo)
 
 
+class Campione:
+    """Gli esempi del banco «pie» (indoeuropeo.py), che cambiano a ogni epoca. Senza «campione» nella configurazione
+    restano quelli del punto di partenza: le parole indoeuropee con almeno due figlie attestate, sempre intere. Con
+    «campione» ogni epoca prende:
+
+    - tutte le parole indoeuropee con una forma da cui partire, attestata o intermedia; le forme intermedie entrano una
+      volta su «intermedie» (sempre, se non c'è altro), e metà delle volte ogni forma cade con probabilità «togli», così il
+      modello non impara a contare su una lingua sola;
+    - «nude»: per ognuna di quelle, tante parole indoeuropee senza figlie, da cui impara com'è fatta una protoforma;
+    - «aiuto»: per ognuna di quelle, tante serie d'aiuto (protogermanico, protoslavo…), estratte senza ripetizioni e divise
+      tra le protolingue secondo la radice quadrata di quante ne hanno, perché lo slavo non le copra tutte.
+
+    Per il modello dei riflessi (dalla protoforma alle figlie attestate) le coppie indoeuropee e, con «aiuto», quelle delle
+    protolingue intermedie nello stesso numero."""
+
+    def __init__(self, serie, lingue, voc, conf, riflessi):
+        self.lingue, self.voc, self.conf, self.riflessi = lingue, voc, conf, riflessi
+        pie = [s for s in serie if s.bersaglio is None]
+        self.fisse = [s for s in pie if len(s.figlie) > 1]
+        if conf is not None or riflessi:
+            self.fisse = [s for s in pie if s.figlie or s.intermedie and not riflessi]
+        self.nude = [s for s in pie if not s.figlie and not s.intermedie]
+        self.aiuti = {}
+        for s in serie:
+            if s.bersaglio is not None:
+                self.aiuti.setdefault(s.bersaglio, []).append(s)
+
+    def esempio(self, s, caso):
+        c = self.conf
+        forme = dict(s.figlie)
+        if c is not None:
+            if s.intermedie and (not forme or caso.random() < c['intermedie']):
+                forme.update(s.intermedie)
+            if len(forme) > 1 and caso.random() < 0.5:
+                tenute = {l: f for l, f in forme.items() if caso.random() >= c['togli']}
+                forme = tenute or dict([caso.choice(sorted(forme.items()))])
+        return ingresso(s, self.lingue, self.voc, forme), [INIZIO] + [self.voc[t] for t in s.proto] + [FINE]
+
+    def coppie(self, s):
+        return [((ingresso_riflesso(s.proto, l, i, self.voc, s.bersaglio)), [INIZIO] + [self.voc[t] for t in s.figlie[l]] + [FINE])
+                for i, l in enumerate(self.lingue, 1) if l in s.figlie]
+
+    def estratte(self, quanti, caso):
+        """Serie d'aiuto, in tutto circa quanti, divise tra le protolingue secondo la radice quadrata."""
+        pesi = {b: len(v) ** 0.5 for b, v in self.aiuti.items()}
+        out = []
+        for b in sorted(self.aiuti):
+            out += caso.sample(self.aiuti[b], min(len(self.aiuti[b]), round(quanti * pesi[b] / sum(pesi.values()))))
+        return out
+
+    def epoca(self, caso):
+        """(gli esempi dell'epoca, i gruppi: gli esempi di ogni serie, per i lotti contati in serie)."""
+        c, serie = self.conf or {}, list(self.fisse)
+        if self.nude and c.get('nude') and not self.riflessi:
+            serie += caso.sample(self.nude, min(len(self.nude), round(c['nude'] * len(self.fisse))))
+        if self.aiuti and c.get('aiuto'):
+            serie += self.estratte(c['aiuto'] * len(self.fisse), caso)
+        esempi, gruppi = [], []
+        for s in serie:
+            nuovi = self.coppie(s) if self.riflessi else [self.esempio(s, caso)]
+            gruppi.append(list(range(len(esempi), len(esempi) + len(nuovi))))
+            esempi += nuovi
+        return esempi, gruppi
+
+
 class Insieme:
     """Gli esempi di una parte, riempiti una volta sola e tenuti sul dispositivo. Un lotto è una scelta di righe tagliata
     alla lunghezza più grande del lotto, che si calcola sulla CPU: gli stessi tensori di lotto(), senza ricostruirli e
@@ -146,6 +222,17 @@ class Insieme:
             inizio += len(parte)
             yield (self.src[idx, :s], self.lin[idx, :s], self.tgt[idx, :t],
                    torch.tensor([self.lung_src[j] for j in parte], dtype=torch.long))
+
+
+def per_lunghezza(indici, dim, lunghezze, caso, quanti=20):
+    """I lotti del banco «pie», dove una serie ha da 1 a oltre 200 segmenti: gli indici già mescolati si ordinano per
+    lunghezza a gruppi di quanti lotti, e poi si mescolano i lotti. I posti vuoti passano dall'85% a un terzo."""
+    lotti = []
+    for i in range(0, len(indici), dim * quanti):
+        vicini = sorted(indici[i:i + dim * quanti], key=lambda j: lunghezze[j])
+        lotti += [vicini[k:k + dim] for k in range(0, len(vicini), dim)]
+    caso.shuffle(lotti)
+    return lotti
 
 
 def posizionale(n, d):
@@ -258,6 +345,27 @@ class ModelloTransformer(nn.Module):
             if finito.all():
                 break
         return out[:, 1:]
+
+
+class EmbeddingComposto(nn.Module):
+    """L'embedding di un segmento come somma del suo e di quelli delle sue parti, la lettera e i segni (é = e + accento, bʰ =
+    b + aspirazione, h₂ = h + ₂): con poche serie e molte lingue, ciò che si impara su un segno vale per tutti i segmenti che
+    lo portano. I segni delle lingue e gli speciali non hanno parti."""
+
+    def __init__(self, simboli, dim):
+        super().__init__()
+        parti = [set() if s in SPECIALI or s.startswith('<') else set(unicodedata.normalize('NFD', s)) for s in simboli]
+        indice = {c: i for i, c in enumerate(sorted(set().union(*parti)))}
+        m = torch.zeros(len(simboli), len(indice))
+        for i, p in enumerate(parti):
+            for c in p:
+                m[i, indice[c]] = 1.0
+        self.register_buffer('composizione', m, persistent=False)
+        self.intero = nn.Embedding(len(simboli), dim, padding_idx=PAD)
+        self.parti = nn.Parameter(torch.empty(len(indice), dim))
+
+    def forward(self, ids):
+        return self.intero(ids) + nn.functional.embedding(ids, self.composizione @ self.parti)
 
 
 class Incorporamento(nn.Module):
@@ -402,8 +510,9 @@ def xavier(modello):
                 m.weight[m.padding_idx].zero_()
 
 
-def costruisci_modello(conf, n_voc, n_lingue):
+def costruisci_modello(conf, n_voc, n_lingue, simboli=None):
     m = conf['modello']
+    composto = EmbeddingComposto(simboli, m.get('dim_emb', m['dim'])) if m.get('composto') else None
     if m['tipo'] == 'dpd':
         from . import dpd
         return dpd.ModelloDPD(n_voc, n_lingue, m)
@@ -411,8 +520,8 @@ def costruisci_modello(conf, n_voc, n_lingue):
         return ModelloTransformer(n_voc, n_lingue, m['dim'], m['teste'], m['strati_cod'], m['strati_dec'], m['ff'],
                                   m['dropout'], prenorm=m.get('prenorm', False),
                                   embedding_separati=m.get('embedding_separati', False), lingua=m.get('lingua', True),
-                                  dropout_attenzione=m.get('dropout_attenzione'))
-    return ModelloGRU(n_voc, n_lingue, m['dim_emb'], m['dim'], m.get('strati', 1), m['dropout'], m.get('ff', 218))
+                                  dropout_attenzione=m.get('dropout_attenzione'), tabella=composto)
+    return ModelloGRU(n_voc, n_lingue, m['dim_emb'], m['dim'], m.get('strati', 1), m['dropout'], m.get('ff', 218), composto)
 
 
 def versione_codice():
@@ -558,7 +667,7 @@ def salva_pesi(percorso, modello, conf, voc, lingue, lung_max):
 def carica(percorso, dispositivo='cpu'):
     """Un modello dai suoi pesi: (modello in valutazione, dati del file)."""
     c = torch.load(percorso, map_location='cpu', weights_only=True)
-    modello = costruisci_modello(c['conf'], len(c['simboli']), len(c['lingue']))
+    modello = costruisci_modello(c['conf'], len(c['simboli']), len(c['lingue']), c['simboli'])
     modello.load_state_dict(c['stato'])
     return modello.to(dispositivo).eval(), c
 
@@ -576,15 +685,19 @@ def valuta_insieme(percorsi, banco, divisione, cartella_dati, uscita, fasci=(1, 
         if c['simboli'] != c0['simboli'] or c['lingue'] != lingue or c['lung_max'] != c0['lung_max']:
             raise ValueError(f'{p}: vocabolario, lingue o lunghezza massima diversi dagli altri membri o dal banco')
     voc, lung_max = Vocabolario(c0['simboli']), c0['lung_max']
-    parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test')}
+    parti = {p: v for p in ('dev', 'test', 'altre') if (v := [s for s in serie if s.parte == p])}
     insiemi = {p: Insieme([(ingresso(s, lingue, voc), None) for s in v], dispositivo) for p, v in parti.items()}
+    if banco == 'pie' and 'test' in parti:              # descrittivo: la prova con in più le protolingue intermedie
+        parti['test_intermedie'] = parti['test']
+        insiemi['test_intermedie'] = Insieme([(ingresso(s, lingue, voc, {**s.figlie, **s.intermedie}), None)
+                                              for s in parti['test']], dispositivo)
     esiti = {}
     for k in fasci:
         cartella = os.path.join(uscita, f'fascio{k}')
         os.makedirs(cartella, exist_ok=True)
         r = {'banco': banco, 'divisione': divisione, 'tipo': tipo, 'membri': membri, 'fascio': k,
              'alfa': alfa if k > 1 else None, 'dispositivo': str(dispositivo), 'codice': versione_codice(), 'misure': {}}
-        for p in ('dev', 'test'):
+        for p in parti:
             prev, cand = decodifica_insieme(modelli, insiemi[p], voc, lung_max, k, alfa, dim_lotto)
             r['misure'][p] = misure.misura([(s.proto, x) for s, x in zip(parti[p], prev)], ipa=dati.BANCHI[banco]['ipa'])
             with open(os.path.join(cartella, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:
@@ -652,7 +765,8 @@ def leggi_candidate(percorso):
 def scegli(candidate, b, peso):
     """La riclassificazione di una serie: tra le prime b candidate [(punteggio normalizzato del fascio, figlie ridate
     esatte, figlie attestate, segmenti)] vale il punteggio più alto + peso × ridate / attestate; a pari punteggio la
-    prima (la migliore del fascio). Senza candidate, la forma vuota."""
+    prima (la migliore del fascio). Senza candidate, la forma vuota. Con il criterio della probabilità al posto delle
+    figlie ridate c'è la log-probabilità di quelle vere, e al posto delle attestate i loro segmenti."""
     migliore = None
     for n, giuste, attestate, seg in candidate[:b]:
         s = n + peso * giuste / attestate
@@ -661,11 +775,11 @@ def scegli(candidate, b, peso):
     return migliore[1] if migliore else []
 
 
-def ottimo(sviluppo):
+def ottimo(sviluppo, pesi=GRIGLIA_PESI):
     """La griglia di candidate e pesi su [(oro, candidate della serie)]: ([[b, peso, ACC]], la voce migliore; a pari
     esattezza b e poi peso più piccoli)."""
     griglia = [[b, w, sum(scegli(lista, b, w) == oro for oro, lista in sviluppo) / len(sviluppo)]
-               for b in GRIGLIA_CANDIDATE for w in GRIGLIA_PESI]
+               for b in GRIGLIA_CANDIDATE for w in pesi]
     return griglia, max(griglia, key=lambda g: (g[2], -g[0], -g[1]))
 
 
@@ -701,7 +815,7 @@ def riclassifica(file_candidate, pesi_riflessi, banco, divisione, cartella_dati,
     indice = {l: i for i, l in enumerate(lingue, 1)}
     os.makedirs(uscita, exist_ok=True)
     sviluppo = []
-    for p in ('dev', 'test'):
+    for p in file_candidate:
         parte = [s for s in serie if s.parte == p]
         cand = leggi_candidate(file_candidate[p])
         coppie = sorted({(tuple(x[2]), l) for s in parte for x in cand.get(s.chiave, []) for l in s.figlie})
@@ -732,18 +846,29 @@ def fascio_di(percorso):
     return int(os.path.basename(os.path.dirname(percorso))[len('fascio'):])
 
 
-def leggi_riflessi(percorso):
-    """riflessi_<parte>.tsv.gz: {chiave: [(punteggio normalizzato, ridate, attestate, segmenti)]}, in ordine di posto."""
+def leggi_riflessi(percorso, segmenti=None):
+    """riflessi_<parte>.tsv.gz: {chiave: [(punteggio normalizzato, ridate, attestate, segmenti)]}, in ordine di posto. Con
+    segmenti ({chiave: quanti ne hanno in tutto le figlie, la fine compresa}) al posto di ridate e attestate vanno la
+    log-probabilità delle figlie vere e quel numero: il criterio della probabilità."""
     out = {}
     with gzip.open(percorso, 'rt', encoding='utf-8') as f:
         for riga in f:
-            chiave, posto, n, _, giuste, attestate, _, seg = riga.rstrip('\n').split('\t')
-            out.setdefault(chiave, []).append((int(posto), float(n), int(giuste), int(attestate),
-                                               seg.split(' ') if seg else []))
-    return {k: [(n, g, a, s) for _, n, g, a, s in sorted(v)] for k, v in out.items()}
+            chiave, posto, n, _, giuste, attestate, somma, seg = riga.rstrip('\n').split('\t')
+            voto = (int(giuste), int(attestate)) if segmenti is None else (float(somma), segmenti[chiave])
+            out.setdefault(chiave, []).append((int(posto), float(n), *voto, seg.split(' ') if seg else []))
+    return {k: [x[1:] for x in sorted(v, key=lambda x: x[0])] for k, v in out.items()}
 
 
-def concludi(cartella, cartella_dati, registro=print):
+def con_probabilita():
+    """I sistemi per cui si calcola anche il criterio della probabilità: quelli che conf/stato_arte.json nomina con il suo
+    segno (dichiarati prima dei risultati), e tutti quelli del banco «pie». Una funzione (banco, tipo) → bool."""
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'conf', 'stato_arte.json')
+    with open(p, encoding='utf-8') as f:
+        testo = f.read()
+    return lambda banco, tipo: banco == 'pie' or f'"{tipo}{SEGNO_PROBABILITA}"' in testo
+
+
+def concludi(cartella, cartella_dati, registro=print, probabilita=None):
     """La seconda metà della riclassificazione: per ogni sistema riclassificato (i gruppi con griglia.json), b e peso
     sono la media degli ottimi sullo sviluppo dei suoi gruppi (b arrotondato, la metà in su), come Lu et al. hanno
     fissato i loro; con quelli, per ogni gruppo, le previsioni e le misure di sviluppo e prova in fascio<k>/ (k il fascio
@@ -752,34 +877,46 @@ def concludi(cartella, cartella_dati, registro=print):
 
     Lo sviluppo così misurato è ottimista, perché b e peso vengono da lì. Per confrontarlo con quello di un sistema senza
     riclassificazione c'è «sviluppo_incrociato»: lo sviluppo diviso in due metà per famiglie di parole, e su ciascuna metà
-    l'esattezza con b e peso scelti, nello stesso modo, sull'altra."""
+    l'esattezza con b e peso scelti, nello stesso modo, sull'altra.
+
+    Per i sistemi che lo vogliono (con_probabilita()) lo stesso anche con il criterio della probabilità, dagli stessi file:
+    in fascio<k>-p/, con il segno «~p» in coda al nome."""
+    probabilita = probabilita or con_probabilita()
     sistemi = {}
     for radice, _, file in os.walk(cartella):
         if 'griglia.json' in file:
             with open(os.path.join(radice, 'griglia.json'), encoding='utf-8') as f:
                 g = json.load(f)
             sistemi.setdefault((g['banco'], g['divisione'], g['tipo']), []).append((radice, g))
-    for (banco, divisione, tipo), gg in sorted(sistemi.items()):
-        b, w = media_degli_ottimi([g['ottimo'] for _, g in gg])
+    criteri = [(banco, divisione, tipo, gg, p) for (banco, divisione, tipo), gg in sorted(sistemi.items())
+               for p in ([False, True] if probabilita(banco, tipo) else [False])]
+    for banco, divisione, tipo, gg, di_probabilita in criteri:
+        pesi, segno = (GRIGLIA_PROBABILITA, SEGNO_PROBABILITA) if di_probabilita else (GRIGLIA_PESI, '')
         _, serie = dati.leggi(cartella_dati, banco, divisione)
-        parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test')}
+        parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test', 'altre')
+                 if p != 'altre' or os.path.exists(os.path.join(gg[0][0], 'riflessi_altre.tsv.gz'))}
+        segmenti = {s.chiave: sum(len(f) + 1 for f in s.figlie.values()) for v in parti.values() for s in v}
         famiglia = dati.famiglie(cartella_dati, banco)
         prima = {s.chiave: hashlib.sha256(famiglia[s.chiave].encode()).digest()[0] < 128 for s in parti['dev']}
-        riflessi = {radice: {p: leggi_riflessi(os.path.join(radice, f'riflessi_{p}.tsv.gz')) for p in parti}
-                    for radice, _ in gg}
+        riflessi = {radice: {p: leggi_riflessi(os.path.join(radice, f'riflessi_{p}.tsv.gz'),
+                                               segmenti if di_probabilita else None) for p in parti} for radice, _ in gg}
+        ottimi = {radice: g['ottimo'] if not di_probabilita else
+                  ottimo([(s.proto, riflessi[radice]['dev'].get(s.chiave, [])) for s in parti['dev']], pesi)[1]
+                  for radice, g in gg}
+        b, w = media_degli_ottimi(list(ottimi.values()))
         incrociate = dict.fromkeys(riflessi, 0)
         for scelta in (True, False):
             di_scelta = [s for s in parti['dev'] if prima[s.chiave] == scelta]
-            bm, wm = media_degli_ottimi([ottimo([(s.proto, r['dev'].get(s.chiave, [])) for s in di_scelta])[1]
+            bm, wm = media_degli_ottimi([ottimo([(s.proto, r['dev'].get(s.chiave, [])) for s in di_scelta], pesi)[1]
                                          for r in riflessi.values()]) if di_scelta else (b, w)
             for radice, r in riflessi.items():
                 incrociate[radice] += sum(scegli(r['dev'].get(s.chiave, []), bm, wm) == s.proto
                                           for s in parti['dev'] if prima[s.chiave] != scelta)
         for radice, g in sorted(gg):
-            uscita = os.path.join(radice, f'fascio{g["fascio"]}')
+            uscita = os.path.join(radice, f'fascio{g["fascio"]}' + ('-p' if di_probabilita else ''))
             os.makedirs(uscita, exist_ok=True)
-            r = {k: g[k] for k in ('banco', 'divisione', 'tipo', 'membri', 'base', 'riflesso', 'fascio', 'ottimo')}
-            r.update({'candidate': b, 'peso': round(w, 6), 'gruppi_per_i_pesi': len(gg), 'codice': versione_codice(),
+            r = {k: g[k] for k in ('banco', 'divisione', 'tipo', 'membri', 'base', 'riflesso', 'fascio')}
+            r.update({'tipo': tipo + segno, 'ottimo': ottimi[radice], 'candidate': b, 'peso': round(w, 6), 'gruppi_per_i_pesi': len(gg), 'codice': versione_codice(),
                       'sviluppo_incrociato': incrociate[radice] / len(parti['dev']), 'misure': {}})
             finale, vecchie = os.path.join(uscita, 'risultati.json'), {}
             if os.path.exists(finale):
@@ -800,7 +937,7 @@ def concludi(cartella, cartella_dati, registro=print):
                 with open(file, 'w', encoding='utf-8') as f:
                     f.write(testo)
             scrivi_json(finale, r)
-        registro(f'{banco}/{divisione} {tipo}: {len(gg)} gruppi, candidate {b}, peso dei riflessi {w:.4f}')
+        registro(f'{banco}/{divisione} {tipo}{segno}: {len(gg)} gruppi, candidate {b}, peso dei riflessi {w:.4f}')
     return sistemi
 
 
@@ -816,15 +953,18 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
     torch.manual_seed(seme)
     torch.use_deterministic_algorithms(True, warn_only=True)
     lingue, serie = dati.leggi(cartella_dati, banco, divisione)
-    parti = {p: [s for s in serie if s.parte == p] for p in ('train', 'dev', 'test')}
+    parti = {p: v for p in ('train', 'dev', 'test', 'altre') if (v := [s for s in serie if s.parte == p])}
     simboli = {t for s in parti['train'] for t in s.proto} | {t for s in parti['train'] for f in s.figlie.values() for t in f}
+    if banco == 'pie':                                  # lo stesso vocabolario per ogni configurazione, così stanno insieme
+        simboli |= {t for s in parti['train'] for f in s.intermedie.values() for t in f}
+        simboli |= {f'<bersaglio:{s.bersaglio}>' for s in parti['train']}
     voc = Vocabolario(simboli | {f'<lingua:{l}>' for l in lingue})
     riflessi = conf.get('compito') == 'riflessi'
     es, oro, chiavi = {}, {}, {}
     for p, v in parti.items():
         es[p], oro[p], chiavi[p] = esempi_di(v, lingue, voc, riflessi)
     lung_max = max(len(x) for x in oro['train']) + 5
-    modello = costruisci_modello(conf, len(voc), len(lingue))
+    modello = costruisci_modello(conf, len(voc), len(lingue), voc.simboli)
     if conf['modello'].get('xavier', True):
         xavier(modello)
     modello = modello.to(dispositivo)
@@ -850,7 +990,8 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         return max(1e-4, 1 - (e - riscaldamento) / max(1, epoche - riscaldamento))
     perdita = nn.CrossEntropyLoss(ignore_index=PAD, reduction='sum' if somma_per_esempio else 'mean')
     ordine = random.Random(seme)
-    insiemi = {p: Insieme(v, dispositivo) for p, v in es.items()}
+    campione = Campione(parti['train'], lingue, voc, a.get('campione'), riflessi) if banco == 'pie' else None
+    insiemi = {p: Insieme(v, dispositivo) for p, v in es.items() if campione is None or p != 'train'}
     e_dpd = conf['modello']['tipo'] == 'dpd'
     if e_dpd:
         from . import dpd
@@ -874,6 +1015,10 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         for g in ott.param_groups:
             g['lr'] = a['lr'] * fattore(epoca - 1)
         modello.train()
+        if campione is not None:
+            es['train'], gruppi = campione.epoca(ordine)
+            insiemi['train'] = Insieme(es['train'], dispositivo)
+            passi_epoca = math.ceil((len(gruppi) if per_serie else len(es['train'])) / a['lotto'])
         if e_dpd:
             passi = perdite_dpd(epoca)
         elif per_serie:
@@ -883,7 +1028,9 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
         else:
             indici = list(range(len(es['train'])))
             ordine.shuffle(indici)
-            passi = perdite(insiemi['train'].lotti(indici, a['lotto']))
+            tr = insiemi['train']
+            passi = perdite(tr.lotti(indici, a['lotto']) if campione is None else
+                            tr.lotti_di(per_lunghezza(indici, a['lotto'], tr.lung_src, ordine)))
         somma = torch.zeros((), dtype=torch.float64, device=dispositivo)   # letta una volta per epoca, non a ogni passo
         for l in passi:
             ott.zero_grad()
@@ -912,7 +1059,7 @@ def allena(conf, banco, divisione, seme, cartella_dati, uscita, dispositivo='cpu
                  'secondi': round(time.time() - inizio, 1), 'secondi_per_epoca': round(tipiche[len(tipiche) // 2], 3),
                  'dispositivo': str(dispositivo), 'codice': versione_codice(),
                  'parametri': sum(p.numel() for p in modello.parameters()), 'misure': {}}
-    for p in ('dev', 'test'):
+    for p in [p for p in parti if p != 'train']:
         prev = decodifica(modello, insiemi[p], voc, dispositivo, lung_max)
         risultati['misure'][p] = misure.misura(list(zip(oro[p], prev)), ipa=dati.BANCHI[banco]['ipa'])
         with open(os.path.join(uscita, f'previsioni_{p}.tsv'), 'w', encoding='utf-8') as f:
@@ -972,6 +1119,8 @@ def riassumi(cartella, stato_arte=None):
         if 'risultati.json' in file:
             with open(os.path.join(radice, 'risultati.json'), encoding='utf-8') as f:
                 r = json.load(f)
+            if r['banco'] == 'pie':                     # le pieghe si leggono insieme (pieghe.py)
+                continue
             if 'membri' in r:
                 insiemi.setdefault((r['banco'], r['divisione'], r['tipo'], r['fascio']), []).append(r)
             elif r['conf'].get('compito') == 'riflessi':

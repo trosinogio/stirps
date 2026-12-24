@@ -1,0 +1,36 @@
+{
+ "nome": "pie_riflessi",
+ "compito": "riflessi",
+ "fonte": "conf/riflessi_jambu.json sul banco «pie»: dalla protoforma indoeuropea a ogni figlia attestata, e altrettante serie dalle protolingue intermedie alle loro figlie; le epoche danno gli stessi aggiornamenti che ha su WikiHan",
+ "modello": {
+  "tipo": "transformer",
+  "dim": 64,
+  "teste": 4,
+  "strati_cod": 4,
+  "strati_dec": 4,
+  "ff": 295,
+  "dropout": 0.1995054358098306,
+  "dropout_attenzione": 0.1,
+  "prenorm": true,
+  "embedding_separati": true,
+  "lingua": false
+ },
+ "allenamento": {
+  "lr": 0.0005610756031014256,
+  "beta1": 0.9,
+  "beta2": 0.98,
+  "eps": 1e-09,
+  "weight_decay": 0.0,
+  "lotto": 32,
+  "lotto_per_serie": true,
+  "perdita": "somma_per_esempio",
+  "epoche": 230,
+  "riscaldamento": 6,
+  "clip": null,
+  "valuta_ogni": 2,
+  "registra_ogni": 20,
+  "campione": {
+   "aiuto": 1.0
+  }
+ }
+}

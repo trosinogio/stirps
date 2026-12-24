@@ -1,0 +1,30 @@
+{
+ "nome": "pie_gru_senza",
+ "fonte": "conf/pie_gru.json senza le serie d’aiuto delle protolingue intermedie: per misurare quanto valgono; più epoche, per gli stessi aggiornamenti",
+ "modello": {
+  "tipo": "gru",
+  "dim_emb": 509,
+  "dim": 81,
+  "strati": 1,
+  "dropout": 0.405043866500839,
+  "ff": 218
+ },
+ "allenamento": {
+  "lr": 0.0006299801732993107,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "weight_decay": 0.0,
+  "lotto": 128,
+  "epoche": 560,
+  "riscaldamento": 19,
+  "clip": null,
+  "valuta_ogni": 4,
+  "registra_ogni": 56,
+  "campione": {
+   "nude": 0.25,
+   "intermedie": 0.5,
+   "togli": 0.3,
+   "aiuto": 0
+  }
+ }
+}
