@@ -1,0 +1,71 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.98,
+   "campione": {
+    "aiuto": 1.0,
+    "intermedie": 0.5,
+    "nude": 0.25,
+    "togli": 0.3
+   },
+   "clip": 1.0,
+   "epoche": 100,
+   "lotto": 32,
+   "lr": 0.0007477451432818815,
+   "registra_ogni": 10,
+   "riscaldamento": 16,
+   "valuta_ogni": 1,
+   "weight_decay": 1e-07
+  },
+  "fonte": "conf/transformer_kim.json sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+  "modello": {
+   "dim": 128,
+   "dropout": 0.17088613414795506,
+   "ff": 647,
+   "strati_cod": 2,
+   "strati_dec": 5,
+   "teste": 8,
+   "tipo": "transformer"
+  },
+  "nome": "pie_trans"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega1",
+ "epoca_migliore": 64,
+ "misure": {
+  "altre": {
+   "ACC": 0.16393442622950818,
+   "BCFS": 0.5344231306900267,
+   "FER": null,
+   "NED": 0.3726710902940411,
+   "TED": 2.5081967213114753,
+   "TER": 0.3903061224489796,
+   "n": 61
+  },
+  "dev": {
+   "ACC": 0.16535433070866143,
+   "BCFS": 0.5557752551591849,
+   "FER": null,
+   "NED": 0.3497469066366704,
+   "TED": 2.2283464566929134,
+   "TER": 0.3684895833333333,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.16161616161616163,
+   "BCFS": 0.5121408410334989,
+   "FER": null,
+   "NED": 0.40205627705627706,
+   "TED": 2.4242424242424243,
+   "TER": 0.42857142857142855,
+   "n": 99
+  }
+ },
+ "parametri": 2059023,
+ "secondi": 950.4,
+ "secondi_per_epoca": 8.91,
+ "seme": 3
+}
