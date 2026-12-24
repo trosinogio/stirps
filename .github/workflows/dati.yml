@@ -139,6 +139,16 @@ jobs:
           echo "::notice title=Greco, regole apprese::$(head -2 dati/it/rapporto_greco.txt | tr '\n' ' ')"
           echo "::notice title=Derivati trasparenti::$(head -1 dati/it/rapporto_derivati.txt)"
 
+      - name: Parole ricostruite in due voci
+        run: |
+          # *kʷetwóres e *kʷetwóres@four sono la stessa parola? Le decisioni del giro contro le coppie lette a mano, e le
+          # coppie nuove da leggere; poi le definizioni, le traduzioni, i campi e le aree passano alla voce rimasta
+          cd import
+          python3 controlla_identificativi.py dati/it/tsv/identificativi.tsv esempio/identificativi_letti.tsv | tee /tmp/identificativi.txt
+          echo "::notice title=Identificativi::$(head -1 /tmp/identificativi.txt)"
+          python3 rimappa_registri.py dati/it/tsv/identificativi.tsv dati/it/tsv/lessemi.tsv ../dati | tee /tmp/registri.txt
+          echo "::notice title=Registri::$(tr '\n' ';' < /tmp/registri.txt | cut -c1-900)"
+
       - name: Etimologie del Wikizionario e diagnosi delle mancanti
         run: |
           cd import

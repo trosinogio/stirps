@@ -313,6 +313,25 @@ def porta_identificativi(classici, tpl, lingua):
 # {{ar-root|ك ت ب}}, il riquadro {{ar-rootbox}}, {{he-root}}, {{mt-root}}). Quando la pagina non dà un altro etimo, la parola
 # viene dalla sua radice, che è la cima della famiglia (كِتَاب, مَكْتَب, كَتَبَ sotto ك ت ب): senza, il 16 novembre 2026,
 # 191 mila voci arabe restavano senza etimologia.
+def identificativi_pagina(v, lingua):
+    """Gli identificativi con cui chi cita una pagina ricostruita chiama questa sua sezione, in due elenchi separati da «|»:
+    quelli dell'etimologia ({{etymon|ine-pro|id=four}}, {{ety}}) e quelli dei sensi ({{etymid}} e {{senseid}}, che Kaikki
+    scrive «gem-pro:have»). Sono le colonne dieci e undici di glosse.tsv: una pagina senza un etimo leggibile non va in
+    lemmi.jsonl, e il parser non sapeva né che *kʷetwóres ha una pagina né che la pagina si chiama «four» (301 parole in due
+    voci, *kʷetwóres e *kʷetwóres@four, nel pacchetto del 22 dicembre 2026; unisci_identificativi)."""
+    etimologia, sensi = [], []
+    for t in v.get('etymology_templates') or []:
+        a = t.get('args') or {}
+        if t.get('name') in ('ety', 'etymon'):
+            etimologia.append(a.get('id'))
+        elif t.get('name') == 'etymid':
+            sensi.append(a.get('2'))
+    for s in v.get('senses') or []:
+        sensi += [re.sub('^' + re.escape(lingua) + ':', '', str(x)) for x in s.get('senseid') or []]
+    return tuple('|'.join(dict.fromkeys(re.sub(r'[\t\n|]+', ' ', x).strip() for x in xs if x and re.search(r'\w', x)))
+                 for xs in (etimologia, sensi))
+
+
 MODELLI_RADICE = {'ar-root': 'ar', 'ar-rootbox': 'ar', 'he-root': 'he', 'he-rootbox': 'he', 'mt-root': 'mt', 'mt-rootbox': 'mt'}
 
 
@@ -1103,16 +1122,19 @@ if __name__ == '__main__':
             if ({'infinitive', 'present', 'active'} <= et or {'genitive', 'singular'} <= et) and len(distintive) < 4:
                 distintive.append(f.get('form', ''))
         # sesta colonna: 1 per le forme ricostruite (pagine Reconstruction:), che non sono parole attestate
+        ricostruita = (v.get('original_title') or '').startswith('Reconstruction:')
         glosse.write('\t'.join((v['word'], str(v.get('etymology_number') or 1), v.get('pos') or '',
                                  (g[0] if g else '').replace('\t', ' ').replace('\n', ' ')[:200],
                                  ','.join(x.replace(',', ' ') for x in distintive if x),
-                                 '1' if (v.get('original_title') or '').startswith('Reconstruction:') else '',
+                                 '1' if ricostruita else '',
                                  # settima colonna: la pronuncia, in JSON (IPA con la varietà, sillabazione, audio)
                                  json.dumps(pronuncia(v), ensure_ascii=False) if pronuncia(v) else '',
                                  # ottava colonna: la riga delle forme e le accezioni, in JSON
                                  json.dumps(dati_scheda(v), ensure_ascii=False) if dati_scheda(v) else '',
                                  # nona colonna: la prima glossa della pagina, se è una forma e la glossa è un'altra
-                                 gf.replace('\t', ' ').replace('\n', ' ')[:200])) + '\n')
+                                 gf.replace('\t', ' ').replace('\n', ' ')[:200],
+                                 # decima e undicesima, solo nelle pagine ricostruite: gli identificativi della sezione
+                                 *(identificativi_pagina(v, LINGUA) if ricostruita else ()))) + '\n')
         tpl = [{**t, 'name': ALIAS.get(t.get('name'), t.get('name'))} for t in tpl]
         if (conv := nominalizzazione(tpl, v.get('etymology_text') or '', LINGUA)):
             tpl = [conv] + tpl

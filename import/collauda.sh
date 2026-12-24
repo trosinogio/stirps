@@ -1157,6 +1157,144 @@ for lemma, glossa in (('𐀆', 'The Linear B syllabic letter ⟨de⟩.'), ('𐄉
 imp.togli_non_validi()
 assert {l['lemma'] for l in imp.lessemi.values()} == {'𐀤'}, imp.lessemi.keys()
 PY
+# le parole ricostruite in due voci (*kʷetwóres dalle pagine sanscrite, *kʷetwóres@four da quelle greche): decide la pagina,
+# anche quando non ha un etimo leggibile e in lemmi.jsonl non c'è. Dal filtro (gli identificativi in glosse.tsv) all'unione
+PROVA=$(mktemp -d)
+cat > "$PROVA/ine-pro.jsonl" <<'JSON'
+{"word": "kʷetwóres", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/kʷetwóres", "pos": "num", "etymology_text": "Unknown.", "etymology_templates": [{"name": "etymon", "args": {"1": "ine-pro", "id": "four", "tree": "1"}, "expansion": ""}], "senses": [{"glosses": ["four"]}]}
+{"word": "swéḱs", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/swéḱs", "pos": "num", "senses": [{"glosses": ["six"], "senseid": ["ine-pro:six"]}]}
+{"word": "h₂ŕ̥tḱos", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/h₂ŕ̥tḱos", "pos": "noun", "senses": [{"glosses": ["bear"]}]}
+{"word": "bʰeh₂-", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/bʰeh₂-", "pos": "root", "etymology_templates": [{"name": "etymon", "args": {"1": "ine-pro", "id": "speak"}, "expansion": ""}], "senses": [{"glosses": ["to speak"]}]}
+{"word": "ḱwṓ", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/ḱwṓ", "pos": "noun", "senses": [{"glosses": ["dog"]}]}
+JSON
+cat > "$PROVA/sla-pro.jsonl" <<'JSON'
+{"word": "bukъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bukъ", "etymology_number": 1, "pos": "noun", "etymology_text": "From *bučati.", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "onomatopoeia"}, "expansion": ""}, {"name": "der", "args": {"1": "sla-pro", "2": "sla-pro", "3": "*bučati"}, "expansion": "*bučati"}], "senses": [{"glosses": ["echo, noise of splashing water"]}]}
+{"word": "bukъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bukъ", "etymology_number": 2, "pos": "noun", "etymology_text": "Borrowed from Proto-Germanic *bōks.", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "beech"}, "expansion": ""}, {"name": "bor", "args": {"1": "sla-pro", "2": "gem-pro", "3": "*bōks"}, "expansion": "Proto-Germanic *bōks"}], "senses": [{"glosses": ["beech"]}]}
+{"word": "lěpъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/lěpъ", "etymology_number": 1, "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "glue"}, "expansion": ""}], "senses": [{"glosses": ["glue"]}]}
+{"word": "lěpъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/lěpъ", "etymology_number": 2, "pos": "adj", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "beautiful"}, "expansion": ""}], "senses": [{"glosses": ["beautiful"]}]}
+{"word": "bogъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bogъ", "etymology_number": 1, "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "portion"}, "expansion": ""}], "senses": [{"glosses": ["portion, wealth"]}]}
+{"word": "bogъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bogъ", "etymology_number": 2, "pos": "noun", "etymology_templates": [{"name": "etymid", "args": {"1": "sla-pro", "2": "god"}, "expansion": ""}], "senses": [{"glosses": ["god"]}]}
+{"word": "dorga", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/dorga", "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "track"}, "expansion": ""}], "senses": [{"glosses": ["track, trail"]}]}
+JSON
+for L in ine-pro sla-pro; do
+  LINGUA=$L python3 filtra.py "$PROVA/$L.lemmi" "$PROVA/$L.glosse" < "$PROVA/$L.jsonl" 2> /dev/null
+done
+python3 - "$PROVA" <<'PY'
+import gzip, subprocess, sys
+from wiktionary import Importatore, etimi_simili
+d = sys.argv[1]
+righe = lambda f: [r.rstrip('\n').split('\t') for r in open(f'{d}/{f}', encoding='utf-8')]
+g = {(r[0], r[1]): r[9:] for f in ('ine-pro.glosse', 'sla-pro.glosse') for r in righe(f)}
+assert g[('kʷetwóres', '1')] == ['four', ''] and g[('swéḱs', '1')] == ['', 'six'] and g[('h₂ŕ̥tḱos', '1')] == ['', ''], g
+assert g[('bukъ', '2')] == ['beech', ''] and g[('bogъ', '2')] == ['', 'god'], g
+assert not any(x in open(f'{d}/ine-pro.lemmi', encoding='utf-8').read() for x in ('kʷetwóres', 'swéḱs')), 'senza etimo non va tra i lemmi'
+
+def prova(citazioni, precedenti={}, definite={}):
+    """Le voci e gli archi dopo le letture e l'unione: citazioni è un elenco di (lingua, parola, [(etimo, identificativo), …])."""
+    imp = Importatore()
+    imp.glosse_precedenti, imp.glosse_definite = dict(precedenti), dict(definite)
+    for l in ('ine-pro', 'sla-pro'):
+        imp.carica_chiusura(l, f'{d}/{l}.lemmi', glosse=f'{d}/{l}.glosse')
+    for lingua, parola, catena in citazioni:
+        testo = 'From ' + ', from '.join(e.split(':', 1)[1] for e, _ in catena) + '.'
+        imp.voce({'w': parola, 'p': 'noun', 't': testo, 'g': ['x'], 'tpl': [
+            {'n': 'inh', 'a': {'1': lingua, '2': e.split(':', 1)[0], '3': e.split(':', 1)[1], **({'id': i} if i else {})},
+             'e': e.split(':', 1)[1]} for e, i in catena]}, lingua_voce=lingua, parola=parola)
+    imp.chiudi(3)
+    imp.unisci_identificativi()
+    imp.risolvi_intermedi()
+    imp.accogli_principali()
+    return imp
+voci = lambda imp, lemma: sorted(k.split(':', 2)[2] for k, l in imp.lessemi.items() if l['lemma'] == lemma)
+sotto = lambda imp, k: sorted(imp.lessemi[r['esito']]['lemma'] for r in imp.relazioni if r['etimo'] == f'enwikt:{k}')
+glossa = lambda imp, k: imp.scegli_glossa(imp.lessemi[f'enwikt:{k}'])
+Q, S = 'ine-pro:*kʷetwóres', 'ine-pro:*swéḱs'
+
+# il numerale: la pagina si dà l'identificativo, e il sanscrito e il greco stanno sotto una voce sola, con la glossa della pagina
+imp = prova([('sa', 'चतुर्', [(Q, None)]), ('grc', 'τέσσαρες', [(Q, 'four')]), ('grc', 'ἕξ', [(S, 'six')]), ('sa', 'षष्', [(S, None)]),
+             ('grc', 'ἄρκτος', [('ine-pro:*h₂ŕ̥tḱos', 'animal')]), ('la', 'ursus', [('ine-pro:*h₂ŕ̥tḱos', None)]),
+             ('pl', 'droga', [('sla-pro:*dorga', 'road')]), ('ru', 'дорога', [('sla-pro:*dorga', None)])])
+assert voci(imp, 'kʷetwóres') == ['*kʷetwóres'] and sotto(imp, Q) == ['τέσσαρες', 'चतुर्'], (voci(imp, 'kʷetwóres'), sotto(imp, Q))
+assert voci(imp, 'swéḱs') == ['*swéḱs'] and glossa(imp, S) == 'six' and glossa(imp, Q) == 'four' and imp.lessemi[f'enwikt:{Q}']['pos'], imp.lessemi
+# una pagina con una sola etimologia, senza identificativo o con un altro: è la stessa parola
+assert voci(imp, 'h₂ŕ̥tḱos') == ['*h₂ŕ̥tḱos'] and voci(imp, 'dorga') == ['*dorga'] and sotto(imp, 'sla-pro:*dorga') == ['droga', 'дорога']
+assert (imp.stat['identificativi_uniti'], imp.stat['identificativi_dichiarato_dalla_pagina'],
+        imp.stat['identificativi_pagina_con_una_sola_etimologia']) == (4, 2, 2), imp.stat
+assert not imp.con_ident, 'una parola unita non è più tra quelle con omografi'
+# con più identificativi la citazione senza non si sa di quale sia: resta com'è
+imp = prova([('sa', 'चतुर्', [(Q, None)]), ('grc', 'τέσσαρες', [(Q, 'four')]), ('xcl', 'չորք', [(Q, 'quattuor')])])
+assert voci(imp, 'kʷetwóres') == ['*kʷetwóres', '*kʷetwóres@four', '*kʷetwóres@quattuor'], voci(imp, 'kʷetwóres')
+# le radici omografe restano distinte, e così una radice con un identificativo solo
+imp = prova([('grc', 'κείρω', [('ine-pro:*(s)ker-', 'cut')]), ('la', 'curvus', [('ine-pro:*(s)ker-', 'turn')]), ('la', 'caro', [('ine-pro:*(s)ker-', None)]),
+             ('grc', 'φημί', [('ine-pro:*bʰeh₂-', 'speak')]), ('la', 'for', [('ine-pro:*bʰeh₂-', None)])])
+assert voci(imp, '(s)ker-') == ['*(s)ker-', '*(s)ker-@cut', '*(s)ker-@turn'] and voci(imp, 'bʰeh₂-') == ['*bʰeh₂-', '*bʰeh₂-@speak'], imp.lessemi.keys()
+# un identificativo che la pagina dà a un'altra etimologia è un omografo, con la sua sezione: *bukъ «echo», *bukъ@beech dal
+# germanico (prima, unica variante di una pagina letta, *buk* «faggio» finiva sotto l'eco)
+imp = prova([('pl', 'buk', [('sla-pro:*bukъ', 'beech')]), ('ru', 'бук', [('sla-pro:*bukъ', None)]), ('ru', 'бог', [('sla-pro:*bogъ', 'god')]),
+             ('sh', 'bog', [('sla-pro:*bogъ', None)]), ('ru', 'лепый', [('sla-pro:*lěpъ', 'beautiful')]), ('cs', 'lepý', [('sla-pro:*lěpъ#Etymology 2', None)])])
+assert voci(imp, 'bukъ') == ['*bukъ', '*bukъ@beech'] and sotto(imp, 'sla-pro:*bukъ@beech') == ['buk'], voci(imp, 'bukъ')
+assert sotto(imp, 'gem-pro:*bōks') == ['bukъ'] and [r['esito'] for r in imp.relazioni if r['etimo'] == 'enwikt:gem-pro:*bōks'] == ['enwikt:sla-pro:*bukъ@beech']
+assert (glossa(imp, 'sla-pro:*bukъ'), glossa(imp, 'sla-pro:*bukъ@beech')) == ('echo, noise of splashing water', 'beech')
+assert voci(imp, 'bogъ') == ['*bogъ', '*bogъ@god'] and imp.stat['identificativi_di_un_altra_etimologia'] == 3, imp.stat
+# e se la voce di quell'etimologia c'è, è lei (*lěpъ:2)
+assert voci(imp, 'lěpъ') == ['*lěpъ:2'] and sotto(imp, 'sla-pro:*lěpъ:2') == ['lepý', 'лепый'], voci(imp, 'lěpъ')
+# citata solo con l'identificativo, la parola non fa entrare l'altra etimologia della pagina; e la voce resta una
+imp = prova([('pl', 'buk', [('sla-pro:*bukъ', 'beech')]), ('grc', 'τέσσαρες', [(Q, 'four')])])
+assert voci(imp, 'bukъ') == ['*bukъ@beech'] and voci(imp, 'kʷetwóres') == ['*kʷetwóres@four'] and not imp.stat['identificativi_uniti'], imp.lessemi.keys()
+# senza una pagina: la stessa parola, a meno che gli etimi delle due voci non siano in conflitto
+D, H = 'iir-pro:*dáća', 'iir-pro:*Hištás'
+cit = [('sa', 'दश', [(D, None), ('ine-pro:*déḱm̥', None)]), ('ae', '𐬛𐬀𐬯𐬀', [(D, 'ten')]),
+       ('sa', 'इष्ट', [(H, None), ('ine-pro:*h₁iǵ-tó-s', None)]), ('ae', '𐬌𐬱𐬙𐬀', [(H, 'desired'), ('ine-pro:*h₂is-tós', None)])]
+imp = prova(cit)
+assert voci(imp, 'dáća') == ['*dáća'] and voci(imp, 'Hištás') == ['*Hištás', '*Hištás@desired'], imp.lessemi.keys()
+assert (imp.stat['identificativi_senza_pagina'], imp.stat['identificativi_senza_pagina_etimi_diversi']) == (1, 1), imp.stat
+assert sorted(r['esito'].split(':')[1] for r in imp.relazioni if r['etimo'] == f'enwikt:{D}') == ['ae', 'sa'] and sotto(imp, 'ine-pro:*déḱm̥') == ['dáća']
+E = lambda a, b: etimi_simili(f'enwikt:ine-pro:{a}', f'enwikt:ine-pro:{b}')
+assert E('*bʰer-', '*bʰéreti') and E('*ḱwṓ', '*ḱwon-') and not E('*h₁iǵ-tó-s', '*h₂is-tós') and not E('*pel-', '*men-')
+# la glossa: resta quella da cui è nato il testo di una definizione, o una pubblicata, se ha una linea di senso con la pagina
+K = f'enwikt:{Q}'
+due = [('sa', 'चतुर्', [(Q, None)]), ('grc', 'τέσσαρες', [(Q, 'four')])]
+assert glossa(prova(due, {K: 'fourfold'}), Q) == 'fourfold' and glossa(prova(due, {K + '@four': 'four'}), Q) == 'four'
+assert glossa(prova(due, {K: 'sheepskin', K + '@four': 'four'}), Q) == 'four', 'una glossa senza linea di senso con la pagina non resta'
+assert glossa(prova(due, {}, {K: ('quaternion', True)}), Q) == 'quaternion' and glossa(prova(due, {}, {K: ('quaternion', False)}), Q) == 'four'
+assert glossa(prova(due, {K: 'fourfold'}, {K + '@four': ('tetrad', False)}), Q) == 'tetrad', 'prima ciò da cui è nata una definizione'
+# l'albero dei discendenti di una parola unita conta di nuovo: 𐌐𐌄𐌕𐌉𐌓 non ha un'etimologia, e la pagina di *kʷetwóres lo dichiara
+import wiktionary
+imp = prova(due)
+osco = imp.lessema('osc', '𐌐𐌄𐌕𐌉𐌓')
+with open(f'{d}/disc.tsv', 'w', encoding='utf-8') as f:
+    f.write('kʷetwóres\t1\t1\t1\tosc\t𐌐𐌄𐌕𐌉𐌓\t\n')
+prima, wiktionary.DISCENDENTI_DICHIARATI = wiktionary.DISCENDENTI_DICHIARATI, (0, 0.0)
+imp.collega_discendenti([('ine-pro', f'{d}/disc.tsv')])
+wiktionary.DISCENDENTI_DICHIARATI = prima
+assert [r['etimo'] for r in imp.relazioni if r['esito'] == osco] == [K], imp.stat
+# i registri passano alla voce rimasta, una riga per voce: la definizione nata dalla glossa che la voce ha ora, il campo pieno;
+# e la misura confronta le decisioni con le coppie lette a mano
+imp = prova(due + [('pl', 'buk', [('sla-pro:*bukъ', 'beech')]), ('ru', 'бук', [('sla-pro:*bukъ', None)])])
+imp.scrivi(f'{d}/tsv')
+assert open(f'{d}/tsv/identificativi.tsv', encoding='utf-8').read() == (
+    f'{K}@four\t{K}\tdichiarato_dalla_pagina\n' 'enwikt:sla-pro:*bukъ@beech\t\tdi_un_altra_etimologia\n')
+registri = {'definizioni': [[K, 'fourfold', 'quadruplo', '', 'x'], [K + '@four', 'four', 'quattro', '', 'x'], ['enwikt:sla-pro:*bukъ@beech', 'beech', 'faggio', '', 'x']],
+            'glosse_tradotte': [[K + '@four', 'four', 'quattro']], 'aree_radici': [],
+            'campi_radici': [[K, 'x', '', '', 'x'], [K + '@four', 'four', 'four, number', 'quattro', 'x']]}
+import os
+os.mkdir(f'{d}/dati')
+def leggi(nome):
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'rt', encoding='utf-8') as f:
+        return [r.rstrip('\n').split('\t') for r in f]
+for nome, righe_r in registri.items():
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'wt', encoding='utf-8') as f:
+        f.writelines('\t'.join(r) + '\n' for r in righe_r)
+for _ in range(2):          # ripeterlo non cambia niente
+    subprocess.run([sys.executable, 'rimappa_registri.py', f'{d}/tsv/identificativi.tsv', f'{d}/tsv/lessemi.tsv', f'{d}/dati'], check=True, capture_output=True)
+    assert leggi('definizioni') == [[K, 'four', 'quattro', '', 'x'], registri['definizioni'][2]], leggi('definizioni')
+    assert leggi('glosse_tradotte') == [[K, 'four', 'quattro']] and leggi('campi_radici') == [[K, 'four', 'four, number', 'quattro', 'x']]
+with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
+    f.write(f'{K}@four\tomografo\t\t\n')
+esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout
+assert '1 uniti, 1 distinti' in esito and 'contro il giudizio 1, coppie da leggere 1' in esito, esito
+PY
+rm -rf "$PROVA"
 # il banco dell'incertezza sui dati veri (esempio/incertezza_veri.jsonl, righe minime di Kaikki di 53 parole che gli etimologi
 # hanno giudicato dopo il passo dell'incertezza, di 51 del terzo giro dei giudizi e di 51 del quinto, le letture del testo): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
 # sezioni di una pagina. Gli esiti attesi seguono i giudizi: dove il passo era «meglio» (laedo, camion, portio, newbie) resta
