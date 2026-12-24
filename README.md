@@ -12,7 +12,8 @@ che riordina le sue candidate con la probabilità delle figlie fa il 61,10% ± 0
 0,57 (`rapporti/fase5.md`). Sul latino dalle lingue romanze, il banco nostro, un insieme di sette modelli con i riflessi
 passa dal 33,61% al 40,57% ± 1,74, e molti errori che restano sono forme del latino tardo (`rapporti/fase4.md`).
 Sull’indoeuropeo (blocco 6, 527 parole attestate in almeno due rami, a rotazione) la stessa ricetta con il banco nuovo passa
-dal 7,32% al 22,50% ± 0,89; la radice, dove è nota, è giusta nel 76% dei casi. Manca il confronto con ByT5, in corso.
+dal 7,32% al 22,50% ± 0,89, contro il 14,80% ± 1,07 di ByT5-base, il metodo dell’ultimo lavoro pubblicato, sulle stesse
+parole; la radice, dove è nota, è giusta nel 76% dei casi.
 
 ## Il metodo, in breve
 
@@ -355,8 +356,9 @@ quarto ha i trattini tra i morfemi, che nessuna figlia può dire.
   che è l’uso vero in Stirps ma non è onesta come misura, perché quelle forme sono state ricostruite conoscendo già
   l’indoeuropeo; la sicurezza di ogni forma proposta.
 
-**Com’è andato il blocco 6** (24 dicembre 2026, `rapporti/fase5.md`; ByT5 è ancora in corso): la proposta fa il 22,50% ± 0,89
-contro il 7,32% ± 0,22 del punto di partenza, +15,18 punti (t appaiato 41,6, p = 2·10⁻⁶; famiglie da +12,4 a +18,0): conta. I
+**Com’è andato il blocco 6** (24 dicembre 2026, `rapporti/fase5.md`): la proposta fa il 22,50% ± 0,89 contro il 7,32% ± 0,22
+del punto di partenza, +15,18 punti (t appaiato 41,6, p = 2·10⁻⁶; famiglie da +12,4 a +18,0): conta. ByT5-base fa il 14,80%
+± 1,07, 7,70 punti sotto la proposta (t di Welch 9,0, p = 0,024; famiglie da +5,2 a +10,2): conta anche questo. I
 dati nuovi, con lo stesso GRU, valgono +4,86 punti, e contano; le serie d’aiuto +0,83, e non contano; i riflessi +4,36, e
 contano. La forma giusta è tra le prime dieci nel 43% delle serie, e la radice è giusta nel 76% (dove è nota e ha almeno due
 consonanti). Con più rami attestati il risultato non sale, al contrario del latino.
@@ -444,7 +446,7 @@ figlie sono così lontane dalla forma attesa da andare lette a mano. Vuole il pa
    (ACL 2024) su WikiHan e sul latino (blocco 4, fatto il 23 dicembre 2026: 59,82% con un modello solo, il latino dal
    33,61% al 38,20%), il riordino con la probabilità delle figlie (blocco 6a, fatto il 24 dicembre 2026: 61,10% e 40,57%).
    Resta l’aumento dei dati.
-4. **L’indoeuropeo** (blocco 6, 24 dicembre 2026: dal 7,32% al 22,50%; resta il confronto con ByT5): l’accordo con le
+4. **L’indoeuropeo** (blocco 6, 24 dicembre 2026: dal 7,32% al 22,50%, e ByT5-base al 14,80%): l’accordo con le
    ricostruzioni di Wiktionary su parole mai viste; poi le ricostruzioni nuove proposte dal modello, ciascuna con la sua
    sicurezza, da guardare una per una.
 

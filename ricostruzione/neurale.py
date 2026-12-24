@@ -894,7 +894,7 @@ def concludi(cartella, cartella_dati, registro=print, probabilita=None):
         pesi, segno = (GRIGLIA_PROBABILITA, SEGNO_PROBABILITA) if di_probabilita else (GRIGLIA_PESI, '')
         _, serie = dati.leggi(cartella_dati, banco, divisione)
         parti = {p: [s for s in serie if s.parte == p] for p in ('dev', 'test', 'altre')
-                 if p != 'altre' or os.path.exists(os.path.join(gg[0][0], 'riflessi_altre.tsv.gz'))}
+                 if p != 'altre' or all(os.path.exists(os.path.join(d, 'riflessi_altre.tsv.gz')) for d, _ in gg)}
         segmenti = {s.chiave: sum(len(f) + 1 for f in s.figlie.values()) for v in parti.values() for s in v}
         famiglia = dati.famiglie(cartella_dati, banco)
         prima = {s.chiave: hashlib.sha256(famiglia[s.chiave].encode()).digest()[0] < 128 for s in parti['dev']}

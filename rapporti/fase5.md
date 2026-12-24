@@ -17,8 +17,8 @@ I numeri pubblicati più alti su WikiHan sono il 57,63% ± 0,77 con gli stessi d
 modello solo sta 3,47 e 2,52 punti sopra (p = 3·10⁻⁹ e 1·10⁻¹⁴).
 
 **L’indoeuropeo passa dal 7,3% al 22,5%** (527 parole in almeno due rami, a rotazione, 5 gruppi): la stessa ricetta, un modello
-per tipo riordinato dai riflessi, con il banco nuovo. Il guadagno supera tutte e due le prove fissate prima dei risultati; il
-confronto con ByT5 è ancora in corso.
+per tipo riordinato dai riflessi, con il banco nuovo. Il guadagno supera tutte e due le prove fissate prima dei risultati, e la
+ricetta supera anche ByT5-base, il metodo dell’ultimo lavoro pubblicato, rifatto sulle stesse parole: 22,5% contro 14,8%.
 
 ## Il blocco 6a
 
@@ -55,7 +55,7 @@ tutti i 90 gruppi lo stesso numero di candidate, lo stesso peso e le stesse prev
 
 24 dicembre 2026, codice `20cb425`, regole nel commit `b4cd500`, scritte prima di qualunque risultato. Un pod RunPod
 «community» con una RTX 3090, 12 allenamenti insieme: 150 allenamenti, 55 insiemi e 55 riclassificazioni in due ore e 53
-minuti, nessun fallimento.
+minuti, nessun fallimento; poi ByT5-base, 10 allenamenti in un’ora e 23 minuti.
 
 | sistema | modelli | gruppi | sviluppo ACC | prova ACC | prova TED | a meno di accento e quale laringale |
 |---|---|---|---|---|---|---|
@@ -66,13 +66,16 @@ minuti, nessun fallimento.
 | Transformer (`pie_trans`) | 1 | 5 | 18,80% | 13,02% ± 0,98 | 2,521 | 18,9% |
 | i tre tipi insieme, fascio di 10 | 3 | 5 | 19,50% | 18,14% ± 1,26 | 2,198 | 25,1% |
 | **gli stessi riordinati dai riflessi, la proposta** | 4 | 5 | 26,87% | **22,50% ± 0,89** | **1,910** | 31,7% |
+| ByT5-base, già allenato su testi del web (`byt5`) | 1 | 2 | 18,50% | 14,80% ± 1,07 | 2,477 | 20,2% |
 | quindici modelli e i riflessi (descrittivo) | 16 | 1 | 29,76% | 24,48% | 1,837 | 34,4% |
 
 ### Le domande fissate
 
 1. **La proposta contro il punto di partenza: +15,18 punti.** Tra i gruppi t appaiato 41,6, p = 2·10⁻⁶; riestraendo le famiglie
    di parole, da +12,4 a +18,0. Conta.
-2. **La proposta contro ByT5:** in corso.
+2. **La proposta contro ByT5: +7,70 punti** (t di Welch 9,0, p = 0,024, con due soli semi di ByT5; famiglie da +5,2 a +10,2).
+   Conta. Il confronto è tra ricette, non tra modelli: da solo, ByT5 (14,8%) fa un po’ meglio di ognuno dei nostri tre tipi
+   (dall’11,4% al 13,0%), e sono l’insieme e i riflessi a portare la proposta davanti.
 3. **I dati nuovi, da soli, valgono +4,86 punti** (t 12,3, p = 3·10⁻⁴; famiglie da +3,0 a +6,7). Conta.
 4. **Le serie d’aiuto no:** +0,83 punti, da −0,6 a +2,3 (p = 0,13). Con questi dati non si vede un effetto.
 5. **I riflessi valgono +4,36 punti** (t 8,1, p = 0,001; famiglie da +2,4 a +6,4). Conta. Con il criterio vecchio, la quota di
@@ -107,7 +110,9 @@ minuti, nessun fallimento.
 | 70–90% | 2,5% | 75,5% | 70,1% | 82,1% |
 
 **Il numero pubblicato non si confronta.** Kalinowski e Malykh (2026) dichiarano il 21,6% con ByT5-base su un banco loro, che non
-abbiamo: 361 serie diverse, con regole diverse. Il confronto vero è il loro metodo sulle nostre pieghe.
+abbiamo: 361 serie diverse, con regole diverse. Il confronto vero è il loro metodo sulle nostre pieghe, dove fa il 14,8%. E
+ByT5 ha un vantaggio che non si toglie: i testi del web su cui è nato possono contenere le stesse pagine di Wiktionary. Anche
+per lui più rami non aiutano (16,5% con due, 13,5% con tre, 13,0% con quattro o più), e con un ramo solo fa il 9,7%.
 
 ### I controlli
 
@@ -115,3 +120,6 @@ abbiamo: 361 serie diverse, con regole diverse. Il confronto vero è il loro met
   candidate e pesi in tutte le pieghe, nessuna previsione diversa, gli stessi confronti con un altro bootstrap.
 - La misura «a meno di accento e quale laringale» del codice contava anche ḱ per k e ǵ per g: corretta a blocco in corso
   (`indoeuropeo.quasi`). È descrittiva, e nessuna scelta dipende da lei.
+- Un file descrittivo manca (le parole con un ramo solo, riordinate dai riflessi, in uno dei 25 gruppi della proposta), e il
+  comando che chiude il blocco si fermava lì: ora salta la parte che non è completa (`neurale.concludi`). Le prove ci sono
+  tutte.
