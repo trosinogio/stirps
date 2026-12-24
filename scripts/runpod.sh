@@ -151,9 +151,12 @@ fi
 for blocco in "${BLOCCHI[@]}"; do
   echo "== $blocco"
   if [ "$blocco" = byt5 ]; then                 # uno alla volta: il modello occupa quasi tutta la scheda
-    python -m pip install -q "transformers==5.27.1" && python -m ricostruzione byt5 --semi "${SEMI_BYT5:-0-1}" --dispositivo cuda \
-      || echo "ATTENZIONE: ByT5 non è finito"
-    pubblica; continue
+    python -m pip install -q "transformers==5.27.1"
+    for seme in ${SEMI_BYT5:-0 1}; do           # un seme su tutte le pieghe, e i risultati si pubblicano prima del prossimo
+      python -m ricostruzione byt5 --semi "$seme" --dispositivo cuda || echo "ATTENZIONE: ByT5, seme $seme, non è finito"
+      pubblica
+    done
+    continue
   fi
   [ "$blocco" = "$PESI_DI" ] && prendi_pesi
   python -m ricostruzione coda --lavori "$blocco" --paralleli "${PARALLELI:-auto}" --fili "$FILI" --dispositivo cuda \
