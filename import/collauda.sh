@@ -6,6 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf esempio/tsv
+python3 prova_definisci.py 2> /dev/null | tail -1      # i lotti per Claude e un batch finto: niente rete, niente spesa
 # il ciclo completo del filtro su due voci in stile Kaikki: un lemma con etimologia, pronuncia e accezioni, e una forma
 PROVA=$(mktemp -d)
 cat > "$PROVA/kaikki.jsonl" <<'JSON'

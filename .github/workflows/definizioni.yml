@@ -40,9 +40,10 @@ jobs:
           pid=()
           while read -r lotto modello sforzo destinazione; do
             case "$lotto" in ''|'#'*) continue ;; esac
+            nome="$lotto.$modello"; [ "$destinazione" = confronto ] && nome="$nome.$sforzo"   # un modello con due sforzi
             registro=(); [ "$destinazione" = registro ] && registro=(--registro ../dati/definizioni.tsv.gz)
             [ "$destinazione" = aree ] && registro=(--registro ../dati/aree_radici.tsv.gz)
-            python3 definisci.py esegui "claude/$lotto.jsonl.gz" "$modello" "claude/esiti/$lotto.$modello.tsv.gz" \
+            python3 definisci.py esegui "claude/$lotto.jsonl.gz" "$modello" "claude/esiti/$nome.tsv.gz" \
               --sforzo "$sforzo" "${registro[@]}" &
             pid+=($!)
           done < claude/lotti.conf

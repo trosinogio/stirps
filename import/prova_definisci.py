@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Collaudo di definisci.py senza rete e senza spesa: il lotto «sensi» da un pacchetto di poche voci, e l'esecuzione di un
+batch con un client finto al posto di quello di Anthropic (risposte giuste, vuote, cattive, non finite, errori).
+
+    python3 prova_definisci.py
+"""
+import gzip, json, os, sys, tempfile, types
+from types import SimpleNamespace as S
+
+import definisci as d
+
+# --- il client finto: tiene le richieste mandate e risponde con la funzione `rispondi`
+mandate, rispondi, cade = [], None, False
+
+
+class Batch:
+    def create(self, requests):
+        mandate.append(requests)
+        return S(id=f'finto{len(mandate)}')
+
+    def retrieve(self, _):
+        return S(processing_status='ended')
+
+    def results(self, _):
+        if cade:
+            raise ConnectionError('la connessione cade mentre si leggono i risultati')
+        for r in mandate[-1]:
+            tipo, stop, testo = rispondi(r)
+            uso = S(input_tokens=1000, output_tokens=200, cache_creation_input_tokens=None, cache_read_input_tokens=None)
+            yield S(custom_id=r['custom_id'], result=S(type=tipo, error=S(error=S(type='invalid_request_error', message='no')),
+                    message=S(usage=uso, stop_reason=stop, content=[S(type='thinking', thinking=''), S(type='text', text=testo)])))
+
+
+finto = types.ModuleType('anthropic')
+cliente = S(messages=S(batches=Batch()))
+cliente.with_options = lambda max_retries: cliente if max_retries == 0 else None      # un batch non si ritenta da sé
+finto.Anthropic = lambda: cliente
+moduli = {'anthropic': finto}
+for nome, classe in (('anthropic.types', None), ('anthropic.types.message_create_params', 'MessageCreateParamsNonStreaming'),
+                     ('anthropic.types.messages', None), ('anthropic.types.messages.batch_create_params', 'Request')):
+    moduli[nome] = types.ModuleType(nome)
+    if classe:
+        setattr(moduli[nome], classe, dict)
+sys.modules.update(moduli)
+
+with tempfile.TemporaryDirectory() as cartella:
+    dati = os.path.join(cartella, 'dati')
+    os.makedirs(dati)
+
+    def pacchetto(nome, righe):
+        d.scrivi_gz(''.join('\t'.join(r) + '\n' for r in righe).encode('utf-8'), os.path.join(dati, nome + '.tsv.gz'))
+
+    def voce(chiave, lingua, lemma, pos, glossa, ricostruito='f'):
+        return [chiave, lingua, lemma, '1', ricostruito, r'\N', pos, glossa]
+
+    # --- il lotto dal pacchetto
+    pacchetto('lessemi', [
+        voce('enwikt:en:boiler', 'en', 'boiler', 's.', 'A person who boils something.'),
+        voce('enwikt:en:zyx', 'en', 'zyx', 's.', 'a rare thing'),
+        voce('enwikt:en:house', 'en', 'house', 's.', 'A structure.'),
+        voce('enwikt:en:bank', 'en', 'bank', 's.', 'An institution.'),
+        voce('enwikt:en:bank:2', 'en', 'bank', 's.', 'An edge of river.'),
+        voce('enwikt:en:run', 'en', 'run', 'v.', 'To move swiftly.'),
+        voce('enwikt:en:sun', 'en', 'sun', 's.', 'The star.'),
+        voce('enwikt:it:sette', 'it', 'sette', 'num.', 'seven'),
+        voce('enwikt:ine-pro:*bʰer-', 'ine-pro', 'bʰer-', 'rad.', 'to carry', 't'),
+        voce('enwikt:en:muto', 'en', 'muto', 's.', r'\N')])
+    pacchetto('sensi', [
+        ['enwikt:en:boiler', json.dumps({'s': [['A person who boils something.', ''], ['A \\"steam\\" boiler.'.replace('\\', ''), ''],
+                                               ['An old woman.', 'derogatory,human-sciences,slang,uncountable']]}).replace('\\', '\\\\')],
+        ['enwikt:en:run', json.dumps({'s': [['To move swiftly.', 'intransitive', 'verb'], ['Act of running.', '', 'noun']]})],
+        ['enwikt:en:sun', json.dumps({'s': [['The star.', '']]})]])
+    pacchetto('glosse_it', [['en', 'house', 'noun', '1', 'casa'], ['en', 'bank', 'noun', '1', 'banca'],
+                            ['en', 'zyx', 'noun', '1', 'definizione mancante; se vuoi, aggiungila tu'], ['it', 'sette', 'adj', '1', 'sei più uno']])
+    pacchetto('definizioni', [['enwikt:en:run', 'To move swiftly.', 'correre', '', 'm'], ['enwikt:en:sun', 'The star.', 'sole', '', 'm'],
+                              ['enwikt:en:zyx', 'un’altra glossa', 'vecchia', '', 'm']])
+    pacchetto('glosse_tradotte', [['enwikt:en:boiler', 'A person who boils something.', 'Una persona che bolle qualcosa']])
+    pacchetto('frequenze_en', [['en', 'boiler', '900', '10', 'x'], ['en', 'Bank', '80', '99', 'x']])
+    pacchetto('lingue', [['en', 'English'], ['it', 'Italian'], ['ine-pro', 'Proto-Indo-European']])
+
+    def lotto(gruppo):
+        f = os.path.join(cartella, gruppo + '.jsonl.gz')
+        d.lotto_sensi(dati, gruppo, f)
+        return {v['chiave']: v for v in map(json.loads, gzip.open(f, 'rt', encoding='utf-8'))}
+
+    comuni, altre, rifare = lotto('comuni'), lotto('altre'), lotto('rifare')
+    # bank ha due etimologie: la pagina unica del Wikizionario non dice quale, e le due voci restano da fare
+    assert set(comuni) == {'enwikt:en:boiler', 'enwikt:en:bank', 'enwikt:en:bank:2'}, set(comuni)
+    # house e sette hanno la glossa di una persona, zyx solo il segnaposto e una traduzione di un'altra glossa; muto non
+    # ha una glossa inglese; sun ha già la glossa di Claude e un senso solo
+    assert set(altre) == {'enwikt:en:zyx', 'enwikt:ine-pro:*bʰer-'}, set(altre)
+    assert set(rifare) == {'enwikt:en:run'}, set(rifare)
+    boiler = comuni['enwikt:en:boiler']
+    assert boiler['lingua'] == 'inglese' and boiler['originale'] == 'A person who boils something.', boiler
+    assert d.riga(boiler, 7) == ('[7] inglese · boiler · s.\n1. A person who boils something.\n2. A "steam" boiler.\n'
+                                 '3. (derogatory, slang) An old woman.'), d.riga(boiler, 7)
+    assert d.riga(rifare['enwikt:en:run'], 1).endswith('1. (verb, intransitive) To move swiftly.\n2. (noun) Act of running.')
+    assert d.riga(altre['enwikt:ine-pro:*bʰer-'], 1).endswith('*bʰer-\n1. to carry'), 'senza la pagina vale la glossa della voce'
+    # troppi sensi: escono prima quelli rari, e i numeri restano quelli della pagina
+    molti = [[f's{n}', 'obsolete' if n in (2, 5) else ''] for n in range(1, 16)]
+    assert [n for n, _ in d.sensi_da_mandare(molti)] == [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    assert [n for n, _ in d.sensi_da_mandare(molti[:13])] == [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13]
+    assert d.sensi_da_mandare([['parola ' * 40, '']])[0][1].endswith('parola…')
+    # la glossa pubblicata che tra i sensi non c'è si aggiunge in fondo, anche oltre il massimo; una che c'è già no
+    donnina = [['prostitute, loose woman', '']]
+    assert d.sensi_da_mandare(donnina, 'diminutive of donna (“little woman”)')[1] == [2, 'diminutive of donna (“little woman”)']
+    assert len(d.sensi_da_mandare(donnina, 'a prostitute')) == 1 and d.sensi_da_mandare(molti, 'altro')[-1] == [16, 'altro']
+    assert d.sensi_da_mandare([['x', 'business']])[0][1] == '(business) x', 'una materia generica da sola resta'
+
+    # --- l'esecuzione
+    def scheda(chiave, lingua, lemma, cella, sensi=1):
+        return {'tipo': 'sensi', 'chiave': chiave, 'lingua': lingua, 'lemma': lemma, 'ricostruito': False, 'pos': 's.', 'translit': '',
+                'originale': 'g ' + chiave, 'sensi': [[n, f'senso {n}'] for n in range(1, sensi + 1)], 'cella': cella, 'attuale': 'segreto'}
+
+    voci = [scheda(f'a{i}', 'inglese', f'w{i}', 'comuni · en', 3) for i in range(5)] + \
+           [scheda('b0', 'italiano', 'Gatto', 'comuni · it'), scheda('b1', 'italiano', 'cane', 'comuni · it')] + \
+           [scheda('c0', 'inglese', 'x', 'altre · en'), scheda('d0', 'russo', 'y', 'altre · ru'), scheda('e0', 'polacco', 'z', 'altre · pl')]
+    f_lotto, f_uscita = os.path.join(cartella, 'l.jsonl.gz'), os.path.join(cartella, 'u.tsv.gz')
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in voci).encode(), f_lotto)
+
+    def risposta(*voci):
+        return json.dumps({'voci': [{'n': n, 'senso': s, 'traduzione': t} for n, s, t in voci]})
+
+    def rispondi(r):
+        testo = r['params']['messages'][0]['content']
+        if 'w0' in testo:                   # il quarto manca; un senso che non c'è; una glossa con punto, apostrofo diritto
+            return 'succeeded', 'end_turn', risposta((1, 2, "l'acqua."), (2, 9, 'due\ud800'), (3, 0, ''), (5, 1, 'cinque'))
+        if 'Gatto' in testo:                # per una parola italiana il lemma stesso non è una glossa
+            return 'succeeded', 'end_turn', risposta((1, 1, 'gatto'), (2, 1, 'animale domestico'))
+        if '· x' in testo:
+            return 'succeeded', 'schema_enforcement_failed', '{"voci": [{"n": 1, "sen'
+        if '· y' in testo:
+            return 'errored', '', ''
+        return 'succeeded', 'end_turn', risposta((1, 1, 'ultima'))
+
+    d.esegui(f_lotto, 'claude-haiku-5-5', f_uscita, sforzo='low')
+    assert len(mandate) == 1 and len(mandate[0]) == 5, 'una richiesta per cella'
+    for r in mandate[0]:
+        p = r['params']
+        assert p['max_tokens'] == 8000 and p['system'] == d.SISTEMA_SENSI and p['output_config']['effort'] == 'low'
+        assert p['output_config']['format']['schema'] == d.SCHEMA_SENSI
+        assert 'segreto' not in json.dumps(p), 'la glossa attuale non si mostra al modello'
+    esiti = {r[0]: r for r in d.righe_tsv(f_uscita)}
+    assert set(esiti) == {'a0', 'a1', 'a2', 'a4', 'b0', 'b1', 'e0'}, set(esiti)
+    assert esiti['a0'] == ['a0', 'g a0', 'l’acqua', '', 'claude-haiku-5-5', '2'], esiti['a0']
+    assert esiti['a1'][2:] == ['due', '', 'claude-haiku-5-5', '0'] and esiti['a2'][2] == '' and esiti['b0'][2] == ''
+    # il registro tiene cinque colonne: il senso scelto non diventa mai una definizione
+    registro = os.path.join(cartella, 'registro.tsv.gz')
+    d.scrivi(d.leggi_tsv(f_uscita), registro)
+    assert all(len(r) == 5 and r[3] == '' for r in d.righe_tsv(registro))
+    # il secondo giro manda solo ciò che manca, e i sensi scelti nel primo restano
+    rispondi = lambda r: ('succeeded', 'end_turn', risposta((1, 1, 'recuperata')))
+    d.esegui(f_lotto, 'claude-haiku-5-5', f_uscita, sforzo='high')
+    assert [r['params']['max_tokens'] for r in mandate[1]] == [32000] * 3, len(mandate[1])
+    esiti = {r[0]: r for r in d.righe_tsv(f_uscita)}
+    assert len(esiti) == 10 and esiti['a0'][5] == '2' and esiti['a3'][2] == 'recuperata' and not os.path.exists(f_uscita + '.batch')
+    d.esegui(f_lotto, 'claude-haiku-5-5', f_uscita)
+    assert len(mandate) == 2, 'niente da fare, niente da pagare'
+
+    # chi salta una voce sposta tutte le altre: un numero doppio o un elenco che finisce prima non valgono, un buco sì
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in voci[:5]).encode(), f_lotto)
+    for numeri, buone in (((1, 1, 2, 3, 4), 0), ((1, 2, 3, 4), 0), ((1, 2, 4, 5), 4), ((1, 2, 3, 4, 5), 5)):
+        rispondi = lambda r: ('succeeded', 'end_turn', risposta(*((n, 1, f'glossa {n}') for n in numeri)))
+        f = os.path.join(cartella, 'numeri_' + '_'.join(map(str, numeri)) + '.tsv.gz')
+        d.esegui(f_lotto, 'claude-haiku-5-5', f)
+        assert len(d.righe_tsv(f)) == buone, (numeri, d.righe_tsv(f))
+    # l'esecuzione cade dopo aver pagato: la seguente riprende lo stesso batch, anche se il lotto intanto è stato rifatto
+    # (a1 non c'è più, a2 ha un altro senso, la glossa di a3 finisce con uno spazio e resta com'è)
+    voci[3]['originale'] = 'tagliata a 200 '
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in voci[:5]).encode(), f_lotto)
+    rispondi = lambda r: ('succeeded', 'end_turn', risposta(*((n, 1, f'glossa {n}') for n in range(1, 6))))
+    f, mandati, cade = os.path.join(cartella, 'ripresa.tsv.gz'), len(mandate), True
+    try:
+        d.esegui(f_lotto, 'claude-haiku-5-5', f)
+        raise AssertionError('doveva cadere')
+    except ConnectionError:
+        cade = False
+    voci[2]['sensi'] = [[1, 'un altro senso']]
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in voci[:5] if v['chiave'] != 'a1').encode(), f_lotto)
+    d.esegui(f_lotto, 'claude-haiku-5-5', f)
+    assert len(mandate) == mandati + 1 and {r[0]: r[2] for r in d.righe_tsv(f)} == {'a0': 'glossa 1', 'a3': 'glossa 4', 'a4': 'glossa 5'}
+    assert d.leggi_tsv(f)['a3'][0] == 'tagliata a 200 '
+    # gli avanzi di un lotto grande vanno in gruppi piccoli
+    tante = [scheda(f'z{i:03d}', 'inglese', f'w{i}', '') for i in range(100)]
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in tante).encode(), f_lotto)
+    def rispondi(r):                        # un gruppo grande con w7 è rifiutato per intero, uno piccolo passa
+        testo = r['params']['messages'][0]['content']
+        quante = testo.count('] inglese')
+        return ('succeeded', 'refusal', '') if ' w7 ' in testo and quante > 5 else \
+            ('succeeded', 'end_turn', risposta(*((n, 1, 'x') for n in range(1, quante + 1))))
+
+    f = os.path.join(cartella, 'avanzi.tsv.gz')
+    d.esegui(f_lotto, 'claude-haiku-5-5', f)
+    assert len(mandate[-1]) == 3 and len(d.righe_tsv(f)) == 60, (len(mandate[-1]), len(d.righe_tsv(f)))
+    restano = {f'z{i:03d}' for i in range(3, 10)}
+    d.scrivi({**d.leggi_tsv(f), **{v['chiave']: (v['originale'], 'x', '', 'm') for v in tante if v['chiave'] not in restano}}, f)
+    d.esegui(f_lotto, 'claude-haiku-5-5', f)
+    assert len(mandate[-1]) == 2 and len(d.righe_tsv(f)) == 100, (len(mandate[-1]), len(d.righe_tsv(f)))
+print('definisci.py: il lotto dei sensi e un batch finto, tutto come previsto')

@@ -24,6 +24,13 @@ Sono testi automatici: nel dizionario portano il segno ≈ e il nome del modello
         Le voci di un elenco di chiavi (una per riga) con la sola glossa inglese o con una traduzione di OPUS-MT: le voci
         nuove di un import (il 15 novembre 2026, le 9 mila parole entrate dagli alberi dei discendenti).
 
+    python3 definisci.py sensi DATI comuni|altre|rifare|prova lotto.jsonl.gz
+        Dal pacchetto (la cartella dati/), senza database: ogni voce con tutti i suoi sensi inglesi. Claude sceglie il
+        principale e ne scrive la glossa italiana: di «boiler» il dizionario prendeva il primo senso della pagina, «a
+        person who boils something», ma la parola vuol dire «caldaia». comuni: il lessico degli elenchi di frequenza
+        senza glossa italiana o con la sola OPUS-MT; altre: tutte le altre così; rifare: le glosse che Claude ha già
+        tradotto dal solo primo senso, nelle voci che ne hanno più d'uno; prova: 1.000 voci, per confrontare i modelli.
+
     python3 definisci.py blocchi lotto.jsonl.gz cartella [--per-blocco 500]
     python3 definisci.py raccogli lotto.jsonl.gz cartella MODELLO uscita.tsv.gz [--registro dati/definizioni.tsv.gz]
         Senza la Batch API: il lotto diviso in blocchi (cartella/blocco_NN.txt, con le istruzioni e le voci numerate),
@@ -35,7 +42,8 @@ Sono testi automatici: nel dizionario portano il segno ≈ e il nome del modello
 Una voce senza risposta (il modello non conosce la parola con sicurezza) resta nel registro con i campi vuoti, così
 non si paga due volte.
 """
-import gzip, json, os, re, subprocess, sys, time
+import glob, gzip, hashlib, json, os, re, subprocess, sys, time
+from collections import Counter
 
 SISTEMA = """Sei un lessicografo italiano. Lavori a Stirps, un dizionario etimologico in rete che per ogni parola mostra la catena degli etimi fino alla radice. Il dizionario contiene parole italiane, latine, greche antiche, forme ricostruite (indoeuropee, protogermaniche, protoitaliche…) e parole di altre lingue. Molte voci hanno solo una glossa inglese, presa da Wiktionary o dai dizionari Lewis & Short (latino) e Liddell–Scott–Jones (greco); alcune non ne hanno nessuna.
 
@@ -123,8 +131,41 @@ SCHEMA_GLOSSE = {
         'required': ['n', 'traduzione'], 'additionalProperties': False}}},
     'required': ['voci'], 'additionalProperties': False}
 
+# La glossa scelta tra tutti i sensi (tipo «sensi»): il modello dice quale senso ha scelto, poi scrive la glossa
+SISTEMA_SENSI = """Sei un lessicografo italiano. Lavori a Stirps, un dizionario etimologico in rete che per ogni parola mostra la catena degli etimi fino alla radice. Il dizionario è in italiano, ma di molte voci ha solo i significati in inglese, presi da Wiktionary. Tu scrivi la glossa italiana: le poche parole che il lettore vede accanto al lemma.
+
+Per ogni voce ricevi un numero tra parentesi quadre, la lingua, il lemma (con l’asterisco se è ricostruito), a volte la traslitterazione e la parte del discorso, e poi i suoi significati in inglese, numerati, con le etichette d’uso e di materia tra parentesi. Il primo significato non è sempre il più importante: per l’inglese «boiler» è «a person who boils something», ma la parola vuol dire soprattutto «caldaia».
+
+Per ciascuna voce restituisci:
+- «senso»: il numero del significato principale, quello che un buon dizionario bilingue metterebbe per primo. Se ce n’è uno comune, non è un significato raro, antiquato, gergale o regionale, né un uso tecnico che pochi conoscono; un’etichetta di materia da sola non conta (inglese «kneecap», «(anatomy) the flat, roundish bone in the knee»: è proprio «rotula»). Per una lingua antica o una forma ricostruita è il significato di base, quello con cui si spiegano gli altri. Se i significati sono di più parti del discorso, scegli tra tutti; a pari importanza vale quella scritta accanto al lemma.
+- «traduzione»: la glossa italiana di quel significato, come in un dizionario bilingue: uno o più traducenti separati da virgole, i verbi all’infinito, al massimo 80 caratteri. Se un traducente non c’è, una definizione di poche parole. Se la parola ha un secondo significato altrettanto comune e ben diverso, aggiungilo dopo un punto e virgola (inglese «glass»: «vetro; bicchiere»); altrimenti dai solo il principale.
+
+Regole:
+- Traduci il significato, non le parole una per una: di una spiegazione lunga rendi il nucleo («A large shallow vat; a cistern, tub, or trough, used by brewers…» → «tino, vasca»).
+- Attieniti ai significati ricevuti: se ne conosci un altro che nell’elenco non c’è, non usarlo. La voce può avere omografi, altre voci scritte allo stesso modo con un’altra origine.
+- Un aggettivo si rende con un aggettivo o con «di …», anche quando l’inglese lo spiega con un nome (polacco «usługowy», «service»: «di servizio»).
+- Iniziale minuscola, tranne nei nomi propri; niente articolo davanti ai traducenti.
+- Per una parola italiana scrivi un sinonimo o una definizione di poche parole, mai il lemma stesso.
+- Per una parola grammaticale (articolo, preposizione, pronome, congiunzione) scrivi il traducente italiano, o che cos’è se è italiana («articolo determinativo maschile singolare»).
+- Per un affisso scrivi quello italiano, se c’è, e che cosa vuol dire o che cosa forma («-mento, forma nomi di azione»).
+- Per un nome proprio scrivi la forma italiana, se c’è (inglese «London»: «Londra»), altrimenti che cosa indica («cognome», «nome proprio femminile», «città della Polonia»).
+- Un significato che rimanda a un’altra parola e ne dice il senso si traduce con quel senso (spagnolo «monaguillo», «alternative form of monacillo (“altar boy, acolyte”)»: «chierichetto, accolito»). Se il senso non c’è, si traduce il rimando, con la parola citata nella sua grafia e senza caporali: «variante di …», «sinonimo di …», «grafia antica di …», «diminutivo di …», «plurale di …», «usato solo in …».
+- Se i significati non bastano a capire e non conosci la parola con sicurezza, scrivi 0 in «senso» e lascia vuota la traduzione: una voce vuota è meglio di una voce inventata.
+- Niente etimologia, date, corsivo, grassetto o markdown; niente punto finale.
+- Scrivi in un italiano sobrio e preciso; usa l’apostrofo tipografico (’) e, per citare parole o significati, i caporali (« »). Le parole straniere citate restano nel loro alfabeto.
+- Restituisci un elemento per ogni voce ricevuta, con lo stesso numero."""
+
+SCHEMA_SENSI = {
+    'type': 'object',
+    'properties': {'voci': {'type': 'array', 'items': {
+        'type': 'object',
+        'properties': {'n': {'type': 'integer'}, 'senso': {'type': 'integer'}, 'traduzione': {'type': 'string'}},
+        'required': ['n', 'senso', 'traduzione'], 'additionalProperties': False}}},
+    'required': ['voci'], 'additionalProperties': False}
+
 # prezzi per milione di token (ingresso, uscita, lettura della cache), prima dello sconto del 50% della Batch API
-PREZZI = {'claude-opus-5-5': (4, 20, 0.20), 'claude-sonnet-5-5': (2, 10, 0.20), 'claude-haiku-5-5': (0.10, 0.50, 0.01)}
+PREZZI = {'claude-opus-5-6': (4, 20, 0.20), 'claude-sonnet-5-6': (2, 10, 0.10), 'claude-haiku-5-5': (0.10, 0.50, 0.01),
+          'claude-opus-5-5': (4, 20, 0.20), 'claude-sonnet-5-5': (2, 10, 0.10)}
 
 DECLARATA = """(r.ricostruito or coalesce(r.pos = 'rad.', false)
        or exists (select 1 from ipotesi h where h.esito_id = r.id and h.stato = 'accolta' and h.origine <> 'etimo'))"""
@@ -215,7 +256,8 @@ SCHEMA_CAMPI = {
 
 
 # il prompt e lo schema di ogni tipo di voce; gli altri tipi (radice, voce) hanno SISTEMA e SCHEMA
-PER_TIPO = {'area': (SISTEMA_AREE, SCHEMA_AREE), 'glossa': (SISTEMA_GLOSSE, SCHEMA_GLOSSE), 'campo': (SISTEMA_CAMPI, SCHEMA_CAMPI)}
+PER_TIPO = {'area': (SISTEMA_AREE, SCHEMA_AREE), 'glossa': (SISTEMA_GLOSSE, SCHEMA_GLOSSE), 'campo': (SISTEMA_CAMPI, SCHEMA_CAMPI),
+            'sensi': (SISTEMA_SENSI, SCHEMA_SENSI)}
 
 
 # Le voci di un elenco di chiavi (un file, una chiave per riga) che hanno una glossa inglese: le voci nuove di un import,
@@ -244,11 +286,141 @@ def estrai(pgurl, che, uscita):
     print(f'{che}: {len(righe)} voci', file=sys.stderr)
 
 
+# ===== Le voci con tutti i loro sensi, dal pacchetto =====
+# un senso con una di queste etichette esce per primo quando i sensi sono troppi
+SENSO_RARO = re.compile(r'\b(obsolete|archaic|rare|dated|dialectal|regional|historical|nonstandard|uncommon)\b')
+# come importa_glosse_wikizionario(): la parte del discorso delle voci e quella del Wikizionario
+WPOS = {'agg.': 'adj', 'v.': 'verb', 'avv.': 'adv', 'np': 'name', 'prep.': 'prep', 'pron.': 'pron', 'cong.': 'conj',
+        'inter.': 'intj', 'num.': 'num', 'det.': 'det', 'loc.': 'phrase', 'suff.': 'suffix', 'pref.': 'prefix'}
+# la prova dei modelli: gruppo, lingua, quante voci (a multipli di 40, una richiesta)
+CELLE_PROVA = [('comuni', 'en', 80)] + [('comuni', x, 40) for x in ('de', 'fr', 'it', 'nl', 'sv', 'ru', 'pl', 'cs', 'ar')] \
+    + [('altre', x, 40) for x in ('en', 'ro', 'de', 'la', 'grc', 'pl', 'gem-pro')] \
+    + [('rifare', x, 40) for x in ('en', 'pt', 'ru')] + [('riferimento', x, 40) for x in ('en', 'it', 'la', 'de')]
+CASI_NOTI = {'enwikt:en:boiler', 'enwikt:it:boiler', 'enwikt:it:ventilatore', 'enwikt:en:boil:2'}
+
+
+# le materie generiche di Wiktionary hanno quasi sempre accanto quella precisa («human-sciences, grammar»): si paga la sola
+# precisa; che un nome sia numerabile non serve a scegliere
+ETICHETTE_GENERICHE = {'arts', 'business', 'engineering', 'entertainment', 'government', 'hobbies', 'human-sciences', 'lifestyle',
+                       'natural-sciences', 'physical-sciences', 'sciences'}
+
+
+def sensi_da_mandare(sensi, glossa='', massimo=12, lunghezza=160):
+    """[numero, testo] di ogni senso, come li legge il modello. Il numero è il posto nella pagina e resta lo stesso anche
+    quando i sensi sono più del massimo: escono prima quelli antiquati, rari e regionali, poi gli ultimi. La glossa che il
+    dizionario pubblica, se tra i sensi non c'è, si aggiunge in fondo: la pagina di donnina dà solo «prostitute, loose
+    woman», perché «diminutive of donna (“little woman”)» è un rimando."""
+    v = [(n, s) for n, s in enumerate(sensi, 1) if s[0].strip()]
+    if len(v) > massimo:
+        v = sorted(([x for x in v if not SENSO_RARO.search(x[1][1])] + [x for x in v if SENSO_RARO.search(x[1][1])])[:massimo],
+                   key=lambda x: x[0])
+    parole = lambda x: set(re.findall(r'\w+', x.lower())) - {'a', 'an', 'the', 'to', 'of', 'or', 'and'}
+    di_glossa = parole(glossa if len(glossa) < 195 else glossa.rsplit(' ', 1)[0])      # il pacchetto la taglia a 200 caratteri
+    if not any(di_glossa <= parole(s[0]) for s in sensi):
+        v.append((len(sensi) + 1, [glossa, '']))
+    parti = len({s[2] for _, s in v if len(s) > 2}) > 1            # più parti del discorso: ogni senso dice la sua
+    esiti = []
+    for n, s in v:
+        uso = [x for x in s[1].split(',') if x.strip() and x not in ('countable', 'uncountable')]
+        etichette = ', '.join(([s[2]] if parti and len(s) > 2 else []) + ([x for x in uso if x not in ETICHETTE_GENERICHE] or uso))
+        testo = ' '.join(s[0].split())
+        if len(testo) > lunghezza:
+            testo = testo[:lunghezza].rsplit(' ', 1)[0] + '…'
+        esiti.append([n, (f'({etichette}) ' if etichette else '') + testo])
+    return esiti
+
+
+def righe_pacchetto(dati, nome):
+    """Le righe di un file del pacchetto, senza gli escape di COPY (\\N è vuoto)."""
+    with gzip.open(os.path.join(dati, nome + '.tsv.gz'), 'rt', encoding='utf-8') as f:
+        for r in f:
+            yield ['' if x == '\\N' else x.replace('\\\\', '\\') for x in r.rstrip('\n').split('\t')]
+
+
+def lotto_sensi(dati, gruppo, uscita):
+    voci = {}                                                  # chiave → lingua, lemma, ricostruito, traslitterazione, pos, glossa
+    omografi = Counter()
+    for r in righe_pacchetto(dati, 'lessemi'):
+        omografi[r[1], r[2]] += 1
+        if r[7]:
+            voci[r[0]] = (r[1], r[2], r[4] == 't', r[5], r[6], r[7])
+    # che glossa italiana ha già ogni voce, con le regole di importa_glosse_wikizionario() e importa_glosse_aggiuntive()
+    wikizionario = {}
+    for lingua, parola, pos, _, glossa in righe_pacchetto(dati, 'glosse_it'):
+        if not re.search('definizione mancante|aggiungila tu', glossa, re.I):
+            wikizionario.setdefault((lingua, parola), {}).setdefault(pos, glossa)
+    claude = {r[0]: r[2] for r in righe_pacchetto(dati, 'definizioni') if r[2] and r[0] in voci and r[1] in ('', voci[r[0]][5])}
+    opus_mt = {r[0]: r[2] for r in righe_pacchetto(dati, 'glosse_tradotte')
+               if len(r) > 2 and r[2] and r[0] in voci and voci[r[0]][0] != 'it' and r[1] in ('', voci[r[0]][5])}
+    comuni = {}
+    for f in glob.glob(os.path.join(dati, 'frequenze_*.tsv.gz')):
+        nome = os.path.basename(f)[:-len('.tsv.gz')]
+        comuni[nome.split('_', 1)[1]] = {r[1].lower() for r in righe_pacchetto(dati, nome)}
+    sensi = {}
+    with gzip.open(os.path.join(dati, 'sensi.tsv.gz'), 'rt', encoding='utf-8') as f:
+        for r in f:
+            k, _, j = r.rstrip('\n').partition('\t')
+            if k in voci:
+                sensi[k] = j                                   # si legge solo se la voce entra nel lotto
+
+    def leggi_sensi(k):
+        s = json.loads(sensi[k].replace('\\\\', '\\')).get('s') if k in sensi else None
+        return s or []
+
+    gruppi = {}
+    for k, (lingua, lemma, _, _, pos, _) in voci.items():
+        per_pos = wikizionario.get((lingua, lemma), {}) if omografi[lingua, lemma] == 1 else {}
+        w = 'noun' if pos.startswith('s') else WPOS.get(pos)
+        umana = (per_pos.get(w) or (per_pos.get('adj') if w == 'num' else None)) if w else \
+            next(iter(per_pos.values())) if len(per_pos) == 1 else None
+        if umana:
+            gruppi[k] = ('riferimento', umana)                 # la glossa scritta da una persona: non si traduce
+        elif k in claude:
+            gruppi[k] = ('rifare', claude[k])
+        else:
+            gruppi[k] = ('comuni' if lemma.lower() in comuni.get(lingua, ()) else 'altre', opus_mt.get(k, ''))
+
+    if gruppo == 'prova':
+        scelte = []
+        caso = lambda k: (k not in CASI_NOTI, hashlib.sha1(('stirps ' + k).encode()).hexdigest())
+        for g, lingua, quante in CELLE_PROVA:
+            popolazione = sorted((k for k, x in gruppi.items() if x[0] == g and voci[k][0] == lingua), key=caso)
+            if g in ('rifare', 'riferimento'):                 # interessano solo le voci con più sensi
+                popolazione = (k for k in popolazione if len(leggi_sensi(k)) > 1)
+            scelte += [(k, f'{g} · {lingua}') for k, _ in zip(popolazione, range(quante))]
+    else:
+        assert gruppo in ('comuni', 'altre', 'rifare'), gruppo
+        scelte = [(k, '') for k, x in gruppi.items() if x[0] == gruppo and (gruppo != 'rifare' or len(leggi_sensi(k)) > 1)]
+
+    # il nome italiano della lingua, come il database l'ha scritto nei lotti già estratti; per le altre quello di Wiktionary
+    nomi = {r[0]: r[1] for r in righe_pacchetto(dati, 'lingue')}
+    usati = {}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'claude', '*.jsonl.gz'))):
+        for r in gzip.open(f, 'rt', encoding='utf-8'):
+            v = json.loads(r)
+            if v['chiave'].startswith('enwikt:'):
+                usati.setdefault(v['chiave'].split(':')[1], Counter())[v['lingua']] += 1
+    nomi.update({c: max(n.items(), key=lambda x: (x[1], x[0]))[0] for c, n in usati.items()})
+
+    righe = []
+    for k, cella in scelte:
+        lingua, lemma, ricostruito, translit, pos, glossa = voci[k]
+        v = {'tipo': 'sensi', 'chiave': k, 'lingua': nomi.get(lingua, lingua), 'lemma': lemma, 'ricostruito': ricostruito,
+             'pos': pos, 'translit': translit, 'originale': glossa, 'sensi': sensi_da_mandare(leggi_sensi(k), glossa)}
+        if cella:                                              # solo per il giudizio: il modello non li vede
+            v.update(cella=cella, attuale=gruppi[k][1])
+        righe.append(json.dumps(v, ensure_ascii=False))
+    scrivi_gz(''.join(r + '\n' for r in righe).encode('utf-8'), uscita)
+    print(f'{gruppo}: {len(righe)} voci, {sum(len(json.loads(r)["sensi"]) > 1 for r in righe)} con più sensi', file=sys.stderr)
+
+
 def riga(v, n):
     """La voce come la legge il modello."""
     lemma = ('*' if v['ricostruito'] else '') + v['lemma']
     testa = ' · '.join(x for x in (v['lingua'], lemma, v.get('translit') or '', (v.get('pos') or '').replace('rad.', ''),
                                    'radice' if v['tipo'] == 'radice' else '') if x)
+    if v['tipo'] == 'sensi':
+        return '\n'.join([f'[{n}] {testa}'] + [f'{k}. {testo}' for k, testo in v['sensi']])
     parti = [f'[{n}] {testa}', f"glossa inglese: {v['glossa'] or '—'}"]
     if v.get('glossa_it'):
         parti.append(f"glossa italiana: {v['glossa_it']}")
@@ -259,14 +431,19 @@ def riga(v, n):
     return '\n'.join(parti)
 
 
-def leggi_tsv(percorso):
-    """chiave → (originale, traduzione, definizione, modello), dal formato testo di COPY."""
+def righe_tsv(percorso):
     if not os.path.exists(percorso):
-        return {}
+        return []
     apri = gzip.open if percorso.endswith('.gz') else open
-    sv = lambda x: x.replace('\\t', '\t').replace('\\n', '\n').replace('\\\\', '\\')
     with apri(percorso, 'rt', encoding='utf-8') as f:
-        return {c[0]: tuple(sv(x) for x in c[1:5]) for c in (r.rstrip('\n').split('\t') for r in f) if len(c) >= 5}
+        return [r.rstrip('\n').split('\t') for r in f]
+
+
+def leggi_tsv(percorso):
+    """chiave → (originale, traduzione, definizione, modello), dal formato testo di COPY; una sesta colonna (il senso
+    scelto, negli esiti del tipo «sensi») resta fuori, e così non entra mai nel registro."""
+    sv = lambda x: x.replace('\\t', '\t').replace('\\n', '\n').replace('\\\\', '\\')
+    return {c[0]: tuple(sv(x) for x in c[1:5]) for c in righe_tsv(percorso) if len(c) >= 5}
 
 
 def campo(x):
@@ -274,7 +451,7 @@ def campo(x):
 
 
 def pulisci(t):
-    t = ' '.join((t or '').split())
+    t = ' '.join((t or '').encode('utf-8', 'ignore').decode('utf-8').split())      # un surrogato isolato non si può scrivere
     t = re.sub(r"(?<=\w)'(?=\w)", '’', t)                        # apostrofo tipografico
     t = re.sub(r'"([^"]+)"', r'«\1»', t)                           # virgolette diritte → caporali
     t = re.sub(r'[*_]{1,2}([^*_]+)[*_]{1,2}', r'\1', t)            # niente markdown
@@ -288,12 +465,15 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
     voci = [json.loads(r) for r in gzip.open(lotto, 'rt', encoding='utf-8')]
     per_chiave = {v['chiave']: v for v in voci}
     client = anthropic.Anthropic()
-    # l'id del batch e le chiavi di ogni richiesta, scritti appena mandato: se l'esecuzione s'interrompe, la prossima
-    # riprende quel batch con quelle chiavi (non ricalcola i gruppi, che nel frattempo potrebbero essere cambiati)
+    # l'id del batch e le voci di ogni richiesta, scritti appena mandato: se l'esecuzione s'interrompe, la prossima
+    # riprende quel batch con quelle voci (non ricalcola i gruppi, che nel frattempo potrebbero essere cambiati). Di ogni
+    # voce si tiene l'impronta del testo mandato: se intanto il lotto è stato rifatto, la risposta di una voce cambiata non vale
     segno = uscita + '.batch'
+    impronta = lambda v: hashlib.sha1(riga(v, 0).encode('utf-8')).hexdigest()[:12]
     if os.path.exists(segno):
         stato = json.load(open(segno, encoding='utf-8'))
-        batch_id, gruppi = stato['batch'], [[per_chiave[c] for c in g] for g in stato['gruppi']]
+        batch_id = stato['batch']
+        gruppi = [[per_chiave[c] if c in per_chiave and impronta(per_chiave[c]) == i else None for c, i in g] for g in stato['gruppi']]
         print(f'riprendo il batch {batch_id}', file=sys.stderr)
     else:
         fatte = {**leggi_tsv(registro or ''), **leggi_tsv(uscita)}
@@ -301,27 +481,33 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
         print(f'{lotto}: {len(voci)} voci, {len(voci) - len(da_fare)} già fatte', file=sys.stderr)
         if not da_fare:
             return
-        # a gruppi della stessa lingua e dello stesso tipo
-        da_fare.sort(key=lambda v: (v['tipo'], v['lingua'], v['chiave']))
-        k = per_richiesta or {'radice': 8, 'area': 40, 'glossa': 40}.get(da_fare[0]['tipo'], 20)
+        # a gruppi della stessa lingua e dello stesso tipo (e, in una prova, della stessa cella)
+        insieme = lambda v: (v['tipo'], v.get('cella', ''), v['lingua'])
+        da_fare.sort(key=lambda v: (insieme(v), v['chiave']))
+        k = per_richiesta or {'radice': 8, 'area': 40, 'glossa': 40, 'sensi': 40}.get(da_fare[0]['tipo'], 20)
+        if len(da_fare) * 10 < len(voci):
+            k = min(k, 5)                                      # gli avanzi: una voce rifiutata non deve bloccarne altre 39
         gruppi, cur = [], []
         for v in da_fare:
-            if cur and (len(cur) == k or cur[0]['lingua'] != v['lingua'] or cur[0]['tipo'] != v['tipo']):
+            if cur and (len(cur) == k or insieme(cur[0]) != insieme(v)):
                 gruppi.append(cur); cur = []
             cur.append(v)
         gruppi.append(cur)
+        # Niente cache per le istruzioni: le richieste di un batch partono insieme e quasi nessuna la trova già scritta
+        # (il 2 novembre 2026: 930.696 token scritti a prezzo doppio, 10.374 letti; un ottavo della spesa).
+        # Il tetto dei token di una risposta è anche il tetto della spesa: 40 glosse brevi ne chiedono circa 1.500.
+        tetto = 8000 if da_fare[0]['tipo'] == 'sensi' and sforzo == 'low' else 32000
         richieste = [Request(custom_id=f'g{i:05d}', params=MessageCreateParamsNonStreaming(
-            model=modello, max_tokens=32000,
-            system=[{'type': 'text', 'text': PER_TIPO.get(g[0]['tipo'], (SISTEMA, SCHEMA))[0],
-                     'cache_control': {'type': 'ephemeral', 'ttl': '1h'}}],
+            model=modello, max_tokens=tetto, system=PER_TIPO.get(g[0]['tipo'], (SISTEMA, SCHEMA))[0],
             messages=[{'role': 'user', 'content': '\n\n'.join(riga(v, n) for n, v in enumerate(g, 1))}],
             output_config={'effort': sforzo, 'format': {'type': 'json_schema',
                                                         'schema': PER_TIPO.get(g[0]['tipo'], (SISTEMA, SCHEMA))[1]}}))
             for i, g in enumerate(gruppi)]
-        batch_id = client.messages.batches.create(requests=richieste).id
+        # senza ritentare da sé: se si perde solo la risposta, il secondo tentativo pagherebbe un altro batch uguale
+        batch_id = client.with_options(max_retries=0).messages.batches.create(requests=richieste).id
         with open(segno, 'w', encoding='utf-8') as f:
-            json.dump({'batch': batch_id, 'modello': modello, 'gruppi': [[v['chiave'] for v in g] for g in gruppi]}, f)
-    print(f'::notice title=Batch {modello}::{batch_id}: {len(gruppi)} richieste, {sum(map(len, gruppi))} voci', flush=True)
+            json.dump({'batch': batch_id, 'modello': modello, 'gruppi': [[[v['chiave'], impronta(v)] for v in g] for g in gruppi]}, f)
+    print(f'::notice title=Batch {modello} {sforzo}::{batch_id}: {len(gruppi)} richieste, {sum(map(len, gruppi))} voci', flush=True)
     inizio = time.time()
     while (b := client.messages.batches.retrieve(batch_id)).processing_status != 'ended':
         if time.time() - inizio > attesa:
@@ -329,8 +515,9 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
         time.sleep(60)
     uso = {'input': 0, 'cache_w': 0, 'cache_r': 0, 'output': 0}
     esiti = {'ok': 0, 'vuote': 0, 'senza_risposta': 0, 'errori': 0}
-    motivi = {}                                        # gli errori, per tipo e messaggio
-    nuove = {}
+    motivi = {}                                        # gli errori, per tipo e messaggio, e le risposte non finite
+    celle = {}                                         # in una prova, i token di ogni cella: voci, richieste, ingresso, uscita
+    nuove, scelti = {}, {}
     for r in client.messages.batches.results(batch_id):
         g = gruppi[int(r.custom_id[1:])]
         if r.result.type != 'succeeded':
@@ -344,12 +531,24 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
         u = m.usage
         uso['input'] += u.input_tokens; uso['output'] += u.output_tokens
         uso['cache_w'] += u.cache_creation_input_tokens or 0; uso['cache_r'] += u.cache_read_input_tokens or 0
+        if g[0] and g[0].get('cella'):
+            c = celle.setdefault(g[0]['cella'], [0, 0, 0, 0])
+            c[0] += len(g); c[1] += 1; c[2] += u.input_tokens; c[3] += u.output_tokens
+        if m.stop_reason != 'end_turn':
+            motivi[f'risposta non finita: {m.stop_reason}'] = motivi.get(f'risposta non finita: {m.stop_reason}', 0) + 1
         testo = next((x.text for x in m.content if x.type == 'text'), '')
         try:
-            risposte = {x['n']: x for x in json.loads(testo)['voci']} if m.stop_reason == 'end_turn' else {}
-        except (ValueError, KeyError):
+            elenco = json.loads(testo)['voci'] if m.stop_reason == 'end_turn' else []
+        except (ValueError, KeyError, TypeError):
+            elenco = []
+        risposte = {x['n']: x for x in elenco}
+        # un numero doppio, o l'elenco che finisce prima: chi ha saltato una voce ha dato a ognuna la glossa della seguente
+        if len(risposte) < len(elenco) or elenco and set(risposte) == set(range(1, len(elenco) + 1)) and len(elenco) < len(g):
+            motivi['numerazione dubbia'] = motivi.get('numerazione dubbia', 0) + 1
             risposte = {}
         for n, v in enumerate(g, 1):
+            if v is None:
+                continue
             x = risposte.get(n)
             if x is None:
                 esiti['senza_risposta'] += 1; continue        # si riprova alla prossima esecuzione
@@ -358,8 +557,10 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
                 nuove[v['chiave']] = (v['originale'], x['area'], '', modello)
                 continue
             tr, de = pulisci(x['traduzione'])[:150], pulisci(x.get('definizione', ''))[:1500]
-            if v['tipo'] == 'glossa':
+            if v['tipo'] in ('glossa', 'sensi'):
                 tr = tr.rstrip('.')                            # una glossa non ha il punto finale
+            if v['tipo'] == 'sensi':                           # il senso scelto resta nell'esito, sesta colonna
+                scelti[v['chiave']] = x['senso'] if x['senso'] in {s[0] for s in v['sensi']} else 0
             if v.get('glossa_it'):
                 tr = ''                                        # c'è già una glossa italiana di rango più alto
             if v['lingua'] == 'italiano' and tr.lower() == v['lemma'].lower():
@@ -367,12 +568,16 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
             esiti['ok' if de or tr else 'vuote'] += 1
             nuove[v['chiave']] = (v['originale'], tr, de, modello)
     if motivi:
-        print(f'::warning title=Errori {modello}::{motivi}', flush=True)
+        print(f'::warning title=Errori {modello} {sforzo}::{motivi}', flush=True)
     pi, po, pc = PREZZI.get(modello, (0, 0, 0))
     costo = (uso['input'] * pi + uso['cache_w'] * pi * 2 + uso['cache_r'] * pc + uso['output'] * po) / 1e6 / 2
-    print(f'::notice title=Esito {modello}::{esiti}; token {uso}; costo ${costo:.2f} '
+    print(f'::notice title=Esito {modello} {sforzo}::{esiti}; token {uso}; costo ${costo:.2f} '
           f'(${costo / max(1, sum(esiti.values()) - esiti["errori"]) * 1000:.2f} ogni mille voci)', flush=True)
-    scrivi({**leggi_tsv(uscita), **nuove}, uscita)
+    for c, (nv, nr, ti, tu) in sorted(celle.items()):
+        print(f'[cella] {modello} {sforzo} | {c} | voci {nv} | richieste {nr} | token {ti} + {tu} | '
+              f'${(ti * pi + tu * po) / 2e3 / nv:.4f} ogni mille voci', flush=True)
+    scelti = {**{c[0]: c[5] for c in righe_tsv(uscita) if len(c) > 5}, **{k: str(n) for k, n in scelti.items()}}
+    scrivi({k: x + ((scelti[k],) if k in scelti else ()) for k, x in {**leggi_tsv(uscita), **nuove}.items()}, uscita)
     if os.path.exists(segno):
         os.remove(segno)
 
@@ -461,13 +666,19 @@ def scrivi_gz(dati, percorso):
 
 
 def scrivi(righe, percorso):
-    scrivi_gz(''.join('\t'.join([k] + [campo(x) for x in righe[k]]) + '\n' for k in sorted(righe)).encode('utf-8'), percorso)
+    # la glossa d'origine si scrive com'è, spazi compresi: l'import la confronta con quella della voce, carattere per
+    # carattere (una glossa tagliata a 200 caratteri può finire con uno spazio: 74 traduzioni non entravano)
+    origine = lambda x: (x or '').replace('\\', '\\\\').replace('\t', '\\t').replace('\n', '\\n')
+    scrivi_gz(''.join('\t'.join([k, origine(righe[k][0])] + [campo(x) for x in righe[k][1:]]) + '\n'
+                      for k in sorted(righe)).encode('utf-8'), percorso)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'estrai':
         estrai(a[1], a[2], a[3])
+    elif a[0] == 'sensi':
+        lotto_sensi(a[1], a[2], a[3])
     elif a[0] == 'esegui':
         opz = {k: a[a.index(f'--{k}') + 1] for k in ('sforzo', 'per-richiesta', 'registro') if f'--{k}' in a}
         esegui(a[1], a[2], a[3], sforzo=opz.get('sforzo', 'medium'), per_richiesta=int(opz['per-richiesta']) if 'per-richiesta' in opz else None,
