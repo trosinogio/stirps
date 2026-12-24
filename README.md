@@ -57,7 +57,18 @@ Le parti per la divisione casuale e i conteggi per lingua stanno in `dati/manife
 - a pari distanza vince il riflesso che viene prima in ordine alfabetico: il serbocroato scrive ogni parola in due
   alfabeti (vince quello latino), l’alto tedesco antico ha molte varianti grafiche (402 pareggi);
 - i lemmi indoeuropei di Wiktionary portano a volte il confine di morfema (\*speh₂-tleh₂): nel banco `indoeuropeo` il
-  trattino resta un segmento, nel banco `pie` si toglie.
+  trattino resta un segmento, nel banco `pie` si toglie;
+- quasi metà delle figlie di prova del banco `pie` non continua con regolarità la protoforma sotto cui sta (qui sotto).
+
+**La lettura delle figlie indoeuropee** (24 dicembre 2026, `dati/letture_pie.tsv`). Nove letture separate di Claude hanno
+guardato le 3.512 figlie delle 654 parole di prova con le note di Wiktionary della loro catena, senza vedere la forma attesa
+dal modello né i suoi risultati, e hanno dato a ognuna un codice: 1.871 regolari, 631 un’altra forma della stessa parola
+(grado, caso, tema), 456 rifatte, 251 derivate o composte, 101 di etimologia incerta, 78 figlie di un’altra protoforma, 11
+prestiti, 11 trascrizioni che non si possono usare; 102 non lette. Non sono il giudizio di un linguista: le 238 segnalazioni
+più gravi (349 figlie, colonna `scheda`) aspettano il suo, in un documento a parte. Quanto pesano lo misura
+`analisi/letture.py`: la proposta del blocco 6 ricostruisce esatte il 36,9% delle parole con le figlie tutte regolari e il
+10,3% di quelle con più di metà figlie non regolari. Un ramo in più con una figlia regolare vale +4,6 punti (da +2,2 a +7,4),
+un ramo in più senza figlie regolari −5,6 (da −8,3 a −2,9). È un’associazione, non la prova di una causa.
 
 ## Le misure
 
@@ -427,6 +438,7 @@ python analisi/verifica_pie.py ../risultati-gpu/risultati   # lo stesso controll
 python analisi/latino_tardo.py ../risultati-gpu/risultati   # gli errori sul latino che sono forme del latino tardo
 python analisi/affidabilita.py ../risultati-gpu/risultati wikihan/ufficiale 'dpd_trans_pi_x1+dpd_trans_pi'   # la sicurezza
 python analisi/limiti.py radice ../risultati-gpu/risultati pie pie_gru   # che cosa l'esattezza non dice: scala, radice, rami, spia
+python analisi/letture.py ../risultati-gpu/risultati pie_gru   # l'esattezza per quota di figlie non regolari
 ```
 
 `analisi/limiti.py` misura, solo per descrivere, quello che l’esattezza non vede: quanto sale il conto ammettendo una

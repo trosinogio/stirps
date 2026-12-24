@@ -94,7 +94,11 @@ minuti, nessun fallimento; poi ByT5-base, 10 allenamenti in un’ora e 23 minuti
 4. **Più rami non aiutano.** I modelli da soli, con più rami, vanno peggio (il GRU: 15% con due rami, 7% con cinque o più, da
    +2,5 a +13,4 punti di differenza); con i riflessi il calo sparisce (22% con due, 20% con cinque o più), ma non c’è il
    guadagno che si vede sul latino (dal 35% con due figlie al 60% con cinque). In addestramento le serie con più di quattro
-   figlie sono 230 su quasi 22.000.
+   figlie sono 230 su quasi 22.000. **Una parte della spiegazione è nei dati:** quasi metà delle figlie non continua con
+   regolarità la protoforma (`dati/letture_pie.tsv`, letture fatte senza conoscere i risultati). Un ramo in più con una figlia
+   regolare vale +4,6 punti alla proposta (da +2,2 a +7,4), un ramo in più senza figlie regolari ne toglie 5,6 (da −8,3 a
+   −2,9). Con le figlie tutte regolari la proposta è esatta nel 36,9% delle parole, con più di metà non regolari nel 10,3%
+   (`analisi/letture.py`).
 5. **Le parole con un ramo solo** arrivano al 13,0% con i tre tipi insieme. **Con le protolingue intermedie in ingresso**, che è
    l’uso vero in Stirps ma non è una misura onesta, gli stessi tre arrivano al 28,5%.
 6. **Le parole della stessa famiglia sono ricostruite ognuna per sé:** su 123 coppie di parole con la stessa radice il sistema

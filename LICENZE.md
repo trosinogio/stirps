@@ -9,7 +9,7 @@ Tutto tranne `dati/`: software libero con licenza **GNU Affero General Public Li
 
 | file | fonte | licenza |
 |---|---|---|
-| `dati/latino.tsv`, `dati/latino_ipa.tsv`, `dati/germanico.tsv`, `dati/slavo.tsv`, `dati/indoeuropeo.tsv`, `dati/pie.tsv` | il pacchetto dati di Stirps (github.com/trosinogio/stirps, commit e impronte in `dati/manifesto.json`), che deriva da Wiktionary (Wikimedia Foundation) via Kaikki/wiktextract | **CC BY-SA 4.0**: chi li riusa cita Stirps e Wiktionary e condivide allo stesso modo |
+| `dati/latino.tsv`, `dati/latino_ipa.tsv`, `dati/germanico.tsv`, `dati/slavo.tsv`, `dati/indoeuropeo.tsv`, `dati/pie.tsv`, `dati/letture_pie.tsv` | il pacchetto dati di Stirps (github.com/trosinogio/stirps, commit e impronte in `dati/manifesto.json`), che deriva da Wiktionary (Wikimedia Foundation) via Kaikki/wiktextract | **CC BY-SA 4.0**: chi li riusa cita Stirps e Wiktionary e condivide allo stesso modo. In `letture_pie.tsv` i codici e i motivi sono letture automatiche di Claude, le note sono citazioni di Wiktionary |
 | `dati/wikihan.tsv` | WikiHan: Kalvin Chang, Chenxuan Cui, Youngmin Kim, David R. Mortensen, *WikiHan: A New Comparative Dataset for Chinese Languages*, COLING 2022 (github.com/cmu-llab/wikihan), dati di Wiktionary; divisione e segmentazione dei file di github.com/cmu-llab/reranked-reconstruction (Liang Lu, Jingzhi Wang, David R. Mortensen, LREC-COLING 2024), commit 9b6e182 | **CC0 1.0** (WikiHan) |
 
 ## Le dipendenze

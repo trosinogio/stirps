@@ -1,6 +1,7 @@
 """Il banco «pie» (indoeuropeo.py, dati.leggi_pie) e la prova a rotazione (pieghe.py): le grafie, i blocchi senza parenti tra
 addestramento e prova, sui dati veri nel repository, e le misure con le cinque pieghe insieme."""
 import collections
+import csv
 import json
 import os
 import random
@@ -233,6 +234,22 @@ class Pieghe(unittest.TestCase):
             self.assertIn('ridà esatte il 30,00% delle figlie', testo)
             if neurale is not None:                         # il riassunto degli altri banchi lascia stare questo
                 self.assertNotIn('pie', neurale.riassumi(tmp))
+
+
+
+class Letture(unittest.TestCase):
+    def test_una_riga_per_figlia_di_prova(self):
+        with open(os.path.join(DATI, 'letture_pie.tsv'), encoding='utf-8', newline='') as f:
+            righe = list(csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE))
+        lette = {(r['chiave'], r['lingua']) for r in righe}
+        self.assertEqual(len(lette), len(righe))
+        banco = {(r['chiave'], l) for r in ie.leggi_righe(DATI) if r['tipo'] == 'prova' for l in ie.FIGLIE if r[l] != '-'}
+        self.assertEqual(lette, banco)
+        for r in righe:
+            self.assertIn(r['codice'], ('', *'RFADSPTI'))
+            self.assertEqual(bool(r['motivo']), r['codice'] not in ('', 'R'))
+            if r['fonte'] == 'nota':
+                self.assertTrue(r['nota'])
 
 
 if __name__ == '__main__':
