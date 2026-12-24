@@ -669,6 +669,28 @@ imp_s.scelta_omografo.pop((imp_s.chiave_di('la', 'devolo'), _v2), None)
 imp_s.stat.clear()
 imp_s.precisa_omografi_parole()
 assert _etl('devolo') == [_v1] and imp_s.stat['omografi_sensi_altre_in_attesa'] == 1, imp_s.stat
+# lo stesso per una parola ereditata o presa in prestito (OMOGRAFI_PER_TRASMESSO): feo «ugly» cita foedus senza dire quale, e
+# passa dal nome «treaty» all'aggettivo «filthy, ugly»; feal, senza parole in comune, resta; un
+# numero dichiarato vince e fa da banco (foeda, feu); senza 50 prove la regola è ferma
+def _foedus(soglia):
+    _w.OMOGRAFI_PER_TRASMESSO = soglia
+    imp = Importatore()
+    for n, g in ((1, 'treaty, compact, alliance'), (2, 'filthy, foul, ugly')):
+        imp.voce({'w': 'foedus', 'l': 'la', 'en': n, 'g': [g], 'tpl': []}, 'la')
+        _sv(imp, imp.chiave_di('la', 'foedus') + (':2' if n == 2 else ''), g)
+    for w, g, modello, base in (('feo', 'ugly', 'inh', 'foedus'), ('feal', 'loyal', 'inh', 'foedus'), ('fedo', 'ugly, dirty', 'der', 'foedus'),
+                                ('foeda', 'alliance', 'bor', 'foedus#Etymology 1'), ('feu', 'ugly', 'inh', 'foedus#Etymology 2')):
+        imp.voce({'w': w, 'l': 'es', 'tpl': [{'n': modello, 'a': {'1': 'es', '2': 'la', '3': base}, 'e': ''}]}, 'es')
+        _sv(imp, imp.chiave_di('es', w), g)
+    imp.precisa_omografi_parole()
+    return imp, {w: [r['etimo'] for r in imp.relazioni if r['esito'] == imp.chiave_di('es', w)] for w in ('feo', 'feal', 'fedo', 'foeda', 'feu')}
+imp_t, _ft = _foedus((0, 0))
+_f1, _f2 = imp_t.chiave_di('la', 'foedus'), imp_t.chiave_di('la', 'foedus') + ':2'
+assert _ft == {'feo': [_f2], 'feal': [_f1], 'fedo': [_f2], 'foeda': [_f1], 'feu': [_f2]}, _ft
+assert imp_t.scelta_omografo[(imp_t.chiave_di('es', 'feo'), _f2)] == 'trasmessi_altre', imp_t.scelta_omografo
+assert imp_t.stat['omografi_trasmessi_altre_concorde'] == 2 and imp_t.stat['omografi_trasmessi_altre_precisati'] == 2, imp_t.stat
+imp_t, _ft = _foedus((50, 0.9))
+assert _ft['feo'] == [_f1] and imp_t.stat['omografi_trasmessi_altre_in_attesa'] == 2, ('ferma senza 50 prove', _ft, imp_t.stat)
 # i derivati trasparenti: le regole di una coppia (abolition < abolish, reaeration < aeration)
 from apprendi_derivati import regole_della_coppia as rdc
 assert ('S', 'ition', 'ish') in rdc('abolition', 'abolish') and ('P', 're') in rdc('reaeration', 'aeration'), rdc('abolition', 'abolish')

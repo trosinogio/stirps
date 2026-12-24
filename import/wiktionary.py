@@ -39,6 +39,10 @@ BANCO_OMOGRAFI = ('identificativo', 'numero')
 # (it 14/15, la 13/15, grc 9/10, altre 24/25) e nel 65% in inglese
 OMOGRAFI_PER_DERIVATO = (50, 0.9)
 OMOGRAFI_PER_DERIVATO_SPENTA = frozenset({'en'})
+# Lo stesso confronto per le parole ereditate o prese in prestito (feo «ugly» < foedus² «filthy, ugly», non foedus «treaty»;
+# mondo «world» < mundus² «world», non mundus «clean»; steed < stede², non stede «place»): una citazione senza glossa andava
+# al primo omografo. Misurata a parte, anche per l'inglese
+OMOGRAFI_PER_TRASMESSO = (50, 0.9)
 from controlla_sensi import legate, parole, radice, VUOTE
 from filtra import LINGUE_TITOLI, glossa_di_titolo
 from array import array
@@ -3930,8 +3934,9 @@ class Importatore:
         «Derived terms» di uno solo degli omografi (boiler sotto boil², il verbo; OMOGRAFI_PER_DERIVATI); la glossa della
         citazione ha una linea di senso con uno solo degli omografi (OMOGRAFI_PER_GLOSSA); i sensi del derivato hanno più
         parole piene in comune con quelli di un omografo (devolo < volo² «to fly»; OMOGRAFI_PER_DERIVATO, misurata a parte
-        per l'inglese, dove resta spenta); o la glossa ha una linea di senso con il campo della radice da cui ciascuno
-        viene (OMOGRAFI_PER_CAMPO). Ogni regola si misura sul banco pulito, gli archi in cui l'omografo l'ha
+        per l'inglese, dove resta spenta), e lo stesso per i sensi di una parola ereditata o presa in prestito (mondo «world» <
+        mundus² «world», non mundus «clean»; OMOGRAFI_PER_TRASMESSO); o la glossa ha una linea di senso con il campo della
+        radice da cui ciascuno viene (OMOGRAFI_PER_CAMPO). Ogni regola si misura sul banco pulito, gli archi in cui l'omografo l'ha
         deciso un identificativo o un numero dichiarato (BANCO_OMOGRAFI, self.scelta_omografo), e vale solo se concorda
         nove volte su dieci, su almeno 50 archi. Una regola sposta solo un arco verso l'omografo 1 scelto per difetto o
         dalle forme di risolvi(), mai contro un identificativo o un numero dichiarato."""
@@ -4046,7 +4051,8 @@ class Importatore:
             return legati[0] if len(legati) == 1 else None
 
         # La terza regola: i sensi del derivato contro i sensi di ogni omografo (devolo «to fly down»: volo² «to fly», non
-        # volo «to want»), con tutti i sensi della voce (le sezioni di ogni parte del discorso, aggiungi_sensi). Vince
+        # volo «to want»), con tutti i sensi della voce (le sezioni di ogni parte del discorso, aggiungi_sensi), e allo
+        # stesso modo i sensi della parola ereditata o presa in prestito (feo «ugly»: foedus² «filthy, ugly»). Vince
         # l'omografo con più parole piene in comune, con un massimo unico, almeno una parola e un distacco di almeno una;
         # prima si tolgono le parole simili al lemma della base e del derivato, e nei composti le parole delle glosse
         # degli altri elementi. Mai un affisso, mai l'esito stesso o un omografo che viene dall'esito, mai un omografo
@@ -4081,7 +4087,7 @@ class Importatore:
                     or (l.get('lemma') or '').endswith('-'))
 
         def scelta_sensi(r):
-            if r['tipo'] not in ('derivazione', 'composizione'):
+            if r['tipo'] == 'variante':
                 return None
             le, lb = self.lessemi[r['esito']], self.lessemi[r['etimo']]
             if le.get('ricostruito') or affisso(r['etimo']):
@@ -4115,11 +4121,13 @@ class Importatore:
             return primi[0]
 
         def gruppo_sensi(r):
-            # si misura a parte per l'inglese, la lingua della base
-            return 'sensi_en' if base_lingua(self.lessemi[r['etimo']]['lingua']) == 'en' else 'sensi_altre'
+            # si misurano a parte i derivati e le parole ereditate o prese in prestito, e l'inglese, la lingua della base
+            return ('sensi' if r['tipo'] in ('derivazione', 'composizione') else 'trasmessi') + (
+                '_en' if base_lingua(self.lessemi[r['etimo']]['lingua']) == 'en' else '_altre')
 
         cambi = []
         modi = Counter()
+        trasmessi = defaultdict(Counter)    # lingua dell'etimo -> quante volte la regola dei trasmessi concorda, sul banco
         for r in self.relazioni:
             if r['etimo'] not in gruppo_di:
                 continue
@@ -4138,6 +4146,10 @@ class Importatore:
             if m in BANCO_OMOGRAFI:
                 for x, n in proposte:
                     self.stat[f'omografi_{n}_concorde' if x == r['etimo'] else f'omografi_{n}_discorde'] += 1
+                    if n.startswith('trasmessi'):
+                        trasmessi[self.lessemi[r['etimo']]['lingua']][x == r['etimo']] += 1
+                        if x != r['etimo']:
+                            print(f"  omografo per {n}, discorde sul banco: {r['esito']} < {r['etimo']}, non {x}", file=sys.stderr)
             elif proposte:
                 if d is not None:
                     self.stat['omografi_derivati_decidono'] += 1
@@ -4147,7 +4159,8 @@ class Importatore:
         self.stat['omografi_banco_pulito'] = sum(modi[m] for m in BANCO_OMOGRAFI)
         vale = {}
         for regola, soglia in (('derivati', OMOGRAFI_PER_DERIVATI), ('glossa', OMOGRAFI_PER_GLOSSA), ('campo', OMOGRAFI_PER_CAMPO),
-                               ('sensi_altre', OMOGRAFI_PER_DERIVATO), ('sensi_en', OMOGRAFI_PER_DERIVATO)):
+                               ('sensi_altre', OMOGRAFI_PER_DERIVATO), ('sensi_en', OMOGRAFI_PER_DERIVATO),
+                               ('trasmessi_altre', OMOGRAFI_PER_TRASMESSO), ('trasmessi_en', OMOGRAFI_PER_TRASMESSO)):
             prove = self.stat[f'omografi_{regola}_concorde'] + self.stat[f'omografi_{regola}_discorde']
             vale[regola] = prove >= soglia[0] and self.stat[f'omografi_{regola}_concorde'] >= soglia[1] * prove
         misurata = dict(vale)
@@ -4176,7 +4189,9 @@ class Importatore:
             self.scelta_omografo[(r['esito'], x)] = n
             r['etimo'] = x
 
-        nomi = {'sensi_altre': 'sensi del derivato (altre lingue)', 'sensi_en': 'sensi del derivato (inglese)'}
+        nomi = {'sensi_altre': 'sensi del derivato (altre lingue)', 'sensi_en': 'sensi del derivato (inglese)',
+                'trasmessi_altre': 'sensi della parola ereditata o presa in prestito (altre lingue)',
+                'trasmessi_en': 'sensi della parola ereditata o presa in prestito (dall\'inglese)'}
 
         def misura(n):
             c_, d_ = self.stat[f'omografi_{n}_concorde'], self.stat[f'omografi_{n}_discorde']
@@ -4187,7 +4202,12 @@ class Importatore:
         print(f"  omografi delle parole: banco pulito {self.stat['omografi_banco_pulito']} archi "
               f"(identificativo {modi['identificativo']}, numero {modi['numero']}); scelte {dict(modi)}; citazioni generiche "
               f"{self.stat['omografi_citazioni_generiche']}, decise dai derivati {self.stat['omografi_derivati_decidono']}; "
-              + '; '.join(misura(n) for n in ('derivati', 'glossa', 'sensi_altre', 'sensi_en', 'campo')), file=sys.stderr)
+              + '; '.join(misura(n) for n in ('derivati', 'glossa', 'sensi_altre', 'sensi_en', 'trasmessi_altre',
+                                              'trasmessi_en', 'campo')), file=sys.stderr)
+        if trasmessi:
+            print('  omografi per i sensi della parola ereditata o presa in prestito, concordi sul banco per lingua dell\'etimo: '
+                  + ', '.join(f'{l} {c[True]} su {c[True] + c[False]}' for l, c in sorted(
+                      trasmessi.items(), key=lambda x: (-sum(x[1].values()), x[0]))[:20]), file=sys.stderr)
 
     def togli_archi_impossibili(self):
         """Ultimo controllo su tutti gli archi (arco_impossibile): quelli che non possono stare escono, e con loro le
