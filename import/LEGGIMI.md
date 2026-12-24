@@ -422,7 +422,7 @@ La glossa della voce unita è quella a cui sono legate le definizioni di Claude,
 
 **La misura.** Le 301 coppie sono state lette tutte, una per una, con la glossa della pagina, le glosse delle citazioni e gli etimi (`esempio/identificativi_letti.tsv`): 227 sono la stessa parola, 72 sono omografi veri, che unire sarebbe stato un errore (uno su quattro), 2 sono dubbie (\*faldiz@fold, \*-eh₂@collective nouns: senza pagina, e il senso delle parole sotto non basta a dirlo). La regola unisce le 227 e le 2 dubbie e tiene distinti i 72 omografi. Non è una prova indipendente, perché la regola è scritta su queste coppie: la prova vera sono le coppie che i dump portano dopo, e il workflow Dati le elenca come «da leggere» (`controlla_identificativi.py`, annotazione «Identificativi»). Riguardando le 2.261 unioni che il parser faceva già, 51 erano sbagliate: \*hwat «che cosa» con \*hwat «svelto», \*vьsь «tutto» con «villaggio». Ora sono distinte.
 
-Restano come prima le 31 parole con il nodo generico e più di un identificativo (\*bogъ@god e @portion): lì le citazioni generiche non dicono di quale parlano.
+Restano come prima le 31 parole con il nodo generico e più di un identificativo (\*armaz@arm «braccio» e @poor «povero»): lì le citazioni generiche non dicono di quale parlano.
 
 ## Quattro errori alla fonte (24 dicembre 2026)
 
