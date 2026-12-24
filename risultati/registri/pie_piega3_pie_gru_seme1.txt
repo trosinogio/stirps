@@ -1,0 +1,1 @@
+pie/piega3 pie_gru seme 1 su cuda

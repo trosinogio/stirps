@@ -1,0 +1,70 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "campione": {
+    "aiuto": 1.0,
+    "intermedie": 0.5,
+    "nude": 0.25,
+    "togli": 0.3
+   },
+   "clip": null,
+   "epoche": 300,
+   "lotto": 128,
+   "lr": 0.0006299801732993107,
+   "registra_ogni": 30,
+   "riscaldamento": 10,
+   "valuta_ogni": 2,
+   "weight_decay": 0.0
+  },
+  "fonte": "conf/gru_lu.json sul banco «pie» con tutti i dati (campione: parole indoeuropee con una figlia sola o con le sole forme intermedie, parole nude, serie d’aiuto delle protolingue; neurale.Campione). Gli iperparametri del modello sono quelli pubblicati, senza ritocchi; le epoche danno circa gli stessi aggiornamenti che hanno su WikiHan",
+  "modello": {
+   "dim": 81,
+   "dim_emb": 509,
+   "dropout": 0.405043866500839,
+   "ff": 218,
+   "strati": 1,
+   "tipo": "gru"
+  },
+  "nome": "pie_gru"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega0",
+ "epoca_migliore": 124,
+ "misure": {
+  "altre": {
+   "ACC": 0.030303030303030304,
+   "BCFS": 0.4549802173930939,
+   "FER": null,
+   "NED": 0.46604136604136603,
+   "TED": 3.1515151515151514,
+   "TER": 0.48372093023255813,
+   "n": 66
+  },
+  "dev": {
+   "ACC": 0.18110236220472442,
+   "BCFS": 0.5453094563652144,
+   "FER": null,
+   "NED": 0.36135483064616924,
+   "TED": 2.251968503937008,
+   "TER": 0.3723958333333333,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.11764705882352941,
+   "BCFS": 0.48566460982357024,
+   "FER": null,
+   "NED": 0.41878306878306876,
+   "TED": 2.5980392156862746,
+   "TER": 0.43657331136738053,
+   "n": 102
+  }
+ },
+ "parametri": 1293153,
+ "secondi": 697.3,
+ "secondi_per_epoca": 2.267,
+ "seme": 3
+}
