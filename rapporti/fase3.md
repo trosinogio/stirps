@@ -2,6 +2,9 @@
 
 ## In breve (23 dicembre 2026)
 
+Il blocco 4 (`rapporti/fase4.md`) è venuto dopo: con un modello solo arriva al 59,82%, e trova la deviazione standard del
+DPD-ΠM pubblicato (0,77), che qui sotto è ancora supposta.
+
 La prova ufficiale di WikiHan, 1.033 serie; media ± deviazione standard (i nostri su 20 gruppi indipendenti, i
 pubblicati su 20 allenamenti, il DPD-ΠM su 10):
 
@@ -168,7 +171,7 @@ di quello di 5 (0 differenze su 20.660 serie per sistema), ma in circa il 30% de
 
 ## Prossimi passi
 
-- **Blocco 4, il DPD e il latino** (preparato il 23 dicembre 2026: le regole sono nel README). Il DPD (Lu, Xie, Mortensen,
+- **Blocco 4, il DPD e il latino** (fatto il 23 dicembre 2026: `rapporti/fase4.md`). Il DPD (Lu, Xie, Mortensen,
   ACL 2024) è una rete sola che impara insieme la protoforma e, da quella, le figlie. Su WikiHan, con la coerenza tra due
   versioni disturbate dell’ingresso (ΠM), vale 3 punti più del Transformer da solo; sul latino dalle lingue romanze il GRU
   passa dal 51,92% al 56,20%, più di quanto dà la riclassificazione (53,95%). Prima su WikiHan, dove deve ridare il numero

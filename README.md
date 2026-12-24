@@ -5,13 +5,13 @@ La ricostruzione automatica delle protoforme dalle serie di parole affini: dato 
 etimologico per radici: le serie vengono dal suo pacchetto dati (etimologie di Wiktionary), e il confronto con lo stato
 dell’arte passa da WikiHan, il banco di prova aperto dei lavori di riferimento.
 
-**Stato (23 dicembre 2026):** dati, divisioni, misure e modelli di base; i due modelli di riferimento, rifatti da
-zero, ridanno su WikiHan i numeri pubblicati (20 semi ciascuno sulla GPU), e hanno fatto il primo giro sui banchi di
-Stirps (`rapporti/fase2.md`). Su WikiHan un insieme di 5 Transformer e 5 GRU, riclassificato con la previsione dei
-riflessi, arriva al 60,55% ± 0,55, sopra tutti i numeri pubblicati che abbiamo trovato (57,63% con gli stessi dati,
-58,58% con dati aumentati), ma con 11 modelli contro 1 o 2. Con 3 modelli fa il 59,03% ± 0,80; con 2 ridiamo il 57,26%
-di Lu, Wang, Mortensen (57,36% ± 0,79), e un modello solo resta al 55% (`rapporti/fase3.md`). Il prossimo passo,
-pronto ma non ancora fatto, è il blocco 4: il DPD, il modello solo con il numero più alto, e il latino.
+**Stato (24 dicembre 2026):** dati, divisioni, misure e modelli di base; i modelli di riferimento, rifatti da zero,
+ridanno su WikiHan i numeri pubblicati o li superano (20 semi ciascuno sulla GPU). Su WikiHan stiamo sopra tutti i numeri
+pubblicati che abbiamo trovato (57,63% con gli stessi dati, 58,58% con dati aumentati) anche con un modello solo: il DPD
+riordinato dalla sua stessa rete dei riflessi fa il 59,82% ± 0,72 (`rapporti/fase4.md`); con 4 modelli il 60,26% ± 0,54,
+con 11 il 60,55% ± 0,55 (`rapporti/fase3.md`). Sul latino dalle lingue romanze, il banco nostro, un insieme di sette
+modelli con i riflessi passa dal 33,61% al 38,20% ± 1,56, e molti errori che restano sono forme del latino tardo. Il
+prossimo passo è l’indoeuropeo, dove per ora c’è solo il primo giro del blocco 2: il 5% (`rapporti/fase2.md`).
 
 ## Il metodo, in breve
 
@@ -79,8 +79,9 @@ Mortensen (ACL 2024, tabella 15, 10 allenamenti):
 | **Transformer DPD-ΠM**, il più alto con gli stessi dati | 1 | **57,63%** | **0,697** | 0,163 | 0,063 |
 | **GRU a fascio con riclassificazione GRU, dati aumentati** (WikiHan-aug) | 2 | **58,58%** | **0,682** | 0,160 | 0,063 |
 
-Le deviazioni standard vanno da 0,7 a 1,2 punti di ACC; quella del DPD-ΠM non è pubblicata. WikiHan-aug ha la stessa prova,
-ma nell’addestramento un modello riempie le figlie che mancano.
+Le deviazioni standard vanno da 0,7 a 1,2 punti di ACC. Quella del DPD-ΠM non sta nell’articolo: dai 10 allenamenti salvati
+nel loro repository ([cmu-llab/dpd](https://github.com/cmu-llab/dpd)) è 0,77, ma l’abbiamo trovata dopo aver scritto le regole
+del blocco 4, che usano 1,22. WikiHan-aug ha la stessa prova, ma nell’addestramento un modello riempie le figlie che mancano.
 
 **Il riferimento dei blocchi 3, 3b e 5**, il 57,26%, è stato fissato prima di leggere queste tabelle: era il migliore con
 gli stessi dati nel repository di Lu, Wang, Mortensen, l’unica fonte che avevamo, non il numero più alto pubblicato. I
@@ -272,6 +273,19 @@ lingue.
 
 Sono 105 allenamenti, 158 insiemi (90 di un modello solo, per averne il fascio) e 128 riclassificazioni.
 
+**Com’è andato il blocco 4** (23 dicembre 2026, `rapporti/fase4.md`): 12 ore su una RTX 3090, 3,15 dollari.
+
+- *WikiHan, il cancello* è passato: il DPD rifatto dà il 58,75% ± 0,62, contro il 57,63% pubblicato.
+- *Un modello solo:* il DPD riordinato dai suoi riflessi (b = 3, w = 0,975) fa il 59,82% ± 0,72 sulla prova, TED 0,661:
+  +2,19 punti sul 57,63% (t di Welch 5,24, p = 2·10⁻⁴) e +1,24 sul 58,58% (t di Welch 5,52, p = 3·10⁻⁶).
+- *Dentro l’insieme:* un DPD in più nella coppia riclassificata, 4 modelli, porta il 59,03% al 60,26% ± 0,54 (t appaiato
+  6,77, p = 2·10⁻⁶), quasi quanto gli 11 modelli del blocco 5.
+- *Il latino:* sullo sviluppo vince l’insieme di tutti e sette i modelli con i riflessi, e sulla prova fa il 38,20% ± 1,56
+  contro il 33,61% ± 1,78 del punto di partenza. Il miglioramento conta: +4,59 punti, t di Welch 6,14 (p = 9·10⁻⁶), e
+  riestraendo le famiglie l’intervallo va da +1,4 a +7,8.
+- *Gli altri due confronti sul latino:* i tre modelli con il DPD non fanno meglio degli stessi tre senza (−0,78 punti,
+  p = 0,42); la riclassificazione aggiunge 1,43 punti all’insieme di sette (t appaiato 3,66, p = 0,005).
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -324,6 +338,16 @@ python -m unittest discover -s test                          # il collaudo (i te
 
 Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segmenti separati da spazi.
 
+I risultati dei blocchi (misure, previsioni, candidate; non i pesi) stanno sul ramo `risultati-gpu`, e le analisi dei
+rapporti in `analisi/`, che si lanciano su quella cartella:
+
+```bash
+git fetch origin risultati-gpu && git worktree add ../risultati-gpu origin/risultati-gpu
+python analisi/verifica.py ../risultati-gpu/risultati       # il controllo indipendente: tutto dai file grezzi (vuole SciPy)
+python analisi/latino_tardo.py ../risultati-gpu/risultati   # gli errori sul latino che sono forme del latino tardo
+python analisi/affidabilita.py ../risultati-gpu/risultati wikihan/ufficiale 'dpd_trans_pi_x1+dpd_trans_pi'   # la sicurezza
+```
+
 ## Il piano
 
 1. **Dati, divisioni, misure, modelli di base.** Fatto il 16 dicembre 2026.
@@ -334,9 +358,9 @@ Un file di previsioni ha una riga per serie: la chiave, una tabulazione, i segme
 3. **Oltre lo stato dell’arte:** insiemi di modelli e ricerca a fascio (blocchi 3 e 3b, fatti il 22 dicembre 2026:
    58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
    previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), il DPD di Lu, Xie, Mortensen
-   (ACL 2024) su WikiHan e sul latino (blocco 4, pronto), tratti fonologici in ingresso, addestramento su più famiglie
-   insieme (latino, germanico, slavo verso l’indoeuropeo), aumento dei dati. Le ricerche di iperparametri e i 20
-   allenamenti per sistema su una GPU a noleggio.
+   (ACL 2024) su WikiHan e sul latino (blocco 4, fatto il 23 dicembre 2026: 59,82% con un modello solo, il latino dal
+   33,61% al 38,20%). Restano i tratti fonologici in ingresso, l’addestramento su più famiglie insieme (latino,
+   germanico, slavo verso l’indoeuropeo) e l’aumento dei dati, su una GPU a noleggio.
 4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
    ricostruzioni nuove proposte dal modello da guardare una per una.
 
