@@ -1,0 +1,1 @@
+pie/piega4 pie_gru seme 4 su cuda
