@@ -1,0 +1,8 @@
+== la scheda
+NVIDIA GeForce RTX 3090, 24576 MiB, 580.126.09
+PyTorch 2.13.0+cu130 · NVIDIA GeForce RTX 3090 · prova di calcolo 92638.1
+MPS: attivo
+processori: 64 (nproc ne vede 64) · memoria: 251 GB
+i risultati stanno sul volume /workspace
+senza credenziali per GitHub: i risultati si ritirano da /workspace/consegna/risultati.tgz
+ripresi dal ramo risultati-gpu: 1521 risultati
