@@ -309,10 +309,6 @@ def porta_identificativi(classici, tpl, lingua):
     return portati
 
 
-# Le radici semitiche: la parola araba, ebraica o maltese dichiara la sua radice triconsonantica ({{etymon|ar|:root|ك ت ب}},
-# {{ar-root|ك ت ب}}, il riquadro {{ar-rootbox}}, {{he-root}}, {{mt-root}}). Quando la pagina non dà un altro etimo, la parola
-# viene dalla sua radice, che è la cima della famiglia (كِتَاب, مَكْتَب, كَتَبَ sotto ك ت ب): senza, il 16 novembre 2026,
-# 191 mila voci arabe restavano senza etimologia.
 def identificativi_pagina(v, lingua):
     """Gli identificativi con cui chi cita una pagina ricostruita chiama questa sua sezione, in due elenchi separati da «|»:
     quelli dell'etimologia ({{etymon|ine-pro|id=four}}, {{ety}}) e quelli dei sensi ({{etymid}} e {{senseid}}, che Kaikki
@@ -332,6 +328,10 @@ def identificativi_pagina(v, lingua):
                  for xs in (etimologia, sensi))
 
 
+# Le radici semitiche: la parola araba, ebraica o maltese dichiara la sua radice triconsonantica ({{etymon|ar|:root|ك ت ب}},
+# {{ar-root|ك ت ب}}, il riquadro {{ar-rootbox}}, {{he-root}}, {{mt-root}}). Quando la pagina non dà un altro etimo, la parola
+# viene dalla sua radice, che è la cima della famiglia (كِتَاب, مَكْتَب, كَتَبَ sotto ك ت ب): senza, il 16 novembre 2026,
+# 191 mila voci arabe restavano senza etimologia.
 MODELLI_RADICE = {'ar-root': 'ar', 'ar-rootbox': 'ar', 'he-root': 'he', 'he-rootbox': 'he', 'mt-root': 'mt', 'mt-rootbox': 'mt'}
 
 
@@ -876,6 +876,27 @@ def parola_collegata(link, lingua, nome_lingua):
     return pagina, testo
 
 
+def con_gli_altri_elementi(parola, pagina, modello):
+    '''«From Ruf or rufen + Name» (Rufname) è «(Ruf o rufen) + Name»: gli elementi dopo il primo valgono per tutte e due le
+    parole, e senza di loro la voce usciva dalla famiglia di Name (melkeku, erfgoed). Il nome e gli argomenti del modello
+    che dà alla prima ipotesi gli altri elementi della seconda, o None se sono due ipotesi: le due parole non cominciano
+    allo stesso modo (tragar or atrás + gola, gevoelen or ge- + voelen) o la prima contiene già la voce (voorzetten or voor
+    + zet) o l'ultimo elemento (temporada or tempo + -ada).'''
+    nome, a = ALIAS.get(modello.get('name'), modello.get('name')), modello.get('args') or {}
+    parti = sorted((int(k), scomponi(x)[0].strip()) for k, x in a.items() if k.isdigit() and int(k) >= 2 and (x or '').strip())
+    if nome not in ('af', 'affix', 'suffix', 'prefix', 'compound') or len(parti) < 2 or parti[0][0] != 2 or \
+            re.match(r'\W*(?:an?\s+)?[a-z]+\s+of\b', modello.get('expansion') or '', re.I):
+        return None
+    x, y, ultimo = (_piano(w).strip('*-') for w in (pagina, parti[0][1], parti[-1][1]))
+    if parti[0][1].endswith('-') or nome == 'prefix':
+        if x != y or len(parti) > 2:
+            return None
+        nome = 'compound'                       # «From by or by- + knife»: la parola, non il prefisso
+    elif x[:2] != y[:2] or x.startswith(_piano(parola)) or x.endswith(ultimo):
+        return None
+    return nome, {k: w for k, w in a.items() if (n := re.fullmatch(r'([a-z]*)(\d+)', k)) and int(n[2]) > (1 if n[1] else 2)}
+
+
 def prima_ipotesi_collegata(v, lingua):
     '''Come prima_ipotesi_menzionata(), con i collegamenti: la parola che segue subito l'introduzione (PRIMA_COLLEGATA), o le
     due unite da «+», se dopo il testo passa a un'altra ipotesi e nessun modello etimologico viene prima. Una «variante
@@ -933,6 +954,11 @@ def prima_ipotesi_collegata(v, lingua):
     pagina, mostrata = scelte[0]
     if affisso(pagina) or pagina.lstrip('*') == v.get('word'):
         return None
+    if altra and not m.group('nudo') and passa.group(0).strip().lower() == 'or' and not tra.strip():
+        insieme = con_gli_altri_elementi(v.get('word') or '', pagina, altra[0])
+        if insieme:
+            return {'name': insieme[0], 'args': {'1': lingua, '2': pagina, **insieme[1], 'prima': '1'}, 'expansion': e,
+                    'altra': segno}
     if m.group('che') and E_UNA_VARIANTE.fullmatch(m.group('che')):
         return {'name': 'variante', 'args': {'1': lingua, '2': pagina, 'prima': '1'}, 'expansion': e, 'altra': segno}
     return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': pagina, **({'4': mostrata} if mostrata != pagina else {}),

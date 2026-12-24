@@ -3545,11 +3545,16 @@ class Importatore:
             return chiave(l['lingua'], '*' + l['lemma'], n), 'di_un_altra_etimologia'
         if base in self.lette and (ident == self.id_proprio.get(base) or (unica and not sezioni)):
             return base, 'della_pagina_letta'
+        s = sezioni.get(propria)
         if not unica:
+            # più identificativi: la pagina decide se ha una sola etimologia, che si dà l'identificativo (*kwād@bad e @dung,
+            # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»; non *vьsь@all, «village»)
+            if s and len(sezioni) == 1 and len(s.etimologia) <= 1 and (n or legate(parole(ident), parole(s.glossa))):
+                return base, 'dell_unica_etimologia'
             return None, 'uno_di_piu'
         if not sezioni:
             return (None, 'senza_pagina_etimi_diversi') if self.etimi_in_conflitto(base, k) else (base, 'senza_pagina')
-        if len(sezioni[propria].etimologia if propria in sezioni else ()) > 1:
+        if s and len(s.etimologia) > 1:
             return None, 'etimologia_con_piu_identificativi'
         if n:
             return base, 'dichiarato_dalla_pagina'
@@ -3559,11 +3564,11 @@ class Importatore:
         """*kʷetwóres e *kʷetwóres@four sono la stessa parola: la citano senza identificativo le pagine sanscrite, con
         id=four quelle greche e germaniche. Le due voci si uniscono se la pagina di Wiktionary dà l'identificativo alla sua
         prima etimologia, anche quando la pagina non ha un etimo da leggere; se la pagina ha una sola etimologia; o, senza
-        una pagina, se gli etimi delle due voci non sono in conflitto; sempre se l'identificativo è uno solo. Un
-        identificativo di un'altra etimologia è un omografo (*habjaną@lift, *bukъ@beech) e resta distinto, con la sua
-        sezione (chiudi()). Le radici omografe (*(s)ker-@cut, @turn) restano distinte. La misura, a ogni giro, la fa
-        controlla_identificativi.py sulle coppie lette a mano (24 dicembre 2026: su 301, 229 unite, 227 la stessa parola e
-        2 dubbie, e 72 distinte, tutte omografi)."""
+        una pagina, se gli etimi delle due voci non sono in conflitto; sempre se l'identificativo è uno solo, o se la pagina
+        ha una sola etimologia, che lo dichiara o ne ha il senso. Un identificativo di un'altra etimologia è un omografo
+        (*habjaną@lift, *bukъ@beech) e resta distinto, con la sua sezione (chiudi()). Le radici omografe (*(s)ker-@cut,
+        @turn) restano distinte. La misura, a ogni giro, la fa controlla_identificativi.py sulle coppie lette a mano (24
+        dicembre 2026: su 301, 229 unite, 227 la stessa parola e 2 dubbie, e 72 distinte, tutte omografi)."""
         mappa = {}
         for base, varianti in self.con_ident.items():
             varianti = sorted(k for k in varianti if k in self.lessemi)

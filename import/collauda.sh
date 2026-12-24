@@ -1283,9 +1283,14 @@ assert voci(imp, 'h₂ŕ̥tḱos') == ['*h₂ŕ̥tḱos'] and voci(imp, 'dorga')
 assert (imp.stat['identificativi_uniti'], imp.stat['identificativi_dichiarato_dalla_pagina'],
         imp.stat['identificativi_pagina_con_una_sola_etimologia']) == (4, 2, 2), imp.stat
 assert not imp.con_ident, 'una parola unita non è più tra quelle con omografi'
-# con più identificativi la citazione senza non si sa di quale sia: resta com'è
-imp = prova([('sa', 'चतुर्', [(Q, None)]), ('grc', 'τέσσαρες', [(Q, 'four')]), ('xcl', 'չորք', [(Q, 'quattuor')])])
-assert voci(imp, 'kʷetwóres') == ['*kʷetwóres', '*kʷetwóres@four', '*kʷetwóres@quattuor'], voci(imp, 'kʷetwóres')
+# con più identificativi la citazione senza non si sa di quale sia, e la parola resta com'è, se la pagina ha più etimologie (*bukъ);
+# se ne ha una sola, è sua la voce il cui identificativo lei dichiara (track) o che ne ha il senso (trail, *leuhtaz@brightness «light,
+# bright»), non un'altra (road, *vьsь@all con la pagina di *vьsь «village»)
+imp = prova([('ru', 'дорога', [('sla-pro:*dorga', None)]), ('pl', 'droga', [('sla-pro:*dorga', 'track')]), ('cs', 'dráha', [('sla-pro:*dorga', 'trail')]),
+             ('sl', 'draga', [('sla-pro:*dorga', 'road')]), ('ru', 'бук', [('sla-pro:*bukъ', None)]), ('pl', 'buk', [('sla-pro:*bukъ', 'beech')]),
+             ('cs', 'buk', [('sla-pro:*bukъ', 'echo')])])
+assert voci(imp, 'dorga') == ['*dorga', '*dorga@road'] and sotto(imp, 'sla-pro:*dorga') == ['droga', 'dráha', 'дорога'], voci(imp, 'dorga')
+assert voci(imp, 'bukъ') == ['*bukъ', '*bukъ@beech', '*bukъ@echo'] and imp.stat['identificativi_dell_unica_etimologia'] == 2, imp.stat
 # le radici omografe restano distinte, e così una radice con un identificativo solo
 imp = prova([('grc', 'κείρω', [('ine-pro:*(s)ker-', 'cut')]), ('la', 'curvus', [('ine-pro:*(s)ker-', 'turn')]), ('la', 'caro', [('ine-pro:*(s)ker-', None)]),
              ('grc', 'φημί', [('ine-pro:*bʰeh₂-', 'speak')]), ('la', 'for', [('ine-pro:*bʰeh₂-', None)])])
@@ -1416,6 +1421,15 @@ VOCI = [
      [['pompoen', 'pompoen#Dutch'], ['pompel', 'pompel#Dutch'], ['limoes', 'limoes#Dutch']], [der('nl', 'pt', 'limões', 'Portuguese limões')]),
     ('da', 'Danish', 'nøle', 'From Frisian or Low German nölen.', [['Frisian', 'Frisian'], ['nölen', 'nölen#Low German']],
      [der('da', 'nds', 'nölen', 'Low German nölen')]),
+    ('nb', 'Norwegian Bokmål', 'melkeku', 'From melk or melke + ku.',
+     [['melk', 'melk#Norwegian Bokmål'], ['melke', 'melke#Norwegian Bokmål'], ['ku', 'ku#Norwegian Bokmål']],
+     [{'name': 'compound', 'args': {'1': 'nb', '2': 'melke', '3': 'ku', 't1': 'to milk'}, 'expansion': 'melke + ku'}]),
+    ('it', 'Italian', 'radiometrico', 'From radiometria or radiometro + -ico.', [['radiometria', 'radiometria#Italian']],
+     [{'name': 'suffix', 'args': {'1': 'it', '2': 'radiometro', '3': 'ico'}, 'expansion': 'radiometro + -ico'}]),
+    ('nl', 'Dutch', 'voorzet', 'From voorzetten or voor (“before, in front of”) + zet (“move”).', [['voorzetten', 'voorzetten#Dutch'], ['voor', 'voor#Dutch']],
+     [{'name': 'af', 'args': {'1': 'nl', '2': 'voor', '3': 'zet'}, 'expansion': 'voor (“before, in front of”) + zet (“move”)'}]),
+    ('nl', 'Dutch', 'gevoel', 'From gevoelen or ge- + voelen.', [['gevoelen', 'gevoelen#Dutch'], ['ge-', 'ge-#Dutch']],
+     [{'name': 'af', 'args': {'1': 'nl', '2': 'ge-', '3': 'voelen'}, 'expansion': 'ge- + voelen'}]),
     ('en', 'English', 'binnacle', 'Corruption of earlier bittacle, from French habitacle. Or from obsolete Spanish bitácula.',
      [['bittacle', 'bittacle#English'], ['habitacle', 'habitacle#French'], ['bitácula', 'bitácula#Spanish']],
      [der('en', 'fr', 'habitacle', 'French habitacle'), der('en', 'es', 'bitácula', 'Spanish bitácula')])]
@@ -1439,6 +1453,10 @@ assert esiti['Osten'] == ({A: ['Ost'], B: ['ostan']}, {'ostan': ['austrą']}), e
 assert esiti['þursdæg'][0] == {A: ['þōrsdagr'], B: ['þunresdæg']}, esiti['þursdæg']
 for parola, etimo in [('noj', 'jьnogъ'), ('gandalla', '𐍅𐌰𐌽𐌳𐌾𐌰𐌽'), ('pompelmoes', 'limões'), ('nøle', 'nölen')]:
     assert [x for x in esiti[parola][0].values()] == [[etimo]], (parola, esiti[parola])
+# «From melk or melke + ku» è «(melk o melke) + ku»: il secondo elemento vale per tutte e due (nel secondo giro del 24 dicembre 2026 40
+# composti lo perdevano); non quando la prima parola contiene già la voce, o la seconda comincia con un prefisso
+assert esiti['melkeku'][0] == {A: ['melk', 'ku'], B: ['melke', 'ku']} and esiti['voorzet'][0] == {A: ['voorzetten'], B: ['voor', 'zet']}, esiti
+assert esiti['radiometrico'][0] == {A: ['radiometria'], B: ['radiometro']} and esiti['gevoel'][0][A] == ['gevoelen'], esiti
 # la prima ipotesi non toglie una voce inglese al dizionario: conta l'etimo esterno, come quando non si leggeva (binnacle)
 assert esiti['binnacle'] == ({('accolta', 3): ['bittacle'], B: ['bitácula']}, {'bittacle': ['habitacle']}), esiti['binnacle']
 assert esterni['binnacle'] and esterni['Osten'], esterni

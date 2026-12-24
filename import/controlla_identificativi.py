@@ -7,8 +7,8 @@ l'identificativo, giudizio, glossa della pagina, perché). Il giudizio è «stes
 2026 sono lette tutte le 301 coppie che il pacchetto teneva in due voci e le 51 unioni di prima che la regola nuova disfa:
 non è un campione, e la regola è scritta su di loro. Poi le altre 136 che la regola decideva, e che non aveva visto. Le
 coppie che i dump portano dopo sono elencate qui come «da leggere» finché non entrano nel file; quelle in cui la pagina letta
-si dà proprio quell'identificativo non servono. Una parola citata con più identificativi resta com'è, per scelta: le sue
-coppie «stessa» si contano a parte, non tra le decisioni contro il giudizio.
+si dà proprio quell'identificativo non servono. Una parola citata con più identificativi, se la pagina ha più etimologie,
+resta com'è, per scelta: le sue coppie «stessa» si contano a parte, non tra le decisioni contro il giudizio.
 
     python3 controlla_identificativi.py dati/it/tsv/identificativi.tsv esempio/identificativi_letti.tsv
 """
