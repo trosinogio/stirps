@@ -22,18 +22,18 @@ jobs:
       - name: Dump grezzo di Kaikki
         run: |
           set -o pipefail
-          python3 import/diagnosi_voci.py schemi misure/diagnosi/parole.tsv > /tmp/schemi.txt
+          python3 import/diagnosi_ident.py schemi > /tmp/schemi.txt
           curl -sf --connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 2000 "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" \
             | gunzip | grep -F -f /tmp/schemi.txt \
-            | python3 import/diagnosi_voci.py leggi misure/diagnosi/parole.tsv misure/diagnosi | tee /tmp/conti.txt
+            | python3 import/diagnosi_ident.py leggi misure/diagnosi/citazioni_ident.tsv | tee /tmp/conti.txt
           echo "::notice title=Diagnosi::$(cat /tmp/conti.txt)"
-          cp /tmp/conti.txt misure/diagnosi/conti.json
-          gzip -9 -n -f misure/diagnosi/ricostruite.tsv misure/diagnosi/la_omografi.tsv misure/diagnosi/citazioni_la.tsv misure/diagnosi/grezze.jsonl
+          gzip -9 -n -f misure/diagnosi/citazioni_ident.tsv
           ls -la misure/diagnosi
+
       - name: Commit sul ramo
         run: |
           git config user.name "stirps-dati"
           git config user.email "stirps-dati@users.noreply.github.com"
           git add misure/
-          git commit -q -m "Diagnosi: identificativi delle pagine ricostruite e participi latini (Kaikki, $(date -u +%F)) [skip ci]"
+          git commit -q -m "Diagnosi: citazioni con identificativo delle parole ricostruite (Kaikki, $(date -u +%F)) [skip ci]"
           git push -q
