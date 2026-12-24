@@ -4219,6 +4219,13 @@ class Importatore:
             return ('sensi' if r['tipo'] in ('derivazione', 'composizione') else 'trasmessi') + (
                 '_en' if base_lingua(self.lessemi[r['etimo']]['lingua']) == 'en' else '_altre')
 
+        def una_parola_sola(k):
+            # la pagina ha un solo lemma, che non è l'etimologia 1 (contactus: l'1 è il participio, il nome è il 2): non sono
+            # due omografi ma una parola in due voci, quella citata senza numero e quella della pagina. Spostarne solo le
+            # citazioni con un senso in comune toglieva alla prima i voti per la radice (contactus, 94 parole; emendo, coitus)
+            idx = self.chiusura.get(self.lessemi[k]['lingua']) or {}
+            return nome_pagina(self.lessemi[k]['lingua'], self.lessemi[k]['lemma']) in idx.get('omo_unico', {})
+
         cambi = []
         modi = Counter()
         trasmessi = defaultdict(Counter)    # lingua dell'etimo -> quante volte la regola dei trasmessi concorda, sul banco
@@ -4234,6 +4241,9 @@ class Importatore:
             d = scelta_derivati(r) if derivati else None
             g = scelta(r)
             s_ = scelta_sensi(r)
+            if s_ is not None and gruppo_sensi(r).startswith('trasmessi') and una_parola_sola(r['etimo']):
+                self.stat['omografi_trasmessi_di_una_parola_sola'] += 1
+                s_ = None
             c = scelta_campo(r) if g is None else None
             proposte = [(x, n) for x, n in ((d, 'derivati'), (g, 'glossa'), (s_, gruppo_sensi(r)), (c, 'campo'))
                         if x is not None]
