@@ -249,4 +249,10 @@ with tempfile.TemporaryDirectory() as cartella:
     d.scrivi({**d.leggi_tsv(f), **{v['chiave']: (v['originale'], 'x', '', 'm') for v in tante if v['chiave'] not in restano}}, f)
     d.esegui(f_lotto, 'claude-haiku-5-5', f)
     assert len(mandate[-1]) == 2 and len(d.righe_tsv(f)) == 100, (len(mandate[-1]), len(d.righe_tsv(f)))
+# --- il campione della giuria: le lingue grandi una per una, tutte le altre insieme solo se pesano
+import giuria
+gruppo, pesi = giuria.per_lingua([{'lingua': 'russo'}] * 1000 + [{'lingua': 'ceco'}] * 400 + [{'lingua': 'osco'}] * 60)
+assert pesi == {'russo': 1000, 'ceco': 400} and gruppo({'lingua': 'russo'}) == 'russo' and gruppo({'lingua': 'osco'}) == giuria.ALTRE
+gruppo, pesi = giuria.per_lingua([{'lingua': f'l{i}'} for i in range(50) for _ in range(500 - i)])
+assert len(pesi) == 41 and pesi[giuria.ALTRE] == sum(500 - i for i in range(40, 50)) and gruppo({'lingua': 'l45'}) == giuria.ALTRE, pesi
 print('definisci.py: il lotto dei sensi e un batch finto, tutto come previsto')

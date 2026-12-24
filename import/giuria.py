@@ -7,7 +7,8 @@
   giuria.py conti                                  le quote per modello, dai voti salvati
 
 Il lotto è sensi_prova (tutte le 1.000 voci) o quello dato con --lotto: di un lotto grande si giudicano PER_LINGUA voci
-scelte a caso per ogni lingua che ne ha almeno 400, e le quote di tutto il lotto pesano ogni lingua per le sue voci.
+scelte a caso per ogni lingua che ne ha almeno 400 (le 40 più grandi; cinque volte tante per tutte le altre insieme, se
+sono più di un ventesimo del lotto), e le quote di tutto il lotto pesano ogni gruppo per le sue voci.
 
 Un giudice legge voci_G_B.txt e scrive giudizi_G_B.txt, una riga per voce con un voto per ogni lettera («402 A3 B1»):
 3 giusta (il significato principale, in buon italiano), 2 accettabile (resa imprecisa, o un altro significato comune quasi
@@ -49,9 +50,16 @@ def leggi():
     return voci, autori
 
 
+ALTRE = 'altre lingue'
+
+
 def per_lingua(voci):
+    """Il gruppo di ogni voce nel campione, e quante voci ha ogni gruppo."""
     lingue = collections.Counter(v['lingua'] for v in voci)
-    return {l: n for l, n in lingue.most_common() if n >= 400}
+    pesi = {l: n for l, n in lingue.most_common(40) if n >= 400}
+    resto = len(voci) - sum(pesi.values())
+    gruppo = lambda v, grandi=frozenset(pesi): v['lingua'] if v['lingua'] in grandi else ALTRE
+    return gruppo, {**pesi, **({ALTRE: resto} if resto * 20 > len(voci) else {})}
 
 
 def candidati(v, autori, giudice):
@@ -81,11 +89,12 @@ def schede(cartella, blocchi=4, quante=0):
     os.makedirs(cartella, exist_ok=True)
     mescolate = sorted(range(len(voci)), key=lambda i: impronta('blocco' + voci[i]['chiave']))   # ogni blocco ha voci di tutte le celle
     if quante:
-        restano = {l: quante for l in per_lingua(voci)}
+        gruppo, pesi = per_lingua(voci)
+        restano = {l: quante * (5 if l == ALTRE else 1) for l in pesi}
         scelte = []
         for i in mescolate:
-            if restano.get(voci[i]['lingua'], 0):
-                restano[voci[i]['lingua']] -= 1
+            if restano.get(gruppo(voci[i]), 0):
+                restano[gruppo(voci[i])] -= 1
                 scelte.append(i)
         mescolate = scelte
     for g in '12':
@@ -139,11 +148,11 @@ def conti():
     # una voce senza glossa conta come mancata (−1); una glossa mai votata resta fuori
     di = {a: {v['chiave']: voto.get((v['chiave'], uguale(g[v['chiave']])), [None, None]) if g.get(v['chiave']) else [-1, -1]
               for v in voci} for a, g in autori.items()}
-    pesi = {} if 'cella' in voci[0] else per_lingua(voci)
+    gruppo, pesi = (None, {}) if 'cella' in voci[0] else per_lingua(voci)
     votate = {k for k, _ in voto}
     voci = [v for v in voci if v['chiave'] in votate]
     gruppi = {'tutte': lambda v: True, 'con più sensi': lambda v: len(v['sensi']) > 1, 'italiane': lambda v: v['chiave'].startswith('enwikt:it:')}
-    gruppi.update({l: (lambda v, l=l: v['lingua'] == l) for l in pesi} or
+    gruppi.update({l: (lambda v, l=l: gruppo(v) == l) for l in pesi} or
                   {c: (lambda v, c=c: v['cella'].startswith(c)) for c in ('comuni', 'altre', 'rifare', 'riferimento')})
     largo = max(map(len, autori)) + 2
     for soglia, titolo in ((3, 'giuste'), (2, 'giuste o accettabili')):
@@ -152,7 +161,8 @@ def conti():
             scelte = [v['chiave'] for v in voci if dentro(v)]
             quota = lambda a, g: (lambda q: f'{sum(x >= soglia for x in q) / max(1, len(q)):.0%}')([di[a][k][g] for k in scelte if di[a][k][g] is not None])
             if pesi and nome in ('tutte', 'con più sensi'):    # la media del lotto: ogni lingua pesa per le sue voci
-                peso = {v['chiave']: pesi[v['lingua']] / sum(x['lingua'] == v['lingua'] and dentro(x) for x in voci) for v in voci if dentro(v)}
+                quante = collections.Counter(gruppo(x) for x in voci if dentro(x))
+                peso = {v['chiave']: pesi[gruppo(v)] / quante[gruppo(v)] for v in voci if dentro(v)}
                 quota = lambda a, g: f"{sum(p for k, p in peso.items() if (di[a][k][g] or 0) >= soglia) / sum(peso.values()):.0%}"
             print(f'{nome:14}{len(scelte):5} ' + ''.join(f'{quota(a, 0)}/{quota(a, 1)}'.rjust(largo) for a in autori))
     print('\nvoci in cui la riga è meglio della colonna (somma dei due giudici)\n' + ' ' * 20 + ''.join(a.rjust(largo) for a in autori))
