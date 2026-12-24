@@ -64,19 +64,27 @@ with tempfile.TemporaryDirectory() as cartella:
         voce('enwikt:en:sun', 'en', 'sun', 's.', 'The star.'),
         voce('enwikt:it:sette', 'it', 'sette', 'num.', 'seven'),
         voce('enwikt:ine-pro:*bʰer-', 'ine-pro', 'bʰer-', 'rad.', 'to carry', 't'),
-        voce('enwikt:en:muto', 'en', 'muto', 's.', r'\N')])
+        voce('enwikt:en:muto', 'en', 'muto', 's.', r'\N'),
+        voce('enwikt:la:poculum', 'la', 'poculum', 's.', 'drinking cup'), voce('enwikt:la:poclum', 'la', 'poclum', 's.', 'alternative form of pōculum'),
+        voce('enwikt:la:poclom', 'la', 'poclom', 's.', '(Old-Latin) Old Latin form of pōclum (genitive x)'),
+        voce('enwikt:en:bnk', 'en', 'bnk', 's.', 'Alternative spelling of bank.'), voce('enwikt:en:tuk', 'en', 'tuk', 's.', 'synonym of qwerty'),
+        voce('enwikt:en:felt', 'en', 'felt', 's.', 'a form of house'), voce('enwikt:en:runlet', 'en', 'runlet', 's.', 'diminutive form of run'),
+        voce('enwikt:en:ping', 'en', 'ping', 's.', 'synonym of pong'), voce('enwikt:en:pong', 'en', 'pong', 's.', 'synonym of ping'),
+        voce('enwikt:en:abode', 'en', 'abode', 's.', 'Synonym of house (“where one lives”).'),
+        voce('enwikt:it:set', 'it', 'set', 'num.', 'apocopic form of sette'), voce('enwikt:qqq:a', 'qqq', 'a', 's.', 'water')])
     pacchetto('sensi', [
         ['enwikt:en:boiler', json.dumps({'s': [['A person who boils something.', ''], ['A \\"steam\\" boiler.'.replace('\\', ''), ''],
                                                ['An old woman.', 'derogatory,human-sciences,slang,uncountable']]}).replace('\\', '\\\\')],
         ['enwikt:en:run', json.dumps({'s': [['To move swiftly.', 'intransitive', 'verb'], ['Act of running.', '', 'noun']]})],
-        ['enwikt:en:sun', json.dumps({'s': [['The star.', '']]})]])
+        ['enwikt:en:sun', json.dumps({'s': [['The star.', '']]})],
+        ['enwikt:la:poculum', json.dumps({'s': [['drinking cup', ''], ['a drink', 'figuratively']]})]])
     pacchetto('glosse_it', [['en', 'house', 'noun', '1', 'casa'], ['en', 'bank', 'noun', '1', 'banca'],
                             ['en', 'zyx', 'noun', '1', 'definizione mancante; se vuoi, aggiungila tu'], ['it', 'sette', 'adj', '1', 'sei più uno']])
     pacchetto('definizioni', [['enwikt:en:run', 'To move swiftly.', 'correre', '', 'm'], ['enwikt:en:sun', 'The star.', 'sole', '', 'm'],
                               ['enwikt:en:zyx', 'un’altra glossa', 'vecchia', '', 'm']])
     pacchetto('glosse_tradotte', [['enwikt:en:boiler', 'A person who boils something.', 'Una persona che bolle qualcosa']])
     pacchetto('frequenze_en', [['en', 'boiler', '900', '10', 'x'], ['en', 'Bank', '80', '99', 'x']])
-    pacchetto('lingue', [['en', 'English'], ['it', 'Italian'], ['ine-pro', 'Proto-Indo-European']])
+    pacchetto('lingue', [['en', 'English'], ['it', 'Italian'], ['ine-pro', 'Proto-Indo-European'], ['qqq', 'borrowed from Provese']])
 
     esiti = os.path.join(cartella, 'esiti')
     os.makedirs(esiti)
@@ -91,7 +99,16 @@ with tempfile.TemporaryDirectory() as cartella:
     assert set(comuni) == {'enwikt:en:boiler', 'enwikt:en:bank', 'enwikt:en:bank:2'}, set(comuni)
     # house e sette hanno la glossa di una persona, zyx solo il segnaposto e una traduzione di un'altra glossa; muto non
     # ha una glossa inglese; sun ha già la glossa di Claude e un senso solo
-    assert set(altre) == {'enwikt:en:zyx', 'enwikt:ine-pro:*bʰer-'}, set(altre)
+    rimandi = {'enwikt:it:set', 'enwikt:qqq:a', 'enwikt:la:poculum', 'enwikt:la:poclum', 'enwikt:la:poclom', *(f'enwikt:en:{x}' for x in
+                                                                              ('bnk', 'tuk', 'felt', 'runlet', 'ping', 'pong', 'abode'))}
+    assert set(altre) == {'enwikt:en:zyx', 'enwikt:ine-pro:*bʰer-'} | rimandi, set(altre)
+    # un rimando prende il significato della parola, anche in due passi; non con omografi (bank), né se la parola manca, è una
+    # forma derivata, gira in tondo o il significato c'è già; per una parola italiana il rimando basta
+    assert altre['enwikt:la:poclum']['sensi'] == [[1, 'alternative form of pōculum (“drinking cup; (figuratively) a drink”)']], altre['enwikt:la:poclum']
+    assert altre['enwikt:la:poclom']['sensi'][0][1].endswith('(genitive x) (“drinking cup; (figuratively) a drink”)') and altre['enwikt:la:poclum']['originale'] == 'alternative form of pōculum'
+    for x in ('en:bnk', 'en:tuk', 'en:felt', 'en:runlet', 'en:ping', 'en:pong', 'en:abode', 'it:set'):
+        assert altre[f'enwikt:{x}']['sensi'] == [[1, altre[f'enwikt:{x}']['originale']]], altre[f'enwikt:{x}']
+    assert altre['enwikt:qqq:a']['lingua'] == 'Provese'
     assert set(rifare) == {'enwikt:en:run'}, set(rifare)
     boiler = comuni['enwikt:en:boiler']
     assert boiler['lingua'] == 'inglese' and boiler['originale'] == 'A person who boils something.', boiler
@@ -106,6 +123,11 @@ with tempfile.TemporaryDirectory() as cartella:
     d.scrivi_gz(b'enwikt:en:bank:2\tx\tx\t\tm\t1\n' + ''.join(f"{k}\t{v['originale']}\tx\t\tm\t1\n" for k, v in altre.items()).encode(),
                 os.path.join(esiti, 'sensi_due.modello.low.tsv.gz'))
     assert set(lotto('comuni')) == {'enwikt:en:bank', 'enwikt:en:bank:2'} and not lotto('rifare') and set(lotto('altre')) == set(altre)
+    # una glossa rimasta un rimando si rifà, se ora il significato c'è; quella che dice qualcosa no
+    d.scrivi_gz(''.join(f"{k}\t{altre[k]['originale']}\t{g}\t\tm\t1\n" for k, g in (('enwikt:la:poclum', 'variante di poculum'),
+                ('enwikt:la:poclom', 'coppa'), ('enwikt:en:bnk', 'grafia alternativa di bank'))).encode(), os.path.join(esiti, 'sensi_tre.modello.tsv.gz'))
+    rifatte = lotto('rimandi')
+    assert set(rifatte) == {'enwikt:la:poclum'} and rifatte['enwikt:la:poclum']['rifare'], rifatte
     # troppi sensi: escono prima quelli rari, e i numeri restano quelli della pagina
     molti = [[f's{n}', 'obsolete' if n in (2, 5) else ''] for n in range(1, 16)]
     assert [n for n, _ in d.sensi_da_mandare(molti)] == [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14]

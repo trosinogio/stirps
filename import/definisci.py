@@ -324,11 +324,31 @@ def sensi_da_mandare(sensi, glossa='', massimo=12, lunghezza=160):
     for n, s in v:
         uso = [x for x in s[1].split(',') if x.strip() and x not in ('countable', 'uncountable')]
         etichette = ', '.join(([s[2]] if parti and len(s) > 2 else []) + ([x for x in uso if x not in ETICHETTE_GENERICHE] or uso))
-        testo = ' '.join(s[0].split())
-        if len(testo) > lunghezza:
-            testo = testo[:lunghezza].rsplit(' ', 1)[0] + '…'
-        esiti.append([n, (f'({etichette}) ' if etichette else '') + testo])
+        esiti.append([n, (f'({etichette}) ' if etichette else '') + taglia(' '.join(s[0].split()), lunghezza)])
     return esiti
+
+
+def taglia(testo, lunghezza):
+    return testo if len(testo) <= lunghezza else testo[:lunghezza].rsplit(' ', 1)[0] + '…'
+
+
+# «alternative form of pōculum», «synonym of reintegrazione»: il significato è quello di un'altra parola. Le forme flesse e i
+# derivati (plurale, femminile, diminutivo…) ne hanno uno loro, e «a form of cloth» non rimanda a niente
+RIMANDO = re.compile(r'(?:\([^)]*\) )?((?:[\w-]+,? (?:(?:and|or) )?){0,5}?(?:form|spelling|synonym|variant|misspelling|abbreviation|'
+                     r'clipping|contraction|ellipsis|initialism|acronym) of) (.+)', re.I | re.S)
+NON_RIMANDO = re.compile(r'\b(an?|the|any|of|to|with|having|plural|singular|dual|collective|feminine|female|masculine|male|neuter|'
+                         r'participle|comparative|superlative|equative|genitive|dative|accusative|nominative|vocative|'
+                         r'diminutive|augmentative|pejorative|verbal|gerund|tense|person|inflected|infinitive|reflexive|passive|'
+                         r'causative|definite|indefinite|construct|combining|oblique|past|present|future|imperative|subjunctive|'
+                         r'perfective|imperfective|negative|adverbial|attributive|possessive|emphatic|intensive|mutated)\b', re.I)
+
+
+def rimanda_a(testo):
+    """La parola che dà il significato, se il testo è solo un rimando e il significato non lo dice già."""
+    m = RIMANDO.fullmatch(testo)
+    if not m or NON_RIMANDO.search(m[1][:-3]) or '“' in m[2] or re.search(r'[:;] \w+ \w+', m[2]):
+        return None
+    return re.split(r' \(|[,;:]|\.$', m[2])[0].strip() or None
 
 
 def righe_pacchetto(dati, nome):
@@ -364,20 +384,61 @@ def lotto_sensi(dati, gruppo, uscita, esiti=os.path.join(os.path.dirname(os.path
             if k in voci:
                 sensi[k] = j                                   # si legge solo se la voce entra nel lotto
 
+    # un rimando prende il significato della parola a cui rimanda («alternative form of pōculum (“drinking cup”)»), come lo
+    # scrive Wiktionary quando lo dice: senza, la glossa sarebbe «variante di pōculum». Solo se il dizionario ha una voce
+    # sola con quel lemma, scritto secondo le regole della sua lingua; se rimanda a sua volta, si segue fino a tre volte.
+    # Per una parola italiana il rimando è già la glossa giusta: «forma tronca di suolo», e il lettore la conosce
+    from wiktionary import nome_pagina
+    per_lemma = {}
+    for k, v in voci.items():
+        per_lemma[v[0], v[1]] = k                              # con omografi non si usa
+
+    def significato(k, passi=3):
+        lingua, glossa = voci[k][0], voci[k][5]
+        tutti = [s for _, s in sensi_da_mandare(leggi_sensi(k), glossa)]
+        propri = [s for s in tutti if not (m := RIMANDO.fullmatch(s)) or NON_RIMANDO.search(m[1][:-3]) or '“' in m[2]]
+        if propri or passi == 1:
+            return propri[:3]
+        return next((x for s in tutti if (x := altrove(k, s, passi - 1))), [])
+
+    def altrove(k, testo, passi=3):
+        parola = rimanda_a(testo) if voci[k][0] != 'it' else None
+        if not parola:
+            return []
+        for forma in (parola, nome_pagina(voci[k][0], parola)):
+            if omografi[voci[k][0], forma]:
+                altra = per_lemma.get((voci[k][0], forma))
+                return significato(altra, passi) if altra and altra != k and omografi[voci[k][0], forma] == 1 else []
+        return []
+
+    def con_significato(k, sensi):
+        esito = []
+        for n, s in sensi:
+            propri = altrove(k, s)
+            if propri:
+                conto['rimandi con il significato'] += 1
+                s = f'{s.rstrip(".")} (“{taglia("; ".join(taglia(x, 80) for x in propri), 200)}”)'
+            esito.append([n, s])
+        return esito
+
+    conto = Counter()
+
     def leggi_sensi(k):
         s = json.loads(sensi[k].replace('\\\\', '\\')).get('s') if k in sensi else None
         return s or []
 
     # le voci che un lotto «sensi» del registro ha già visto con tutti i significati, anche se le ha lasciate vuote: non si
     # pagano due volte, e «rifare» non riscrive con un modello più economico una glossa di Sonnet
-    viste = set()
-    for f in glob.glob(os.path.join(esiti, 'sensi_*.tsv.gz')) if gruppo != 'prova' else ():
+    viste = {}
+    for f in sorted(glob.glob(os.path.join(esiti, 'sensi_*.tsv.gz'))) if gruppo != 'prova' else ():
         if os.path.basename(f).count('.') == 3:                # con lo sforzo nel nome è un confronto, che nel registro non sta
-            viste.update(k for k, x in leggi_tsv(f).items() if k in voci and x[0] == voci[k][5])
+            viste.update((k, x[1]) for k, x in leggi_tsv(f).items() if k in voci and x[0] == voci[k][5])
 
     gruppi = {}
     for k, (lingua, lemma, _, _, pos, _) in voci.items():
         if k in viste:
+            if gruppo == 'rimandi' and re.match(r'(variante|sinonimo|grafia|forma|abbreviazione|contrazione|ellissi)\b.* di ', viste[k]):
+                gruppi[k] = ('rimandi', viste[k])
             continue
         per_pos = wikizionario.get((lingua, lemma), {}) if omografi[lingua, lemma] == 1 else {}
         w = 'noun' if pos.startswith('s') else WPOS.get(pos)
@@ -399,11 +460,14 @@ def lotto_sensi(dati, gruppo, uscita, esiti=os.path.join(os.path.dirname(os.path
                 popolazione = (k for k in popolazione if len(leggi_sensi(k)) > 1)
             scelte += [(k, f'{g} · {lingua}') for k, _ in zip(popolazione, range(quante))]
     else:
-        assert gruppo in ('comuni', 'altre', 'rifare'), gruppo
-        scelte = [(k, '') for k, x in gruppi.items() if x[0] == gruppo and (gruppo != 'rifare' or len(leggi_sensi(k)) > 1)]
+        assert gruppo in ('comuni', 'altre', 'rifare', 'rimandi'), gruppo
+        utile = {'rifare': lambda k: len(leggi_sensi(k)) > 1,
+                 # già fatte, ma la glossa è rimasta «variante di …» e ora il significato c'è
+                 'rimandi': lambda k: any(altrove(k, s) for _, s in sensi_da_mandare(leggi_sensi(k), voci[k][5]))}.get(gruppo, lambda k: True)
+        scelte = [(k, '') for k, x in gruppi.items() if x[0] == gruppo and utile(k)]
 
     # il nome italiano della lingua, come il database l'ha scritto nei lotti già estratti; per le altre quello di Wiktionary
-    nomi = {r[0]: r[1] for r in righe_pacchetto(dati, 'lingue')}
+    nomi = {r[0]: re.sub('^(borrowed from|calque of) ', '', r[1]) for r in righe_pacchetto(dati, 'lingue')}
     usati = {}
     for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'claude', '*.jsonl.gz'))):
         for r in gzip.open(f, 'rt', encoding='utf-8'):
@@ -416,14 +480,15 @@ def lotto_sensi(dati, gruppo, uscita, esiti=os.path.join(os.path.dirname(os.path
     for k, cella in scelte:
         lingua, lemma, ricostruito, translit, pos, glossa = voci[k]
         v = {'tipo': 'sensi', 'chiave': k, 'lingua': nomi.get(lingua, lingua), 'lemma': lemma, 'ricostruito': ricostruito,
-             'pos': pos, 'translit': translit, 'originale': glossa, 'sensi': sensi_da_mandare(leggi_sensi(k), glossa)}
-        if gruppo == 'rifare':                                 # nel registro c'è già, e si manda lo stesso
+             'pos': pos, 'translit': translit, 'originale': glossa,
+             'sensi': con_significato(k, sensi_da_mandare(leggi_sensi(k), glossa))}
+        if gruppo in ('rifare', 'rimandi'):                    # nel registro c'è già, e si manda lo stesso
             v['rifare'] = True
         if cella:                                              # solo per il giudizio: il modello non li vede
             v.update(cella=cella, attuale=gruppi[k][1])
         righe.append(json.dumps(v, ensure_ascii=False))
     scrivi_gz(''.join(r + '\n' for r in righe).encode('utf-8'), uscita)
-    print(f'{gruppo}: {len(righe)} voci, {sum(len(json.loads(r)["sensi"]) > 1 for r in righe)} con più sensi', file=sys.stderr)
+    print(f'{gruppo}: {len(righe)} voci, {sum(len(json.loads(r)["sensi"]) > 1 for r in righe)} con più sensi, {dict(conto)}', file=sys.stderr)
 
 
 def riga(v, n):
