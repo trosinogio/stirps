@@ -852,6 +852,10 @@ ALTRA_IPOTESI_DOPO = re.compile(
     r'hypothes\w+|possibilit\w+|suggestion|proposal|view)|(?:alternative|other|older)\s+(?:theor\w+|etymolog\w+|'
     r'explanations?|hypothes\w+|proposals?))\b', re.I)
 GLOSSA_TRA_PARENTESI = re.compile(r'\s*\((?:[^()]|\([^()]*\))*\)')
+# il testo preferisce l'ipotesi che segue («Possibly from a contraction of þunresdæġ, but more likely from Old Norse þōrsdagr»)
+PREFERISCE_L_ALTRA = re.compile(r'\b(?:(?:more|most)\s+(?:likely|probabl[ey]|plausibl[ey])|rather|actually)\b', re.I)
+# due forme della stessa parola e un etimo solo: «From an earlier inog or ineg (“Griffin”), from Proto-Slavic *jьnogъ» (noj)
+SEGUE_IL_LORO_ETIMO = re.compile(r'\s*,?\s*(?:(?:both|all|each|itself|ultimately|in\s+turn|and)\s+)*(?:from|via)\s+$', re.I)
 
 
 def parola_collegata(link, lingua, nome_lingua):
@@ -875,7 +879,10 @@ def parola_collegata(link, lingua, nome_lingua):
 def prima_ipotesi_collegata(v, lingua):
     '''Come prima_ipotesi_menzionata(), con i collegamenti: la parola che segue subito l'introduzione (PRIMA_COLLEGATA), o le
     due unite da «+», se dopo il testo passa a un'altra ipotesi e nessun modello etimologico viene prima. Una «variante
-    di» è un passaggio di tipo variante, il resto una derivazione.'''
+    di» è un passaggio di tipo variante, il resto una derivazione. Il modello porta il segno «prima» (l'etimo esterno di una
+    voce inglese resta quello del primo modello della pagina: etimo_esterno) e, in «altra», il modello con cui comincia
+    l'altra ipotesi, che resta un'alternativa anche dove il testo dice solo «or» («From Ost or Old High German ostan»), e
+    se il testo la preferisce.'''
     testo = v.get('etymology_text') or ''
     m = PRIMA_COLLEGATA.match(testo)
     if not m:
@@ -885,8 +892,9 @@ def prima_ipotesi_collegata(v, lingua):
         if not link or not link[0] or not testo.startswith(link[0], pos):
             continue
         p = parola_collegata(link, lingua, v.get('lang') or '')
-        if not p or len(scelte) == 2:
-            return None
+        if not p or len(scelte) == 2 or (
+                '#' not in (link[1] or '') and p[1][:1].isupper() and not (v.get('word') or '')[:1].isupper()):
+            return None                     # «From Frisian or Low German nölen» (nøle): il nome di una lingua
         scelte.append(p)
         pos += len(link[0])
         g = GLOSSA_TRA_PARENTESI.match(testo, pos)
@@ -895,25 +903,49 @@ def prima_ipotesi_collegata(v, lingua):
         if not piu:
             break
         pos += piu.end()
-    if not scelte or testo[:pos].rstrip(' \u200e\u200f').endswith('+') or not ALTRA_IPOTESI_DOPO.match(testo, pos):
+    passa = ALTRA_IPOTESI_DOPO.match(testo, pos)
+    if not scelte or testo[:pos].rstrip(' \u200e\u200f').endswith('+') or not passa:
         return None
-    primi = [testo.find(t['expansion']) for t in v.get('etymology_templates') or []
-             if ALIAS.get(t.get('name'), t.get('name')) in CON_ETIMO and t.get('expansion')]
-    if not primi or min(primi) < pos:
+    con_etimo = [t for t in v.get('etymology_templates') or []
+                 if ALIAS.get(t.get('name'), t.get('name')) in CON_ETIMO and t.get('expansion')]
+    if not con_etimo or min(testo.find(t['expansion']) for t in con_etimo) < pos:
         return None                         # un modello prima della parola, o fuori dal testo: non si sa quale viene prima
+    altra = next(((t, i) for t in con_etimo if (i := testo.find(t['expansion'], passa.end())) >= 0), None)
+    segno = None
+    if altra:
+        tra = testo[passa.end():altra[1]]
+        if '+' in GLOSSA_TRA_PARENTESI.sub('', tra):
+            return None                     # «From X or Y + Z» (pompelmoes): un composto, non due ipotesi
+        seconda = re.match(r'\s*(?:from\s+)?', tra, re.I).end()
+        forma = re.match(r'\*\S+?(?=[\s,;]|$)', tra[seconda:])
+        lunga = forma.end() if forma else max((len(x[0]) for x in v.get('etymology_links') or [] if x and x[0]
+                                               and tra.startswith(x[0], seconda) and parola_collegata(x, lingua, v.get('lang') or '')
+                                               and x[0][:1].isupper() <= (v.get('word') or '')[:1].isupper()), default=0)
+        if lunga and SEGUE_IL_LORO_ETIMO.fullmatch(GLOSSA_TRA_PARENTESI.sub('', tra[seconda + lunga:])):
+            return None                     # «inog or ineg (…), from Proto-Slavic *jьnogъ»: l'etimo del modello è di tutte e due
+        segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else '1')
     e = testo[m.end():pos].rstrip()
     affisso = lambda w: w.startswith('-') or w.lstrip('*').startswith('-') or w.endswith('-')
     if len(scelte) == 2:
         if affisso(scelte[0][0]) and affisso(scelte[1][0]):
             return None
-        return {'name': 'af', 'args': {'1': lingua, '2': scelte[0][0], '3': scelte[1][0]}, 'expansion': e}
+        return {'name': 'af', 'args': {'1': lingua, '2': scelte[0][0], '3': scelte[1][0], 'prima': '1'}, 'expansion': e, 'altra': segno}
     pagina, mostrata = scelte[0]
     if affisso(pagina) or pagina.lstrip('*') == v.get('word'):
         return None
     if m.group('che') and E_UNA_VARIANTE.fullmatch(m.group('che')):
-        return {'name': 'variante', 'args': {'1': lingua, '2': pagina}, 'expansion': e}
-    return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': pagina, **({'4': mostrata} if mostrata != pagina else {})},
-            'expansion': e}
+        return {'name': 'variante', 'args': {'1': lingua, '2': pagina, 'prima': '1'}, 'expansion': e, 'altra': segno}
+    return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': pagina, **({'4': mostrata} if mostrata != pagina else {}),
+                                    'prima': '1'}, 'expansion': e, 'altra': segno}
+
+
+def con_la_prima_ipotesi(conv, classici):
+    '''I modelli della voce con quello della prima ipotesi in testa, e il segno «altra» sul modello con cui comincia l'altra
+    ipotesi (prima_ipotesi_collegata), il primo con la stessa espansione.'''
+    altra = conv.pop('altra', None)
+    segnato = altra and next((t for t in classici if t.get('expansion') == altra[0]['expansion'] and t.get('name') in CON_ETIMO), None)
+    return [conv] + [{**t, 'args': {**(t.get('args') or {}), 'altra': altra[1]}} if segnato is not None and t is segnato else t
+                     for t in classici]
 
 
 def testo_come_der(v):
@@ -1310,7 +1342,7 @@ if __name__ == '__main__':
                     dalla_ety += 1
                     ety_prima_dei_classici += 1
             if (conv := prima_ipotesi_menzionata(v, LINGUA) or prima_ipotesi_collegata(v, LINGUA)):
-                classici = [conv] + classici
+                classici = con_la_prima_ipotesi(conv, classici)
                 prime_menzionate += 1
             radice_s = radice_semitica(tpl, LINGUA)
             if radice_s and origine_dopo_la_radice(v.get('etymology_text') or '', classici):

@@ -366,6 +366,40 @@ for f in figli:
 imp.radici = {(mater, h2el)}
 imp.chiudi_su_radici()
 assert ha(imp, mater), 'una cima che dichiara da sé la sua radice si lega anche se è grande'
+# una parola con la sua pagina, che non dichiara una radice, non la prende da due voti lontani se non ne ha la forma intera,
+# laringali comprese: *h₁nómn̥ «nome» stava sotto *nem-, *pótis «signore» sotto *peh₃- «bere», *h₁en (la pagina è *h₁én)
+# sotto *h₂en-. *pénkʷe resta sotto *penkʷ-; senza una pagina, con il voto di un figlio o con sette voti il ripiego vale
+from wiktionary import ha_la_forma_intera, senza_accento, VOTI_SENZA_LA_FORMA, primo_antenato, nome_pagina
+def _voti_lontani(parola, radice, pagine, voti=2, diretto=False):
+    imp = Importatore()
+    imp.chiusura['ine-pro'] = {'lemmi': {nome_pagina('ine-pro', x) for x in pagine}, 'ricostruite': {}}
+    cima, r = imp.lessema('ine-pro', parola), imp.lessema('ine-pro', radice)
+    imp.radici = set()
+    for i in range(12):
+        figlio, nipote = imp.lessema('la', f'figlio{i}'), imp.lessema('it', f'nipote{i}')
+        arco(imp, figlio, cima)
+        arco(imp, nipote, figlio)
+        if i < voti:
+            imp.radici.add((figlio if diretto else nipote, r))
+    imp.chiudi_su_radici()
+    return ha(imp, cima), imp.stat['radici_senza_la_forma_intera']
+for _p, _r, _pag in [('*h₁nómn̥', '*nem-', ['h₁nómn̥']), ('*pótis', '*peh₃-', ['pótis']), ('*h₁en', '*h₂en-', ['h₁én']),
+                     ('*ǵénus', '*ǵneh₃-', ['ǵénus'])]:
+    assert _voti_lontani(_p, _r, _pag) == (False, 1), f'{_p} non ha la forma intera di {_r}'
+    assert _voti_lontani(_p, _r, []) == (True, 0), f'{_p}, senza una pagina, tiene il ripiego'
+    assert _voti_lontani(_p, _r, _pag, voti=VOTI_SENZA_LA_FORMA) == (True, 0), 'sette voti bastano'
+    assert _voti_lontani(_p, _r, _pag, diretto=True) == (True, 0), 'il voto di un figlio vale'
+assert _voti_lontani('*pénkʷe', '*penkʷ-', ['pénkʷe']) == (True, 0), '*pénkʷe resta sotto *penkʷ-'
+assert all(ha_la_forma_intera(a, b) for a, b in [('*h₂ŕ̥tḱos', '*h₂retḱ-'), ('*pī́ts', '*peyH-'), ('*snḗh₁wr̥', '*(s)neh₁-'),
+                                                 ('*stnéh₂ti', '*steh₂-'), ('*suHnús', '*sewH-'), ('*teh₂', '*(s)teh₂-')])
+assert (senza_accento('*h₁én'), senza_accento('*h₂ŕ̥tḱos'), senza_accento('*ḱḿ̥tóm')) == ('*h₁en', '*h₂r̥tḱos', '*ḱm̥tom')
+# il protoalbanese (sqj-pro) discende dall'indoeuropeo e l'albanese dal protoalbanese: *túh₂ «tu» non viene da *twā, e
+# l'eredità ty < *twā resta
+imp = Importatore()
+tuh2, twa, ty = imp.lessema('ine-pro', '*túh₂'), imp.lessema('sqj-pro', '*twā'), imp.lessema('sq', 'ty')
+assert imp.arco_impossibile(twa, tuh2) == 'etimo_in_una_lingua_figlia' and not imp.arco_impossibile(tuh2, twa)
+assert not imp.eredita_impossibile(twa, ty, 'eredita') and not imp.eredita_impossibile(tuh2, twa, 'eredita')
+assert primo_antenato('sq', {'sq', 'sqj-pro', 'ine-pro'}) == 'sqj-pro'
 # le etimologie del Lewis & Short e dell'LSJ (filtra_perseus.py --etimi): la base, il composto, il prefisso; non le radici
 # né i confronti con parole affini
 import xml.etree.ElementTree as ET
@@ -1347,6 +1381,56 @@ assert esiti['snide'][('accolta', 3)] == [('snithe', 'generico')], esiti['snide'
 assert esiti['bagliore'] == {A: [('baidan', 'prestito')]} and 'sqaq' not in str(esiti['sqaroj']) and 'celibate' not in str(esiti['celibate']), esiti
 print('collegamenti: la prima ipotesi di', len(esiti) - 3, 'voci si legge anche senza un modello')
 PY
+# l'altra ipotesi resta un'alternativa anche quando il testo dice solo «or» e il modello («From Ost or Old High German ostan»): prima
+# spariva in 157 voci su 469. Quella che il testo preferisce resta accolta (þursdæg); due forme della stessa parola con un etimo solo
+# (noj, «inog or ineg, from Proto-Slavic *jьnogъ»), un composto («X or Y + Z») e il nome di una lingua (nøle) non sono due ipotesi
+python3 - <<'PY'
+import json, os, subprocess, sys, tempfile
+from wiktionary import Importatore, etimo_esterno
+der = lambda lingua, c, w, e, n='der', **a: {'name': n, 'args': {'1': lingua, '2': c, '3': w, **a}, 'expansion': e}
+VOCI = [
+    ('de', 'German', 'Osten', 'From Ost or Old High German ostan, from Proto-Germanic *austrą.',
+     [['Ost', 'Ost#German'], ['ostan', 'ostan#Old High German']],
+     [der('de', 'goh', 'ostan', 'Old High German ostan'), der('de', 'gem-pro', '*austrą', 'Proto-Germanic *austrą')]),
+    ('ang', 'Old English', 'þursdæg', 'Possibly from a contraction of þunresdæġ (“Thursday”), but more likely from Old Norse þōrsdagr.',
+     [['þunresdæġ', 'þunresdæg#Old English'], ['þōrsdagr', 'þorsdagr#Old Norse']],
+     [der('ang', 'non', 'þōrsdagr', 'Old Norse þōrsdagr', 'bor')]),
+    ('sh', 'Serbo-Croatian', 'noj', 'From an earlier inog or ineg ("Griffin"), from Proto-Slavic *jьnogъ.',
+     [['inog', 'inog#Serbo-Croatian'], ['ineg', 'ineg#Serbo-Croatian']], [der('sh', 'sla-pro', '*jьnogъ', 'Proto-Slavic *jьnogъ', 'inh')]),
+    ('ca', 'Catalan', 'gandalla', 'From an obsolete *gandar or *gandir, from Gothic 𐍅𐌰𐌽𐌳𐌾𐌰𐌽.',
+     [['*gandar', 'Reconstruction:Catalan/gandar']], [der('ca', 'got', '𐍅𐌰𐌽𐌳𐌾𐌰𐌽', 'Gothic 𐍅𐌰𐌽𐌳𐌾𐌰𐌽')]),
+    ('nl', 'Dutch', 'pompelmoes', 'Uncertain. Possibly from pompoen (“pumpkin”) or pompel (“big”) + limoes, after Portuguese limões.',
+     [['pompoen', 'pompoen#Dutch'], ['pompel', 'pompel#Dutch'], ['limoes', 'limoes#Dutch']], [der('nl', 'pt', 'limões', 'Portuguese limões')]),
+    ('da', 'Danish', 'nøle', 'From Frisian or Low German nölen.', [['Frisian', 'Frisian'], ['nölen', 'nölen#Low German']],
+     [der('da', 'nds', 'nölen', 'Low German nölen')]),
+    ('en', 'English', 'binnacle', 'Corruption of earlier bittacle, from French habitacle. Or from obsolete Spanish bitácula.',
+     [['bittacle', 'bittacle#English'], ['habitacle', 'habitacle#French'], ['bitácula', 'bitácula#Spanish']],
+     [der('en', 'fr', 'habitacle', 'French habitacle'), der('en', 'es', 'bitácula', 'Spanish bitácula')])]
+tmp, esiti, esterni = tempfile.mkdtemp(), {}, {}
+for lingua, nome, parola, testo, links, tpl in VOCI:
+    riga = json.dumps({'word': parola, 'lang_code': lingua, 'lang': nome, 'pos': 'noun', 'etymology_text': testo, 'etymology_links': links,
+                       'etymology_templates': tpl, 'senses': [{'glosses': ['x']}]}, ensure_ascii=False)
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], input=riga.encode(), stderr=subprocess.DEVNULL,
+                   env={**os.environ, 'LINGUA': lingua}, check=True)
+    imp = Importatore()
+    for x in map(json.loads, open(f'{tmp}/out.jsonl', encoding='utf-8')):
+        esterni[parola] = etimo_esterno(lingua, x)
+        imp.voce(x, lingua_voce=lingua, parola=parola)
+    voti = {imp.lessemi[a]['lemma']: [imp.lessemi[e[0]]['lemma'] for e in conta] for a, conta in imp.intermedi.items()}
+    imp.accogli_principali()
+    imp.promuovi_alternative()
+    esiti[parola] = ({(h['stato'], h['confidenza']): [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni if r['ipotesi'] == h['chiave']]
+                      for h in imp.ipotesi.values()}, voti)
+A, B = ('accolta', 2), ('alternativa', 2)
+assert esiti['Osten'] == ({A: ['Ost'], B: ['ostan']}, {'ostan': ['austrą']}), esiti['Osten']
+assert esiti['þursdæg'][0] == {A: ['þōrsdagr'], B: ['þunresdæg']}, esiti['þursdæg']
+for parola, etimo in [('noj', 'jьnogъ'), ('gandalla', '𐍅𐌰𐌽𐌳𐌾𐌰𐌽'), ('pompelmoes', 'limões'), ('nøle', 'nölen')]:
+    assert [x for x in esiti[parola][0].values()] == [[etimo]], (parola, esiti[parola])
+# la prima ipotesi non toglie una voce inglese al dizionario: conta l'etimo esterno, come quando non si leggeva (binnacle)
+assert esiti['binnacle'] == ({('accolta', 3): ['bittacle'], B: ['bitácula']}, {'bittacle': ['habitacle']}), esiti['binnacle']
+assert esterni['binnacle'] and esterni['Osten'], esterni
+print('prima ipotesi collegata: l\'altra resta in', sum(B in e for e, _ in esiti.values()), 'voci, e quattro letture da non fare')
+PY
 # il participio di una pagina che è anche un lemma: victus è «vitto» (da vīvō) e il participio di vincō. Chi lo cita dicendo
 # «participle of vincō» parla del participio, una forma del verbo; se una sezione della pagina si dichiara quel participio
 # (completus, l'aggettivo), è quella. E la glossa di un omografo: foedus, «trattato», aveva «filthy», dell'aggettivo
@@ -1374,6 +1458,12 @@ cat > "$PROVA/la.jsonl" <<'JSON'
 {"word": "compleo", "lang_code": "la", "pos": "verb", "etymology_text": "From com- + pleō.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "com-", "3": "pleō"}, "expansion": "com- + pleō"}], "senses": [{"glosses": ["to fill up"]}]}
 {"word": "completus", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["filled"], "form_of": [{"word": "compleō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
 {"word": "completus", "lang_code": "la", "pos": "adj", "etymology_text": "Perfect passive participle of compleō.", "senses": [{"glosses": ["complete"]}]}
+{"word": "lateo", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *leh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*leh₂-"}, "expansion": "Proto-Indo-European *leh₂-"}], "senses": [{"glosses": ["to lie hidden"]}]}
+{"word": "latens", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["hiding"], "form_of": [{"word": "lateō"}], "tags": ["form-of", "participle", "active", "present"]}]}
+{"word": "latens", "lang_code": "la", "pos": "adj", "senses": [{"glosses": ["hidden, concealed"]}]}
+{"word": "domo", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *demh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*demh₂-"}, "expansion": "Proto-Indo-European *demh₂-"}], "senses": [{"glosses": ["to tame"]}]}
+{"word": "domitus", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["tamed"], "form_of": [{"word": "domō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "domitus", "lang_code": "la", "pos": "adj", "senses": [{"glosses": ["tame"]}]}
 {"word": "foedus", "lang_code": "la", "pos": "noun", "etymology_number": 1, "etymology_text": "From Proto-Indo-European *bʰeydʰ-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeydʰ-"}, "expansion": "Proto-Indo-European *bʰeydʰ-"}], "senses": [{"glosses": ["treaty, compact, alliance"]}, {"glosses": ["agreement, bond"]}]}
 {"word": "foedus", "lang_code": "la", "pos": "adj", "etymology_number": 2, "etymology_text": "From Proto-Indo-European *bʰeyh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeyh₂-"}, "expansion": "Proto-Indo-European *bʰeyh₂-"}], "senses": [{"glosses": ["filthy, foul, disgusting"]}]}
 JSON
@@ -1396,6 +1486,10 @@ VOCI = [
     ('es', 'paso', 'From Latin passus (“suffered”), participle of patior.', [der('es', 'la', 'passus', 'Latin passus (“suffered”)')]),
     ('es', 'pasa', 'From Latin passus; unlike passus, participle of patior.', [der('es', 'la', 'passus', 'Latin passus')]),
     ('es', 'completo', 'From Latin completus, perfect passive participle of compleō.', [der('es', 'la', 'completus', 'Latin completus')]),
+    ('en', 'latent', 'From Latin latēns, present participle of lateō (“lie hidden”).', [der('en', 'la', 'latēns', 'Latin latēns')]),
+    ('es', 'duendo', 'From Latin domitus, perfect passive participle of domō.', [der('es', 'la', 'domitus', 'Latin domitus')]),
+    ('it', 'domito', 'From Latin domitus, from Proto-Italic *domatos.', [der('it', 'la', 'domitus', 'Latin domitus'),
+                                                                         der('it', 'itc-pro', '*domatos', 'Proto-Italic *domatos')]),
     ('it', 'fedo', 'From Latin foedus (“filthy”).', [der('it', 'la', 'foedus', 'Latin foedus (“filthy”)', t='filthy')])]
 imp = Importatore()
 imp.intere = {'la'}
@@ -1404,7 +1498,7 @@ imp.carica_chiusura('la', f'{d}/la.lemmi', f'{d}/la.forme', f'{d}/la.glosse')
 assert imp.chiusura['la']['participi_di_lemmi']['victus'] == ['vincō'], imp.chiusura['la']['participi_di_lemmi']
 for lingua, parola, testo, tpl in VOCI:
     imp.voce({'w': parola, 'p': 'adj', 't': testo, 'g': ['x'], 'tpl': tpl}, lingua_voce=lingua, parola=parola)
-imp.collega_participi(); imp.chiudi(3); imp.collega_participi()
+imp.collega_participi(); imp.chiudi(3); imp.collega_participi(); imp.lega_participi_muti()
 completa_glosse(imp, f'{d}/la.glosse', 'la')
 for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali'):
     getattr(imp, passo)()
@@ -1420,6 +1514,11 @@ assert etimi('en:aspect') == [('la:aspectus', None)], etimi('en:aspect')
 # la sezione che si dichiara il participio (passus²), non con un confronto; e l'aggettivo che lo dice a parole ha il suo verbo
 assert etimi('es:paso') == [('la:passus:2', None)] and etimi('es:pasa') == [('la:passus', None)], (etimi('es:paso'), etimi('es:pasa'))
 assert etimi('es:completo') == [('la:completus', None)] and etimi('la:completus') == [('la:compleo', None)], (etimi('es:completo'), etimi('la:completus'))
+# la pagina che non dice da dove viene il lemma (latens, «hidden»): è il participio diventato aggettivo. La citazione resta sul
+# lemma, che viene dal verbo; se un'altra catena gli dà già un etimo (domitus < *domatos), vale quella
+assert etimi('en:latent') == [('la:latens', None)] and etimi('la:latens') == [('la:lateo', None)], (etimi('en:latent'), etimi('la:latens'))
+assert etimi('es:duendo') == [('la:domitus', None)] and etimi('la:domitus') == [('itc-pro:*domatos', None)], (etimi('es:duendo'), etimi('la:domitus'))
+assert imp.stat['participi_muti_dal_verbo'] == 1, imp.stat['participi_muti_dal_verbo']
 # la glossa: quella pubblicata resta, anche se la pagina non la dà (victus «nourishment»), ma non se è il senso di un omografo
 glossa = lambda k: imp.scegli_glossa(imp.lessemi['enwikt:' + k])
 assert glossa('la:foedus') == 'treaty, compact, alliance' and glossa('la:foedus:2') == 'filthy, foul, disgusting', (glossa('la:foedus'), glossa('la:foedus:2'))

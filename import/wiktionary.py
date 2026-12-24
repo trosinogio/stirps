@@ -964,6 +964,8 @@ def etimo_esterno(lingua, v):
     """Il primo etimo è in un'altra lingua (hound < inglese medio hound, court < francese antico cort), non una
     formazione interna: composti, affissi, retroformazioni, accorciamenti (doghouse < dog + house)."""
     for t in v.get('tpl') or []:
+        if (t.get('a') or {}).get('prima'):
+            continue            # la prima ipotesi letta dal testo (binnacle < bittacle, stator < stationary): la voce c'era già
         if t.get('n') in AFFISSI or t.get('n') in LOCALI:
             return False
         fonte = (t.get('a') or {}).get('2')
@@ -1117,6 +1119,9 @@ ANTENATI_ALTRI = {
     'ira-pro': 'iir-pro', 'lt': 'olt', 'olt': 'ine-bsl-pro', 'lv': 'ine-bsl-pro', 'prg': 'ine-bsl-pro',
     'bat-pro': 'ine-bsl-pro', 'hy': 'axm', 'axm': 'xcl', 'gmy': 'grk-pro',
     'txb': 'ine-toc-pro', 'xto': 'ine-toc-pro', 'ine-toc-pro': 'ine-pro',
+    # il protoalbanese per Wiktionary è sqj-pro, non alb-pro: senza un antenato, *túh₂ «tu» poteva derivare dal
+    # protoalbanese *twā, e un'eredità dell'albanese dal protoalbanese era un legame generico (24 dicembre 2026)
+    'sq': 'sqj-pro', 'sqj-pro': 'ine-pro',
     'hi': 'pra-sau', 'ur': 'pra-sau', 'pra-sau': 'pra', 'pra': 'sa',
     'tr': 'ota', 'ota': 'trk-oat', 'trk-oat': 'trk-pro', 'ja': 'ojp', 'ojp': 'jpx-pro'}
 # le lingue semitiche (18 novembre 2026): per Wiktionary l'ebraico biblico è una varietà dell'ebraico (etimologica),
@@ -1131,7 +1136,7 @@ CELTICHE = {'ga', 'sga', 'mga', 'gd', 'gv', 'cy', 'wlm', 'owl', 'br', 'xbm', 'ob
 SLAVE = {'ru', 'orv', 'uk', 'be', 'pl', 'cs', 'sk', 'sl', 'hr', 'sr', 'sh', 'bg', 'mk', 'cu', 'dsb', 'hsb', 'zlw-pro'}
 INDOIRANICHE = {'sa', 'pi', 'pra', 'hi', 'ur', 'bn', 'inc-pro', 'fa', 'pal', 'peo', 'ae', 'xpr', 'ku', 'ps', 'os', 'ira-pro'}
 FIGLIE_PIE = {'itc-pro', 'gem-pro', 'grk-pro', 'cel-pro', 'sla-pro', 'bsl-pro', 'bat-pro', 'iir-pro', 'ine-bsl-pro',
-              'hyx-pro', 'alb-pro', 'ine-ana-pro', 'ine-toc-pro', 'hy', 'xcl', 'sq', 'hit', 'txb', 'xto', 'lt', 'lv', 'prg'}
+              'hyx-pro', 'sqj-pro', 'ine-ana-pro', 'ine-toc-pro', 'hy', 'xcl', 'sq', 'hit', 'txb', 'xto', 'lt', 'lv', 'prg'}
 
 
 def antenato_lingua(c):
@@ -1162,6 +1167,11 @@ def antenato_lingua(c):
 
 # una cima con almeno tante parole sotto non si lega a una radice per il voto di una parola sola (chiudi_su_radici)
 CIMA_GRANDE = 10
+# una parola con la sua pagina, che non dichiara la radice, la prende da voti lontani se ne ha la forma intera
+# (ha_la_forma_intera) o se i voti sono almeno tanti. Misura del 24 dicembre 2026 sulle parole indoeuropee di radice nota,
+# con almeno 10 parole sotto e due voti: con la forma intera la radice votata è giusta 408 volte su 419, senza e con meno
+# di 7 voti 7 su 11, con 7 o più 6 su 6
+VOTI_SENZA_LA_FORMA = 7
 
 
 # i suffissi che vengono da una parola ma sono diventati grammaticali: un avverbio in -mente non sta nella famiglia di mens
@@ -1277,8 +1287,11 @@ def scheletro_notazione(forma):
     vocali = 'aeiouāēīōūəɨ'
     f, base = [], ''
     for ch in unicodedata.normalize('NFD', forma.split('@')[0].lstrip('*')):
-        if ch in '\u0325\u0329' or (ch in '\u0301\u0300\u0304\u0306\u0342' and base in vocali):
-            continue                    # la sillabicità (l̥, r̥) e gli accenti e la quantità delle vocali
+        if ch in '\u0325\u0329':
+            base = 'a'                  # la sillabicità (l̥, r̥): la sonante porta l'accento come una vocale (*h₂ŕ̥tḱos)
+            continue
+        if ch in '\u0301\u0300\u0304\u0306\u0342' and base in vocali:
+            continue                    # gli accenti e la quantità delle vocali
         if not unicodedata.combining(ch):
             base = ch
         f.append(ch)
@@ -1319,6 +1332,39 @@ def ha_la_forma_della_radice(parola, radice):
         if i < len(r) and c == r[i]:
             i += 1
     return i == len(r)
+
+
+def ha_la_forma_intera(parola, radice):
+    """La parola comincia come la radice e ne ha tutti i segmenti in ordine, laringali comprese (*pénkʷtis e *penkʷ-; non
+    *h₁nómn̥ e *nem-, *pótis e *peh₃-, *ǵénus e *ǵneh₃-, che per ha_la_forma_della_radice() combaciano). Una ī o una ū
+    valgono la vocale breve più una laringale (*pī́ts e *peyH-), una laringale non precisata vale le altre, e la s mobile e
+    i segmenti facoltativi non contano."""
+    def segmenti(forma):
+        f = re.sub('([iu])(\u0301?)\u0304', r'\1\2H', unicodedata.normalize('NFD', forma.split('@')[0]))
+        return [x for x in scheletro_notazione(f) if x[0] not in '(⁽']
+
+    def uguali(a, b):
+        return a == b or 'H' in (a, b) and a[0] in 'hH' and b[0] in 'hH'
+    p, r = segmenti(parola), segmenti(radice)
+    if '(s)' in parola + radice:
+        p, r = p[p[:1] == ['s']:], r[r[:1] == ['s']:]
+    i = 0
+    for x in p:
+        i += i < len(r) and uguali(x, r[i])
+    return bool(p and r) and i == len(r) and uguali(p[0], r[0])
+
+
+def senza_accento(forma):
+    """Una forma ricostruita senza l'accento di parola, che sta su una vocale o su una sonante sillabica (*h₁én → *h₁en);
+    le palatali restano (*ḱ, *ǵ)."""
+    out, base = [], ''
+    for ch in unicodedata.normalize('NFD', forma):
+        if ch in '\u0301\u0300' and base in 'aeiouəɨ\u0325\u0329':
+            continue
+        if not unicodedata.combining(ch) or ch in '\u0325\u0329':
+            base = ch
+        out.append(ch)
+    return unicodedata.normalize('NFC', ''.join(out))
 
 
 def cima_erede_della_radice(lc, lr):
@@ -1460,6 +1506,8 @@ class Importatore:
         self.dopo_citazione = ''     # il testo dopo il modello che si sta leggendo, fino alla fine della frase
         self.voce_in_lettura = None  # la voce che si sta leggendo (voce())
         self.participi_al_verbo = []        # (voce, lingua, participio, verbo): gli archi passati dal lemma al verbo, per il registro
+        self.participi_muti = set()         # (lingua, pagina, omografo, verbo): i lemmi che la loro pagina non spiega e che una
+                                            # citazione dice participio di quel verbo (résumé, battu, latens)
         self.attestazioni = {}       # chiave del lessema -> (anno_da, anno_a, precisione)
         self.intere = set()          # lingue di chiusura importate intere (--intere la,grc), non solo dove le catene arrivano
         self.elenco = {}             # per una lingua con etimologia, i soli lemmi ammessi (--elenco en=frequenze.tsv.gz):
@@ -1952,7 +2000,9 @@ class Importatore:
             # uncertain origin, perhaps from A, but possibly from B» sono due ipotesi sulla parola, non B etimo di A)
             frase_prima = testo[fine_etimo_prec:max(fine_etimo_prec, pos_t - len(connettore_grezzo))] \
                 if pos_t >= 0 and fine_etimo_prec is not None else ''
-            alt_dopo = (not primo or principale_chiusa) and alternativa_vera(connettore, frase_prima) \
+            # (il filtro lo dice quando la prima ipotesi l'ha letta dal testo: «From Ost or Old High German ostan»)
+            altra_dal_filtro = a.get('altra') if etimologico and not primo else None
+            alt_dopo = bool(altra_dal_filtro) or (not primo or principale_chiusa) and alternativa_vera(connettore, frase_prima) \
                 and (DERIVA.search(connettore) or n in AFFISSI) and not CONFRONTO.search(coda_alt if nuova_voce else connettore) \
                 and '+' not in coda_alt and coda_alt.count('(') <= coda_alt.count(')')
             but_sull_anello = etimologico and not primo and not alt_dopo and catena_attiva \
@@ -1979,7 +2029,7 @@ class Importatore:
                 # (ingombro) sono due proposte sulla parola, non l'etimo di ingombrare
                 either_su = (prec, pos_eff)
             bersaglio_or = None
-            if etimologico and alt_dopo and not primo and re.search(r'(?:^|[\s,;])or\b', coda_alt[:6], re.I) \
+            if etimologico and alt_dopo and not altra_dal_filtro and not primo and re.search(r'(?:^|[\s,;])or\b', coda_alt[:6], re.I) \
                     and '.' not in coda_alt and (padre_tentato is not None or either_su is not None):
                 either_ok = either_su is not None and not re.search(r'\.\s+(?=[A-Z*“"])|\n', testo[either_su[1]:pos_eff])
                 t_or = either_su[0] if either_ok else padre_tentato
@@ -2025,8 +2075,8 @@ class Importatore:
                 ramo = None
                 if archi_a:
                     alternative.append(archi_a)
-                    if alt_preferita is None and archi and len(alternative) == 1 \
-                            and re.search(r'\bor\s*,?\s*(?:rather|better|preferably)\b', coda_alt, re.I):
+                    if alt_preferita is None and archi and len(alternative) == 1 and (altra_dal_filtro == 'preferita'
+                            or re.search(r'\bor\s*,?\s*(?:rather|better|preferably)\b', coda_alt, re.I)):
                         # «Perhaps from Latin lūstrō …; or rather, given the stressed vowel /o/, from Proto-Celtic
                         # *lowkstriko-» (lóstrego): il testo preferisce l'ipotesi dopo l'«or»
                         alt_preferita = len(alternative) - 1
@@ -3009,14 +3059,20 @@ class Importatore:
         if verbo:
             # «from Latin victus, perfect passive participle of vincō»: il testo parla del participio, e il lemma scelto è
             # un'altra parola (victus «vitto», da vīvō). Se una sezione della pagina è quel participio, è quella; altrimenti
-            # il participio è una forma del verbo, che resta come forma citata, come noctem per nox
+            # il participio è una forma del verbo, che resta come forma citata, come noctem per nox. Se la pagina non dice
+            # da dove viene il lemma («from French résumé, past participle of résumer», battu, latens), il lemma è il
+            # participio diventato nome o aggettivo: resta lui, e il verbo è il suo etimo (lega_participi_muti)
             sezioni = self.sezioni_e_verbo(idx, lingua, pagina, verbo)
-            if not (sezioni[omo] if omo in sezioni else all(sezioni.values())):
-                del_participio = [o for o in sorted(sezioni) if sezioni[o] == 'participio']
-                if del_participio:
-                    self.stat['participi_alla_loro_etimologia'] += 1
-                    self.ultima_scelta = 'participio'
-                    return lingua, pagina, del_participio[0], None
+            mia = sezioni[omo] if omo in sezioni else '' if '' in sezioni.values() \
+                else 'muta' if set(sezioni.values()) == {'muta'} else 'verbo'
+            del_participio = [o for o in sorted(sezioni) if sezioni[o] == 'participio']
+            if mia in ('', 'muta') and del_participio:
+                self.stat['participi_alla_loro_etimologia'] += 1
+                self.ultima_scelta = 'participio'
+                return lingua, pagina, del_participio[0], None
+            if mia == 'muta':
+                self.participi_muti.add((lingua, pagina, omo, verbo))
+            elif not mia:
                 self.stat['participi_di_lemmi_al_verbo'] += 1
                 self.stat[f'participi_di_lemmi_al_verbo_{lingua}'] += 1
                 self.participi_al_verbo.append((self.voce_in_lettura, lingua, originale, verbo))
@@ -3038,23 +3094,24 @@ class Importatore:
 
     def sezioni_e_verbo(self, idx, lingua, pagina, verbo):
         """Le etimologie di una pagina che sono lemmi, ciascuna con 'participio' se si dichiara il participio di quel verbo,
-        'verbo' se lo nomina soltanto (aspectus, il nome, «from aspiciō + -tus»), '' se non lo nomina (victus «vitto»)."""
+        'verbo' se lo nomina soltanto (aspectus, il nome, «from aspiciō + -tus»), '' se dice un'altra origine (victus
+        «vitto», da vīvō), 'muta' se la pagina non ne dice nessuna (résumé, latens)."""
         if 'posti_dei_participi' not in idx:
             idx['posti_dei_participi'] = posti = {}
             for i, p in enumerate(idx['voci'].pagine):
                 if p in idx['participi_di_lemmi'] and not idx['voci'].ricostruite[i]:
                     posti.setdefault(p, []).append(i)
-        sezioni = {o: '' for o in ([o for o, _ in idx['omografi'][pagina]] if pagina in idx['omografi']
-                                   else [idx['omo_unico'].get(pagina, 1)])}
+        sezioni = {o: 'muta' for o in ([o for o, _ in idx['omografi'][pagina]] if pagina in idx['omografi']
+                                       else [idx['omo_unico'].get(pagina, 1)])}
         cercata = nome_pagina(lingua, verbo)
         for i in idx['posti_dei_participi'].get(pagina, ()):
             testo = senza_albero(idx['voci'].leggi(i).get('t') or '')
             omo = idx['voci'].omografi[i]
             if participio_di(testo, [verbo], lingua, idx):
                 sezioni[omo] = 'participio'
-            elif not sezioni.get(omo) and any(cercata in (p, nome_pagina(lingua, idx['forme'].get(p) or '')) for p in (
-                    nome_pagina(lingua, x) for x in re.findall(r"[^\W\d_][\w'’-]*", testo))):
-                sezioni[omo] = 'verbo'
+            elif sezioni.get(omo) not in ('participio', 'verbo') and testo.strip():
+                sezioni[omo] = 'verbo' if any(cercata in (p, nome_pagina(lingua, idx['forme'].get(p) or '')) for p in (
+                    nome_pagina(lingua, x) for x in re.findall(r"[^\W\d_][\w'’-]*", testo))) else ''
         return sezioni
 
     def scegli_glossa(self, l):
@@ -3150,6 +3207,7 @@ class Importatore:
         fatte = self.chiuse                 # le voci già lette, anche tra una chiamata e l'altra
         for passo in range(passi):
             nuove = 0
+            self.verbi_dei_participi_muti()     # entrano prima di questo passo, e la loro pagina si legge
             for lingua, idx in self.chiusura.items():
                 intera = passo == 0 and (lingua in self.intere or lingua in self.con_etimologia)
                 risale = passo == 0 and lingua in self.risalita and not intera
@@ -3307,13 +3365,41 @@ class Importatore:
                                    'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
             self.stat[f'{dove}_collegati_al_lemma_{lingua}'] += 1
 
+    def verbi_dei_participi_muti(self):
+        """I verbi dei participi_muti che il dizionario non ha ancora entrano; se alla fine non legano niente, escono
+        (togli_seminati_orfani). Rende le coppie (lemma, verbo)."""
+        coppie = []
+        for lingua, pagina, omo, verbo in sorted(self.participi_muti):
+            k = chiave(lingua, pagina, omo)
+            if k not in self.lessemi:
+                continue
+            _, pv, omo_v, _ = self.risolvi(lingua, verbo, None)
+            nuovo = chiave(lingua, pv, omo_v) not in self.lessemi
+            kv = self.lessema(lingua, pv, omografo=omo_v)
+            if nuovo:
+                self.seminati.add(kv)
+            if kv != k:
+                coppie.append((k, kv))
+        return coppie
+
+    def lega_participi_muti(self):
+        """Un lemma che la sua pagina non spiega e che una citazione dice participio di un verbo viene da quel verbo
+        («French battu, past participle of battre»), se nessun'altra catena gli dà un etimo: è un voto come quelli delle
+        forme intermedie, con gli stessi controlli (risolvi_intermedi)."""
+        coppie = [(k, kv) for k, kv in self.verbi_dei_participi_muti()
+                  if k not in self.ipotesi and not self.intermedi.get(k) and not self.intermedi_composti.get(k)]
+        for k, kv in coppie:
+            self.intermedi[k][(kv, 'derivazione', 3, None)] += 1
+        self.stat['participi_muti_dal_verbo'] = len(coppie)
+
     def racconta_participi(self):
         """Nel registro gli archi passati dal lemma al verbo (verbo_del_participio), tutti: si leggono prima di pubblicare."""
         archi = sorted(set((lingua, voce or '', participio, verbo) for voce, lingua, participio, verbo in self.participi_al_verbo))
         per_lingua = Counter(a[0] for a in archi)
         print(f"  participi di pagine che sono anche un altro lemma: {len(archi)} citazioni al verbo ("
               + ', '.join(f'{l} {n}' for l, n in per_lingua.most_common(12)) + f"), {self.stat['participi_alla_loro_etimologia']} "
-              'alla sezione che si dichiara quel participio', file=sys.stderr)
+              f"alla sezione che si dichiara quel participio; {len(self.participi_muti)} lemmi che la loro pagina non spiega, "
+              f"{self.stat['participi_muti_dal_verbo']} senza un altro etimo, dal verbo", file=sys.stderr)
         for lingua, voce, participio, verbo in archi[:2000]:
             print(f'    participio al verbo: {voce} < {lingua}:{participio} → {verbo}', file=sys.stderr)
 
@@ -3590,11 +3676,19 @@ class Importatore:
                     self.campi.setdefault(dove, self.campi[k])
         return self.campi
 
-    def ha_pagina(self, k):
-        """La voce ha una sua pagina nel dump della sua lingua di chiusura, anche senza etimologia (elenco delle pagine)."""
+    def ha_pagina(self, k, accento=True):
+        """La voce ha una sua pagina nel dump della sua lingua di chiusura, anche senza etimologia (elenco delle pagine).
+        Con accento=False basta una pagina che differisce per l'accento di parola (*h₁en e la pagina *h₁én)."""
         l = self.lessemi.get(k) or {}
         idx = self.chiusura.get(l.get('lingua'))
-        return bool(idx) and nome_pagina(l['lingua'], l['lemma']) in idx['lemmi']
+        if not idx:
+            return False
+        pagina = nome_pagina(l['lingua'], l['lemma'])
+        if accento or pagina in idx['lemmi']:
+            return pagina in idx['lemmi']
+        if 'senza_accento' not in idx:
+            idx['senza_accento'] = {senza_accento(x) for x in idx['lemmi']}
+        return senza_accento(pagina) in idx['senza_accento']
 
     def risolvi_intermedi(self):
         # gli etimi che ogni voce ha già, letti una volta: cercarli in tutti i passaggi per ogni forma intermedia era
@@ -4513,6 +4607,17 @@ class Importatore:
                 self.stat['radici_senza_la_forma_della_cima'] += 1
                 scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
                 continue
+            # una parola che ha la sua pagina e non dichiara una radice non la prende dai voti di poche parole lontane se non
+            # ne ha la forma intera, laringali comprese: *h₁nómn̥ «nome» stava sotto *nem- per due voti (norvegese nomen,
+            # pracrito 𑀡𑀸𑀫), con 1.704 parole, e *pótis «signore» sotto *peh₃- «bere» per πόσις «bevanda», con 859
+            if lc['ricostruito'] and lc['lingua'] == self.lessemi[radice]['lingua'] and n1 < VOTI_SENZA_LA_FORMA \
+                    and not diretti[cima][radice] and self.ha_pagina(cima, accento=False) \
+                    and not ha_la_forma_intera(lc['lemma'], self.lessemi[radice]['lemma']):
+                self.stat['radici_senza_la_forma_intera'] += 1
+                print(f"    radice senza la forma intera: {cima} non < {radice} ({sotto[cima]} parole sotto; voti: "
+                      f"{', '.join(sorted(p_ for p_, _ in chi_vota[(cima, radice)]))})", file=sys.stderr)
+                scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
+                continue
             # le teorie della pagina (le alternative): la radice dichiarata decide solo se coincide con una di loro, anche
             # in fondo alla sua catena, e allora si accoglie quella, con la sua catena e certezza al massimo 2 (secus <
             # *sekʷ-, «Perhaps: * From *sekʷ- … * Others refer it to …»). Se coincide con la prima teoria, scritta solo a
@@ -5397,6 +5502,7 @@ if __name__ == '__main__':
             break
         imp.chiudi(passi)
     imp.collega_participi()
+    imp.lega_participi_muti()
     imp.racconta_participi()
     for c in chiusure:
         lingua, percorsi = c.split('=', 1)
