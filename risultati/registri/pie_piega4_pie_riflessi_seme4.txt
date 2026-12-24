@@ -3,3 +3,7 @@ pie/piega4 pie_riflessi seme 4 su cuda
   return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
   epoca 20: perdita 7.985, sviluppo ACC 0.086 TED 2.388 (migliore all’epoca 18: TED 2.342)
   epoca 40: perdita 6.302, sviluppo ACC 0.145 TED 2.122 (migliore all’epoca 36: TED 2.086)
+  epoca 60: perdita 5.429, sviluppo ACC 0.173 TED 2.043 (migliore all’epoca 50: TED 2.027)
+  epoca 80: perdita 4.923, sviluppo ACC 0.192 TED 1.973 (migliore all’epoca 76: TED 1.940)
+  epoca 100: perdita 4.539, sviluppo ACC 0.184 TED 1.954 (migliore all’epoca 94: TED 1.921)
+  epoca 120: perdita 4.378, sviluppo ACC 0.196 TED 1.903 (migliore all’epoca 108: TED 1.847)

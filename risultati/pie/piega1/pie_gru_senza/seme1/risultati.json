@@ -1,0 +1,70 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.999,
+   "campione": {
+    "aiuto": 0,
+    "intermedie": 0.5,
+    "nude": 0.25,
+    "togli": 0.3
+   },
+   "clip": null,
+   "epoche": 560,
+   "lotto": 128,
+   "lr": 0.0006299801732993107,
+   "registra_ogni": 56,
+   "riscaldamento": 19,
+   "valuta_ogni": 4,
+   "weight_decay": 0.0
+  },
+  "fonte": "conf/pie_gru.json senza le serie d’aiuto delle protolingue intermedie: per misurare quanto valgono; più epoche, per gli stessi aggiornamenti",
+  "modello": {
+   "dim": 81,
+   "dim_emb": 509,
+   "dropout": 0.405043866500839,
+   "ff": 218,
+   "strati": 1,
+   "tipo": "gru"
+  },
+  "nome": "pie_gru_senza"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega1",
+ "epoca_migliore": 404,
+ "misure": {
+  "altre": {
+   "ACC": 0.09836065573770492,
+   "BCFS": 0.5026354166782896,
+   "FER": null,
+   "NED": 0.4190020817069997,
+   "TED": 2.8688524590163933,
+   "TER": 0.44642857142857145,
+   "n": 61
+  },
+  "dev": {
+   "ACC": 0.11023622047244094,
+   "BCFS": 0.5182719847494082,
+   "FER": null,
+   "NED": 0.38497687789026375,
+   "TED": 2.47244094488189,
+   "TER": 0.4088541666666667,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.10101010101010101,
+   "BCFS": 0.48759921479711155,
+   "FER": null,
+   "NED": 0.41516754850088183,
+   "TED": 2.4444444444444446,
+   "TER": 0.43214285714285716,
+   "n": 99
+  }
+ },
+ "parametri": 1293880,
+ "secondi": 670.0,
+ "secondi_per_epoca": 1.152,
+ "seme": 1
+}
