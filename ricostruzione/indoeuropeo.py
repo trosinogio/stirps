@@ -89,9 +89,20 @@ def protoforma(lemma):
 
 
 def lasca(segmenti):
-    """Una protoforma senza accenti e con le laringali tutte uguali: due notazioni della stessa parola, o due ipotesi vicine."""
+    """Una protoforma senza accenti e con le laringali tutte uguali: due notazioni della stessa parola, o due ipotesi vicine.
+    Serve a costruire il banco, e lì è meglio larga: toglie anche l'acuto di ḱ e ǵ. Per misurare c'è quasi()."""
     f = unicodedata.normalize('NFD', ' '.join(segmenti)).replace('\u0301', '')
     return re.sub('h̥?[₁₂₃]|H', 'H', f)
+
+
+def quasi(segmenti):
+    """Una protoforma a meno dell'accento e di quale laringale, come dicono le regole: ḱ resta diversa da k."""
+    fuori = []
+    for x in segmenti:
+        d = unicodedata.normalize('NFD', x)
+        d = d if d[0] in 'kg' else d.replace('\u0301', '')
+        fuori.append(re.sub('^(?:h̥?[₁₂₃]|H)', 'H', d))
+    return ' '.join(fuori)
 
 
 def vicine(segmenti):

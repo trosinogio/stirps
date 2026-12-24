@@ -181,9 +181,13 @@ class Addestramento(unittest.TestCase):
 
 class Pieghe(unittest.TestCase):
     def test_lasca(self):
-        self.assertEqual(pieghe.lasca('p h₂ t ḗ r'.split()), pieghe.lasca('p H t ē r'.split()))
-        self.assertEqual(pieghe.lasca('p h₂ t ḗ r'.split()), pieghe.lasca('p h̥₂ t ē r'.split()))
-        self.assertNotEqual(pieghe.lasca('p h₂ t ḗ r'.split()), pieghe.lasca('p h₂ t é r'.split()))
+        for f in (ie.lasca, ie.quasi):
+            self.assertEqual(f('p h₂ t ḗ r'.split()), f('p H t ē r'.split()))
+            self.assertEqual(f('p h₂ t ḗ r'.split()), f('p h̥₂ t ē r'.split()))
+            self.assertNotEqual(f('p h₂ t ḗ r'.split()), f('p h₂ t é r'.split()))
+        # la misura non confonde palatali e velari (*pérḱus «petto» e *pérkus «quercia»); la costruzione del banco sì
+        self.assertNotEqual(ie.quasi('p é r ḱ u s'.split()), ie.quasi('p e r k u s'.split()))
+        self.assertEqual(ie.lasca('p é r ḱ u s'.split()), ie.lasca('p e r k u s'.split()))
 
     def scrivi(self, radice, piega, nome, seme, giuste, banco, fascio=None, conf=None):
         d = os.path.join(radice, 'pie', f'piega{piega}', *((nome, f'seme{seme}') if fascio is None else

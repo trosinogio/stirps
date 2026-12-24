@@ -349,7 +349,8 @@ quarto ha i trattini tra i morfemi, che nessuna figlia può dire.
 - **Un miglioramento conta** se passa due prove, come sul latino: tra i gruppi (p < 0,05: t appaiato se i semi sono gli stessi,
   altrimenti di Welch), e tra le famiglie di parole (l’intervallo al 95% riestraendole non comprende lo zero).
 - **Solo descrittivi:** i quindici modelli insieme con i riflessi (un gruppo); l’esattezza per numero di rami; quella «lasca», a
-  meno dell’accento e di quale laringale; le parole con un ramo solo; la prova con anche le protolingue intermedie in ingresso,
+  meno dell’accento e di quale laringale (il codice contava anche ḱ per k e ǵ per g: corretto il 24 dicembre, a blocco in
+  corso, con `indoeuropeo.quasi`; il banco e i confronti non cambiano); le parole con un ramo solo; la prova con anche le protolingue intermedie in ingresso,
   che è l’uso vero in Stirps ma non è onesta come misura, perché quelle forme sono state ricostruite conoscendo già
   l’indoeuropeo; la sicurezza di ogni forma proposta.
 
@@ -415,7 +416,12 @@ git fetch origin risultati-gpu && git worktree add ../risultati-gpu origin/risul
 python analisi/verifica.py ../risultati-gpu/risultati       # il controllo indipendente: tutto dai file grezzi (vuole SciPy)
 python analisi/latino_tardo.py ../risultati-gpu/risultati   # gli errori sul latino che sono forme del latino tardo
 python analisi/affidabilita.py ../risultati-gpu/risultati wikihan/ufficiale 'dpd_trans_pi_x1+dpd_trans_pi'   # la sicurezza
+python analisi/limiti.py radice ../risultati-gpu/risultati pie pie_gru   # che cosa l'esattezza non dice: scala, radice, rami, spia
 ```
+
+`analisi/limiti.py` misura, solo per descrivere, quello che l’esattezza non vede: quanto sale il conto ammettendo una
+differenza alla volta, quante volte è giusta almeno la radice, come cambia il risultato con il numero di rami, e quali
+figlie sono così lontane dalla forma attesa da andare lette a mano. Vuole il pacchetto dati di Stirps (`STIRPS=../stirps`).
 
 ## Il piano
 

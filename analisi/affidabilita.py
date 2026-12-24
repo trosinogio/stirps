@@ -23,7 +23,7 @@ for d in DIVISIONI:
     oro[d] = {p: {s.chiave: ' '.join(s.proto) for s in serie if s.parte == p} for p in ('dev', 'test')}
     segmenti.update({s.chiave: sum(len(f) + 1 for f in s.figlie.values()) for s in serie if s.parte in ('dev', 'test')})
 QUASI = {'latino': lambda o: (lambda f, q=schema(o): bool(q.match(f.replace(' ', '')))),
-         'pie': lambda o: (lambda f, q=indoeuropeo.lasca(o.split(' ')): indoeuropeo.lasca(f.split(' ')) == q)}.get(BANCO)
+         'pie': lambda o: (lambda f, q=indoeuropeo.quasi(o.split(' ')): indoeuropeo.quasi(f.split(' ')) == q)}.get(BANCO)
 
 
 def leggi(p, probabilita):

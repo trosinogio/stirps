@@ -16,7 +16,7 @@ import json
 import os
 
 from . import dati, indoeuropeo, misure, statistica
-from .indoeuropeo import lasca
+from .indoeuropeo import quasi
 
 PARTI = ('dev', 'test', 'altre')
 
@@ -96,7 +96,7 @@ def misure_del_gruppo(cartelle, banco):
         giuste = [banco.oro[c] == f for c, f in e]
         m[parte] = {'n': len(e), 'ACC': sum(giuste) / len(e),
                     'TED': sum(misure.distanza(banco.oro[c], f) for c, f in e) / len(e),
-                    'lasca': sum(lasca(banco.oro[c]) == lasca(f) for c, f in e) / len(e)}
+                    'lasca': sum(quasi(banco.oro[c]) == quasi(f) for c, f in e) / len(e)}
         if parte == 'test':
             for nome, tiene in (('2 rami', lambda r: r == 2), ('3 rami', lambda r: r == 3), ('4+ rami', lambda r: r > 3)):
                 qui = [g for (c, _), g in zip(e, giuste) if tiene(banco.rami[c])]
