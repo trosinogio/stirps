@@ -725,6 +725,24 @@ _f1, _f2 = imp_t.chiave_di('la', 'foedus'), imp_t.chiave_di('la', 'foedus') + ':
 assert _ft == {'feo': [_f2], 'feal': [_f1], 'fedo': [_f2], 'foeda': [_f1], 'feu': [_f2]}, _ft
 assert imp_t.scelta_omografo[(imp_t.chiave_di('es', 'feo'), _f2)] == 'trasmessi_altre', imp_t.scelta_omografo
 assert imp_t.stat['omografi_trasmessi_altre_concorde'] == 2 and imp_t.stat['omografi_trasmessi_altre_precisati'] == 2, imp_t.stat
+# il senso principale non dice un altro omografo: milia «thousand» è mille, non mille² «a mile, … feet of paces» (più parole in comune,
+# ma nei sensi secondari); e trap discende dall'omografo che la pagina traduce con «trap». Senza le due condizioni si spostavano 13 archi su 2.206
+_w.OMOGRAFI_PER_TRASMESSO = (0, 0)
+imp_m = Importatore()
+for w, lingua, n, sensi in (('mille', 'la', 1, ['a thousand']), ('mille', 'la', 2, ['a mile, five feet of paces']),
+                            ('trappe', 'enm', 1, ['trap (device for catching)']), ('trappe', 'enm', 2, ['a decorated horse cover', 'household goods'])):
+    imp_m.voce({'w': w, 'l': lingua, 'en': n, 'g': sensi[:1], 'tpl': []}, lingua)
+    _sv(imp_m, imp_m.chiave_di(lingua, w) + (':2' if n == 2 else ''), *sensi)
+for w, lingua, etimo, base, sensi in (('milla', 'es', 'la', 'mille', ['thousand', 'mile', 'paces, feet']),
+                                      ('millo', 'es', 'la', 'mille', ['mile', 'paces, feet']),
+                                      ('trap', 'en', 'enm', 'trappe', ['a device to catch animals', 'a cover, horse goods']),
+                                      ('trapping', 'en', 'enm', 'trappe', ['a horse cover', 'goods'])):
+    imp_m.voce({'w': w, 'l': lingua, 'tpl': [{'n': 'inh', 'a': {'1': lingua, '2': etimo, '3': base}, 'e': ''}]}, lingua)
+    _sv(imp_m, imp_m.chiave_di(lingua, w), *sensi)
+imp_m.precisa_omografi_parole()
+_em = {r['esito'].split(':')[2]: r['etimo'].split(':', 1)[1] for r in imp_m.relazioni}
+assert _em == {'milla': 'la:mille', 'millo': 'la:mille:2', 'trap': 'enm:trappe', 'trapping': 'enm:trappe:2'}, _em
+assert imp_m.stat['omografi_trasmessi_senso_principale_di_un_altro'] == 2, imp_m.stat
 imp_t, _ft = _foedus((50, 0.9))
 assert _ft['feo'] == [_f1] and imp_t.stat['omografi_trasmessi_altre_in_attesa'] == 2, ('ferma senza 50 prove', _ft, imp_t.stat)
 # ma non dove la pagina ha un solo lemma, con un numero (contactus²): è una parola in due voci, non due omografi, e spostarne una

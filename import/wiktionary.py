@@ -72,6 +72,12 @@ def parole_piene(glossa):
     return {radice_piena(w) for w in re.findall(r"[a-z]+", g) if w not in VUOTE_DERIVATO and len(w) >= 3}
 
 
+def traduce_con(senso, parola):
+    """Il senso di una pagina è la parola inglese stessa: «trap (device for catching or restraining)», «a glacier»."""
+    s = re.sub(r'\([^()]*\)', '', senso or '').strip()
+    return bool(re.match(r'(?:(?:an?|the|to)\s+)?' + re.escape(parola) + r'\s*(?:[,;.]|$)', s))
+
+
 def simile_al_lemma(w, lemma):
     """Una parola della glossa che è il lemma stesso, o quasi (prefisso comune lungo almeno la lunghezza meno 1, e
     almeno 3): «boil» nella glossa di boiler, «fly» no in quella di devolo."""
@@ -4166,11 +4172,16 @@ class Importatore:
             # la glossa della pagina (o, senza pagina, la più citata) e tutti i sensi
             c = pp_cache.get(k)
             if c is None:
-                l = self.lessemi.get(k) or {}
-                testi = [x[0] for x in ((l.get('sensi') or {}).get('s') or []) if x and isinstance(x[0], str)]
-                testi.append(l.get('propria') or (l['glosse'].most_common(1)[0][0] if l.get('glosse') else ''))
-                c = pp_cache[k] = set().union(*(parole_piene(t) for t in testi))
+                c = pp_cache[k] = set().union(*(parole_piene(t) for t in (*sensi_di(k), glossa_di(k))))
             return c
+
+        def sensi_di(k):
+            l = self.lessemi.get(k) or {}
+            return [x[0] for x in ((l.get('sensi') or {}).get('s') or []) if x and isinstance(x[0], str)]
+
+        def glossa_di(k):
+            l = self.lessemi.get(k) or {}
+            return l.get('propria') or (l['glosse'].most_common(1)[0][0] if l.get('glosse') else '')
 
         def con_sensi(k):
             return bool(((self.lessemi.get(k) or {}).get('sensi') or {}).get('s'))
@@ -4221,6 +4232,16 @@ class Importatore:
             primi = [k for k, n in punti.items() if n == migliore]
             if migliore < 1 or len(primi) != 1 or migliore - (ordinati[1] if len(ordinati) > 1 else 0) < 1:
                 return None
+            if r['tipo'] not in ('derivazione', 'composizione'):
+                # il senso principale non deve dire un altro omografo (milia «thousand» è mille, non mille² «a mile»), e
+                # nemmeno la pagina che traduce proprio con questa parola inglese (trap: trappe «trap», non trappe² «a trapping»)
+                principale = piene(parole_piene((sensi_di(r['esito']) or [glossa_di(r['esito'])])[0]))
+                suoi = {k: len(principale & piene(parole_voce(k))) for k in punti}
+                tradotti = [k for k in candidati if any(traduce_con(x, le['lemma']) for x in sensi_di(k))] \
+                    if le['lingua'] == 'en' and le.get('omografo') == 1 else []
+                if max(suoi.values()) > suoi[primi[0]] or (len(tradotti) == 1 and tradotti[0] != primi[0]):
+                    self.stat['omografi_trasmessi_senso_principale_di_un_altro'] += 1
+                    return None
             return primi[0]
 
         def gruppo_sensi(r):
