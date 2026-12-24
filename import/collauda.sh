@@ -1355,6 +1355,13 @@ with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
     f.write(f'{K}@four\tomografo\t\t\n')
 esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout
 assert '1 uniti, 1 distinti' in esito and 'contro il giudizio 1, coppie da leggere 1' in esito, esito
+# una parola con più identificativi resta in due voci per scelta: non è una decisione contro il giudizio
+with open(f'{d}/tsv/identificativi.tsv', 'w', encoding='utf-8') as f:
+    f.write('enwikt:gem-pro:*wistiz@being\t\\N\tuno_di_piu\n')
+with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
+    f.write('enwikt:gem-pro:*wistiz@being\tstessa\t\t\n')
+esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout
+assert 'contro il giudizio 0, coppie da leggere 0' in esito and 'più di uno: 1' in esito, esito
 PY
 rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
@@ -1436,6 +1443,33 @@ for parola, etimo in [('noj', 'jьnogъ'), ('gandalla', '𐍅𐌰𐌽𐌳𐌾�
 assert esiti['binnacle'] == ({('accolta', 3): ['bittacle'], B: ['bitácula']}, {'bittacle': ['habitacle']}), esiti['binnacle']
 assert esterni['binnacle'] and esterni['Osten'], esterni
 print('prima ipotesi collegata: l\'altra resta in', sum(B in e for e, _ in esiti.values()), 'voci, e quattro letture da non fare')
+PY
+python3 - <<'PY'
+# nessun modulo definisce due volte lo stesso nome: il 24 dicembre 2026 una seconda CONFRONTO, più stretta, ha preso il posto
+# della prima, e un confronto diventava un'ipotesi alternativa (Ziege «alongside otherwise exclusive Geiß … the borrowing Middle
+# Low German sēge», shout «from or akin to Old Norse skúta»)
+import ast, glob
+from collections import Counter
+from wiktionary import Importatore
+for f in sorted(glob.glob('*.py')):
+    nomi = Counter()
+    for n in ast.parse(open(f, encoding='utf-8').read()).body:
+        nomi.update([n.name] if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else
+                    [t.id for t in n.targets if isinstance(t, ast.Name)] if isinstance(n, ast.Assign) else [])
+    assert max(nomi.values(), default=1) == 1, (f, [x for x, q in nomi.items() if q > 1])
+for lingua, parola, testo, modelli, etimo in (
+        ('de', 'Ziege', 'From Middle High German zige, from Old High German ziga. Ziege was originally found in Franconian dialects '
+         'alongside otherwise exclusive Geiß. In Middle High German times, it conquered vast areas of Low German, where the borrowing '
+         'Middle Low German sēge was predominant.',
+         (('inh', 'gmh', 'zige', 'Middle High German'), ('inh', 'goh', 'ziga', 'Old High German'), ('der', 'gml', 'sēge', 'Middle Low German')),
+         'gmh:zige'),
+        ('en', 'shout', 'From Middle English shouten. Further origin uncertain. Possibly related to Middle English shooten or from or akin '
+         'to Old Norse skúta.', (('inh', 'enm', 'shouten', 'Middle English'), ('der', 'non', 'skúta', 'Old Norse')), 'enm:shouten')):
+    imp = Importatore()
+    imp.voce({'w': parola, 'l': lingua, 'p': 'noun', 'g': [''], 't': testo, 'tpl': [
+        {'n': n, 'a': {'1': lingua, '2': l, '3': w}, 'e': f'{nome} {w}'} for n, l, w, nome in modelli]}, lingua)
+    archi = {(r['ipotesi'].split('#')[1], r['etimo'].split(':', 1)[1]) for r in imp.relazioni if r['esito'] == imp.chiave_di(lingua, parola)}
+    assert archi == {('wikt', etimo)}, (parola, archi)
 PY
 # il participio di una pagina che è anche un lemma: victus è «vitto» (da vīvō) e il participio di vincō. Chi lo cita dicendo
 # «participle of vincō» parla del participio, una forma del verbo; se una sezione della pagina si dichiara quel participio

@@ -995,7 +995,7 @@ def pezzi_di_glossa(glossa):
 
 
 PARTICIPIO_DI = re.compile(r'\bparticiples?(?:\s+forms?)?\s+(?:of|from)\s+([^,;:]{1,60})', re.I)
-CONFRONTO = re.compile(r'\b(?:compare|cf|cognate|unlike|not|distinct|unrelated|contrast(?:ed|ing)?)\b', re.I)
+CONFRONTO_PRIMA = re.compile(r'\b(?:compare|cf|cognate|unlike|not|distinct|unrelated|contrast(?:ed|ing)?)\b', re.I)
 
 
 def participio_di(testo, verbi, lingua, idx):
@@ -1007,7 +1007,7 @@ def participio_di(testo, verbi, lingua, idx):
     frase = re.split(r'\.(?:\s|$)', nudo, maxsplit=1)[0]
     cercati = {nome_pagina(lingua, v): v for v in verbi}
     for m in PARTICIPIO_DI.finditer(frase):
-        if CONFRONTO.search(frase[:m.start()]):
+        if CONFRONTO_PRIMA.search(frase[:m.start()]):
             return None
         for x in re.findall(r"[^\W\d_][\w'’-]*", m.group(1)):
             p = nome_pagina(lingua, x)
