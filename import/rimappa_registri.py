@@ -4,8 +4,9 @@
 chiave della voce che non c'è più, e l'import non le troverebbe.
 
 Una voce ha una riga sola per registro. Se ne hanno una tutte e due le voci, delle definizioni e delle traduzioni resta
-quella nata dalla glossa che la voce ha ora (l'import scarta le altre), poi quella che vale per ogni glossa; dei campi e
-delle aree quella piena, prima della voce rimasta. Le definizioni che non valgono più si scrivono nel registro del giro: si
+quella nata dalla glossa che la voce ha ora (l'import scarta le altre), poi quella che vale per ogni glossa; ma tra le righe
+che valgono una definizione non cede il posto a una sola traduzione (*snusós aveva la definizione, *snusós@daughter-in-law
+solo «nuora»). Dei campi e delle aree quella piena, prima della voce rimasta. Le definizioni che non valgono più si scrivono nel registro del giro: si
 riscrivono sulla glossa nuova. Ripeterlo non cambia niente.
 
     python3 rimappa_registri.py identificativi.tsv lessemi.tsv ../dati
@@ -24,11 +25,10 @@ def scegli(candidate, glossa):
     """La riga che resta e se vale: candidate sono le righe della voce rimasta e di quelle unite, in quest'ordine."""
     if glossa is None:
         return next((c for c in candidate if c[2]), candidate[0]), True
-    for vale in (lambda c: c[1] == glossa, lambda c: not c[1]):
-        for c in candidate:
-            if vale(c):
-                return c, True
-    return candidate[0], False
+    valide = [c for c in candidate if c[1] == glossa] + [c for c in candidate if not c[1]]
+    if not valide:
+        return candidate[0], False
+    return next((c for c in valide if len(c) > 3 and c[3]), valide[0]), True      # la quarta colonna è la definizione
 
 
 def main():

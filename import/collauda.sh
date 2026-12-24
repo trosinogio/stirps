@@ -1374,6 +1374,11 @@ for _ in range(2):          # ripeterlo non cambia niente
     subprocess.run([sys.executable, 'rimappa_registri.py', f'{d}/tsv/identificativi.tsv', f'{d}/tsv/lessemi.tsv', f'{d}/dati'], check=True, capture_output=True)
     assert leggi('definizioni') == [[K, 'four', 'quattro', '', 'x'], registri['definizioni'][2]], leggi('definizioni')
     assert leggi('glosse_tradotte') == [[K, 'four', 'quattro']] and leggi('campi_radici') == [[K, 'four', 'four, number', 'quattro', 'x']]
+# una definizione che vale per ogni glossa non cede il posto a una sola traduzione della glossa di ora (*snusós, *snusós@daughter-in-law)
+from rimappa_registri import scegli
+generica, breve = [K, '', 'quattro', 'Il numerale «quattro».', 'x'], [K + '@four', 'four', 'quattro', '', 'y']
+assert scegli([generica, breve], 'four') == (generica, True) and scegli([breve, generica[:3] + ['', 'x']], 'four') == (breve, True)
+assert scegli([[K, 'fourfold', 'quadruplo', 'Quadruplo.', 'x'], breve], 'four') == (breve, True), 'una definizione nata da un\'altra glossa no'
 with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
     f.write(f'{K}@four\tomografo\t\t\n')
 esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout

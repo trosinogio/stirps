@@ -37,8 +37,10 @@ create unlogged table if not exists stg_attestazione (
 create unlogged table if not exists stg_wikizionario (lingua text, parola text, pos text, ordine int, glossa text);
 create index if not exists stg_wikizionario_parola on stg_wikizionario (lingua, parola);
 
--- Una voce importata che nessuno ha toccato: senza passaggi, ipotesi, attestazioni, accezioni, connessioni, rimandi
--- e glosse della redazione (le glosse importate non contano). Solo una voce così si può togliere a un nuovo import.
+-- Una voce importata che nessuno ha toccato: senza passaggi, ipotesi, attestazioni, accezioni, connessioni, rimandi,
+-- e senza glosse, definizioni o aree della redazione. Le glosse e le definizioni importate non contano, comprese quelle di
+-- Claude: fino al 24 dicembre 2026 una glossa di Claude tratteneva la voce, e una parola ricostruita che nel pacchetto
+-- diventava una voce sola (*h₂nḗr@man in *h₂nḗr) restava in due. Solo una voce così si può togliere a un nuovo import.
 create or replace function voce_intatta(p_id bigint) returns boolean
 language sql stable as $$
   select not exists (select 1 from relazione x where x.etimo_id = p_id or x.esito_id = p_id)
@@ -48,8 +50,11 @@ language sql stable as $$
      and not exists (select 1 from connessione c where c.da_id = p_id or c.a_id = p_id)
      and not exists (select 1 from rimando m where m.lessema_id = p_id)
      and not exists (select 1 from glossa g where g.lessema_id = p_id
-                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica')
+                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica', 'claude')
                                and g.stato_editoriale = 'importato'))
+     and not exists (select 1 from definizione d where d.lessema_id = p_id
+                      and not (d.provenienza = 'claude' and d.stato_editoriale = 'importato'))
+     and not exists (select 1 from area_radice a where a.lessema_id = p_id and a.provenienza <> 'claude')
 $$;
 
 create or replace function importa_wiktionary() returns jsonb
@@ -490,6 +495,30 @@ union all select 'di queste, raggiunte dalle catene', (select count(*) from rad 
 -- Pulizia dopo un import completo: toglie ciò che Wiktionary non dice più (chiavi che il parser non genera più),
 -- ma solo dove nessuno ha messo mano. Va chiamata dopo importa_wiktionary(), con le tabelle di appoggio piene
 -- dell'import completo: con un import parziale toglierebbe troppo, perciò non la chiama l'import stesso.
+-- Le voci di Wiktionary che il pacchetto non ha più (i doppioni con i segni vocalici, le voci che il parser non considera più
+-- parole, una parola ricostruita che stava in due voci), se nessuno le ha toccate. L'import la chiama due volte: nella
+-- pulizia, e dopo le etimologie dei dizionari, quando cadono anche le analisi della forma che citavano una voce uscita.
+-- Prima si cercano le voci uscite, poi si guarda se sono intatte: con le due condizioni in una query sola voce_intatta()
+-- girava su tutte le voci, 1,6 milioni, e la pulizia durava quattro minuti e mezzo.
+create or replace function togli_voci_uscite() returns int
+language plpgsql as $$
+declare
+  n int;
+begin
+  if (select count(*) from stg_lessema) < 1000 then
+    raise exception 'tabelle di appoggio vuote o parziali: la pulizia richiede un import completo';
+  end if;
+  perform set_config('app.import', 'on', true);
+  with uscite as materialized (
+    select l.id from lessema l
+     where l.provenienza = 'wiktionary' and l.stato_editoriale = 'importato' and l.id_esterno is not null
+       and not exists (select 1 from stg_lessema s where s.chiave = l.id_esterno))
+  delete from lessema l using uscite u where l.id = u.id and voce_intatta(u.id);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+comment on function togli_voci_uscite() is 'Toglie le voci di Wiktionary che il pacchetto non ha più, se nessuno le ha toccate; dà quante sono.';
+
 create or replace function pulisci_wiktionary() returns jsonb
 language plpgsql as $$
 declare
@@ -526,14 +555,8 @@ begin
   get diagnostics n = row_count;
   r := r || jsonb_build_object('ipotesi_tornate_accolte', n);
 
-  -- 3. voci importate rimaste senza legami (per esempio i doppioni con i segni vocalici, o le voci che il parser non
-  --    considera più parole): le glosse importate, anche tradotte, non le trattengono
-  delete from lessema l
-   where l.provenienza = 'wiktionary' and l.stato_editoriale = 'importato' and l.id_esterno is not null
-     and not exists (select 1 from stg_lessema s where s.chiave = l.id_esterno)
-     and voce_intatta(l.id);
-  get diagnostics n = row_count;
-  r := r || jsonb_build_object('lessemi_tolti', n);
+  -- 3. voci importate rimaste senza legami
+  r := r || jsonb_build_object('lessemi_tolti', togli_voci_uscite());
 
   -- 4. le traslitterazioni rimaste in sospeso perché l'indirizzo era occupato da un doppione ora tolto
   with nuove as (
@@ -728,7 +751,7 @@ begin
      and not exists (select 1 from connessione c where c.da_id = v.id or c.a_id = v.id)
      and not exists (select 1 from rimando m where m.lessema_id = v.id)
      and not exists (select 1 from glossa g where g.lessema_id = v.id
-                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica')
+                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica', 'claude')
                                and g.stato_editoriale = 'importato'));
   delete from ipotesi h
    where h.provenienza = 'perseus' and h.stato_editoriale = 'importato'

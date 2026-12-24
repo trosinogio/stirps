@@ -599,13 +599,17 @@ end $$;
 \echo '— una parola ricostruita in due voci diventa una voce sola'
 do $$
 declare
-  v_base bigint; v_ident bigint; v_a bigint; v_b bigint; v_h bigint;
+  v_base bigint; v_ident bigint; v_a bigint; v_b bigint; v_h bigint; v_def bigint; v_area bigint; v_sola bigint; v_n int;
 begin
   -- nel database *zzwores (dal sanscrito) e *zzwores@four (dal greco) sono due voci; nel pacchetto nuovo è una
   insert into lessema (lingua, lemma, omografo, ricostruito, provenienza, stato_editoriale, id_esterno)
     values ('ine-pro', 'zzwores', 1, true, 'wiktionary', 'importato', 'prova:*zzwores') returning id into v_base;
   insert into lessema (lingua, lemma, omografo, ricostruito, provenienza, stato_editoriale, id_esterno, glossa, glossa_lingua)
     values ('ine-pro', 'zzwores', 2, true, 'wiktionary', 'importato', 'prova:*zzwores@four', 'four', 'en') returning id into v_ident;
+  -- la glossa e la definizione di Claude non trattengono la voce uscita (*h₂nḗr@man restava nel database, senza parole sotto)
+  insert into glossa (lessema_id, lingua, testo, provenienza, stato_editoriale) values (v_ident, 'it', 'quattro', 'claude', 'importato');
+  insert into definizione (lessema_id, lingua, testo, provenienza, modello, stato_editoriale)
+    values (v_ident, 'it', 'Il numerale «quattro».', 'claude', 'prova', 'importato');
   insert into lessema (lingua, lemma, provenienza, stato_editoriale, id_esterno)
     values ('la', 'zzquattuor', 'wiktionary', 'importato', 'prova:zzquattuor') returning id into v_a;
   insert into lessema (lingua, lemma, provenienza, stato_editoriale, id_esterno)
@@ -637,6 +641,21 @@ begin
     and (select slug = 'ine-pro/zzwores' and glossa = 'four' from lessema where id = v_base)
     and (select array_agg(esito_id order by esito_id) from relazione where etimo_id = v_base) = array[v_a, v_b],
     'due voci di una parola ricostruita diventano una: resta quella senza identificativo, con il suo indirizzo, la glossa e i discendenti di tutte e due');
+  -- una definizione o un'area della redazione trattengono una voce uscita dal pacchetto, quelle di Claude no
+  insert into lessema (lingua, lemma, ricostruito, provenienza, stato_editoriale, id_esterno)
+    values ('ine-pro', 'zzdef-', true, 'wiktionary', 'importato', 'prova:*zzdef-') returning id into v_def;
+  insert into lessema (lingua, lemma, ricostruito, provenienza, stato_editoriale, id_esterno)
+    values ('ine-pro', 'zzarea-', true, 'wiktionary', 'importato', 'prova:*zzarea-') returning id into v_area;
+  insert into lessema (lingua, lemma, ricostruito, provenienza, stato_editoriale, id_esterno)
+    values ('ine-pro', 'zzsola-', true, 'wiktionary', 'importato', 'prova:*zzsola-') returning id into v_sola;
+  insert into definizione (lessema_id, lingua, testo, provenienza, modello, stato_editoriale)
+    values (v_def, 'it', 'Scritta dalla redazione.', 'redazione', null, 'rivisto'), (v_sola, 'it', 'Scritta da un modello.', 'claude', 'prova', 'importato');
+  insert into area_radice (lessema_id, area, provenienza) values (v_area, 'casa', 'redazione'), (v_sola, 'casa', 'claude');
+  v_n := togli_voci_uscite();
+  perform pg_temp.verifica(
+    v_n = 1 and (select array_agg(id order by id) from lessema where id in (v_def, v_area, v_sola)) = array[v_def, v_area]
+    and togli_voci_uscite() = 0,
+    'una voce uscita dal pacchetto se ne va anche con la definizione e l''area di Claude, ma non con quelle della redazione');
   raise exception using errcode = 'P0098', message = 'annulla';
 exception when sqlstate 'P0098' then null;
 end $$;
