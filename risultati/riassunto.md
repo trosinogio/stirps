@@ -49,6 +49,7 @@
 | latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_riflessi | 10 | 10 | 35,34% ± 1,82 | 38,03% ± 1,34 | 1,204 ± 0,026 | 0,188 ± 0,004 | – |
 | latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1 | 10 | 10 | 36,71% ± 0,87 | 36,76% ± 1,28 | 1,165 ± 0,028 | 0,182 ± 0,004 | – |
 | latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi | 10 | 10 | 37,26% ± 1,27 | 38,20% ± 1,56 | 1,156 ± 0,027 | 0,181 ± 0,004 | – |
+| latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p | 10 | 10 | 39,79% ± 1,45 | 40,57% ± 1,74 | 1,106 ± 0,031 | 0,173 ± 0,005 | – |
 | latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1 | 10 | 10 | 35,21% ± 0,91 | 35,53% ± 1,97 | 1,235 ± 0,033 | 0,193 ± 0,005 | – |
 | latino | famiglia | lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1+lat_riflessi | 10 | 10 | 36,41% ± 1,50 | 38,07% ± 2,03 | 1,192 ± 0,032 | 0,186 ± 0,005 | – |
 | latino | famiglia | lat_gru_pi_x1 | 10 | 10 | 28,93% ± 0,86 | 30,33% ± 2,63 | 1,467 ± 0,074 | 0,229 ± 0,012 | – |
@@ -59,11 +60,13 @@
 | latino | famiglia | lat_trans_pi_x1 | 10 | 10 | 30,21% ± 0,97 | 27,17% ± 1,86 | 1,484 ± 0,047 | 0,232 ± 0,007 | – |
 | wikihan | ufficiale | dpd_trans_pi_x1 | 10 | 20 | 59,56% ± 1,19 | 58,74% ± 0,68 | 0,679 ± 0,010 | 0,159 ± 0,002 | 0,064 ± 0,002 |
 | wikihan | ufficiale | dpd_trans_pi_x1+dpd_trans_pi | 10 | 20 | 59,93% ± 1,28 | 59,82% ± 0,72 | 0,661 ± 0,012 | 0,155 ± 0,003 | 0,062 ± 0,002 |
+| wikihan | ufficiale | dpd_trans_pi_x1+dpd_trans_pi~p | 10 | 20 | 61,62% ± 0,88 | 61,10% ± 0,60 | 0,637 ± 0,012 | 0,149 ± 0,003 | 0,060 ± 0,002 |
 | wikihan | ufficiale | dpd_trans_pi_x5 | 10 | 4 | 60,25% ± 0,40 | 60,04% ± 0,25 | 0,658 ± 0,006 | 0,154 ± 0,001 | 0,061 ± 0,001 |
 | wikihan | ufficiale | dpd_trans_pi_x5+dpd_trans_pi | 10 | 4 | 60,88% ± 0,75 | 60,41% ± 0,60 | 0,653 ± 0,007 | 0,153 ± 0,002 | 0,061 ± 0,001 |
 | wikihan | ufficiale | gru_lu_x1 | 5 | 100 | 55,87% ± 1,20 | 54,86% ± 1,14 | 0,750 ± 0,023 | 0,176 ± 0,005 | 0,070 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x1 | 10 | 20 | 56,00% ± 1,52 | 54,94% ± 1,13 | 0,747 ± 0,024 | 0,175 ± 0,006 | 0,070 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x1+riflessi_jambu | 10 | 20 | 57,00% ± 1,32 | 57,36% ± 0,79 | 0,699 ± 0,015 | 0,164 ± 0,004 | 0,065 ± 0,002 |
+| wikihan | ufficiale | gru_lu_x1+riflessi_jambu~p | 10 | 20 | 59,04% ± 1,23 | 59,21% ± 0,69 | 0,667 ± 0,012 | 0,156 ± 0,003 | 0,063 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x10 | 1 | 10 | 58,43% ± 0,89 | 57,77% ± 0,61 | 0,703 ± 0,009 | 0,165 ± 0,002 | 0,066 ± 0,001 |
 | wikihan | ufficiale | gru_lu_x10 | 5 | 10 | 58,55% ± 1,09 | 57,99% ± 0,70 | 0,696 ± 0,011 | 0,163 ± 0,003 | 0,065 ± 0,002 |
 | wikihan | ufficiale | gru_lu_x5 | 1 | 20 | 57,80% ± 0,99 | 57,67% ± 0,74 | 0,703 ± 0,014 | 0,165 ± 0,003 | 0,066 ± 0,002 |
@@ -74,6 +77,7 @@
 | wikihan | ufficiale | transformer_kim_x1+gru_lu_x1 | 10 | 20 | 57,96% ± 1,15 | 56,94% ± 0,91 | 0,710 ± 0,017 | 0,166 ± 0,004 | 0,067 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1 | 10 | 20 | 59,42% ± 0,94 | 58,82% ± 0,49 | 0,677 ± 0,010 | 0,159 ± 0,002 | 0,064 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu | 10 | 20 | 59,95% ± 1,16 | 60,26% ± 0,54 | 0,653 ± 0,008 | 0,153 ± 0,002 | 0,062 ± 0,002 |
+| wikihan | ufficiale | transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu~p | 10 | 20 | 61,54% ± 0,88 | 61,51% ± 0,57 | 0,636 ± 0,009 | 0,149 ± 0,002 | 0,061 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x1+gru_lu_x1+riflessi_jambu | 10 | 20 | 58,62% ± 1,10 | 59,03% ± 0,80 | 0,671 ± 0,013 | 0,157 ± 0,003 | 0,064 ± 0,002 |
 | wikihan | ufficiale | transformer_kim_x10 | 1 | 10 | 58,96% ± 0,77 | 58,22% ± 1,06 | 0,692 ± 0,014 | 0,162 ± 0,003 | 0,065 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x10 | 5 | 10 | 59,11% ± 1,09 | 58,30% ± 0,98 | 0,686 ± 0,011 | 0,161 ± 0,003 | 0,064 ± 0,001 |
@@ -85,6 +89,7 @@
 | wikihan | ufficiale | transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5 | 10 | 4 | 60,40% ± 0,33 | 59,92% ± 0,35 | 0,658 ± 0,007 | 0,154 ± 0,002 | 0,063 ± 0,001 |
 | wikihan | ufficiale | transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu | 10 | 4 | 60,88% ± 0,24 | 60,67% ± 0,41 | 0,644 ± 0,012 | 0,151 ± 0,003 | 0,061 ± 0,002 |
 | wikihan | ufficiale | transformer_kim_x5+gru_lu_x5+riflessi_jambu | 10 | 20 | 59,78% ± 0,77 | 60,55% ± 0,55 | 0,648 ± 0,009 | 0,152 ± 0,002 | 0,061 ± 0,002 |
+| wikihan | ufficiale | transformer_kim_x5+gru_lu_x5+riflessi_jambu~p | 10 | 20 | 61,19% ± 0,81 | 61,26% ± 0,37 | 0,638 ± 0,007 | 0,150 ± 0,002 | 0,060 ± 0,001 |
 
 **Scelta sullo sviluppo** (la media più alta dell’ACC di sviluppo, a pari merito la TED più bassa; dove ci sono le gare fissate prima, tra i sistemi di ciascuna):
 
@@ -96,6 +101,8 @@
 - latino/famiglia, blocco 2 (gli iperparametri di WikiHan): gru_lu, fascio 1, su 10 semi: sviluppo 30,68%, prova 33,61% ± 1,78
 - latino/famiglia, blocco 4 (il latino): lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi, fascio 10, su 10 gruppi: sviluppo 37,26%, prova 38,20% ± 1,56; contro gru_lu (33,61% ± 1,78 su 10): +4,59 punti, t di Welch 6,14, p 9,2e-06
   - la classifica sullo sviluppo (dei riclassificati, quello a metà incrociate): lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi 37,26% · lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1 36,71% · lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1+lat_riflessi 36,07% · lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1+lat_riflessi 35,34% · lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1 35,21% · lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1 34,53% · lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_riflessi 34,36% · lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1 33,42% · lat_trans_dpd_pi_x1+lat_trans_dpd_pi 32,48% · lat_trans_dpd_x1+lat_trans_dpd 32,35% · lat_trans_dpd_x1 31,97% · lat_trans_dpd_pi_x1 31,07% · lat_gru_lu_x1 30,68% · lat_gru_dpd_x1 30,21% · lat_trans_pi_x1 30,21% · lat_gru_dpd_pi_x1+lat_gru_dpd_pi 30,09% · lat_gru_dpd_x1+lat_gru_dpd 30,09% · lat_gru_dpd_pi_x1 29,36% · lat_gru_pi_x1 28,93%
+- latino/famiglia, blocco 6a (il sistema scelto nel blocco 4, riordinato con la probabilità delle figlie): lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p, fascio 10, su 10 gruppi: sviluppo 39,83%, prova 40,57% ± 1,74; contro gru_lu (33,61% ± 1,78 su 10): +6,97 punti, t di Welch 8,85, p 5,7e-08
+  - la classifica sullo sviluppo (dei riclassificati, quello a metà incrociate): lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p 39,83%
 - latino_ipa/casuale: gru_lu, fascio 1, su 5 semi: sviluppo 33,26%, prova 24,53% ± 1,60
 - latino_ipa/famiglia: gru_lu, fascio 1, su 5 semi: sviluppo 27,95%, prova 16,37% ± 1,75
 - slavo/casuale: gru_lu, fascio 1, su 5 semi: sviluppo 69,04%, prova 66,86% ± 0,62
@@ -104,6 +111,7 @@
 - wikihan/ufficiale, blocco 3b (2 modelli, come Lu et al.): transformer_kim_x1+gru_lu_x1, fascio 5, su 100 gruppi: sviluppo 57,78%, prova 56,89% ± 1,05; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): -0,37 punti, t di Welch -1,73, p 0,093
 - wikihan/ufficiale, blocco 5 (riclassificazione): transformer_kim_x5+gru_lu_x5+riflessi_jambu, fascio 10, su 20 gruppi: sviluppo 59,78%, prova 60,55% ± 0,55; contro GRU con riclassificazione Transformer (Lu, Wang, Mortensen 2024) (57,26% ± 0,83 su 20): +3,29 punti, t di Welch 14,78, p 4,1e-16
 - wikihan/ufficiale, blocco 4 (il DPD, un modello solo che si riclassifica da sé): dpd_trans_pi_x1+dpd_trans_pi, fascio 10, su 20 gruppi: sviluppo 59,93%, prova 59,82% ± 0,72; contro Trans-DPD-ΠM di Lu, Xie, Mortensen 2024 (la deviazione standard non è pubblicata: qui 1,22, la più alta tra i sistemi dello stesso banco) (57,63% ± 1,22 su 10): +2,19 punti, t di Welch 5,24, p 0,00019; contro GRU a fascio con riclassificazione GRU e dati aumentati di Lu, Wang, Mortensen 2024 (58,58% ± 0,70 su 20): +1,24 punti, t di Welch 5,52, p 2,6e-06
+- wikihan/ufficiale, blocco 6a (un modello solo, riordinato con la probabilità delle figlie): dpd_trans_pi_x1+dpd_trans_pi~p, fascio 10, su 20 gruppi: sviluppo 61,62%, prova 61,10% ± 0,60; contro Trans-DPD-ΠM di Lu, Xie, Mortensen 2024 (deviazione standard dai 10 allenamenti del loro repository) (57,63% ± 0,77 su 10): +3,47 punti, t di Welch 12,48, p 3,2e-09; contro GRU a fascio con riclassificazione GRU e dati aumentati di Lu, Wang, Mortensen 2024 (58,58% ± 0,70 su 20): +2,52 punti, t di Welch 12,22, p 1,4e-14
 
 **Confronti appaiati** (fissati prima dei risultati):
 
@@ -112,5 +120,10 @@
 - wikihan/ufficiale, il DPD riclassificato da sé: dpd_trans_pi_x1+dpd_trans_pi (fascio 10) contro dpd_trans_pi_x1 (fascio 10), su 20 gruppi appaiati: prova 59,82% contro 58,74%, +1,08 punti, t appaiato 9,79, p 7,4e-09
 - wikihan/ufficiale, un DPD in più nella coppia riclassificata del blocco 5: transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu (fascio 10) contro transformer_kim_x1+gru_lu_x1+riflessi_jambu (fascio 10), su 20 gruppi appaiati: prova 60,26% contro 59,03%, +1,23 punti, t appaiato 6,77, p 1,8e-06
 - wikihan/ufficiale, cinque DPD in più nell’insieme riclassificato del blocco 5: transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu (fascio 10) contro transformer_kim_x5+gru_lu_x5+riflessi_jambu (fascio 10), su 4 gruppi appaiati: prova 60,67% contro 60,31%, +0,36 punti, t appaiato 1,21, p 0,31
+- wikihan/ufficiale, blocco 6a, un modello solo: la probabilità delle figlie contro la quota di figlie ridate: dpd_trans_pi_x1+dpd_trans_pi~p (fascio 10) contro dpd_trans_pi_x1+dpd_trans_pi (fascio 10), su 20 gruppi appaiati: prova 61,10% contro 59,82%, +1,28 punti, t appaiato 7,16, p 8,3e-07
+- wikihan/ufficiale, blocco 6a, i 2 modelli di Lu et al.: gru_lu_x1+riflessi_jambu~p (fascio 10) contro gru_lu_x1+riflessi_jambu (fascio 10), su 20 gruppi appaiati: prova 59,21% contro 57,36%, +1,85 punti, t appaiato 13,44, p 3,8e-11
+- wikihan/ufficiale, blocco 6a, i 4 modelli del blocco 4: transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu~p (fascio 10) contro transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu (fascio 10), su 20 gruppi appaiati: prova 61,51% contro 60,26%, +1,25 punti, t appaiato 9,59, p 1e-08
+- wikihan/ufficiale, blocco 6a, gli 11 modelli del blocco 5: transformer_kim_x5+gru_lu_x5+riflessi_jambu~p (fascio 10) contro transformer_kim_x5+gru_lu_x5+riflessi_jambu (fascio 10), su 20 gruppi appaiati: prova 61,26% contro 60,55%, +0,71 punti, t appaiato 5,07, p 6,8e-05
 - latino/famiglia, gli stessi tre modelli con il DPD e senza: lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1 (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1 (fascio 10), su 10 gruppi appaiati: prova 34,75% contro 35,53%, -0,78 punti, t appaiato -0,84, p 0,42
 - latino/famiglia, la riclassificazione dell’insieme di sette: lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1 (fascio 10), su 10 gruppi appaiati: prova 38,20% contro 36,76%, +1,43 punti, t appaiato 3,66, p 0,0053
+- latino/famiglia, blocco 6a, il sistema scelto nel blocco 4: la probabilità delle figlie contro la quota di figlie ridate: lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi (fascio 10), su 10 gruppi appaiati: prova 40,57% contro 38,20%, +2,38 punti, t appaiato 3,46, p 0,0072

@@ -34,7 +34,7 @@
   "tipo": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1"
  },
  "candidate": 3,
- "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "codice": "fab1219e67312b9d1f9ba8fc03c6c334ecaa1363+modifiche",
  "divisione": "famiglia",
  "fascio": 10,
  "gruppi_per_i_pesi": 10,
