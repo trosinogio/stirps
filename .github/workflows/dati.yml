@@ -21,18 +21,18 @@ jobs:
       - name: Dump grezzo di Kaikki
         run: |
           set -o pipefail
-          python3 import/diagnosi_acuto.py schemi > /tmp/schemi.txt
+          python3 import/diagnosi_ident_parole.py schemi > /tmp/schemi.txt
           curl -sf --connect-timeout 60 --speed-limit 1024 --speed-time 300 --max-time 2000 "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz" \
             | gunzip | grep -F -f /tmp/schemi.txt \
-            | python3 import/diagnosi_acuto.py leggi misure/acuto | tee /tmp/conti.txt
+            | python3 import/diagnosi_ident_parole.py leggi misure/ident_parole | tee /tmp/conti.txt
           echo "::notice title=Diagnosi::$(cat /tmp/conti.txt)"
-          gzip -9 -n -f misure/acuto/citazioni_slapro.tsv misure/acuto/grezze_acuto.jsonl
-          ls -la misure/acuto
+          gzip -9 -n -f misure/ident_parole/pagine_ident.tsv misure/ident_parole/citazioni_parole.tsv
+          ls -la misure/ident_parole
 
       - name: Commit sul ramo
         run: |
           git config user.name "stirps-dati"
           git config user.email "stirps-dati@users.noreply.github.com"
           git add misure/
-          git commit -q -m "Diagnosi: citazioni protoslave (Kaikki, $(date -u +%F)) [skip ci]"
+          git commit -q -m "Diagnosi: identificativi delle parole attestate (Kaikki, $(date -u +%F)) [skip ci]"
           git push -q
