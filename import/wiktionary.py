@@ -978,6 +978,39 @@ INIZIO_PROSA = re.compile(r'\b(?:Inherited from|Borrowed from|Learned borrowing|
                           r'Augmentative of|Ultimately from|Variant of|Contraction of|Reduplication)\b')
 
 
+def netta(glossa):
+    """Una glossa senza parentesi, maiuscole e segni in fondo: «Peach (fruit).» è «peach»."""
+    return re.sub(r'\s+', ' ', re.sub(r'\([^()]*\)', '', (glossa or '').lower())).strip(' .,;:')
+
+
+def pezzi_di_glossa(glossa):
+    """I sensi che una glossa elenca tra virgole: «filthy, foul» → {filthy, foul}."""
+    return {netta(x) for x in re.split(r'[,;]', re.sub(r'\([^()]*\)', '', glossa or ''))} - {''}
+
+
+PARTICIPIO_DI = re.compile(r'\bparticiples?(?:\s+forms?)?\s+(?:of|from)\s+([^,;:]{1,60})', re.I)
+CONFRONTO = re.compile(r'\b(?:compare|cf|cognate|unlike|not|distinct|unrelated|contrast(?:ed|ing)?)\b', re.I)
+
+
+def participio_di(testo, verbi, lingua, idx):
+    """Il verbo, tra questi, di cui la prima frase del testo dice «participle of …», se prima non c'è un confronto: «the past
+    participle of convincō (“to convict”)», «participle of the Latin verb legere» (l'infinito vale per il suo lemma)."""
+    nudo = re.sub(r'[“"‘][^”"’]*[”"’]', ' ', testo)
+    while re.search(r'\([^()]*\)', nudo):
+        nudo = re.sub(r'\([^()]*\)', ' ', nudo)
+    frase = re.split(r'\.(?:\s|$)', nudo, maxsplit=1)[0]
+    cercati = {nome_pagina(lingua, v): v for v in verbi}
+    for m in PARTICIPIO_DI.finditer(frase):
+        if CONFRONTO.search(frase[:m.start()]):
+            return None
+        for x in re.findall(r"[^\W\d_][\w'’-]*", m.group(1)):
+            p = nome_pagina(lingua, x)
+            v = cercati.get(p) or cercati.get(nome_pagina(lingua, idx['forme'].get(p) or ''))
+            if v:
+                return v
+    return None
+
+
 def senza_albero(testo):
     """Il testo etimologico senza l'albero appiattito che lo precede, e senza l'etichetta che a volte lo introduce
     («PIE word *wisós Etymology tree …»); vuoto se c'è solo l'albero."""
@@ -1419,6 +1452,10 @@ class Importatore:
         self.formazioni_ambigue = set()   # voci formate con un prefisso o da più basi (Εὔβοια = εὐ- + βοῦς)
         self.chiusura = {}           # lingua -> indici delle voci di chiusura
         self.participi = set()       # (lingua, pagina) dei participi citati come etimi
+        self.omografi_attestati = None      # (lingua, lemma) -> le voci con una loro pagina (glossa_di_un_omografo)
+        self.dopo_citazione = ''     # il testo dopo il modello che si sta leggendo, fino alla fine della frase
+        self.voce_in_lettura = None  # la voce che si sta leggendo (voce())
+        self.participi_al_verbo = []        # (voce, lingua, participio, verbo): gli archi passati dal lemma al verbo, per il registro
         self.attestazioni = {}       # chiave del lessema -> (anno_da, anno_a, precisione)
         self.intere = set()          # lingue di chiusura importate intere (--intere la,grc), non solo dove le catene arrivano
         self.elenco = {}             # per una lingua con etimologia, i soli lemmi ammessi (--elenco en=frequenze.tsv.gz):
@@ -1608,6 +1645,7 @@ class Importatore:
             self.stat['voci_duplicate'] += 1
             return
         self.stat['voci'] += 1
+        self.voce_in_lettura, self.dopo_citazione = k0, ''
         tpl, visti = [], set()
         for t in v['tpl']:              # via i duplicati consecutivi (inh + inh+)
             a = t['a']
@@ -1694,6 +1732,7 @@ class Importatore:
                 connettore = senza
             if pos_t >= 0:
                 cursore = pos_t + len(e)
+            self.dopo_citazione = testo[cursore:cursore + 200] if pos_t >= 0 else ''
             if n in ('doublet', 'dbt'):
                 for x in [a.get(str(i)) for i in range(2, 8)]:
                     if x:
@@ -2355,6 +2394,7 @@ class Importatore:
                     self.stat['forme_attraverso_da_tutti'] += 1
                 attraverso_tutti = None
                 prec_padre, prec = prec, kt
+        self.dopo_citazione = ''
         if k0 not in self.attestazioni:
             d = data_prosa(testo)
             if d:
@@ -2819,7 +2859,7 @@ class Importatore:
         lemma, conservata come forma citata (quattrocchi < occhio, «occhi»), non resta una voce a sé."""
         voci = VociChiusura(lemmi)
         idx = {'voci': voci, 'lemmi': set(), 'omografi': defaultdict(list), 'forme': {}, 'participi': {}, 'flesse': {},
-               'file_glosse': glosse, 'omo_radice': {}, 'varianti': [], 'ricostruite': {}}
+               'file_glosse': glosse, 'omo_radice': {}, 'varianti': [], 'ricostruite': {}, 'participi_di_lemmi': {}}
         if varianti and os.path.exists(varianti):
             # le ricostruzioni alternative (filtra.py con VARIANTI): *gʰeh₁bʰ- e *gʰebʰ- sono la stessa radice
             for riga in open(varianti, encoding='utf-8'):
@@ -2883,9 +2923,15 @@ class Importatore:
             for riga in open(forme, encoding='utf-8'):
                 f, l, etichette = (riga.rstrip('\n').split('\t') + ['', ''])[:3]
                 pf, pl = nome_pagina(lingua, f), nome_pagina(lingua, l)
-                if not pf or not pl or pf == pl or pf in idx['lemmi']:
+                if not pf or not pl or pf == pl:
                     continue
                 et = set(etichette.split(','))
+                if pf in idx['lemmi']:
+                    # victus è un lemma, «vitto» (da vīvō), e il participio di vincō: chi lo cita dicendo «participle of
+                    # vincō» parla del participio (verbo_del_participio)
+                    if 'participle' in et and not base and l not in idx['participi_di_lemmi'].setdefault(pf, []):
+                        idx['participi_di_lemmi'][pf].append(l)
+                    continue
                 # solo le forme di citazione sono la parola stessa (noctem è nox); educere è sia congiuntivo di
                 # ēducō sia infinito di ēdūcō: vince la forma di citazione
                 if NON_FINITE & et:
@@ -2955,7 +3001,57 @@ class Importatore:
             omo = idx['omo_radice'][pagina]
             self.stat[f'omografi_radice_{lingua}'] += 1
             self.ultima_scelta = 'radice'
+        verbo = self.verbo_del_participio(idx, lingua, pagina) if not numero and not forma_extra else None
+        if verbo:
+            # «from Latin victus, perfect passive participle of vincō»: il testo parla del participio, e il lemma scelto è
+            # un'altra parola (victus «vitto», da vīvō). Se una sezione della pagina è quel participio, è quella; altrimenti
+            # il participio è una forma del verbo, che resta come forma citata, come noctem per nox
+            sezioni = self.sezioni_e_verbo(idx, lingua, pagina, verbo)
+            if not (sezioni[omo] if omo in sezioni else all(sezioni.values())):
+                del_participio = [o for o in sorted(sezioni) if sezioni[o] == 'participio']
+                if del_participio:
+                    self.stat['participi_alla_loro_etimologia'] += 1
+                    self.ultima_scelta = 'participio'
+                    return lingua, pagina, del_participio[0], None
+                self.stat['participi_di_lemmi_al_verbo'] += 1
+                self.stat[f'participi_di_lemmi_al_verbo_{lingua}'] += 1
+                self.participi_al_verbo.append((self.voce_in_lettura, lingua, originale, verbo))
+                seguito, self.dopo_citazione = self.dopo_citazione, ''
+                _, pagina, omo, _ = self.risolvi(lingua, verbo, None)
+                self.dopo_citazione = seguito
+                forma_extra = originale
         return lingua, pagina, omo, forma_extra
+
+    def verbo_del_participio(self, idx, lingua, pagina):
+        """Il verbo di cui la pagina è il participio, se la pagina è anche un lemma e il testo dopo la citazione lo dice, nella
+        stessa frase e prima di un confronto: «from Latin victus, perfect passive participle of vincō». None altrimenti: conta
+        che il verbo nominato sia proprio quello di cui Wiktionary dice che la pagina è il participio (īnfectus, «equivalent to
+        in- + factus, perfect passive participle of faciō», non è il participio di īnficiō)."""
+        verbi = idx.get('participi_di_lemmi', {}).get(pagina)
+        if not verbi or not self.dopo_citazione:
+            return None
+        return participio_di(self.dopo_citazione, verbi, lingua, idx)
+
+    def sezioni_e_verbo(self, idx, lingua, pagina, verbo):
+        """Le etimologie di una pagina che sono lemmi, ciascuna con 'participio' se si dichiara il participio di quel verbo,
+        'verbo' se lo nomina soltanto (aspectus, il nome, «from aspiciō + -tus»), '' se non lo nomina (victus «vitto»)."""
+        if 'posti_dei_participi' not in idx:
+            idx['posti_dei_participi'] = posti = {}
+            for i, p in enumerate(idx['voci'].pagine):
+                if p in idx['participi_di_lemmi'] and not idx['voci'].ricostruite[i]:
+                    posti.setdefault(p, []).append(i)
+        sezioni = {o: '' for o in ([o for o, _ in idx['omografi'][pagina]] if pagina in idx['omografi']
+                                   else [idx['omo_unico'].get(pagina, 1)])}
+        cercata = nome_pagina(lingua, verbo)
+        for i in idx['posti_dei_participi'].get(pagina, ()):
+            testo = senza_albero(idx['voci'].leggi(i).get('t') or '')
+            omo = idx['voci'].omografi[i]
+            if participio_di(testo, [verbo], lingua, idx):
+                sezioni[omo] = 'participio'
+            elif not sezioni.get(omo) and any(cercata in (p, nome_pagina(lingua, idx['forme'].get(p) or '')) for p in (
+                    nome_pagina(lingua, x) for x in re.findall(r"[^\W\d_][\w'’-]*", testo))):
+                sezioni[omo] = 'verbo'
+        return sezioni
 
     def scegli_glossa(self, l):
         """La glossa di una voce. Prima quella già pubblicata, se è ancora tra le candidate (--glosse-precedenti): una
@@ -2975,7 +3071,9 @@ class Importatore:
         if prima and l['lingua'] in LINGUE_TITOLI and glossa_di_titolo(prima):
             self.stat['glosse_di_titolo_pubblicate_non_tenute'] += 1
         elif prima and (prima in l['glosse'] or prima == l.get('ident') or prima == l.get('glossa_forma')):
-            return prima
+            if not self.glossa_di_un_omografo(l, prima):
+                return prima
+            self.stat['glosse_di_un_omografo_non_tenute'] += 1
         if l.get('propria') and l['glosse'].get(l['propria']):
             return l['propria']
         glosse = l['glosse']
@@ -2987,6 +3085,30 @@ class Importatore:
                 self.stat['glosse_affisso_scartate'] += 1
                 return None
         return glosse.most_common(1)[0][0]
+
+    def glossa_di_un_omografo(self, l, glossa):
+        """La glossa non è tra i sensi della pagina di questa voce, ma tra quelli di un suo omografo. foedus, il nome («treaty»),
+        aveva «filthy» dalle pagine romanze che citano foedus senza dire quale, ed è il senso dell'aggettivo (foedus²):
+        una citazione generica va al primo omografo, e la glossa pubblicata restava anche quando la pagina della voce ne
+        dà un'altra. Si confrontano le glosse intere e i loro pezzi tra le virgole, senza le parentesi."""
+        if l['ricostruito'] or not l.get('propria'):
+            return False
+        if self.omografi_attestati is None:
+            self.omografi_attestati = defaultdict(list)
+            for x in self.lessemi.values():
+                if not x['ricostruito'] and x.get('propria'):
+                    self.omografi_attestati[(x['lingua'], x['lemma'])].append(x)
+        altri = [x for x in self.omografi_attestati[(l['lingua'], l['lemma'])] if x is not l]
+        if not altri:
+            return False
+
+        def sensi(x):
+            return [x['propria']] + [s[0] for s in ((x.get('sensi') or {}).get('s') or []) if s and isinstance(s[0], str)]
+        sua, pezzi = netta(glossa), pezzi_di_glossa(glossa)
+        miei = [netta(g) for g in sensi(l)]
+        if any(g and (g.startswith(sua) or sua.startswith(g)) for g in miei) or pezzi & set().union(*map(pezzi_di_glossa, sensi(l))):
+            return False
+        return any(sua in map(netta, sensi(x)) or (pezzi and pezzi <= set().union(*map(pezzi_di_glossa, sensi(x)))) for x in altri)
 
     def nomi_tedeschi(self):
         """In tedesco la maiuscola è dei nomi comuni: una voce con la maiuscola, di una parola, senza voce nel dump e senza
@@ -3180,6 +3302,16 @@ class Importatore:
                                    'tipo': 'derivazione' if dove == 'participi' else 'generico',
                                    'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
             self.stat[f'{dove}_collegati_al_lemma_{lingua}'] += 1
+
+    def racconta_participi(self):
+        """Nel registro gli archi passati dal lemma al verbo (verbo_del_participio), tutti: si leggono prima di pubblicare."""
+        archi = sorted(set((lingua, voce or '', participio, verbo) for voce, lingua, participio, verbo in self.participi_al_verbo))
+        per_lingua = Counter(a[0] for a in archi)
+        print(f"  participi di pagine che sono anche un altro lemma: {len(archi)} citazioni al verbo ("
+              + ', '.join(f'{l} {n}' for l, n in per_lingua.most_common(12)) + f"), {self.stat['participi_alla_loro_etimologia']} "
+              'alla sezione che si dichiara quel participio', file=sys.stderr)
+        for lingua, voce, participio, verbo in archi[:2000]:
+            print(f'    participio al verbo: {voce} < {lingua}:{participio} → {verbo}', file=sys.stderr)
 
     def parti_affissi(self, n, a):
         a = dict(a)
@@ -5245,6 +5377,7 @@ if __name__ == '__main__':
             break
         imp.chiudi(passi)
     imp.collega_participi()
+    imp.racconta_participi()
     for c in chiusure:
         lingua, percorsi = c.split('=', 1)
         p = percorsi.split(',') + ['', '']

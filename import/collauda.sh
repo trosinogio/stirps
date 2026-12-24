@@ -1295,6 +1295,116 @@ esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv
 assert '1 uniti, 1 distinti' in esito and 'contro il giudizio 1, coppie da leggere 1' in esito, esito
 PY
 rm -rf "$PROVA"
+# la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
+# (esempio/collegamenti.jsonl, righe minime di Kaikki): κίδναμαι è una variante di σκεδάννυμι, e *ḱís la seconda ipotesi;
+# prima restava solo la seconda, accolta. Mai «Related to» (bagliore, sqaroj) né un'altra etimologia della stessa pagina
+# (celibate, l'aggettivo, «from the noun»)
+python3 - <<'PY'
+import json, os, subprocess, sys, tempfile
+from wiktionary import Importatore
+tmp, esiti = tempfile.mkdtemp(), {}
+for riga in open('esempio/collegamenti.jsonl', encoding='utf-8'):
+    lingua, parola = json.loads(riga)['lang_code'], json.loads(riga)['word']
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], input=riga.encode(),
+                   stderr=subprocess.DEVNULL, env={**os.environ, 'LINGUA': lingua}, check=True)
+    imp = Importatore()
+    for x in open(f'{tmp}/out.jsonl', encoding='utf-8'):
+        imp.voce(json.loads(x), lingua_voce=lingua, parola=parola)
+    imp.accogli_principali()
+    imp.promuovi_alternative()
+    esiti[parola] = {(h['stato'], h['confidenza']): [(imp.lessemi[r['etimo']]['lemma'], r['tipo']) for r in imp.relazioni
+                                                    if r['ipotesi'] == h['chiave']] for h in imp.ipotesi.values()}
+A, B = ('accolta', 2), ('alternativa', 2)
+assert esiti['κίδναμαι'] == {A: [('σκεδάννυμι', 'variante')], B: [('ḱís', 'eredita')]}, esiti['κίδναμαι']
+assert esiti['colmare'] == {A: [('colmo', 'generico')], B: [('cumulo', 'generico')]}, esiti['colmare']
+assert esiti['malvar'][A] == [('mal', 'generico')] and esiti['malvar'][B] == [('balwōną', 'generico')], esiti['malvar']
+assert [x for (s, _), a in esiti['shtërras'].items() for x in a if s == 'accolta'] == [('shtëroj', 'variante')], esiti['shtërras']
+for parola, prima, seconda in [('cornupetus', 'cornupeta', 'cornu'), ('stator', 'stationary', 'stator')]:
+    assert esiti[parola][('accolta', 3)][0][0] == prima and esiti[parola][B][0][0] == seconda, esiti[parola]
+assert esiti['snide'][('accolta', 3)] == [('snithe', 'generico')], esiti['snide']
+assert esiti['bagliore'] == {A: [('baidan', 'prestito')]} and 'sqaq' not in str(esiti['sqaroj']) and 'celibate' not in str(esiti['celibate']), esiti
+print('collegamenti: la prima ipotesi di', len(esiti) - 3, 'voci si legge anche senza un modello')
+PY
+# il participio di una pagina che è anche un lemma: victus è «vitto» (da vīvō) e il participio di vincō. Chi lo cita dicendo
+# «participle of vincō» parla del participio, una forma del verbo; se una sezione della pagina si dichiara quel participio
+# (completus, l'aggettivo), è quella. E la glossa di un omografo: foedus, «trattato», aveva «filthy», dell'aggettivo
+PROVA=$(mktemp -d)
+cat > "$PROVA/la.jsonl" <<'JSON'
+{"word": "vinco", "lang_code": "la", "pos": "verb", "forms": [{"form": "vincō", "tags": ["canonical"]}], "etymology_text": "From Proto-Indo-European *weyk-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*weyk-"}, "expansion": "Proto-Indo-European *weyk-"}], "senses": [{"glosses": ["to win"]}]}
+{"word": "legere", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["present active infinitive of legō"], "form_of": [{"word": "legō"}], "tags": ["active", "form-of", "infinitive", "present"]}]}
+{"word": "vivo", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *gʷeyh₃-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*gʷeyh₃-"}, "expansion": "Proto-Indo-European *gʷeyh₃-"}], "senses": [{"glosses": ["to live"]}]}
+{"word": "victus", "lang_code": "la", "pos": "noun", "etymology_number": 1, "etymology_text": "From vīvō + -tus.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "vīvō", "3": "-tus"}, "expansion": "vīvō + -tus"}], "senses": [{"glosses": ["living, way of life, lifestyle"]}]}
+{"word": "victus", "lang_code": "la", "pos": "verb", "etymology_number": 2, "etymology_text": "Perfect passive participle of vincō (“conquer”).", "senses": [{"glosses": ["conquered"], "form_of": [{"word": "vincō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "invictus", "lang_code": "la", "pos": "adj", "etymology_text": "From in- + victus, the perfect passive participle of vincō (“conquer”).", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "in-", "3": "victus", "id1": "not"}, "expansion": "in- + victus"}], "senses": [{"glosses": ["unconquered"]}]}
+{"word": "lego", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *leǵ-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*leǵ-"}, "expansion": "Proto-Indo-European *leǵ-"}], "senses": [{"glosses": ["to read"]}]}
+{"word": "lectus", "lang_code": "la", "pos": "verb", "etymology_number": 1, "senses": [{"glosses": ["chosen"], "form_of": [{"word": "legō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "lectus", "lang_code": "la", "pos": "noun", "etymology_number": 2, "etymology_text": "From Proto-Indo-European *legʰ-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*legʰ-"}, "expansion": "Proto-Indo-European *legʰ-"}], "senses": [{"glosses": ["bed"]}]}
+{"word": "inficio", "lang_code": "la", "pos": "verb", "etymology_text": "From in- + faciō.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "in-", "3": "faciō"}, "expansion": "in- + faciō"}], "senses": [{"glosses": ["to dye"]}]}
+{"word": "infectus", "lang_code": "la", "pos": "adj", "etymology_number": 1, "etymology_text": "From in- (“not”) + factus, perfect passive participle of faciō.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "in-", "3": "factus", "t1": "not"}, "expansion": "in- (“not”) + factus"}], "senses": [{"glosses": ["not done"]}]}
+{"word": "infectus", "lang_code": "la", "pos": "verb", "etymology_number": 2, "senses": [{"glosses": ["dipped"], "form_of": [{"word": "īnficiō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "infectus", "lang_code": "la", "pos": "noun", "etymology_number": 3, "etymology_text": "From īnficiō + -tus.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "īnficiō", "3": "-tus"}, "expansion": "īnficiō + -tus"}], "senses": [{"glosses": ["a dyeing"]}]}
+{"word": "aspectus", "lang_code": "la", "pos": "noun", "etymology_number": 2, "etymology_text": "From aspiciō + -tus.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "aspiciō", "3": "-tus"}, "expansion": "aspiciō + -tus"}], "senses": [{"glosses": ["the act of seeing"]}]}
+{"word": "aspectus", "lang_code": "la", "pos": "verb", "etymology_number": 1, "senses": [{"glosses": ["seen"], "form_of": [{"word": "aspiciō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "patior", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *peh₁-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*peh₁-"}, "expansion": "Proto-Indo-European *peh₁-"}], "senses": [{"glosses": ["to suffer"]}]}
+{"word": "passus", "lang_code": "la", "pos": "noun", "etymology_number": 1, "etymology_text": "From pandō + -tus.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "pandō", "3": "-tus"}, "expansion": "pandō + -tus"}], "senses": [{"glosses": ["step"]}]}
+{"word": "passus", "lang_code": "la", "pos": "verb", "etymology_number": 2, "senses": [{"glosses": ["suffered"], "form_of": [{"word": "patior"}], "tags": ["form-of", "participle", "active", "perfect"]}]}
+{"word": "passus", "lang_code": "la", "pos": "adj", "etymology_number": 2, "etymology_text": "Perfect active participle of patior.", "senses": [{"glosses": ["having suffered, suffering"]}]}
+{"word": "compleo", "lang_code": "la", "pos": "verb", "etymology_text": "From com- + pleō.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "com-", "3": "pleō"}, "expansion": "com- + pleō"}], "senses": [{"glosses": ["to fill up"]}]}
+{"word": "completus", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["filled"], "form_of": [{"word": "compleō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "completus", "lang_code": "la", "pos": "adj", "etymology_text": "Perfect passive participle of compleō.", "senses": [{"glosses": ["complete"]}]}
+{"word": "foedus", "lang_code": "la", "pos": "noun", "etymology_number": 1, "etymology_text": "From Proto-Indo-European *bʰeydʰ-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeydʰ-"}, "expansion": "Proto-Indo-European *bʰeydʰ-"}], "senses": [{"glosses": ["treaty, compact, alliance"]}, {"glosses": ["agreement, bond"]}]}
+{"word": "foedus", "lang_code": "la", "pos": "adj", "etymology_number": 2, "etymology_text": "From Proto-Indo-European *bʰeyh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeyh₂-"}, "expansion": "Proto-Indo-European *bʰeyh₂-"}], "senses": [{"glosses": ["filthy, foul, disgusting"]}]}
+JSON
+FORME="$PROVA/la.forme" LINGUA=la python3 filtra.py "$PROVA/la.lemmi" "$PROVA/la.glosse" < "$PROVA/la.jsonl" 2> /dev/null
+python3 - "$PROVA" <<'PY'
+import sys
+from wiktionary import Importatore, completa_glosse
+d = sys.argv[1]
+der = lambda lingua, c, w, e=None, **a: {'n': 'der', 'a': {'1': lingua, '2': c, '3': w, **a}, 'e': e or w}
+VOCI = [
+    ('it', 'vinto', 'From a Vulgar Latin root *vinctus, itself an alteration of Latin victus, or contracted from a form *vincitus as a '
+     'variant participle of vincō.', [der('it', 'la', 'victus', 'Latin victus')]),
+    ('it', 'vitto', 'Borrowed from Latin vīctus (“nourishment”), from vīvō.', [der('it', 'la', 'vīctus', 'Latin vīctus (“nourishment”)', t='nourishment')]),
+    ('it', 'letto', 'From Latin lectus.', [der('it', 'la', 'lectus', 'Latin lectus')]),
+    ('es', 'leído', 'From Latin lēctus, past participle of legere (“to read”).', [der('es', 'la', 'lēctus', 'Latin lēctus')]),
+    ('en', 'infect', 'From Middle French infect, from Latin infectus, perfect passive participle of inficiō (“dye, taint”).',
+     [der('en', 'frm', 'infect', 'Middle French infect'), der('en', 'la', 'infectus', 'Latin infectus')]),
+    ('en', 'infected', 'From Latin īnfectus, equivalent to in- (“not”) + factus, perfect passive participle of faciō.', [der('en', 'la', 'īnfectus', 'Latin īnfectus')]),
+    ('en', 'aspect', 'From Latin aspectus, perfect passive participle of aspiciō.', [der('en', 'la', 'aspectus', 'Latin aspectus')]),
+    ('es', 'paso', 'From Latin passus (“suffered”), participle of patior.', [der('es', 'la', 'passus', 'Latin passus (“suffered”)')]),
+    ('es', 'pasa', 'From Latin passus; unlike passus, participle of patior.', [der('es', 'la', 'passus', 'Latin passus')]),
+    ('es', 'completo', 'From Latin completus, perfect passive participle of compleō.', [der('es', 'la', 'completus', 'Latin completus')]),
+    ('it', 'fedo', 'From Latin foedus (“filthy”).', [der('it', 'la', 'foedus', 'Latin foedus (“filthy”)', t='filthy')])]
+imp = Importatore()
+imp.intere = {'la'}
+imp.glosse_precedenti = {'enwikt:la:foedus': 'filthy', 'enwikt:la:victus': 'nourishment'}
+imp.carica_chiusura('la', f'{d}/la.lemmi', f'{d}/la.forme', f'{d}/la.glosse')
+assert imp.chiusura['la']['participi_di_lemmi']['victus'] == ['vincō'], imp.chiusura['la']['participi_di_lemmi']
+for lingua, parola, testo, tpl in VOCI:
+    imp.voce({'w': parola, 'p': 'adj', 't': testo, 'g': ['x'], 'tpl': tpl}, lingua_voce=lingua, parola=parola)
+imp.collega_participi(); imp.chiudi(3); imp.collega_participi()
+completa_glosse(imp, f'{d}/la.glosse', 'la')
+for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali'):
+    getattr(imp, passo)()
+def etimi(k):
+    return [(r['etimo'][7:], r['forma']) for r in imp.relazioni if r['esito'] == 'enwikt:' + k and r['ipotesi'] == f'enwikt:{k}#wikt']
+assert etimi('it:vinto') == [('la:vinco', 'victus')] and etimi('la:invictus') == [('la:vinco', 'victus')], (etimi('it:vinto'), etimi('la:invictus'))
+assert etimi('it:vitto') == [('la:victus', None)] and etimi('la:victus') == [('la:vivo', None)], (etimi('it:vitto'), etimi('la:victus'))
+assert etimi('it:letto') == [('la:lectus', None)] and etimi('es:leído') == [('la:lego', 'lēctus')], (etimi('it:letto'), etimi('es:leído'))
+# il nome della stessa famiglia non è il participio: en:infect viene da īnficiō, non da infectus³ «a dyeing»; «equivalent to in- +
+# factus, participle of faciō» non parla del participio di īnficiō; aspectus, il nome da aspiciō, resta com'era
+assert etimi('frm:infect') == [('la:inficio', 'infectus')] and etimi('en:infected') == [('la:infectus', None)], (etimi('frm:infect'), etimi('en:infected'))
+assert etimi('en:aspect') == [('la:aspectus', None)], etimi('en:aspect')
+# la sezione che si dichiara il participio (passus²), non con un confronto; e l'aggettivo che lo dice a parole ha il suo verbo
+assert etimi('es:paso') == [('la:passus:2', None)] and etimi('es:pasa') == [('la:passus', None)], (etimi('es:paso'), etimi('es:pasa'))
+assert etimi('es:completo') == [('la:completus', None)] and etimi('la:completus') == [('la:compleo', None)], (etimi('es:completo'), etimi('la:completus'))
+# la glossa: quella pubblicata resta, anche se la pagina non la dà (victus «nourishment»), ma non se è il senso di un omografo
+glossa = lambda k: imp.scegli_glossa(imp.lessemi['enwikt:' + k])
+assert glossa('la:foedus') == 'treaty, compact, alliance' and glossa('la:foedus:2') == 'filthy, foul, disgusting', (glossa('la:foedus'), glossa('la:foedus:2'))
+assert glossa('la:victus') == 'nourishment' and imp.stat['glosse_di_un_omografo_non_tenute'] == 1, glossa('la:victus')
+print('participi delle pagine che sono anche lemmi:', imp.stat['participi_di_lemmi_al_verbo'], 'al verbo,', imp.stat['participi_alla_loro_etimologia'], 'alla loro sezione')
+PY
+rm -rf "$PROVA"
 # il banco dell'incertezza sui dati veri (esempio/incertezza_veri.jsonl, righe minime di Kaikki di 53 parole che gli etimologi
 # hanno giudicato dopo il passo dell'incertezza, di 51 del terzo giro dei giudizi e di 51 del quinto, le letture del testo): le sezioni di ogni parola passano da filtra.py e insieme da voce(), come le
 # sezioni di una pagina. Gli esiti attesi seguono i giudizi: dove il passo era «meglio» (laedo, camion, portio, newbie) resta

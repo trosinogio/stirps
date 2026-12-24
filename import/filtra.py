@@ -407,7 +407,8 @@ TESTO_DA = re.compile(r'^(?:(?:Borrowed|Learned borrowing|Inherited|Derived) )?[
                       + '|'.join(sorted(map(re.escape, LINGUE_TESTO), key=len, reverse=True))
                       + r') )?(?:the (?:verb|noun|adjective|adverb) )?' + _PAROLA + r'(?P<resto>.*)$')
 TESTO_DI = re.compile(r'^(?:Deverbal|Back-formation|Diminutive|Augmentative|Pejorative|Endearing form|Univerbation|'
-                      r'(?:Past|Present) participle) (?:of|from) (?:the (?:verb|noun|adjective) )?' + _PAROLA + r'\s*$')
+                      r'(?:Past|Present|(?:Perfect|Present|Future)(?: active| passive)?) participle) (?:of|from) '
+                      r'(?:the (?:verb|noun|adjective) )?' + _PAROLA + r'\s*$')
 PIU = re.compile(r'^\s*\+\u200e?\s*(-?[^\W\d_][\w\'’-]*-?)')
 # Le glosse che descrivono una forma flessa: «second-person plural present passive indicative/imperative of contemperō»,
 # «genitive singular of nox», «superlative degree of piccolo», «past participle of fare». Servono quando Wiktionary non
@@ -822,6 +823,99 @@ def prima_ipotesi_menzionata(v, lingua):
     return {'name': 'der', 'args': {'1': lingua, '2': termini[0][0], '3': termini[0][1]}, 'expansion': e}
 
 
+# la stessa prima ipotesi quando il dump non conserva i modelli di menzione (Kaikki tiene {{m}} e {{l}} solo in parte): la
+# parola si legge dai collegamenti dell'etimologia (etymology_links, [testo, «pagina#Lingua»]). «Perhaps a variant of
+# σκεδάννυμι (…). Or possibly from κιδνόν (…), itself probably from Proto-Indo-European *ḱíd» (κίδναμαι: vinceva *ḱís
+# «questo»), «Probably from colmo, or alternatively, and less likely, from Latin cumulāre» (colmare)
+_DUBBIO_PRIMA = (r'(?:(?:perhaps|possibly|probably|maybe|apparently|presumably|supposedly|seemingly|ultimately|either|'
+                 r'(?:(?:most|very|quite)\s+)?likely|(?:generally|usually|commonly|often|traditionally)\s+(?:thought|considered|'
+                 r'believed|held)(?:\s+to\s+be)?|(?:is\s+|it\s+is\s+)?(?:may|might|could)\s+be)\s*,?\s+)*')
+_DI_CHE = r'(?:(?:the|an?|its|their)\s+)?(?:(?:dialectal|colloquial|regional|adjectival|adverbial|verbal|nominal|earlier|older|' \
+          r'obsolete|archaic|expressive|regular|simple|feminine|masculine|neuter|plural|singular|past|present|active|passive|agent)\s+)*'
+_PARTE = (r'(?:(?:noun|verb|adjective|adverb|participle|pronoun|numeral|interjection|preposition|name|surname|word|term|root|'
+          r'stem|base)\s+(?:of\s+)?)?')
+_FORMAZIONE = (r'(?:back-?formation|diminutive|augmentative|deverbal|denominal|denominative|derivative|derivation|extension|'
+               r'clipping|shortening|contraction|abbreviation|reduplication|nominali[sz]ation|substantivi[sz]ation|variant|'
+               r'variation|alteration|corruption|modification|by-form|(?:alternative|alternate|reduced|shortened)\s+form)')
+PRIMA_COLLEGATA = re.compile(
+    r'^\W*(?:(?:of\s+)?(?:uncertain|unclear|disputed|obscure|unknown)(?:\s+(?:origin|etymology))?\s*[.;:,]\s*)?' + _DUBBIO_PRIMA +
+    r'(?:(?:(?:derived|formed|coined|abstracted|taken|built|developed)\s+(?:directly\s+)?)?from\s+' + _DI_CHE +
+    r'(?:' + _FORMAZIONE + r'\s+(?:of|from)\s+' + _DI_CHE + r')?' + _PARTE +
+    r'|(?P<nudo>' + _DI_CHE + r'(?P<che>' + _FORMAZIONE + r')\s+(?:of|from)\s+' + _DI_CHE + _PARTE + r'))', re.I)
+E_UNA_VARIANTE = re.compile(r'variant|variation|alteration|corruption|modification|by-form|(?:alternative|alternate)\s+form', re.I)
+# il testo passa a un'altra ipotesi: subito («, or from»), o dopo il resto della frase, se non aggiunge elementi alla parola
+# («From cornupeta, with replacement of ending with -us; alternatively, from cornū + petō»)
+ALTRA_IPOTESI_DOPO = re.compile(
+    r'\s*,?\s*(?:but|or|alternatively|otherwise)\b|'
+    r'(?:,\s*(?:with|from|influenced|for|literally)\b[^.;+\n]*)?[.;]\s*(?:See\s[^.;+\n]*\.\s*)?(?:or|alternatively|otherwise|'
+    r'less\s+(?:likely|probably)|others?|an(?:other|\s+(?:alternative|older|earlier))\s+(?:theor\w+|etymolog\w+|explanation|'
+    r'hypothes\w+|possibilit\w+|suggestion|proposal|view)|(?:alternative|other|older)\s+(?:theor\w+|etymolog\w+|'
+    r'explanations?|hypothes\w+|proposals?))\b', re.I)
+GLOSSA_TRA_PARENTESI = re.compile(r'\s*\((?:[^()]|\([^()]*\))*\)')
+
+
+def parola_collegata(link, lingua, nome_lingua):
+    '''La parola di un collegamento dell'etimologia nella lingua della voce, (pagina, testo), o None: «clou#French» in una
+    voce francese, «Reconstruction:Proto-Germanic/stikaną» in una protogermanica, o la pagina senza lingua ([[barrica]]).
+    Non gli affissi, né ciò che non è una parola (w:Echidna, #Etymology 1).'''
+    testo, meta = (list(link) + ['', ''])[:2]
+    testo, meta = (testo or '').strip(), (meta or '').strip()
+    pagina, _, sezione = meta.partition('#')
+    if pagina.startswith('Reconstruction:'):
+        nome, _, w = pagina[len('Reconstruction:'):].partition('/')
+        if nome.replace('_', ' ') != nome_lingua or not w:
+            return None
+        return '*' + w.lstrip('*'), testo
+    if not pagina or ':' in pagina or (sezione and sezione.replace('_', ' ') != nome_lingua) or (not sezione and pagina != testo) \
+            or not PAROLA_RICOSTRUITA.match(pagina):
+        return None
+    return pagina, testo
+
+
+def prima_ipotesi_collegata(v, lingua):
+    '''Come prima_ipotesi_menzionata(), con i collegamenti: la parola che segue subito l'introduzione (PRIMA_COLLEGATA), o le
+    due unite da «+», se dopo il testo passa a un'altra ipotesi e nessun modello etimologico viene prima. Una «variante
+    di» è un passaggio di tipo variante, il resto una derivazione.'''
+    testo = v.get('etymology_text') or ''
+    m = PRIMA_COLLEGATA.match(testo)
+    if not m:
+        return None
+    pos, scelte = m.end(), []
+    for link in v.get('etymology_links') or []:
+        if not link or not link[0] or not testo.startswith(link[0], pos):
+            continue
+        p = parola_collegata(link, lingua, v.get('lang') or '')
+        if not p or len(scelte) == 2:
+            return None
+        scelte.append(p)
+        pos += len(link[0])
+        g = GLOSSA_TRA_PARENTESI.match(testo, pos)
+        pos = g.end() if g else pos
+        piu = re.match(r'\s*\+\s*[\u200e\u200f]?\s*', testo[pos:])
+        if not piu:
+            break
+        pos += piu.end()
+    if not scelte or testo[:pos].rstrip(' \u200e\u200f').endswith('+') or not ALTRA_IPOTESI_DOPO.match(testo, pos):
+        return None
+    primi = [testo.find(t['expansion']) for t in v.get('etymology_templates') or []
+             if ALIAS.get(t.get('name'), t.get('name')) in CON_ETIMO and t.get('expansion')]
+    if not primi or min(primi) < pos:
+        return None                         # un modello prima della parola, o fuori dal testo: non si sa quale viene prima
+    e = testo[m.end():pos].rstrip()
+    affisso = lambda w: w.startswith('-') or w.lstrip('*').startswith('-') or w.endswith('-')
+    if len(scelte) == 2:
+        if affisso(scelte[0][0]) and affisso(scelte[1][0]):
+            return None
+        return {'name': 'af', 'args': {'1': lingua, '2': scelte[0][0], '3': scelte[1][0]}, 'expansion': e}
+    pagina, mostrata = scelte[0]
+    if affisso(pagina) or pagina.lstrip('*') == v.get('word'):
+        return None
+    if m.group('che') and E_UNA_VARIANTE.fullmatch(m.group('che')):
+        return {'name': 'variante', 'args': {'1': lingua, '2': pagina}, 'expansion': e}
+    return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': pagina, **({'4': mostrata} if mostrata != pagina else {})},
+            'expansion': e}
+
+
 def testo_come_der(v):
     """Un'etimologia scritta solo a parole, senza nessun modello: la prima frase, se è semplice. «From Latin dominus»
     (der dal latino), «From domandare» o «Deverbal of domandare» (der dalla stessa lingua), «Past participle of trovare»,
@@ -1215,7 +1309,7 @@ if __name__ == '__main__':
                         classici = [{'name': 'unc', 'args': {'1': LINGUA}, 'expansion': ''}] + classici
                     dalla_ety += 1
                     ety_prima_dei_classici += 1
-            if (conv := prima_ipotesi_menzionata(v, LINGUA)):
+            if (conv := prima_ipotesi_menzionata(v, LINGUA) or prima_ipotesi_collegata(v, LINGUA)):
                 classici = [conv] + classici
                 prime_menzionate += 1
             radice_s = radice_semitica(tpl, LINGUA)
