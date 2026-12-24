@@ -16,7 +16,9 @@ di WikiHan (1.033 serie), 20 gruppi; il latino sulle sue 244 parole, 10 gruppi:
 I numeri pubblicati più alti su WikiHan sono il 57,63% ± 0,77 con gli stessi dati e il 58,58% ± 0,70 con dati aumentati. Il
 modello solo sta 3,47 e 2,52 punti sopra (p = 3·10⁻⁹ e 1·10⁻¹⁴).
 
-L’indoeuropeo, con il banco nuovo a rotazione, è pronto e non ancora misurato: le regole sono nel README.
+**L’indoeuropeo passa dal 7,3% al 22,5%** (527 parole in almeno due rami, a rotazione, 5 gruppi): la stessa ricetta, un modello
+per tipo riordinato dai riflessi, con il banco nuovo. Il guadagno supera tutte e due le prove fissate prima dei risultati; il
+confronto con ByT5 è ancora in corso.
 
 ## Il blocco 6a
 
@@ -48,3 +50,68 @@ parole che abbiamo.
 
 **Il controllo:** `analisi/verifica.py` rifà il criterio da zero, dai file grezzi. 1.401 risultati, nessuna differenza; in
 tutti i 90 gruppi lo stesso numero di candidate, lo stesso peso e le stesse previsioni.
+
+## Il blocco 6: l’indoeuropeo
+
+24 dicembre 2026, codice `20cb425`, regole nel commit `b4cd500`, scritte prima di qualunque risultato. Un pod RunPod
+«community» con una RTX 3090, 12 allenamenti insieme: 150 allenamenti, 55 insiemi e 55 riclassificazioni in due ore e 53
+minuti, nessun fallimento.
+
+| sistema | modelli | gruppi | sviluppo ACC | prova ACC | prova TED | a meno di accento e quale laringale |
+|---|---|---|---|---|---|---|
+| punto di partenza (`gru_lu`, solo parole con almeno due figlie) | 1 | 5 | 8,25% | 7,32% ± 0,22 | 2,902 | 11,4% |
+| lo stesso GRU con tutti i dati (`pie_gru`) | 1 | 5 | 14,05% | 12,18% ± 0,80 | 2,524 | 18,5% |
+| senza le serie d’aiuto (`pie_gru_senza`) | 1 | 5 | 13,35% | 11,35% ± 0,86 | 2,623 | 16,8% |
+| il secondo GRU (`pie_gru2`) | 1 | 5 | 14,96% | 11,39% ± 0,81 | 2,542 | 16,7% |
+| Transformer (`pie_trans`) | 1 | 5 | 18,80% | 13,02% ± 0,98 | 2,521 | 18,9% |
+| i tre tipi insieme, fascio di 10 | 3 | 5 | 19,50% | 18,14% ± 1,26 | 2,198 | 25,1% |
+| **gli stessi riordinati dai riflessi, la proposta** | 4 | 5 | 26,87% | **22,50% ± 0,89** | **1,910** | 31,7% |
+| quindici modelli e i riflessi (descrittivo) | 16 | 1 | 29,76% | 24,48% | 1,837 | 34,4% |
+
+### Le domande fissate
+
+1. **La proposta contro il punto di partenza: +15,18 punti.** Tra i gruppi t appaiato 41,6, p = 2·10⁻⁶; riestraendo le famiglie
+   di parole, da +12,4 a +18,0. Conta.
+2. **La proposta contro ByT5:** in corso.
+3. **I dati nuovi, da soli, valgono +4,86 punti** (t 12,3, p = 3·10⁻⁴; famiglie da +3,0 a +6,7). Conta.
+4. **Le serie d’aiuto no:** +0,83 punti, da −0,6 a +2,3 (p = 0,13). Con questi dati non si vede un effetto.
+5. **I riflessi valgono +4,36 punti** (t 8,1, p = 0,001; famiglie da +2,4 a +6,4). Conta. Con il criterio vecchio, la quota di
+   figlie ridate, sarebbero stati 1,4: la probabilità delle figlie conta ancora di più dove le figlie esatte sono rare (il
+   modello dei riflessi ne ridà il 18%, contro il 68% di WikiHan).
+
+### Che cosa dicono (descrittivo)
+
+1. **La radice è giusta molto più spesso della parola.** Tra le 244 parole con una radice nota di almeno due consonanti la
+   forma intera è esatta nel 26% dei casi, la radice nel 76% (senza badare alle laringali e alla vocale; con la radice di
+   un’altra parola lo 0,5%).
+2. **Molti errori sono piccoli.** Ammettendo una differenza alla volta il conto sale dal 22,5% al 27,1% (accento), 31,7% (quale
+   laringale), 39,9% (laringale presente o no), 41,8% (palatale o velare), 46,2% (grado *e/o*). Più di metà del guadagno sono le
+   laringali. *méh₂tōr per *méh₂tēr, *déywos per *deywós, *stḗr per *h₂stḗr.
+3. **La forma giusta è tra le prime dieci** nel 43% delle serie, ed è la prima nel 18% prima dei riflessi, nel 22,5% dopo.
+4. **Più rami non aiutano.** I modelli da soli, con più rami, vanno peggio (il GRU: 15% con due rami, 7% con cinque o più, da
+   +2,5 a +13,4 punti di differenza); con i riflessi il calo sparisce (22% con due, 20% con cinque o più), ma non c’è il
+   guadagno che si vede sul latino (dal 35% con due figlie al 60% con cinque). In addestramento le serie con più di quattro
+   figlie sono 230 su quasi 22.000.
+5. **Le parole con un ramo solo** arrivano al 13,0% con i tre tipi insieme. **Con le protolingue intermedie in ingresso**, che è
+   l’uso vero in Stirps ma non è una misura onesta, gli stessi tre arrivano al 28,5%.
+6. **Le parole della stessa famiglia sono ricostruite ognuna per sé:** su 123 coppie di parole con la stessa radice il sistema
+   propone la stessa radice nel 64% dei casi. Quando coincidono, è giusta nel 98%: un segnale da usare per scegliere.
+7. **La sicurezza dice quasi il vero, ma è alta di rado:**
+
+| sicurezza dichiarata | parole | attesa | giuste | con accento e laringale liberi |
+|---|---|---|---|---|
+| 0–10% | 29,4% | 4,9% | 6,1% | 12,5% |
+| 10–30% | 39,0% | 19,0% | 18,6% | 28,2% |
+| 30–50% | 18,3% | 38,8% | 29,2% | 41,4% |
+| 50–70% | 10,7% | 58,9% | 59,4% | 69,0% |
+| 70–90% | 2,5% | 75,5% | 70,1% | 82,1% |
+
+**Il numero pubblicato non si confronta.** Kalinowski e Malykh (2026) dichiarano il 21,6% con ByT5-base su un banco loro, che non
+abbiamo: 361 serie diverse, con regole diverse. Il confronto vero è il loro metodo sulle nostre pieghe.
+
+### I controlli
+
+- `analisi/verifica_pie.py`, che non usa il codice del progetto, rifà tutto dai file grezzi: le stesse misure, gli stessi
+  candidate e pesi in tutte le pieghe, nessuna previsione diversa, gli stessi confronti con un altro bootstrap.
+- La misura «a meno di accento e quale laringale» del codice contava anche ḱ per k e ǵ per g: corretta a blocco in corso
+  (`indoeuropeo.quasi`). È descrittiva, e nessuna scelta dipende da lei.

@@ -10,8 +10,9 @@ ridanno su WikiHan i numeri pubblicati o li superano (20 semi ciascuno sulla GPU
 pubblicati che abbiamo trovato (57,63% con gli stessi dati, 58,58% con dati aumentati) anche con un modello solo: il DPD
 che riordina le sue candidate con la probabilità delle figlie fa il 61,10% ± 0,60, e con 4 modelli si arriva al 61,51% ±
 0,57 (`rapporti/fase5.md`). Sul latino dalle lingue romanze, il banco nostro, un insieme di sette modelli con i riflessi
-passa dal 33,61% al 40,57% ± 1,74, e molti errori che restano sono forme del latino tardo (`rapporti/fase4.md`). Il
-prossimo passo è l’indoeuropeo, il blocco 6: il banco nuovo e le regole sono pronti, i risultati no.
+passa dal 33,61% al 40,57% ± 1,74, e molti errori che restano sono forme del latino tardo (`rapporti/fase4.md`).
+Sull’indoeuropeo (blocco 6, 527 parole attestate in almeno due rami, a rotazione) la stessa ricetta con il banco nuovo passa
+dal 7,32% al 22,50% ± 0,89; la radice, dove è nota, è giusta nel 76% dei casi. Manca il confronto con ByT5, in corso.
 
 ## Il metodo, in breve
 
@@ -354,6 +355,12 @@ quarto ha i trattini tra i morfemi, che nessuna figlia può dire.
   che è l’uso vero in Stirps ma non è onesta come misura, perché quelle forme sono state ricostruite conoscendo già
   l’indoeuropeo; la sicurezza di ogni forma proposta.
 
+**Com’è andato il blocco 6** (24 dicembre 2026, `rapporti/fase5.md`; ByT5 è ancora in corso): la proposta fa il 22,50% ± 0,89
+contro il 7,32% ± 0,22 del punto di partenza, +15,18 punti (t appaiato 41,6, p = 2·10⁻⁶; famiglie da +12,4 a +18,0): conta. I
+dati nuovi, con lo stesso GRU, valgono +4,86 punti, e contano; le serie d’aiuto +0,83, e non contano; i riflessi +4,36, e
+contano. La forma giusta è tra le prime dieci nel 43% delle serie, e la radice è giusta nel 76% (dove è nota e ha almeno due
+consonanti). Con più rami attestati il risultato non sale, al contrario del latino.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
@@ -414,6 +421,7 @@ rapporti in `analisi/`, che si lanciano su quella cartella:
 ```bash
 git fetch origin risultati-gpu && git worktree add ../risultati-gpu origin/risultati-gpu
 python analisi/verifica.py ../risultati-gpu/risultati       # il controllo indipendente: tutto dai file grezzi (vuole SciPy)
+python analisi/verifica_pie.py ../risultati-gpu/risultati   # lo stesso controllo sull’indoeuropeo, dopo «concludi»
 python analisi/latino_tardo.py ../risultati-gpu/risultati   # gli errori sul latino che sono forme del latino tardo
 python analisi/affidabilita.py ../risultati-gpu/risultati wikihan/ufficiale 'dpd_trans_pi_x1+dpd_trans_pi'   # la sicurezza
 python analisi/limiti.py radice ../risultati-gpu/risultati pie pie_gru   # che cosa l'esattezza non dice: scala, radice, rami, spia
@@ -436,8 +444,9 @@ figlie sono così lontane dalla forma attesa da andare lette a mano. Vuole il pa
    (ACL 2024) su WikiHan e sul latino (blocco 4, fatto il 23 dicembre 2026: 59,82% con un modello solo, il latino dal
    33,61% al 38,20%), il riordino con la probabilità delle figlie (blocco 6a, fatto il 24 dicembre 2026: 61,10% e 40,57%).
    Resta l’aumento dei dati.
-4. **L’indoeuropeo** (blocco 6, pronto): l’accordo con le ricostruzioni di Wiktionary su parole mai viste; poi le
-   ricostruzioni nuove proposte dal modello, ciascuna con la sua sicurezza, da guardare una per una.
+4. **L’indoeuropeo** (blocco 6, 24 dicembre 2026: dal 7,32% al 22,50%; resta il confronto con ByT5): l’accordo con le
+   ricostruzioni di Wiktionary su parole mai viste; poi le ricostruzioni nuove proposte dal modello, ciascuna con la sua
+   sicurezza, da guardare una per una.
 
 ## Licenze
 
