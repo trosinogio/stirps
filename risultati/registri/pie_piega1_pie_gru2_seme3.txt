@@ -1,0 +1,10 @@
+pie/piega1 pie_gru2 seme 3 su cuda
+  epoca 40: perdita 1.164, sviluppo ACC 0.110 TED 2.811 (migliore all’epoca 36: TED 2.677)
+  epoca 80: perdita 0.950, sviluppo ACC 0.126 TED 2.480 (migliore all’epoca 72: TED 2.433)
+  epoca 120: perdita 0.837, sviluppo ACC 0.102 TED 2.457 (migliore all’epoca 100: TED 2.378)
+  epoca 160: perdita 0.739, sviluppo ACC 0.173 TED 2.417 (migliore all’epoca 156: TED 2.299)
+  epoca 200: perdita 0.680, sviluppo ACC 0.142 TED 2.441 (migliore all’epoca 170: TED 2.299)
+  epoca 240: perdita 0.629, sviluppo ACC 0.157 TED 2.299 (migliore all’epoca 238: TED 2.205)
+  epoca 280: perdita 0.581, sviluppo ACC 0.150 TED 2.331 (migliore all’epoca 238: TED 2.205)
+  epoca 320: perdita 0.547, sviluppo ACC 0.118 TED 2.339 (migliore all’epoca 238: TED 2.205)
+  epoca 360: perdita 0.543, sviluppo ACC 0.126 TED 2.331 (migliore all’epoca 238: TED 2.205)
