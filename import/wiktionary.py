@@ -2553,6 +2553,12 @@ class Importatore:
         if '@' in k:
             self.con_ident.get(k.split('@', 1)[0], set()).discard(k)
 
+    def una_forma(self, lingua, termine):
+        """Più forme nello stesso modello («ἀββα,ἀββᾶς»; «subterrō, subterrāre», soterrar): vale quella già nota, o la prima."""
+        parti = [x.strip() for x in termine.split(',') if x.strip()]
+        self.stat['termini_multipli'] += 1
+        return next((x for x in parti if self.chiave_di(lingua, x) in self.lessemi), parti[0]) if parti else ''
+
     def termine_catena(self, t, k0, lingua_voce, primo, v, contesto=None):
         """La voce dell'etimo di un modello di catena ({{inh}}, {{bor}}, {{der}}…): (voce, tipo, forma, glossa, scelta), o
         None se il modello non dà un etimo valido. contesto: (connettore, testo, posizione del modello, fine della sua
@@ -2574,10 +2580,7 @@ class Importatore:
             self.stat['termini_con_modificatori_annidati'] += 1
             return None
         if ',' in termine:
-            # sintassi recente: più forme nello stesso template («ἀββα,ἀββᾶς»); vale quella già nota
-            parti = [x.strip() for x in termine.split(',') if x.strip()]
-            termine = next((x for x in parti if self.chiave_di(lingua, x) in self.lessemi), parti[0]) if parti else ''
-            self.stat['termini_multipli'] += 1
+            termine = self.una_forma(lingua, termine)
             if not termine:
                 return None
         # due grafie della stessa forma («*q-d-m//*qdm», nella radice ebraica ק־ד־ם): vale la prima, come in lessema()
@@ -2892,14 +2895,17 @@ class Importatore:
         if not termine:
             # di più forme senza pagina («*sóh₂i-wl̥ ~ *sh₂i-wéns», *saiwalō) la prima, come nella catena
             termine = re.split(r'\s*[~;`]\s*|,\s+(?=\*)', (a.get('4') or '').strip(), maxsplit=1)[0].strip()
-        if not lingua or not termine or termine == '-' or ',' in termine or '/' in termine or re.match(r'^[A-Z][a-z]+:', termine):
+        if not lingua or not termine or termine == '-' or '/' in termine or re.match(r'^[A-Z][a-z]+:', termine):
             return None
         termine = pulisci_parte(termine)[0]
         if termine.startswith('*') and re.search(r'\s+\*', termine):
             termine = prima_forma(termine)
-        if not termine.startswith('*') and (termine.startswith('-') or termine.endswith('-')):
+        if ',' in termine:
+            termine = self.una_forma(lingua, termine)
+        if not termine or not termine.startswith('*') and (termine.startswith('-') or termine.endswith('-')):
             return None
-        lingua, termine, omo_t, _ = self.risolvi(lingua, termine, (a.get('4') or a.get('alt') or '').strip() or None)
+        mostra = (a.get('4') or a.get('alt') or '').strip() or None
+        lingua, termine, omo_t, _ = self.risolvi(lingua, termine, None if mostra and ',' in mostra else mostra)
         glossa_t = (a.get('5') or a.get('t') or a.get('gloss') or '').strip() or None
         kt = self.lessema(lingua, termine, glossa=glossa_t, omografo=omo_t, ident=(a.get('id') or '').strip() or None)
         if kt == k0 or any(x['etimo'] == kt for x in archi + [y for alt in alternative for y in alt]):
@@ -4233,10 +4239,11 @@ class Importatore:
             if migliore < 1 or len(primi) != 1 or migliore - (ordinati[1] if len(ordinati) > 1 else 0) < 1:
                 return None
             if r['tipo'] not in ('derivazione', 'composizione'):
-                # il senso principale non deve dire un altro omografo (milia «thousand» è mille, non mille² «a mile»), e
+                # il senso principale non deve dire un altro omografo (milia «thousand» è mille, non mille² «a mile»), e qui
+                # contano anche le parole simili al lemma (baschet «basketball»: basket «basketball», non basket² «sneaker»);
                 # nemmeno la pagina che traduce proprio con questa parola inglese (trap: trappe «trap», non trappe² «a trapping»)
-                principale = piene(parole_piene((sensi_di(r['esito']) or [glossa_di(r['esito'])])[0]))
-                suoi = {k: len(principale & piene(parole_voce(k))) for k in punti}
+                principale = parole_piene((sensi_di(r['esito']) or [glossa_di(r['esito'])])[0])
+                suoi = {k: len(principale & parole_voce(k)) for k in punti}
                 tradotti = [k for k in candidati if any(traduce_con(x, le['lemma']) for x in sensi_di(k))] \
                     if le['lingua'] == 'en' and le.get('omografo') == 1 else []
                 if max(suoi.values()) > suoi[primi[0]] or (len(tradotti) == 1 and tradotti[0] != primi[0]):
@@ -4538,7 +4545,7 @@ class Importatore:
         dichiarate = {r for _, r in self.radici} | {r.split('@', 1)[0] for _, r in self.radici}
         scartate, chi_vota = [], defaultdict(list)     # le radici che non vanno in cima: forse restano alternative
         note_voti = defaultdict(list)                  # cima → il testo che le pagine di chi vota scrivono dopo di lei
-        for parola, radice in self.radici:
+        for parola, radice in sorted(self.radici):     # in ordine: un insieme cambia ordine da un giro all'altro
             cima, visti, cammino = parola, {parola}, [parola]
             while cima in primo_etimo and primo_etimo[cima] not in visti:
                 cima = primo_etimo[cima]
@@ -4608,6 +4615,8 @@ class Importatore:
                 if parola != cima:
                     self.stat['radici_votate_dal_figlio_immediato'] += 1
         for cima, conta in voti.items():
+            if cima in accolte:
+                continue        # il tema in cima a una teoria appena scelta ha già preso da lì la radice (*bʰólǵʰ-i-s)
             # *leǵ- e *leǵ-@gather sono la stessa radice: la forma generica conta per l'unica variante precisa
             for r in [r for r in conta if '@' in r]:
                 generica = r.split('@', 1)[0]

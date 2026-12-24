@@ -366,6 +366,19 @@ for f in figli:
 imp.radici = {(mater, h2el)}
 imp.chiudi_su_radici()
 assert ha(imp, mater), 'una cima che dichiara da sé la sua radice si lega anche se è grande'
+# il tema in cima alla teoria di una parola prende da lì la radice, e non la prende una seconda volta come cima con i voti delle
+# sue parole: due passaggi con la stessa chiave fermavano il giro, ma solo se le radici dichiarate (un insieme, ora in ordine
+# alfabetico) uscivano prima dalla teoria e poi dal voto (*bʰólǵʰ-i-s, 24 dicembre 2026)
+for _lingua in ('enm', 'sco'):
+    imp = Importatore()
+    tema, bhelgh = imp.lessema('ine-pro', '*bʰólǵʰ-i-s'), imp.lessema('ine-pro', '*bʰelǵʰ-')
+    belu, barjhis = imp.lessema(_lingua, 'belu'), imp.lessema('iir-pro', '*bʰarȷ́ʰíš')
+    arco(imp, barjhis, tema)
+    arco(imp, belu, tema, belu + '#wikt-o1')
+    imp.ipotesi[belu + '#wikt-o1']['stato'] = 'alternativa'
+    imp.radici = {(belu, bhelgh), (barjhis, bhelgh)}
+    imp.chiudi_su_radici()
+    assert [r['etimo'] for r in imp.relazioni if r['esito'] == tema] == [bhelgh], (_lingua, [r for r in imp.relazioni if r['esito'] == tema])
 # una parola con la sua pagina, che non dichiara una radice, non la prende da due voti lontani se non ne ha la forma intera,
 # laringali comprese: *h₁nómn̥ «nome» stava sotto *nem-, *pótis «signore» sotto *peh₃- «bere», *h₁en (la pagina è *h₁én)
 # sotto *h₂en-. *pénkʷe resta sotto *penkʷ-; senza una pagina, con il voto di un figlio o con sette voti il ripiego vale
@@ -726,23 +739,26 @@ assert _ft == {'feo': [_f2], 'feal': [_f1], 'fedo': [_f2], 'foeda': [_f1], 'feu'
 assert imp_t.scelta_omografo[(imp_t.chiave_di('es', 'feo'), _f2)] == 'trasmessi_altre', imp_t.scelta_omografo
 assert imp_t.stat['omografi_trasmessi_altre_concorde'] == 2 and imp_t.stat['omografi_trasmessi_altre_precisati'] == 2, imp_t.stat
 # il senso principale non dice un altro omografo: milia «thousand» è mille, non mille² «a mile, … feet of paces» (più parole in comune,
-# ma nei sensi secondari); e trap discende dall'omografo che la pagina traduce con «trap». Senza le due condizioni si spostavano 13 archi su 2.206
+# ma nei sensi secondari), con tutte le sue parole, anche quelle simili al lemma (baschet «basketball»); e trap discende dall'omografo
+# che la pagina traduce con «trap»
 _w.OMOGRAFI_PER_TRASMESSO = (0, 0)
 imp_m = Importatore()
 for w, lingua, n, sensi in (('mille', 'la', 1, ['a thousand']), ('mille', 'la', 2, ['a mile, five feet of paces']),
+                            ('basket', 'fr', 1, ['basketball']), ('basket', 'fr', 2, ['sneaker, trainer']),
                             ('trappe', 'enm', 1, ['trap (device for catching)']), ('trappe', 'enm', 2, ['a decorated horse cover', 'household goods'])):
     imp_m.voce({'w': w, 'l': lingua, 'en': n, 'g': sensi[:1], 'tpl': []}, lingua)
     _sv(imp_m, imp_m.chiave_di(lingua, w) + (':2' if n == 2 else ''), *sensi)
 for w, lingua, etimo, base, sensi in (('milla', 'es', 'la', 'mille', ['thousand', 'mile', 'paces, feet']),
                                       ('millo', 'es', 'la', 'mille', ['mile', 'paces, feet']),
+                                      ('baschet', 'ro', 'fr', 'basket', ['basketball (sport)', 'sneaker (shoe)']),
                                       ('trap', 'en', 'enm', 'trappe', ['a device to catch animals', 'a cover, horse goods']),
                                       ('trapping', 'en', 'enm', 'trappe', ['a horse cover', 'goods'])):
     imp_m.voce({'w': w, 'l': lingua, 'tpl': [{'n': 'inh', 'a': {'1': lingua, '2': etimo, '3': base}, 'e': ''}]}, lingua)
     _sv(imp_m, imp_m.chiave_di(lingua, w), *sensi)
 imp_m.precisa_omografi_parole()
 _em = {r['esito'].split(':')[2]: r['etimo'].split(':', 1)[1] for r in imp_m.relazioni}
-assert _em == {'milla': 'la:mille', 'millo': 'la:mille:2', 'trap': 'enm:trappe', 'trapping': 'enm:trappe:2'}, _em
-assert imp_m.stat['omografi_trasmessi_senso_principale_di_un_altro'] == 2, imp_m.stat
+assert _em == {'milla': 'la:mille', 'millo': 'la:mille:2', 'baschet': 'fr:basket', 'trap': 'enm:trappe', 'trapping': 'enm:trappe:2'}, _em
+assert imp_m.stat['omografi_trasmessi_senso_principale_di_un_altro'] == 3, imp_m.stat
 imp_t, _ft = _foedus((50, 0.9))
 assert _ft['feo'] == [_f1] and imp_t.stat['omografi_trasmessi_altre_in_attesa'] == 2, ('ferma senza 50 prove', _ft, imp_t.stat)
 # ma non dove la pagina ha un solo lemma, con un numero (contactus²): è una parola in due voci, non due omografi, e spostarne una
@@ -1455,7 +1471,14 @@ VOCI = [
      [{'name': 'af', 'args': {'1': 'nl', '2': 'ge-', '3': 'voelen'}, 'expansion': 'ge- + voelen'}]),
     ('en', 'English', 'binnacle', 'Corruption of earlier bittacle, from French habitacle. Or from obsolete Spanish bitácula.',
      [['bittacle', 'bittacle#English'], ['habitacle', 'habitacle#French'], ['bitácula', 'bitácula#Spanish']],
-     [der('en', 'fr', 'habitacle', 'French habitacle'), der('en', 'es', 'bitácula', 'Spanish bitácula')])]
+     [der('en', 'fr', 'habitacle', 'French habitacle'), der('en', 'es', 'bitácula', 'Spanish bitácula')]),
+    ('es', 'Spanish', 'soterrar', 'From tierra, or possibly a Late Latin subterrō, subterrāre, from Latin sub + terra.',
+     [['tierra', 'tierra#Spanish'], ['subterrō', 'subterro#Latin'], ['subterrāre', 'subterro#Latin']],
+     [der('es', 'LL.', 'subterrō, subterrāre', 'Late Latin subterrō, subterrāre', 'inh'), der('es', 'la', 'sub', 'Latin sub')]),
+    ('ca', 'Catalan', 'nus', 'Possibly a deverbal of nusar, from Vulgar Latin *nōdāre, from Latin nōdus. Alternatively, from the plural of nu, '
+     'from older Old Catalan nuu, from Vulgar Latin *nūdus, alteration of Latin nōdus.', [['nusar', 'nusar#Catalan'], ['nuu', 'nuu#Old Catalan']],
+     [der('ca', 'VL.', '*nōdāre', 'Vulgar Latin *nōdāre'), der('ca', 'la', 'nōdus', 'Latin nōdus'), der('ca', 'roa-oca', 'nuu', 'Old Catalan nuu', 'inh'),
+      der('ca', 'VL.', '*nūdus', 'Vulgar Latin *nūdus', 'inh'), der('ca', 'la', 'nōdus', 'Latin nōdus')])]
 tmp, esiti, esterni = tempfile.mkdtemp(), {}, {}
 for lingua, nome, parola, testo, links, tpl in VOCI:
     riga = json.dumps({'word': parola, 'lang_code': lingua, 'lang': nome, 'pos': 'noun', 'etymology_text': testo, 'etymology_links': links,
@@ -1483,6 +1506,10 @@ assert esiti['radiometrico'][0] == {A: ['radiometria'], B: ['radiometro']} and e
 # la prima ipotesi non toglie una voce inglese al dizionario: conta l'etimo esterno, come quando non si leggeva (binnacle)
 assert esiti['binnacle'] == ({('accolta', 3): ['bittacle'], B: ['bitácula']}, {'bittacle': ['habitacle']}), esiti['binnacle']
 assert esterni['binnacle'] and esterni['Osten'], esterni
+# due forme dello stesso etimo («subterrō, subterrāre»): anche nell'altra ipotesi vale la prima, come nella catena
+assert esiti['soterrar'][0] == {A: ['tierra'], B: ['subterro']}, esiti['soterrar']
+# lo stesso modello nelle due ipotesi («Latin nōdus»): l'altra comincia da quello che viene dopo «Alternatively», e la prima tiene la sua catena
+assert esiti['nus'][0] == {A: ['nusar'], B: ['nuu']} and esiti['nus'][1]['nodare'] == ['nodus'], esiti['nus']
 print('prima ipotesi collegata: l\'altra resta in', sum(B in e for e, _ in esiti.values()), 'voci, e quattro letture da non fare')
 PY
 python3 - <<'PY'

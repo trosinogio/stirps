@@ -931,8 +931,14 @@ def prima_ipotesi_collegata(v, lingua):
                  if ALIAS.get(t.get('name'), t.get('name')) in CON_ETIMO and t.get('expansion')]
     if not con_etimo or min(testo.find(t['expansion']) for t in con_etimo) < pos:
         return None                         # un modello prima della parola, o fuori dal testo: non si sa quale viene prima
-    altra = next(((t, i) for t in con_etimo if (i := testo.find(t['expansion'], passa.end())) >= 0), None)
+    # il primo nel testo, non nell'elenco: «deverbal of nusar, from VL. *nōdāre, from Latin nōdus. Alternatively, from … nuu, …
+    # alteration of Latin nōdus» (nus) ha due volte lo stesso modello, e l'altra ipotesi comincia da nuu
+    altra = min(((i, n, t) for n, t in enumerate(con_etimo) if (i := testo.find(t['expansion'], passa.end())) >= 0), default=None)
     segno = None
+    if altra:
+        uguali = [t for t in con_etimo if t['expansion'] == altra[2]['expansion']]
+        quale = min(testo.count(altra[2]['expansion'], 0, passa.end()), len(uguali) - 1)
+        altra = (uguali[quale], altra[0])
     if altra:
         tra = testo[passa.end():altra[1]]
         if '+' in GLOSSA_TRA_PARENTESI.sub('', tra):
@@ -944,7 +950,7 @@ def prima_ipotesi_collegata(v, lingua):
                                                and x[0][:1].isupper() <= (v.get('word') or '')[:1].isupper()), default=0)
         if lunga and SEGUE_IL_LORO_ETIMO.fullmatch(GLOSSA_TRA_PARENTESI.sub('', tra[seconda + lunga:])):
             return None                     # «inog or ineg (…), from Proto-Slavic *jьnogъ»: l'etimo del modello è di tutte e due
-        segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else '1')
+        segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else '1', quale)
     e = testo[m.end():pos].rstrip()
     affisso = lambda w: w.startswith('-') or w.lstrip('*').startswith('-') or w.endswith('-')
     if len(scelte) == 2:
@@ -967,9 +973,10 @@ def prima_ipotesi_collegata(v, lingua):
 
 def con_la_prima_ipotesi(conv, classici):
     '''I modelli della voce con quello della prima ipotesi in testa, e il segno «altra» sul modello con cui comincia l'altra
-    ipotesi (prima_ipotesi_collegata), il primo con la stessa espansione.'''
+    ipotesi (prima_ipotesi_collegata): tra quelli con la stessa espansione, quello di quel posto nel testo.'''
     altra = conv.pop('altra', None)
-    segnato = altra and next((t for t in classici if t.get('expansion') == altra[0]['expansion'] and t.get('name') in CON_ETIMO), None)
+    uguali = [t for t in classici if t.get('expansion') == altra[0]['expansion'] and t.get('name') in CON_ETIMO] if altra else []
+    segnato = uguali[min(altra[2], len(uguali) - 1)] if uguali else None
     return [conv] + [{**t, 'args': {**(t.get('args') or {}), 'altra': altra[1]}} if segnato is not None and t is segnato else t
                      for t in classici]
 
