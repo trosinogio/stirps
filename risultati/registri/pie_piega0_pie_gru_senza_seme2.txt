@@ -1,0 +1,5 @@
+pie/piega0 pie_gru_senza seme 2 su cuda
+  epoca 56: perdita 1.238, sviluppo ACC 0.079 TED 2.748 (migliore all’epoca 28: TED 2.685)
+  epoca 112: perdita 1.011, sviluppo ACC 0.142 TED 2.575 (migliore all’epoca 108: TED 2.543)
+  epoca 168: perdita 0.893, sviluppo ACC 0.118 TED 2.575 (migliore all’epoca 148: TED 2.543)
+  epoca 224: perdita 0.790, sviluppo ACC 0.110 TED 2.646 (migliore all’epoca 188: TED 2.496)

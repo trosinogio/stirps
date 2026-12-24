@@ -1,0 +1,1 @@
+pie/piega4 riclassifica pie_gru_x1+pie_riflessi semi 2, riflessi seme 2 su cuda
