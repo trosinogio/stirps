@@ -127,3 +127,24 @@
 - latino/famiglia, gli stessi tre modelli con il DPD e senza: lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_dpd_pi_x1 (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_trans_pi_x1 (fascio 10), su 10 gruppi appaiati: prova 34,75% contro 35,53%, -0,78 punti, t appaiato -0,84, p 0,42
 - latino/famiglia, la riclassificazione dell’insieme di sette: lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1 (fascio 10), su 10 gruppi appaiati: prova 38,20% contro 36,76%, +1,43 punti, t appaiato 3,66, p 0,0053
 - latino/famiglia, blocco 6a, il sistema scelto nel blocco 4: la probabilità delle figlie contro la quota di figlie ridate: lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p (fascio 10) contro lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi (fascio 10), su 10 gruppi appaiati: prova 40,57% contro 38,20%, +2,38 punti, t appaiato 3,46, p 0,0072
+
+**Indoeuropeo, le cinque pieghe insieme** (527 parole in almeno due rami; ± tra i gruppi):
+
+| sistema | fascio | gruppi | sviluppo ACC | prova ACC | prova TED | lasca | 2 rami | 3 rami | 4+ rami | un ramo solo |
+|---|---|---|---|---|---|---|---|---|---|---|
+| byt5_base | 1 | 2 | 18,50% | 14,80% ± 1,07 | 2,477 | 20,59% | 16,47% | 13,50% | 12,96% | 9,73% |
+| gru_lu | 1 | 5 | 8,25% | 7,32% ± 0,22 | 2,902 | 12,07% | 9,33% | 6,13% | 4,74% | 4,05% |
+| pie_gru | 1 | 5 | 14,05% | 12,18% ± 0,80 | 2,524 | 19,73% | 15,06% | 10,22% | 8,74% | 8,80% |
+| pie_gru2 | 1 | 5 | 14,96% | 11,39% ± 0,81 | 2,542 | 17,76% | 13,65% | 9,64% | 8,89% | 10,99% |
+| pie_gru_senza | 1 | 5 | 13,35% | 11,35% ± 0,86 | 2,623 | 18,22% | 12,78% | 10,36% | 9,63% | 7,89% |
+| pie_gru_x1 | 10 | 5 | 13,54% | 14,35% ± 0,59 | 2,476 | 22,31% | 17,33% | 11,82% | 11,26% | 9,55% |
+| pie_gru_x1+pie_gru2_x1+pie_trans_x1 | 10 | 5 | 19,50% | 18,14% ± 1,26 | 2,198 | 26,41% | 20,86% | 15,18% | 16,00% | 12,96% |
+| pie_gru_x5+pie_gru2_x5+pie_trans_x5 | 10 | 1 | 20,79% | 20,49% ± 0,00 | 2,121 | 28,27% | 23,92% | 16,06% | 18,52% | 13,33% |
+| pie_trans | 1 | 5 | 18,80% | 13,02% ± 0,98 | 2,521 | 19,85% | 15,29% | 11,09% | 10,67% | 11,31% |
+
+Il modello dei riflessi (pie_riflessi, 25 allenamenti): dalla protoforma giusta ridà esatte il 18,44% delle figlie delle parole di prova, distanza media 1,889.
+
+**Confronti sull’indoeuropeo** (fissati prima dei risultati; contano se passano tutte e due le prove):
+
+- (3) i dati: lo stesso GRU con tutti i dati: pie_gru contro gru_lu: 12,18% contro 7,32%, +4,86 punti; tra i gruppi t appaiato 12,26, p 0,00025; tra le famiglie da +3,00 a +6,73 (p 0,0002); **conta**
+- (4) le serie d’aiuto: pie_gru contro pie_gru_senza: 12,18% contro 11,35%, +0,83 punti; tra i gruppi t appaiato 1,92, p 0,13; tra le famiglie da -0,57 a +2,32 (p 0,25); non conta
