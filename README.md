@@ -68,7 +68,8 @@ prestiti, 11 trascrizioni che non si possono usare; 102 non lette. Non sono il g
 più gravi (349 figlie, colonna `scheda`) aspettano il suo, in un documento a parte. Quanto pesano lo misura
 `analisi/letture.py`: la proposta del blocco 6 ricostruisce esatte il 36,9% delle parole con le figlie tutte regolari e il
 10,3% di quelle con più di metà figlie non regolari. Un ramo in più con una figlia regolare vale +4,6 punti (da +2,2 a +7,4),
-un ramo in più senza figlie regolari −5,6 (da −8,3 a −2,9). È un’associazione, non la prova di una causa.
+un ramo in più senza figlie regolari −5,6 (da −8,3 a −2,9). È un’associazione, non la prova di una causa. Un campione riletto a
+caso regge: 32 figlie non regolari fuori dalle schede, tutte con un motivo valido; 24 regolari, una sola discutibile.
 
 ## Le misure
 
