@@ -66,7 +66,7 @@
   "tipo": "transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5"
  },
  "candidate": 3,
- "codice": "628514075d92946389cad349f0f81c7d07f6170b",
+ "codice": "96ff40f18587705ac142c36ac9e641f5473f3030+modifiche",
  "divisione": "ufficiale",
  "fascio": 10,
  "gruppi_per_i_pesi": 4,

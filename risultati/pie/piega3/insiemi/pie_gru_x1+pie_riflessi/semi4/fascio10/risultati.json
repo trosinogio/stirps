@@ -1,0 +1,68 @@
+{
+ "banco": "pie",
+ "base": {
+  "membri": [
+   [
+    "pie_gru",
+    4
+   ]
+  ],
+  "tipo": "pie_gru_x1"
+ },
+ "candidate": 7,
+ "codice": "96ff40f18587705ac142c36ac9e641f5473f3030+modifiche",
+ "divisione": "piega3",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 5,
+ "membri": [
+  [
+   "pie_gru",
+   4
+  ],
+  [
+   "pie_riflessi",
+   4
+  ]
+ ],
+ "misure": {
+  "altre": {
+   "ACC": 0.08450704225352113,
+   "BCFS": 0.4411577947983194,
+   "FER": null,
+   "NED": 0.4423012824421275,
+   "TED": 3.0,
+   "TER": 0.4722838137472284,
+   "n": 71
+  },
+  "dev": {
+   "ACC": 0.2125984251968504,
+   "BCFS": 0.5764819281978086,
+   "FER": null,
+   "NED": 0.3181914760654918,
+   "TED": 2.094488188976378,
+   "TER": 0.3463541666666667,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.11320754716981132,
+   "BCFS": 0.5403561025000806,
+   "FER": null,
+   "NED": 0.3710579514824798,
+   "TED": 2.311320754716981,
+   "TER": 0.39389067524115756,
+   "n": 106
+  }
+ },
+ "ottimo": [
+  10,
+  1.8,
+  0.2204724409448819
+ ],
+ "peso": 1.74,
+ "riflesso": [
+  "pie_riflessi",
+  4
+ ],
+ "sviluppo_incrociato": 0.1889763779527559,
+ "tipo": "pie_gru_x1+pie_riflessi"
+}

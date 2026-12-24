@@ -1,0 +1,180 @@
+{
+ "banco": "pie",
+ "base": {
+  "membri": [
+   [
+    "pie_gru",
+    0
+   ],
+   [
+    "pie_gru",
+    1
+   ],
+   [
+    "pie_gru",
+    2
+   ],
+   [
+    "pie_gru",
+    3
+   ],
+   [
+    "pie_gru",
+    4
+   ],
+   [
+    "pie_gru2",
+    0
+   ],
+   [
+    "pie_gru2",
+    1
+   ],
+   [
+    "pie_gru2",
+    2
+   ],
+   [
+    "pie_gru2",
+    3
+   ],
+   [
+    "pie_gru2",
+    4
+   ],
+   [
+    "pie_trans",
+    0
+   ],
+   [
+    "pie_trans",
+    1
+   ],
+   [
+    "pie_trans",
+    2
+   ],
+   [
+    "pie_trans",
+    3
+   ],
+   [
+    "pie_trans",
+    4
+   ]
+  ],
+  "tipo": "pie_gru_x5+pie_gru2_x5+pie_trans_x5"
+ },
+ "candidate": 8,
+ "codice": "96ff40f18587705ac142c36ac9e641f5473f3030+modifiche",
+ "divisione": "piega2",
+ "fascio": 10,
+ "gruppi_per_i_pesi": 1,
+ "membri": [
+  [
+   "pie_gru",
+   0
+  ],
+  [
+   "pie_gru",
+   1
+  ],
+  [
+   "pie_gru",
+   2
+  ],
+  [
+   "pie_gru",
+   3
+  ],
+  [
+   "pie_gru",
+   4
+  ],
+  [
+   "pie_gru2",
+   0
+  ],
+  [
+   "pie_gru2",
+   1
+  ],
+  [
+   "pie_gru2",
+   2
+  ],
+  [
+   "pie_gru2",
+   3
+  ],
+  [
+   "pie_gru2",
+   4
+  ],
+  [
+   "pie_trans",
+   0
+  ],
+  [
+   "pie_trans",
+   1
+  ],
+  [
+   "pie_trans",
+   2
+  ],
+  [
+   "pie_trans",
+   3
+  ],
+  [
+   "pie_trans",
+   4
+  ],
+  [
+   "pie_riflessi",
+   0
+  ]
+ ],
+ "misure": {
+  "altre": {
+   "ACC": 0.09333333333333334,
+   "BCFS": 0.5150958313650443,
+   "FER": null,
+   "NED": 0.38430158730158726,
+   "TED": 2.52,
+   "TER": 0.4055793991416309,
+   "n": 75
+  },
+  "dev": {
+   "ACC": 0.31496062992125984,
+   "BCFS": 0.6253363091987776,
+   "FER": null,
+   "NED": 0.2870516185476815,
+   "TED": 1.858267716535433,
+   "TER": 0.3072916666666667,
+   "n": 127
+  },
+  "test": {
+   "ACC": 0.1836734693877551,
+   "BCFS": 0.6066106435457469,
+   "FER": null,
+   "NED": 0.31583252348558466,
+   "TED": 1.9489795918367347,
+   "TER": 0.32318104906937395,
+   "n": 98
+  }
+ },
+ "ottimo": [
+  8,
+  2.5,
+  0.31496062992125984
+ ],
+ "peso": 2.5,
+ "riflesso": [
+  "pie_riflessi",
+  0
+ ],
+ "sviluppo_incrociato": 0.29133858267716534,
+ "tipo": "pie_gru_x5+pie_gru2_x5+pie_trans_x5+pie_riflessi~p"
+}

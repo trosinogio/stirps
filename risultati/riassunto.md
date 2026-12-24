@@ -132,19 +132,28 @@
 
 | sistema | fascio | gruppi | sviluppo ACC | prova ACC | prova TED | lasca | 2 rami | 3 rami | 4+ rami | un ramo solo |
 |---|---|---|---|---|---|---|---|---|---|---|
-| byt5_base | 1 | 2 | 18,50% | 14,80% ± 1,07 | 2,477 | 20,59% | 16,47% | 13,50% | 12,96% | 9,73% |
-| gru_lu | 1 | 5 | 8,25% | 7,32% ± 0,22 | 2,902 | 12,07% | 9,33% | 6,13% | 4,74% | 4,05% |
-| pie_gru | 1 | 5 | 14,05% | 12,18% ± 0,80 | 2,524 | 19,73% | 15,06% | 10,22% | 8,74% | 8,80% |
-| pie_gru2 | 1 | 5 | 14,96% | 11,39% ± 0,81 | 2,542 | 17,76% | 13,65% | 9,64% | 8,89% | 10,99% |
-| pie_gru_senza | 1 | 5 | 13,35% | 11,35% ± 0,86 | 2,623 | 18,22% | 12,78% | 10,36% | 9,63% | 7,89% |
-| pie_gru_x1 | 10 | 5 | 13,54% | 14,35% ± 0,59 | 2,476 | 22,31% | 17,33% | 11,82% | 11,26% | 9,55% |
-| pie_gru_x1+pie_gru2_x1+pie_trans_x1 | 10 | 5 | 19,50% | 18,14% ± 1,26 | 2,198 | 26,41% | 20,86% | 15,18% | 16,00% | 12,96% |
-| pie_gru_x5+pie_gru2_x5+pie_trans_x5 | 10 | 1 | 20,79% | 20,49% ± 0,00 | 2,121 | 28,27% | 23,92% | 16,06% | 18,52% | 13,33% |
-| pie_trans | 1 | 5 | 18,80% | 13,02% ± 0,98 | 2,521 | 19,85% | 15,29% | 11,09% | 10,67% | 11,31% |
+| byt5_base | 1 | 2 | 18,50% | 14,80% ± 1,07 | 2,477 | 20,21% | 16,47% | 13,50% | 12,96% | 9,73% |
+| gru_lu | 1 | 5 | 8,25% | 7,32% ± 0,22 | 2,902 | 11,35% | 9,33% | 6,13% | 4,74% | 4,05% |
+| pie_gru | 1 | 5 | 14,05% | 12,18% ± 0,80 | 2,524 | 18,52% | 15,06% | 10,22% | 8,74% | 8,80% |
+| pie_gru2 | 1 | 5 | 14,96% | 11,39% ± 0,81 | 2,542 | 16,74% | 13,65% | 9,64% | 8,89% | 10,99% |
+| pie_gru_senza | 1 | 5 | 13,35% | 11,35% ± 0,86 | 2,623 | 16,81% | 12,78% | 10,36% | 9,63% | 7,89% |
+| pie_gru_x1 | 10 | 5 | 13,54% | 14,35% ± 0,59 | 2,476 | 21,06% | 17,33% | 11,82% | 11,26% | 9,55% |
+| pie_gru_x1+pie_gru2_x1+pie_trans_x1 | 10 | 5 | 19,50% | 18,14% ± 1,26 | 2,198 | 25,12% | 20,86% | 15,18% | 16,00% | 12,96% |
+| pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi | 10 | 5 | 21,89% | 19,58% ± 1,53 | 2,105 | 27,59% | 20,16% | 19,12% | 18,96% | – |
+| pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p | 10 | 5 | 26,87% | 22,50% ± 0,89 | 1,910 | 31,73% | 22,43% | 22,63% | 22,52% | – |
+| pie_gru_x1+pie_riflessi | 10 | 5 | 17,42% | 14,88% ± 1,16 | 2,388 | 22,58% | 16,24% | 12,41% | 14,81% | 9,23% |
+| pie_gru_x1+pie_riflessi~p | 10 | 5 | 21,83% | 18,52% ± 1,35 | 2,088 | 26,87% | 18,75% | 18,83% | 17,78% | 8,75% |
+| pie_gru_x5+pie_gru2_x5+pie_trans_x5 | 10 | 1 | 20,79% | 20,49% ± 0,00 | 2,121 | 26,94% | 23,92% | 16,06% | 18,52% | 13,33% |
+| pie_gru_x5+pie_gru2_x5+pie_trans_x5+pie_riflessi | 10 | 1 | 23,62% | 20,87% ± 0,00 | 2,083 | 27,70% | 22,35% | 18,98% | 20,00% | 13,33% |
+| pie_gru_x5+pie_gru2_x5+pie_trans_x5+pie_riflessi~p | 10 | 1 | 29,76% | 24,48% ± 0,00 | 1,837 | 34,35% | 25,49% | 23,36% | 23,70% | 11,73% |
+| pie_trans | 1 | 5 | 18,80% | 13,02% ± 0,98 | 2,521 | 18,90% | 15,29% | 11,09% | 10,67% | 11,31% |
 
 Il modello dei riflessi (pie_riflessi, 25 allenamenti): dalla protoforma giusta ridà esatte il 18,44% delle figlie delle parole di prova, distanza media 1,889.
 
 **Confronti sull’indoeuropeo** (fissati prima dei risultati; contano se passano tutte e due le prove):
 
+- (1) la proposta contro il punto di partenza: pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10 contro gru_lu: 22,50% contro 7,32%, +15,18 punti; tra i gruppi t appaiato 41,59, p 2e-06; tra le famiglie da +12,39 a +18,01 (p 0,0002); **conta**
+- (2) la proposta contro ByT5, il metodo pubblicato: pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10 contro byt5_base: 22,50% contro 14,80%, +7,70 punti; tra i gruppi t di Welch 9,00, p 0,024; tra le famiglie da +5,23 a +10,24 (p 0,0002); **conta**
 - (3) i dati: lo stesso GRU con tutti i dati: pie_gru contro gru_lu: 12,18% contro 7,32%, +4,86 punti; tra i gruppi t appaiato 12,26, p 0,00025; tra le famiglie da +3,00 a +6,73 (p 0,0002); **conta**
 - (4) le serie d’aiuto: pie_gru contro pie_gru_senza: 12,18% contro 11,35%, +0,83 punti; tra i gruppi t appaiato 1,92, p 0,13; tra le famiglie da -0,57 a +2,32 (p 0,25); non conta
+- (5) i riflessi: pie_gru_x1+pie_gru2_x1+pie_trans_x1+pie_riflessi~p:10 contro pie_gru_x1+pie_gru2_x1+pie_trans_x1:10: 22,50% contro 18,14%, +4,36 punti; tra i gruppi t appaiato 8,13, p 0,0012; tra le famiglie da +2,41 a +6,38 (p 0,0002); **conta**
