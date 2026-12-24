@@ -1,0 +1,13 @@
+pie/piega1 gru_lu seme 1 su cuda
+  epoca 50: perdita 1.116, sviluppo ACC 0.039 TED 3.055 (migliore all’epoca 41: TED 3.039)
+  epoca 100: perdita 0.695, sviluppo ACC 0.079 TED 2.780 (migliore all’epoca 100: TED 2.780)
+  epoca 150: perdita 0.471, sviluppo ACC 0.071 TED 2.795 (migliore all’epoca 121: TED 2.646)
+  epoca 200: perdita 0.334, sviluppo ACC 0.094 TED 2.772 (migliore all’epoca 121: TED 2.646)
+  epoca 250: perdita 0.248, sviluppo ACC 0.063 TED 2.945 (migliore all’epoca 121: TED 2.646)
+  epoca 300: perdita 0.194, sviluppo ACC 0.087 TED 2.843 (migliore all’epoca 121: TED 2.646)
+  epoca 350: perdita 0.149, sviluppo ACC 0.087 TED 2.827 (migliore all’epoca 121: TED 2.646)
+  epoca 400: perdita 0.124, sviluppo ACC 0.087 TED 2.843 (migliore all’epoca 121: TED 2.646)
+  epoca 450: perdita 0.105, sviluppo ACC 0.071 TED 2.882 (migliore all’epoca 121: TED 2.646)
+  epoca 500: perdita 0.091, sviluppo ACC 0.079 TED 2.850 (migliore all’epoca 121: TED 2.646)
+  epoca 550: perdita 0.089, sviluppo ACC 0.087 TED 2.780 (migliore all’epoca 121: TED 2.646)
+  prova: ACC 0.0707 TED 2.8283 TER 0.5000 (epoca 121, 287.2 s, 1293880 parametri)

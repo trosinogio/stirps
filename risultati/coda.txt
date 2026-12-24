@@ -1351,3 +1351,46 @@
 2026-12-23 23:43:42 wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu semi 30-34, riflessi seme 2: ottimo sullo sviluppo con 4 candidate e peso 0.3: ACC 61.51% in 0.1 min (0 in coda, 1 in corso)
 2026-12-23 23:43:42 wikihan/ufficiale riclassifica transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu semi 35-39, riflessi seme 3: ottimo sullo sviluppo con 2 candidate e peso 0.9: ACC 60.74% in 0.1 min (0 in coda, 0 in corso)
 2026-12-23 23:43:48 lavori/blocco4c.txt: fatti 48
+2026-12-24 09:47:30 2 insieme: 18.6 allenamenti completi l’ora; secondi per epoca {'transformer_kim': 2.518, 'gru_lu': 0.547} (2 riusciti su 2)
+2026-12-24 09:47:56 4 insieme: 37.6 allenamenti completi l’ora; secondi per epoca {'transformer_kim': 2.751, 'gru_lu': 0.532} (4 riusciti su 4)
+2026-12-24 09:48:24 8 insieme: 62.2 allenamenti completi l’ora; secondi per epoca {'transformer_kim': 2.737, 'gru_lu': 0.72} (8 riusciti su 8)
+2026-12-24 09:48:54 12 insieme: 74.1 allenamenti completi l’ora; secondi per epoca {'transformer_kim': 2.896, 'gru_lu': 1.074} (12 riusciti su 12)
+2026-12-24 09:48:54 consigliati: 12 insieme (74.1 allenamenti l’ora al massimo)
+2026-12-24 09:48:55 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:55 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (40 già fatti)
+2026-12-24 09:48:55 lavori/blocco1.txt: già fatti 40
+2026-12-24 09:48:55 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (100 già fatti)
+2026-12-24 09:48:56 lavori/blocco2.txt: già fatti 100
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (460 già fatti)
+2026-12-24 09:48:56 lavori/blocco3.txt: già fatti 460
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (120 già fatti)
+2026-12-24 09:48:56 lavori/blocco3b.txt: già fatti 120
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (140 già fatti)
+2026-12-24 09:48:56 lavori/blocco5.txt: già fatti 140
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (113 già fatti)
+2026-12-24 09:48:56 lavori/blocco4.txt: già fatti 113
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (230 già fatti)
+2026-12-24 09:48:56 lavori/blocco4b.txt: già fatti 230
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 0 allenamenti, 0 insiemi e 0 riclassificazioni, 12 insieme (48 già fatti)
+2026-12-24 09:48:56 lavori/blocco4c.txt: già fatti 48
+2026-12-24 09:48:56 12 insieme (dalla prova di velocità)
+2026-12-24 09:48:56 coda: 150 allenamenti, 55 insiemi e 55 riclassificazioni, 12 insieme (0 già fatti)
+2026-12-24 09:53:51 pie/piega1 gru_lu seme 2: ACC 6.06% TED 3.030 in 4.9 min (248 in coda, 11 in corso)
+2026-12-24 09:53:53 pie/piega0 gru_lu seme 0: ACC 5.88% TED 2.853 in 4.9 min (247 in coda, 11 in corso)
+2026-12-24 09:53:53 pie/piega0 gru_lu seme 1: ACC 9.80% TED 3.000 in 4.9 min (247 in coda, 10 in corso)
+2026-12-24 09:53:53 pie/piega0 gru_lu seme 2: ACC 7.84% TED 3.029 in 4.9 min (247 in coda, 9 in corso)
+2026-12-24 09:53:53 pie/piega0 gru_lu seme 3: ACC 6.86% TED 2.784 in 4.9 min (247 in coda, 8 in corso)
+2026-12-24 09:53:53 pie/piega0 gru_lu seme 4: ACC 7.84% TED 2.912 in 4.9 min (247 in coda, 7 in corso)
+2026-12-24 09:53:53 pie/piega1 gru_lu seme 0: ACC 5.05% TED 2.909 in 4.9 min (247 in coda, 6 in corso)
+2026-12-24 09:53:53 pie/piega1 gru_lu seme 1: ACC 7.07% TED 2.828 in 4.9 min (247 in coda, 5 in corso)
+2026-12-24 09:53:53 pie/piega1 gru_lu seme 3: ACC 5.05% TED 3.101 in 4.9 min (247 in coda, 4 in corso)
+2026-12-24 09:53:53 pie/piega1 gru_lu seme 4: ACC 7.07% TED 2.919 in 4.9 min (247 in coda, 3 in corso)
+2026-12-24 09:53:53 pie/piega2 gru_lu seme 0: ACC 5.10% TED 2.949 in 4.9 min (247 in coda, 2 in corso)
+2026-12-24 09:53:53 pie/piega2 gru_lu seme 1: ACC 7.14% TED 3.000 in 4.9 min (247 in coda, 1 in corso)

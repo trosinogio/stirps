@@ -1,48 +1,48 @@
 {
- "consigliati": 8,
+ "consigliati": 12,
  "misure": [
   {
    "paralleli": 2,
-   "allenamenti_ora": 13.6,
+   "allenamenti_ora": 18.6,
    "minuti": 0.5,
    "secondi_per_epoca": {
-    "transformer_kim": 3.863,
-    "gru_lu": 0.701
+    "transformer_kim": 2.518,
+    "gru_lu": 0.547
    },
    "riusciti": 2
   },
   {
    "paralleli": 4,
-   "allenamenti_ora": 31.5,
+   "allenamenti_ora": 37.6,
    "minuti": 0.4,
    "secondi_per_epoca": {
-    "transformer_kim": 3.882,
-    "gru_lu": 0.563
+    "transformer_kim": 2.751,
+    "gru_lu": 0.532
    },
    "riusciti": 4
   },
   {
    "paralleli": 8,
-   "allenamenti_ora": 50.2,
+   "allenamenti_ora": 62.2,
    "minuti": 0.5,
    "secondi_per_epoca": {
-    "transformer_kim": 3.799,
-    "gru_lu": 0.799
+    "transformer_kim": 2.737,
+    "gru_lu": 0.72
    },
    "riusciti": 8
   },
   {
    "paralleli": 12,
-   "allenamenti_ora": 40.8,
-   "minuti": 0.7,
+   "allenamenti_ora": 74.1,
+   "minuti": 0.5,
    "secondi_per_epoca": {
-    "transformer_kim": 6.013,
-    "gru_lu": 1.706
+    "transformer_kim": 2.896,
+    "gru_lu": 1.074
    },
    "riusciti": 12
   }
  ],
- "processori": 16,
+ "processori": 64,
  "mps": true,
  "scheda": "NVIDIA GeForce RTX 3090"
 }
