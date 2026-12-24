@@ -1,0 +1,7 @@
+pie/piega2 pie_trans seme 0 su cuda
+/usr/local/lib/python3.12/dist-packages/torch/autograd/graph.py:979: UserWarning: Memory Efficient attention defaults to a non-deterministic algorithm. To explicitly enable determinism call torch.use_deterministic_algorithms(True, warn_only=False). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/attention_backward.cu:833.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+  epoca 10: perdita 1.604, sviluppo ACC 0.031 TED 3.024 (migliore all’epoca 10: TED 3.024)
+  epoca 20: perdita 1.267, sviluppo ACC 0.094 TED 2.890 (migliore all’epoca 17: TED 2.724)
+  epoca 30: perdita 1.070, sviluppo ACC 0.142 TED 2.425 (migliore all’epoca 30: TED 2.425)
+  epoca 40: perdita 0.958, sviluppo ACC 0.126 TED 2.654 (migliore all’epoca 37: TED 2.425)
