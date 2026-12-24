@@ -2,7 +2,7 @@
 """Crea un pod su RunPod che parte da solo con scripts/avvio_pod.sh (API GraphQL, con la chiave salvata come segreto di
 rete per api.runpod.io: qui non passa nessuna chiave). Costa dal momento in cui parte: si crea solo con il via libera.
 
-    python3 scripts/crea_pod.py --nome stirps-blocco4 [--massimo 0.34] [--riprova 60] [--pesi-da cd468nm50kia5l] [--prova]
+    python3 scripts/crea_pod.py --nome stirps-blocco4 [--massimo 0.34] [--riprova 60] [--pesi-da ID_DI_UN_POD_FERMO] [--prova]
 
 Prende la prima scheda libera, nell'ordine di SCHEDE, che non costi più di --massimo dollari l'ora, nella nuvola «sicura» o in
 quella «community» (costa meno, e per noi va bene: il pod non ha credenziali, e i dati sono pubblici). Le schede economiche vanno
