@@ -1768,6 +1768,7 @@ class Importatore:
         pos_primo, pos_iter_prec = None, None   # dove sta il primo etimo dell'ipotesi principale
         directly_prima = False          # «borrowed directly from Latin dictiō or from …»: «directly» prima dell'ultimo anello
         alt_preferita = None            # l'alternativa che il testo preferisce («or rather», «or more likely»)
+        alla_pari = False               # la prima alternativa è alla pari con la principale («From grinnen or grijnen + -iken»)
         # la forma confrontata di una parola condivisa («An eastern Mediterranean wanderwort of unknown origin; compare
         # Medieval Greek πίτα … Possibly from Vulgar Latin *picta», pitë): la proposta vale anche per lei (affini_non_etimi)
         affine_condiviso = None
@@ -2086,6 +2087,7 @@ class Importatore:
                         # «Perhaps from Latin lūstrō …; or rather, given the stressed vowel /o/, from Proto-Celtic
                         # *lowkstriko-» (lóstrego): il testo preferisce l'ipotesi dopo l'«or»
                         alt_preferita = len(alternative) - 1
+                    alla_pari = alla_pari or altra_dal_filtro == 'pari' and len(alternative) == 1
                     if pos_prima_alternativa is None:
                         pos_prima_alternativa = pos_eff
                     if n in AFFISSI:
@@ -2240,6 +2242,17 @@ class Importatore:
                     kb = self.lessema(lb or codice_lingua(a.get('1')) or lingua_voce, b)
                     archi.append({'etimo': kb, 'esito': k0, 'tipo': LOCALI[n], 'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
                     primo, prec = False, kb
+                elif b and a.get('altra') and n != 'variante':
+                    # l'altra ipotesi è una formazione nella lingua della voce: «From berg or clipping of bergsäker + -is»
+                    # (bergis), «Either from manto or back-formation from ammantare» (ammanto)
+                    kb = self.lessema(lb or codice_lingua(a.get('1')) or lingua_voce, b)
+                    if kb != k0 and all(x['etimo'] != kb for alt in [archi, *alternative] for x in alt):
+                        alternative.append([{'etimo': kb, 'esito': k0, 'tipo': LOCALI[n], 'ordine': 1, 'affisso': None, 'conf': 2,
+                                             'forma': None}])
+                        self.stat['alternative_formazioni_locali'] += 1
+                        if pos_primo is not None and inizio_frase(testo, pos_eff) == inizio_frase(testo, pos_primo):
+                            conf_voce = min(conf_voce, 2)
+                    catena_attiva = False
                 continue
             if n in CATENA and dopo_radice and not primo and n not in ('inh', 'inh+'):
                 # dopo la radice semitica dichiarata, un prestito, un calco o un etimo di un senso è un'altra ipotesi,
@@ -2496,6 +2509,12 @@ class Importatore:
             if comuni:
                 archi = [{**x, 'conf': min(x['conf'], 2)} for x in comuni]
                 self.stat['etimi_comuni_alle_ipotesi'] += 1
+        if alla_pari and alt_preferita is None and archi and not any(self.ha_pagina(x['etimo']) for x in archi) \
+                and all(self.ha_pagina(x['etimo']) for x in alternative[0]):
+            # tra due ipotesi alla pari, quella la cui parola ha una pagina: *sokolъ «from *sokotati or *sočiti + *-olъ», nl:neger
+            # «from earlier negro or from French nègre». L'altra porta a una parola senza niente sotto, e resta un'alternativa
+            alt_preferita = 0
+            self.stat['alternative_alla_pari_con_una_pagina'] += 1
         if alt_preferita is not None and archi:
             # la preferita diventa l'ipotesi principale e la prima un'alternativa, tutte e due con certezza al massimo 2
             archi, alternative[alt_preferita] = ([{**x, 'conf': min(x['conf'], 2)} for x in alternative[alt_preferita]],
@@ -2554,10 +2573,13 @@ class Importatore:
             self.con_ident.get(k.split('@', 1)[0], set()).discard(k)
 
     def una_forma(self, lingua, termine):
-        """Più forme nello stesso modello («ἀββα,ἀββᾶς»; «subterrō, subterrāre», soterrar): vale quella già nota, o la prima."""
+        """Più forme nello stesso modello («ἀββα,ἀββᾶς»; «subterrō, subterrāre», soterrar): vale la prima che ha una pagina
+        (*pewǵ- di «*pug-, *pewǵ-», *fukkōną), poi la prima già nota, o la prima."""
         parti = [x.strip() for x in termine.split(',') if x.strip()]
         self.stat['termini_multipli'] += 1
-        return next((x for x in parti if self.chiave_di(lingua, x) in self.lessemi), parti[0]) if parti else ''
+        pagine = (self.chiusura.get(lingua) or {}).get('lemmi', ())
+        return next((x for x in parti if nome_pagina(lingua, x.lstrip('*')) in pagine), None) \
+            or next((x for x in parti if self.chiave_di(lingua, x) in self.lessemi), parti[0]) if parti else ''
 
     def termine_catena(self, t, k0, lingua_voce, primo, v, contesto=None):
         """La voce dell'etimo di un modello di catena ({{inh}}, {{bor}}, {{der}}…): (voce, tipo, forma, glossa, scelta), o
@@ -3563,6 +3585,11 @@ class Importatore:
             # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»; non *vьsь@all, «village»)
             if s and len(sezioni) == 1 and len(s.etimologia) <= 1 and (n or legate(parole(ident), parole(s.glossa))):
                 return base, 'dell_unica_etimologia'
+            # o se la voce senza identificativo è la sua prima etimologia, letta con la sua glossa, e l'identificativo è suo
+            # (*wihtiz@thing, «essence, being», e *wihtiz@weight è la seconda; non *kosъ@noun: la voce senza identificativo non
+            # ha una glossa, e sotto ci sono parole delle due etimologie)
+            if s and n and len(s.etimologia) <= 1 and base in self.lette and self.lessemi.get(base, {}).get('propria'):
+                return base, 'della_prima_etimologia'
             return None, 'uno_di_piu'
         if not sezioni:
             return (None, 'senza_pagina_etimi_diversi') if self.etimi_in_conflitto(base, k) else (base, 'senza_pagina')

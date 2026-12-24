@@ -1272,7 +1272,13 @@ cat > "$PROVA/sla-pro.jsonl" <<'JSON'
 {"word": "bogъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bogъ", "etymology_number": 2, "pos": "noun", "etymology_templates": [{"name": "etymid", "args": {"1": "sla-pro", "2": "god"}, "expansion": ""}], "senses": [{"glosses": ["god"]}]}
 {"word": "dorga", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/dorga", "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "track"}, "expansion": ""}], "senses": [{"glosses": ["track, trail"]}]}
 JSON
-for L in ine-pro sla-pro; do
+cat > "$PROVA/gem-pro.jsonl" <<'JSON'
+{"word": "wihtiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wihtiz", "etymology_number": 1, "pos": "noun", "etymology_text": "From Proto-Indo-European *wékʷtis.", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "essence"}, "expansion": ""}, {"name": "inh", "args": {"1": "gem-pro", "2": "ine-pro", "3": "*wékʷtis"}, "expansion": "Proto-Indo-European *wékʷtis"}], "senses": [{"glosses": ["essence, being"], "senseid": ["gem-pro:thing"]}]}
+{"word": "wihtiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wihtiz", "etymology_number": 2, "pos": "noun", "senses": [{"glosses": ["weight"], "senseid": ["gem-pro:weight"]}]}
+{"word": "fukkōną", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/fukkōną", "etymology_number": 1, "pos": "verb", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "blow"}, "expansion": ""}], "senses": [{"glosses": ["to blow, gust"]}]}
+{"word": "fukkōną", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/fukkōną", "etymology_number": 2, "pos": "verb", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "strike"}, "expansion": ""}], "senses": [{"glosses": ["to strike, assail"]}]}
+JSON
+for L in ine-pro sla-pro gem-pro; do
   LINGUA=$L python3 filtra.py "$PROVA/$L.lemmi" "$PROVA/$L.glosse" < "$PROVA/$L.jsonl" 2> /dev/null
 done
 python3 - "$PROVA" <<'PY'
@@ -1289,7 +1295,7 @@ def prova(citazioni, precedenti={}, definite={}):
     """Le voci e gli archi dopo le letture e l'unione: citazioni è un elenco di (lingua, parola, [(etimo, identificativo), …])."""
     imp = Importatore()
     imp.glosse_precedenti, imp.glosse_definite = dict(precedenti), dict(definite)
-    for l in ('ine-pro', 'sla-pro'):
+    for l in ('ine-pro', 'sla-pro', 'gem-pro'):
         imp.carica_chiusura(l, f'{d}/{l}.lemmi', glosse=f'{d}/{l}.glosse')
     for lingua, parola, catena in citazioni:
         testo = 'From ' + ', from '.join(e.split(':', 1)[1] for e, _ in catena) + '.'
@@ -1325,6 +1331,16 @@ imp = prova([('ru', 'дорога', [('sla-pro:*dorga', None)]), ('pl', 'droga',
              ('cs', 'buk', [('sla-pro:*bukъ', 'echo')])])
 assert voci(imp, 'dorga') == ['*dorga', '*dorga@road'] and sotto(imp, 'sla-pro:*dorga') == ['droga', 'dráha', 'дорога'], voci(imp, 'dorga')
 assert voci(imp, 'bukъ') == ['*bukъ', '*bukъ@beech', '*bukъ@echo'] and imp.stat['identificativi_dell_unica_etimologia'] == 2, imp.stat
+# o se la voce senza identificativo è la prima etimologia, letta con la sua glossa, e l'identificativo è suo: *wihtiz@thing è *wihtiz
+# «essence, being», e *wihtiz@weight è l'altra (nel terzo giro del 24 dicembre 2026 57 parole restavano senza *wékʷtis). Non *fukkōną@blow:
+# la pagina non dà un etimo alla prima etimologia, e la voce senza identificativo può essere dell'altra («to strike»)
+imp = prova([('ang', 'wiht', [('gem-pro:*wihtiz', 'thing')]), ('got', 'waihts', [('gem-pro:*wihtiz', None)]), ('ang', 'gewiht', [('gem-pro:*wihtiz', 'weight')]),
+             ('no', 'fukka', [('gem-pro:*fukkōną', 'blow')]), ('sv', 'fokka', [('gem-pro:*fukkōną', None)]), ('dum', 'focken', [('gem-pro:*fukkōną', 'strike')])])
+assert voci(imp, 'wihtiz') == ['*wihtiz', '*wihtiz@weight'] and sotto(imp, 'gem-pro:*wihtiz') == ['waihts', 'wiht'], voci(imp, 'wihtiz')
+assert sotto(imp, 'ine-pro:*wékʷtis') == ['wihtiz'] and imp.stat['identificativi_della_prima_etimologia'] == 1, imp.stat
+assert voci(imp, 'fukkōną') == ['*fukkōną', '*fukkōną@blow', '*fukkōną@strike'], voci(imp, 'fukkōną')
+# di più forme nello stesso modello vale quella che ha una pagina: «*pug-, *pewǵ- (“to strike, assail”)», *fukkōną
+assert imp.una_forma('ine-pro', '*ḱwḗn, *ḱwṓ') == '*ḱwṓ' and imp.una_forma('ine-pro', '*ḱwḗn, *ḱwns') == '*ḱwḗn'
 # le radici omografe restano distinte, e così una radice con un identificativo solo
 imp = prova([('grc', 'κείρω', [('ine-pro:*(s)ker-', 'cut')]), ('la', 'curvus', [('ine-pro:*(s)ker-', 'turn')]), ('la', 'caro', [('ine-pro:*(s)ker-', None)]),
              ('grc', 'φημί', [('ine-pro:*bʰeh₂-', 'speak')]), ('la', 'for', [('ine-pro:*bʰeh₂-', None)])])
@@ -1478,7 +1494,25 @@ VOCI = [
     ('ca', 'Catalan', 'nus', 'Possibly a deverbal of nusar, from Vulgar Latin *nōdāre, from Latin nōdus. Alternatively, from the plural of nu, '
      'from older Old Catalan nuu, from Vulgar Latin *nūdus, alteration of Latin nōdus.', [['nusar', 'nusar#Catalan'], ['nuu', 'nuu#Old Catalan']],
      [der('ca', 'VL.', '*nōdāre', 'Vulgar Latin *nōdāre'), der('ca', 'la', 'nōdus', 'Latin nōdus'), der('ca', 'roa-oca', 'nuu', 'Old Catalan nuu', 'inh'),
-      der('ca', 'VL.', '*nūdus', 'Vulgar Latin *nūdus', 'inh'), der('ca', 'la', 'nōdus', 'Latin nōdus')])]
+      der('ca', 'VL.', '*nūdus', 'Vulgar Latin *nūdus', 'inh'), der('ca', 'la', 'nōdus', 'Latin nōdus')]),
+    ('ro', 'Romanian', 'blestem', 'Either from the verb blestema or from a Vulgar Latin root *blastemium, from blasphemium, from Ecclesiastical '
+     'Latin, Late Latin blasphemia. Compare Italian bestemmia.', [['blestema', 'blestema#Romanian']],
+     [der('ro', 'VL.', '-', 'Vulgar Latin', 'inh'), der('ro', 'EL.', '-', 'Ecclesiastical Latin', 'inh'),
+      der('ro', 'LL.', 'blasphemia', 'Late Latin blasphemia', 'inh')]),
+    ('ro', 'Romanian', 'însenina', 'From senin, or possibly from a Vulgar Latin root *inserenāre or from în + Latin serenāre.',
+     [['senin', 'senin#Romanian'], ['în', 'în#Romanian']], [der('ro', 'VL.', '-', 'Vulgar Latin', 'inh'), der('ro', 'la', 'serenāre', 'Latin serenāre')]),
+    ('sv', 'Swedish', 'bergis', 'From berg or clipping of bergsäker + -is.', [['berg', 'berg#Swedish'], ['bergsäker', 'bergsäker#Swedish']],
+     [{'name': 'clipping', 'args': {'1': 'sv', '2': 'bergsäker'}, 'expansion': 'clipping of bergsäker'}]),
+    ('it', 'Italian', 'ammanto', 'Either from manto or back-formation from ammantare.', [['manto', 'manto#Italian'], ['ammantare', 'ammantare#Italian']],
+     [{'name': 'back-formation', 'args': {'1': 'it', '2': 'ammantare'}, 'expansion': 'back-formation from ammantare'}]),
+    ('nl', 'Dutch', 'grinniken', 'From grinnen or grijnen + -iken.', [['grinnen', 'grinnen#Dutch'], ['grijnen', 'grijnen#Dutch']],
+     [{'name': 'suffix', 'args': {'1': 'nl', '2': 'grijnen', '3': 'iken'}, 'expansion': 'grijnen + -iken'}]),
+    ('nl', 'Dutch', 'neger', 'From earlier negro or from French nègre (“black person”), from Latin niger (“black”).', [['negro', 'negro#Dutch']],
+     [der('nl', 'fr', 'nègre', 'French nègre (“black person”)'), der('nl', 'la', 'niger', 'Latin niger (“black”)')]),
+    ('ro', 'Romanian', 'comânji', 'Probably from mânji, or possibly from Latin commingere, or influenced by it.', [['mânji', 'mânji#Romanian']],
+     [der('ro', 'la', 'commingere', 'Latin commingere', 'inh')])]
+# le parole che hanno una pagina: tra due ipotesi alla pari conta (grinniken, neger), se il testo ne preferisce una no (comânji)
+PAGINE = {'grinniken': ('nl', 'grijnen'), 'neger': ('fr', 'nègre'), 'comânji': ('la', 'commingere')}
 tmp, esiti, esterni = tempfile.mkdtemp(), {}, {}
 for lingua, nome, parola, testo, links, tpl in VOCI:
     riga = json.dumps({'word': parola, 'lang_code': lingua, 'lang': nome, 'pos': 'noun', 'etymology_text': testo, 'etymology_links': links,
@@ -1486,6 +1520,10 @@ for lingua, nome, parola, testo, links, tpl in VOCI:
     subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], input=riga.encode(), stderr=subprocess.DEVNULL,
                    env={**os.environ, 'LINGUA': lingua}, check=True)
     imp = Importatore()
+    if parola in PAGINE:
+        with open(f'{tmp}/pagine.tsv', 'w', encoding='utf-8') as f:
+            f.write(PAGINE[parola][1] + '\t1\tverb\tx' + '\t' * 7 + '\n')
+        imp.carica_chiusura(PAGINE[parola][0], os.devnull, glosse=f'{tmp}/pagine.tsv')
     for x in map(json.loads, open(f'{tmp}/out.jsonl', encoding='utf-8')):
         esterni[parola] = etimo_esterno(lingua, x)
         imp.voce(x, lingua_voce=lingua, parola=parola)
@@ -1510,6 +1548,13 @@ assert esterni['binnacle'] and esterni['Osten'], esterni
 assert esiti['soterrar'][0] == {A: ['tierra'], B: ['subterro']}, esiti['soterrar']
 # lo stesso modello nelle due ipotesi («Latin nōdus»): l'altra comincia da quello che viene dopo «Alternatively», e la prima tiene la sua catena
 assert esiti['nus'][0] == {A: ['nusar'], B: ['nuu']} and esiti['nus'][1]['nodare'] == ['nodus'], esiti['nus']
+# il primo modello dopo l'«or» nomina solo la lingua («a Vulgar Latin root *blastemium»): l'ipotesi è quella del primo con una parola (nel terzo
+# giro una quarantina di voci romene e arumene la perdeva); e un accorciamento o una retroformazione sono ipotesi come le altre
+assert esiti['blestem'][0] == {A: ['blestema'], B: ['blasphemia']} and esiti['însenina'][0] == {A: ['senin'], B: ['serenare']}, esiti
+assert esiti['bergis'][0] == {A: ['berg'], B: ['bergsäker']} and esiti['ammanto'][0] == {A: ['manto'], B: ['ammantare']}, esiti
+# due ipotesi alla pari, e solo la parola della seconda ha una pagina: resta accolta lei (*sokolъ restava su *sokotati, senza niente sotto)
+assert esiti['grinniken'][0] == {A: ['grijnen'], B: ['grinnen']} and esiti['neger'][0] == {A: ['nègre'], B: ['negro']}, esiti
+assert esiti['comânji'][0] == {A: ['mânji'], B: ['commingere']}, esiti['comânji']
 print('prima ipotesi collegata: l\'altra resta in', sum(B in e for e, _ in esiti.values()), 'voci, e quattro letture da non fare')
 PY
 python3 - <<'PY'

@@ -854,6 +854,8 @@ ALTRA_IPOTESI_DOPO = re.compile(
 GLOSSA_TRA_PARENTESI = re.compile(r'\s*\((?:[^()]|\([^()]*\))*\)')
 # il testo preferisce l'ipotesi che segue («Possibly from a contraction of þunresdæġ, but more likely from Old Norse þōrsdagr»)
 PREFERISCE_L_ALTRA = re.compile(r'\b(?:(?:more|most)\s+(?:likely|probabl[ey]|plausibl[ey])|rather|actually)\b', re.I)
+# dopo l'«or» un dubbio in più, un inciso o un'altra forma: le due ipotesi non sono alla pari
+NON_ALLA_PARI = re.compile(r'\b(?:possibly|perhaps|probably|maybe|less|influenc\w*)\b|[.;,*(]', re.I)
 # due forme della stessa parola e un etimo solo: «From an earlier inog or ineg (“Griffin”), from Proto-Slavic *jьnogъ» (noj)
 SEGUE_IL_LORO_ETIMO = re.compile(r'\s*,?\s*(?:(?:both|all|each|itself|ultimately|in\s+turn|and)\s+)*(?:from|via)\s+$', re.I)
 
@@ -933,14 +935,17 @@ def prima_ipotesi_collegata(v, lingua):
         return None                         # un modello prima della parola, o fuori dal testo: non si sa quale viene prima
     # il primo nel testo, non nell'elenco: «deverbal of nusar, from VL. *nōdāre, from Latin nōdus. Alternatively, from … nuu, …
     # alteration of Latin nōdus» (nus) ha due volte lo stesso modello, e l'altra ipotesi comincia da nuu
-    altra = min(((i, n, t) for n, t in enumerate(con_etimo) if (i := testo.find(t['expansion'], passa.end())) >= 0), default=None)
-    segno = None
+    dopo = sorted((i, n, t) for n, t in enumerate(con_etimo) if (i := testo.find(t['expansion'], passa.end())) >= 0)
+    altra, segno = dopo[0] if dopo else None, None
     if altra:
+        tra = testo[passa.end():altra[0]]
+        # il primo modello può nominare solo la lingua: «or from a Vulgar Latin root *blastemium, from …, Late Latin blasphemia»
+        # (blestem): l'etimo dell'altra ipotesi è quello del primo che segue nella frase con una parola
+        altra = next((x for x in dopo if porta_etimo({**x[2], 'name': ALIAS.get(x[2].get('name'), x[2].get('name'))})
+                      and not re.search(r'[.;]\s', testo[altra[0]:x[0]])), altra)
         uguali = [t for t in con_etimo if t['expansion'] == altra[2]['expansion']]
         quale = min(testo.count(altra[2]['expansion'], 0, passa.end()), len(uguali) - 1)
         altra = (uguali[quale], altra[0])
-    if altra:
-        tra = testo[passa.end():altra[1]]
         if '+' in GLOSSA_TRA_PARENTESI.sub('', tra):
             return None                     # «From X or Y + Z» (pompelmoes): un composto, non due ipotesi
         seconda = re.match(r'\s*(?:from\s+)?', tra, re.I).end()
@@ -950,7 +955,9 @@ def prima_ipotesi_collegata(v, lingua):
                                                and x[0][:1].isupper() <= (v.get('word') or '')[:1].isupper()), default=0)
         if lunga and SEGUE_IL_LORO_ETIMO.fullmatch(GLOSSA_TRA_PARENTESI.sub('', tra[seconda + lunga:])):
             return None                     # «inog or ineg (…), from Proto-Slavic *jьnogъ»: l'etimo del modello è di tutte e due
-        segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else '1', quale)
+        # alla pari: «From grinnen or grijnen + -iken», «or from French nègre», non «or possibly from …» né «Alternatively …»
+        segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else
+                 'pari' if re.fullmatch(r'\s*,?\s*or', passa.group(0), re.I) and not NON_ALLA_PARI.search(tra) else '1', quale)
     e = testo[m.end():pos].rstrip()
     affisso = lambda w: w.startswith('-') or w.lstrip('*').startswith('-') or w.endswith('-')
     if len(scelte) == 2:
