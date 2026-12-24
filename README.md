@@ -40,6 +40,7 @@ prossimo passo è l’indoeuropeo, il blocco 6: il banco nuovo e le regole sono 
 | `germanico` | protogermanico | gotico, norreno, antico inglese, antico alto tedesco, antico sassone | 2.575 | 2.070 / 251 / 254 |
 | `slavo` | protoslavo | slavo ecclesiastico antico, russo, ucraino, polacco, ceco, serbocroato, bulgaro, sloveno | 4.250 | 3.431 / 397 / 422 |
 | `indoeuropeo` | protoindoeuropeo | latino, greco, sanscrito, gotico, slavo ecclesiastico, irlandese antico, lituano, ittita, armeno antico, tocario B, avestico, antico inglese, norreno, antico alto tedesco | 902 | 750 / 74 / 78 |
+| `pie` | protoindoeuropeo, a rotazione (blocco 6) | 41 lingue attestate di 11 rami, al massimo quattro per ramo | 654 di prova, più 23.034 di addestramento | cinque pieghe da 98–122 parole; sviluppo fisso, 127 |
 
 Le serie di Stirps: per ogni protoforma, i soli passaggi ereditari che Wiktionary dichiara (non i legami che Stirps
 ricava da sé), anche attraverso le fasi intermedie (latino volgare, francese antico, protoitalico), e per ogni lingua
@@ -53,8 +54,8 @@ Le parti per la divisione casuale e i conteggi per lingua stanno in `dati/manife
   il 30% delle altre parole: `rapporti/fase2.md`), quindi la prima persona resta;
 - a pari distanza vince il riflesso che viene prima in ordine alfabetico: il serbocroato scrive ogni parola in due
   alfabeti (vince quello latino), l’alto tedesco antico ha molte varianti grafiche (402 pareggi);
-- i lemmi indoeuropei di Wiktionary portano a volte il confine di morfema (\*speh₂-tleh₂): il trattino resta un
-  segmento.
+- i lemmi indoeuropei di Wiktionary portano a volte il confine di morfema (\*speh₂-tleh₂): nel banco `indoeuropeo` il
+  trattino resta un segmento, nel banco `pie` si toglie.
 
 ## Le misure
 
@@ -341,6 +342,10 @@ quarto ha i trattini tra i morfemi, che nessuna figlia può dire.
 - **Le domande,** tutte sulle stesse 527 parole: (1) la principale, la proposta contro il punto di partenza; (2) la proposta
   contro ByT5; (3) il GRU con tutti i dati contro il punto di partenza, cioè quanto valgono i dati; (4) il GRU con e senza le
   serie d’aiuto; (5) la proposta con e senza i riflessi.
+- **Le prove preliminari** (sulla CPU, un seme, solo le 127 parole di D) sono servite a due scelte, chiuse prima di accendere
+  la GPU. I dati nuovi aiutano: lo stesso GRU passa dal 9,4% al 14,2%, il Transformer con tutti i dati fa il 17,3%, e i due
+  insieme con il fascio il 21,3%, con la forma giusta tra le prime dieci nel 43%. E un embedding dei segmenti fatto di lettera
+  più segni (`EmbeddingComposto`) non cambia niente di chiaro (15,7%, ma una distanza media un po’ peggiore): non si usa.
 - **Un miglioramento conta** se passa due prove, come sul latino: tra i gruppi (p < 0,05: t appaiato se i semi sono gli stessi,
   altrimenti di Welch), e tra le famiglie di parole (l’intervallo al 95% riestraendole non comprende lo zero).
 - **Solo descrittivi:** i quindici modelli insieme con i riflessi (un gruppo); l’esattezza per numero di rami; quella «lasca», a
@@ -387,6 +392,7 @@ velocità; il registro della coda è in `risultati/coda.txt`, la tabella in `ris
 ```bash
 python -m ricostruzione costruisci --stirps ../stirps        # le serie dal pacchetto dati di Stirps
 python -m ricostruzione wikihan --sorgente ../reranked-reconstruction   # WikiHan con la divisione ufficiale
+python -m ricostruzione indoeuropeo --stirps ../stirps       # il banco indoeuropeo a rotazione («pie»)
 pip install -r requirements.txt                              # PanPhon e LingRex, per FER e BCFS
 python -m ricostruzione basi --rapporto rapporti/basi.md     # i modelli di base su tutti i banchi
 python -m ricostruzione valuta --banco latino --divisione famiglia --previsioni previsioni.tsv
@@ -394,6 +400,7 @@ python -m ricostruzione allena --banco wikihan --divisione ufficiale --conf conf
 python -m ricostruzione insieme --banco wikihan --divisione ufficiale --conf conf/transformer_kim.json,conf/gru_lu.json --semi 20-24 --fasci 1,5
 python -m ricostruzione riassumi                             # media e deviazione standard, e la scelta sullo sviluppo
 python -m ricostruzione confronta --banco latino --divisione famiglia --a lat_gru_dpd_x1:10 --b gru_lu   # sulle parole
+python -m ricostruzione confronta --banco pie --divisione pieghe --a pie_gru --b gru_lu   # le cinque pieghe insieme
 python -m ricostruzione coda --lavori lavori/blocco1.txt --paralleli 8 --ramo risultati-gpu   # la coda (su GPU)
 python -m unittest discover -s test                          # il collaudo (i test dei modelli neurali vogliono PyTorch)
 ```
@@ -421,10 +428,10 @@ python analisi/affidabilita.py ../risultati-gpu/risultati wikihan/ufficiale 'dpd
    58,93% contro 57,26% con 10 modelli; con 2, 56,89%, una differenza non significativa), riclassificazione con la
    previsione dei riflessi (Lu et al. 2024; blocco 5, fatto il 23 dicembre 2026: 60,55%), il DPD di Lu, Xie, Mortensen
    (ACL 2024) su WikiHan e sul latino (blocco 4, fatto il 23 dicembre 2026: 59,82% con un modello solo, il latino dal
-   33,61% al 38,20%). Restano i tratti fonologici in ingresso, l’addestramento su più famiglie insieme (latino,
-   germanico, slavo verso l’indoeuropeo) e l’aumento dei dati, su una GPU a noleggio.
-4. **L’indoeuropeo**, con il modello validato sul latino: accordo con le ricostruzioni di Wiktionary, e le
-   ricostruzioni nuove proposte dal modello da guardare una per una.
+   33,61% al 38,20%), il riordino con la probabilità delle figlie (blocco 6a, fatto il 24 dicembre 2026: 61,10% e 40,57%).
+   Resta l’aumento dei dati.
+4. **L’indoeuropeo** (blocco 6, pronto): l’accordo con le ricostruzioni di Wiktionary su parole mai viste; poi le
+   ricostruzioni nuove proposte dal modello, ciascuna con la sua sicurezza, da guardare una per una.
 
 ## Licenze
 
