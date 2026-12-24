@@ -3346,24 +3346,28 @@ class Importatore:
 
     def collega_participi(self):
         """Le forme citate come etimi si legano al loro lemma: il participio (aperto < apertus < aperiō) per
-        derivazione, le altre forme flesse (loro < illōrum < ille) con un legame indeterminato."""
-        for lingua, pagina, dove in sorted(self.participi):
-            k = chiave(lingua, pagina)
-            if k not in self.lessemi or k in self.ipotesi:
-                continue
-            verbo = self.chiusura[lingua][dove][pagina]
-            _, pv, omo_v, _ = self.risolvi(lingua, verbo, None)
-            kv = self.lessema(lingua, pv, omografo=omo_v)
-            if kv == k:
-                continue
-            self.segna_scelta(k, kv)
-            kh = k + '#wikt'
-            self.ipotesi[k] = {'chiave': kh, 'esito': k, 'etichetta': 'Wiktionary', 'stato': 'accolta', 'confidenza': 3,
-                               'origine': 'etimo', 'nota': None}
-            self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': kv, 'esito': k,
-                                   'tipo': 'derivazione' if dove == 'participi' else 'generico',
-                                   'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
-            self.stat[f'{dove}_collegati_al_lemma_{lingua}'] += 1
+        derivazione, le altre forme flesse (loro < illōrum < ille) con un legame indeterminato. Il lemma può essere a sua
+        volta una forma (destillatum < destillatus < destillō): si continua finché ne arrivano di nuove."""
+        viste = set()
+        while nuove := sorted(self.participi - viste):
+            viste.update(nuove)
+            for lingua, pagina, dove in nuove:
+                k = chiave(lingua, pagina)
+                if k not in self.lessemi or k in self.ipotesi:
+                    continue
+                verbo = self.chiusura[lingua][dove][pagina]
+                _, pv, omo_v, _ = self.risolvi(lingua, verbo, None)
+                kv = self.lessema(lingua, pv, omografo=omo_v)
+                if kv == k:
+                    continue
+                self.segna_scelta(k, kv)
+                kh = k + '#wikt'
+                self.ipotesi[k] = {'chiave': kh, 'esito': k, 'etichetta': 'Wiktionary', 'stato': 'accolta', 'confidenza': 3,
+                                   'origine': 'etimo', 'nota': None}
+                self.relazioni.append({'chiave': kh + '#0', 'ipotesi': kh, 'etimo': kv, 'esito': k,
+                                       'tipo': 'derivazione' if dove == 'participi' else 'generico',
+                                       'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
+                self.stat[f'{dove}_collegati_al_lemma_{lingua}'] += 1
 
     def verbi_dei_participi_muti(self):
         """I verbi dei participi_muti che il dizionario non ha ancora entrano; se alla fine non legano niente, escono
@@ -5108,8 +5112,10 @@ class Importatore:
         """Gli archi che chiudono un ciclo. Dentro ogni gruppo di voci che si raggiungono a vicenda restano prima gli archi
         delle ipotesi accolte, poi i più certi, e cade l'arco che chiuderebbe il ciclo: un'alternativa debole (stûken <
         stûke) o «May be related to Latin alucinor» sulla pagina di ἀλύω non tagliano più l'arco accolto e certo
-        (stûke < stûken, alucinor < ἀλύω). Un'accolta rimasta senza archi torna «ignota» (svuotata): chiudi_su_radici
-        le mette al posto la radice dichiarata, se c'è."""
+        (stûke < stûken, alucinor < ἀλύω); a pari certezza degli archi cade quello dell'ipotesi meno certa (goccia «from
+        gocciare or from a Vulgar Latin *guttia», gocciare «from goccia + -are»). Un'accolta rimasta senza archi prende
+        quelli di un'altra ipotesi della sua pagina, se ce n'è una (goccia < *guttia); se no torna «ignota» (svuotata):
+        chiudi_su_radici le mette al posto la radice dichiarata, se c'è."""
         figli = defaultdict(list)
         for r in self.relazioni:
             figli[r['etimo']].append(r['esito'])
@@ -5142,6 +5148,7 @@ class Importatore:
                         if x == u:
                             break
         stato = {h['chiave']: h['stato'] for h in self.ipotesi.values()}
+        certezza = {h['chiave']: h['confidenza'] or 0 for h in self.ipotesi.values()}
         interni = defaultdict(list)
         for i, r in enumerate(self.relazioni):
             if r['etimo'] == r['esito'] or gruppo.get(r['etimo']) == gruppo.get(r['esito']):
@@ -5167,7 +5174,7 @@ class Importatore:
             # un calco semantico spiega un senso, non la parola: cade per primo (ar:نوبة «semantic loan from Ottoman نوبت»
             # tagliava fa-cls:نوبت < ar:نوبة)
             for i, r in sorted(archi, key=lambda x: (stato.get(x[1].get('ipotesi')) != 'accolta', x[1].get('tipo') == 'calco_semantico',
-                                                     -(x[1].get('conf') or 0), x[0])):
+                                                     -(x[1].get('conf') or 0), -certezza.get(x[1].get('ipotesi'), 0), x[0])):
                 if r.get('tipo') == 'calco_semantico' and r['etimo'] != r['esito'] and raggiunge(r['esito'], r['etimo']):
                     self.stat['cicli_calchi_semantici_tolti'] += 1
                 if r['etimo'] == r['esito'] or raggiunge(r['esito'], r['etimo']):
@@ -5180,6 +5187,17 @@ class Importatore:
         self.stat['archi_tolti_per_cicli'] += prima - len(self.relazioni)
         con_archi = {r['ipotesi'] for r in self.relazioni}
         svuotate -= con_archi
+        # le altre ipotesi della pagina per le accolte svuotate, e i loro archi
+        esiti = {h['esito'] for h in self.ipotesi.values() if h['chiave'] in svuotate and h['stato'] == 'accolta'}
+        altre, archi_di = defaultdict(list), defaultdict(list)
+        for ko, o in self.ipotesi.items():
+            if o['esito'] in esiti and o['stato'] != 'accolta' and o['chiave'] in con_archi \
+                    and o['chiave'].startswith(o['esito'] + '#wikt-o'):
+                altre[o['esito']].append(ko)
+        scelte = {self.ipotesi[ko]['chiave'] for ks in altre.values() for ko in ks}
+        for r in self.relazioni if scelte else ():
+            if r['ipotesi'] in scelte:
+                archi_di[r['ipotesi']].append(r)
         for kk, h in list(self.ipotesi.items()):
             if h['chiave'] in svuotate and h['stato'] == 'accolta':
                 alt1 = self.ipotesi.get(h['esito'] + '#wikt-alt1')
@@ -5189,6 +5207,16 @@ class Importatore:
                     alt1['stato'], alt1['confidenza'], alt1['etichetta'] = 'accolta', min(alt1['confidenza'], 2), 'Wiktionary'
                     del self.ipotesi[kk]
                     self.stat['intermedi_al_voto_dopo_un_ciclo'] += 1
+                    continue
+                if h['chiave'] == h['esito'] + '#wikt' and altre.get(h['esito']):
+                    # l'altra ipotesi della pagina, la più certa: i suoi archi passano all'accolta, che tiene la nota
+                    ko = max(altre[h['esito']], key=lambda x: self.ipotesi[x]['confidenza'])
+                    o = self.ipotesi[ko]
+                    for n_, r in enumerate(archi_di[o['chiave']]):
+                        r['ipotesi'], r['chiave'] = h['chiave'], f"{h['chiave']}#{n_}"
+                    h['confidenza'] = min(h['confidenza'], o['confidenza'], 2)
+                    del self.ipotesi[ko]
+                    self.stat['altra_ipotesi_dopo_un_ciclo'] += 1
                     continue
                 h['origine'], h['svuotata'] = 'ignota', True
                 self.stat['accolte_svuotate_dai_cicli'] += 1

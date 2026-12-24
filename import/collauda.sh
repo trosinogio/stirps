@@ -1504,6 +1504,9 @@ cat > "$PROVA/la.jsonl" <<'JSON'
 {"word": "domo", "lang_code": "la", "pos": "verb", "etymology_text": "From Proto-Indo-European *demh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*demh₂-"}, "expansion": "Proto-Indo-European *demh₂-"}], "senses": [{"glosses": ["to tame"]}]}
 {"word": "domitus", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["tamed"], "form_of": [{"word": "domō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
 {"word": "domitus", "lang_code": "la", "pos": "adj", "senses": [{"glosses": ["tame"]}]}
+{"word": "destillo", "lang_code": "la", "pos": "verb", "etymology_text": "From dē- + stīllō.", "etymology_templates": [{"name": "af", "args": {"1": "la", "2": "dē-", "3": "stīllō"}, "expansion": "dē- + stīllō"}], "senses": [{"glosses": ["to drip down"]}]}
+{"word": "destillatus", "lang_code": "la", "pos": "verb", "etymology_text": "Perfect passive participle of dēstillō.", "senses": [{"glosses": ["distilled"], "form_of": [{"word": "dēstillō"}], "tags": ["form-of", "participle", "passive", "perfect"]}]}
+{"word": "destillatum", "lang_code": "la", "pos": "verb", "senses": [{"glosses": ["inflection of dēstillātus:"], "form_of": [{"word": "dēstillātus"}], "tags": ["form-of", "neuter", "nominative", "participle", "singular"]}]}
 {"word": "foedus", "lang_code": "la", "pos": "noun", "etymology_number": 1, "etymology_text": "From Proto-Indo-European *bʰeydʰ-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeydʰ-"}, "expansion": "Proto-Indo-European *bʰeydʰ-"}], "senses": [{"glosses": ["treaty, compact, alliance"]}, {"glosses": ["agreement, bond"]}]}
 {"word": "foedus", "lang_code": "la", "pos": "adj", "etymology_number": 2, "etymology_text": "From Proto-Indo-European *bʰeyh₂-.", "etymology_templates": [{"name": "der", "args": {"1": "la", "2": "ine-pro", "3": "*bʰeyh₂-"}, "expansion": "Proto-Indo-European *bʰeyh₂-"}], "senses": [{"glosses": ["filthy, foul, disgusting"]}]}
 JSON
@@ -1538,7 +1541,11 @@ imp.carica_chiusura('la', f'{d}/la.lemmi', f'{d}/la.forme', f'{d}/la.glosse')
 assert imp.chiusura['la']['participi_di_lemmi']['victus'] == ['vincō'], imp.chiusura['la']['participi_di_lemmi']
 for lingua, parola, testo, tpl in VOCI:
     imp.voce({'w': parola, 'p': 'adj', 't': testo, 'g': ['x'], 'tpl': tpl}, lingua_voce=lingua, parola=parola)
-imp.collega_participi(); imp.chiudi(3); imp.collega_participi(); imp.lega_participi_muti()
+imp.collega_participi(); imp.chiudi(3)
+# una pagina letta con la chiusura, dopo il primo collega_participi()
+imp.voce({'w': 'destillat', 'p': 'noun', 't': 'From Latin dēstillātum.', 'g': ['distillate'],
+          'tpl': [der('da', 'la', 'dēstillātum', 'Latin dēstillātum')]}, lingua_voce='da', parola='destillat')
+imp.collega_participi(); imp.lega_participi_muti()
 completa_glosse(imp, f'{d}/la.glosse', 'la')
 for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali'):
     getattr(imp, passo)()
@@ -1559,6 +1566,9 @@ assert etimi('es:completo') == [('la:completus', None)] and etimi('la:completus'
 assert etimi('en:latent') == [('la:latens', None)] and etimi('la:latens') == [('la:lateo', None)], (etimi('en:latent'), etimi('la:latens'))
 assert etimi('es:duendo') == [('la:domitus', None)] and etimi('la:domitus') == [('itc-pro:*domatos', None)], (etimi('es:duendo'), etimi('la:domitus'))
 assert imp.stat['participi_muti_dal_verbo'] == 1, imp.stat['participi_muti_dal_verbo']
+# due forme di fila: il neutro del participio, il participio, il verbo (allevatum, saepti: la catena si fermava al participio)
+assert etimi('da:destillat') == [('la:destillatum', None)] and etimi('la:destillatum')[0][0] == 'la:destillatus' and \
+    etimi('la:destillatus')[0][0] == 'la:destillo', (etimi('da:destillat'), etimi('la:destillatum'), etimi('la:destillatus'))
 # la glossa: quella pubblicata resta, anche se la pagina non la dà (victus «nourishment»), ma non se è il senso di un omografo
 glossa = lambda k: imp.scegli_glossa(imp.lessemi['enwikt:' + k])
 assert glossa('la:foedus') == 'treaty, compact, alliance' and glossa('la:foedus:2') == 'filthy, foul, disgusting', (glossa('la:foedus'), glossa('la:foedus:2'))
@@ -1951,6 +1961,28 @@ imp.chiudi_su_radici()
 assert etichette('la', 'alucinor') == [('Wiktionary (radice dichiarata)', 'accolta')] or \
     etichette('grc', 'ἀλύω') == [('Wiktionary (radice dichiarata)', 'accolta')] and catena('la', 'alucinor') == ['alucinor', 'ἀλύω', 'h₂elh₂-'], \
     (etichette('la', 'alucinor'), etichette('grc', 'ἀλύω'), catena('la', 'alucinor'))
+# due pagine che si citano a vicenda (goccia «from gocciare or from a Vulgar Latin *guttia», gocciare «from goccia + -are»): cade
+# l'arco della più incerta, che prende l'altra ipotesi della sua pagina, in qualunque ordine si leggano. Prima goccia restava sotto
+# gocciare, e gocciare senza etimo (frette e fretter); lambrisser restava senza archi, con la sua alternativa accanto
+def _a_vicenda(incerta, prima, altra, certa, a_rovescio):
+    """Le etimologie accolte di due voci: incerta «from prima or from altra», certa «from incerta»."""
+    imp = Importatore()
+    voci = [{'w': incerta, 't': f'From {prima} or from {altra[1]}.', 'tpl': [
+                {'n': 'der', 'a': {'1': 'it', '2': 'it', '3': prima, 'prima': '1'}, 'e': prima},
+                {'n': 'der', 'a': {'1': 'it', '2': altra[0], '3': altra[1], 'altra': '1'}, 'e': altra[1]}]},
+            {'w': certa, 't': f'From {incerta}.', 'tpl': [{'n': 'der', 'a': {'1': 'it', '2': 'it', '3': incerta}, 'e': incerta}]}]
+    for v in voci[::-1] if a_rovescio else voci:
+        imp.voce(v, lingua_voce='it')
+    for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'togli_cicli', 'chiudi_su_radici', 'togli_cicli', 'promuovi_alternative'):
+        getattr(imp, passo)()
+    return {imp.lessemi[h['esito']]['lemma']: (h['confidenza'], [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni if r['ipotesi'] == h['chiave']])
+            for h in imp.ipotesi.values() if h['stato'] == 'accolta'}, [h['chiave'] for h in imp.ipotesi.values() if h['stato'] != 'accolta']
+for _rovescio in (False, True):
+    assert _a_vicenda('goccia', 'gocciare', ('la-vul', '*guttia'), 'gocciare', _rovescio) == \
+        ({'goccia': (2, ['guttia']), 'gocciare': (3, ['goccia'])}, []), _a_vicenda('goccia', 'gocciare', ('la-vul', '*guttia'), 'gocciare', _rovescio)
+    # senza un ciclo la prima ipotesi resta accolta e l'altra un'alternativa
+    assert _a_vicenda('colmare', 'colmo', ('la', 'cumulo'), 'colmata', _rovescio) == \
+        ({'colmare': (2, ['colmo']), 'colmata': (3, ['colmare'])}, ['enwikt:it:colmare#wikt-o1'])
 # «<id:?>» non è un identificativo; le forme in «-» delle protolingue figlie e i temi nominali PIE non sono radici
 from wiktionary import forma_ricostruita
 assert imp.lessema('ine-pro', '*seyb-', ident='?') == imp.lessema('ine-pro', '*seyb-')
