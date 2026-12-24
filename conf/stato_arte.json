@@ -33,6 +33,15 @@
       {"sistema": "Trans-DPD-ΠM di Lu, Xie, Mortensen 2024 (la deviazione standard non è pubblicata: qui 1,22, la più alta tra i sistemi dello stesso banco)", "ACC": 0.5763, "dev_std": 0.0122, "n": 10},
       {"sistema": "GRU a fascio con riclassificazione GRU e dati aumentati di Lu, Wang, Mortensen 2024", "ACC": 0.5858, "dev_std": 0.0070, "n": 20}
      ]
+    },
+    {
+     "nome": "blocco 6a (un modello solo, riordinato con la probabilità delle figlie)",
+     "sistemi": ["dpd_trans_pi_x1+dpd_trans_pi~p"],
+     "fasci": [10],
+     "riferimenti": [
+      {"sistema": "Trans-DPD-ΠM di Lu, Xie, Mortensen 2024 (deviazione standard dai 10 allenamenti del loro repository)", "ACC": 0.5763, "dev_std": 0.0077, "n": 10},
+      {"sistema": "GRU a fascio con riclassificazione GRU e dati aumentati di Lu, Wang, Mortensen 2024", "ACC": 0.5858, "dev_std": 0.0070, "n": 20}
+     ]
     }
    ],
    "confronti": [
@@ -59,6 +68,26 @@
     {
      "nome": "cinque DPD in più nell’insieme riclassificato del blocco 5",
      "sistema": "transformer_kim_x5+gru_lu_x5+dpd_trans_pi_x5+riflessi_jambu", "fascio": 10,
+     "base": "transformer_kim_x5+gru_lu_x5+riflessi_jambu"
+    },
+    {
+     "nome": "blocco 6a, un modello solo: la probabilità delle figlie contro la quota di figlie ridate",
+     "sistema": "dpd_trans_pi_x1+dpd_trans_pi~p", "fascio": 10,
+     "base": "dpd_trans_pi_x1+dpd_trans_pi"
+    },
+    {
+     "nome": "blocco 6a, i 2 modelli di Lu et al.",
+     "sistema": "gru_lu_x1+riflessi_jambu~p", "fascio": 10,
+     "base": "gru_lu_x1+riflessi_jambu"
+    },
+    {
+     "nome": "blocco 6a, i 4 modelli del blocco 4",
+     "sistema": "transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu~p", "fascio": 10,
+     "base": "transformer_kim_x1+gru_lu_x1+dpd_trans_pi_x1+riflessi_jambu"
+    },
+    {
+     "nome": "blocco 6a, gli 11 modelli del blocco 5",
+     "sistema": "transformer_kim_x5+gru_lu_x5+riflessi_jambu~p", "fascio": 10,
      "base": "transformer_kim_x5+gru_lu_x5+riflessi_jambu"
     }
    ]
@@ -96,6 +125,13 @@
      "fasci": [10],
      "sviluppo": "incrociato",
      "riferimenti": [{"base": "gru_lu"}]
+    },
+    {
+     "nome": "blocco 6a (il sistema scelto nel blocco 4, riordinato con la probabilità delle figlie)",
+     "sistemi": ["lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p"],
+     "fasci": [10],
+     "sviluppo": "incrociato",
+     "riferimenti": [{"base": "gru_lu"}]
     }
    ],
    "confronti": [
@@ -108,6 +144,11 @@
      "nome": "la riclassificazione dell’insieme di sette",
      "sistema": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi", "fascio": 10,
      "base": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1"
+    },
+    {
+     "nome": "blocco 6a, il sistema scelto nel blocco 4: la probabilità delle figlie contro la quota di figlie ridate",
+     "sistema": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi~p", "fascio": 10,
+     "base": "lat_gru_lu_x1+lat_gru_pi_x1+lat_gru_dpd_x1+lat_gru_dpd_pi_x1+lat_trans_pi_x1+lat_trans_dpd_x1+lat_trans_dpd_pi_x1+lat_riflessi"
     }
    ]
   }

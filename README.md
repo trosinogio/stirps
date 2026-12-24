@@ -286,6 +286,22 @@ Sono 105 allenamenti, 158 insiemi (90 di un modello solo, per averne il fascio) 
 - *Gli altri due confronti sul latino:* i tre modelli con il DPD non fanno meglio degli stessi tre senza (−0,78 punti,
   p = 0,42); la riclassificazione aggiunge 1,43 punti all’insieme di sette (t appaiato 3,66, p = 0,005).
 
+**Il blocco 6a: riordinare con la probabilità delle figlie** (regole scritte il 24 dicembre 2026, prima di guardare la
+prova; senza GPU, dai file già salvati). La riclassificazione dei blocchi 4 e 5 conta quante figlie il modello dei riflessi
+ridà esatte da ciascuna candidata: una figlia sbagliata di un segmento vale zero. Il criterio nuovo usa quanto il modello
+dei riflessi si aspetta le figlie vere: la loro log-probabilità divisa per i loro segmenti, come nel «canale rumoroso»
+della traduzione automatica. Lo abbiamo scelto sullo sviluppo, a metà incrociate per famiglie: nei sei sistemi provati di
+WikiHan e del latino fa da 0,7 a 2,2 punti più del vecchio.
+
+- **Come si fissa:** candidate tra 2, 4, 6, 8, 10 e peso tra 0,25 e 8 (`GRIGLIA_PROBABILITA`), la media degli ottimi sullo
+  sviluppo dei gruppi di ciascun sistema, come nel blocco 5. In coda al nome del sistema va «~p».
+- **WikiHan, un modello solo:** il DPD riordinato dai suoi riflessi con il criterio nuovo contro lo stesso con il vecchio
+  (59,82%), sugli stessi 20 gruppi, t appaiato; e contro il 57,63% ± 0,77 e il 58,58% ± 0,70 pubblicati, t di Welch.
+- **Il latino:** il sistema scelto nel blocco 4 (38,20%), con il criterio nuovo contro il vecchio, sugli stessi 10 gruppi.
+- **Gli altri** (i 2 modelli di Lu et al., i 4 del blocco 4, gli 11 del blocco 5) si riportano e non decidono niente.
+- **Che cosa decide:** se i due confronti, WikiHan con un modello solo e latino, danno tutti e due un guadagno con
+  p < 0,05, il criterio nuovo è quello dell’indoeuropeo; altrimenti resta il vecchio.
+
 **Su RunPod** (immagine PyTorch, meglio con un volume su `/workspace`: senza, con la pausa si perdono la copia del
 repository, i pacchetti e i pesi dei modelli). Per spingere i risultati serve un token di GitHub con il permesso di
 scrittura sul repository, scritto solo nel terminale del pod, mai in chat: quando git chiede utente e password, la
