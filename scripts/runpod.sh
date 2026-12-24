@@ -115,7 +115,7 @@ pubblica() {                                    # i risultati sul ramo e nell'ar
 python -m pip install -q -r requirements.txt || exit 1
 mkdir -p risultati
 # i risultati già sul ramo (i file che ci sono qui restano come sono)
-if git fetch -q origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risultati 2>/dev/null; then
+if git fetch -q --depth 1 origin "$RAMO" 2>/dev/null && git cat-file -e FETCH_HEAD:risultati 2>/dev/null; then
   git archive FETCH_HEAD risultati | tar -x --skip-old-files \
     && echo "ripresi dal ramo $RAMO: $(find risultati -name risultati.json | wc -l) risultati"
 fi

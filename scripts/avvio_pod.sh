@@ -23,9 +23,10 @@ echo "avvio del pod: $(date -u)" >> "$REGISTRO"
   fi
   cd /workspace || exit 1
   if [ -d ricostruzione/.git ]; then
-    git -C ricostruzione pull -q || { ferma "aggiornamento del repository non riuscito"; exit 1; }
+    git -C ricostruzione pull -q --ff-only || { ferma "aggiornamento del repository non riuscito"; exit 1; }
   else
-    git clone -q -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git ricostruzione \
+    # solo l'ultima versione di questo ramo: con tutta la storia di Stirps il repository pesa 8 GB, da 6 a 20 minuti
+    git clone -q --depth 1 --single-branch -b ricerca-ricostruzione https://github.com/trosinogio/stirps.git ricostruzione \
       || { ferma "copia del repository non riuscita"; exit 1; }
   fi
   echo "repository: $(git -C ricostruzione log --oneline -1)"
