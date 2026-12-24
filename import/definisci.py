@@ -12,7 +12,8 @@ Sono testi automatici: nel dizionario portano il segno ≈ e il nome del modello
         per la stessa glossa d'origine), aspetta la fine e scrive: chiave, originale, traduzione, definizione, modello.
         Un batch interrotto si riprende da solo (uscita.tsv.gz.batch). Serve ANTHROPIC_API_KEY.
     python3 definisci.py unisci registro.tsv.gz uscita.tsv.gz…
-        Aggiunge i risultati al registro (dati/definizioni.tsv.gz, nel pacchetto): per ogni voce vale l'ultimo.
+        Aggiunge i risultati al registro (dati/definizioni.tsv.gz, nel pacchetto): per ogni voce vale l'ultimo, ma un campo
+        vuoto non cancella la glossa o la definizione che c'era per la stessa glossa inglese.
     python3 definisci.py estrai PGURL aree lotto.jsonl.gz
         Le radici ricostruite in cima a una famiglia, per l'indice delle radici: Claude assegna a ciascuna un'area di
         significato (AREE), e il risultato va nel registro dati/aree_radici.tsv.gz (l'area al posto della traduzione).
@@ -407,6 +408,8 @@ def lotto_sensi(dati, gruppo, uscita):
         lingua, lemma, ricostruito, translit, pos, glossa = voci[k]
         v = {'tipo': 'sensi', 'chiave': k, 'lingua': nomi.get(lingua, lingua), 'lemma': lemma, 'ricostruito': ricostruito,
              'pos': pos, 'translit': translit, 'originale': glossa, 'sensi': sensi_da_mandare(leggi_sensi(k), glossa)}
+        if gruppo == 'rifare':                                 # nel registro c'è già, e si manda lo stesso
+            v['rifare'] = True
         if cella:                                              # solo per il giudizio: il modello non li vede
             v.update(cella=cella, attuale=gruppi[k][1])
         righe.append(json.dumps(v, ensure_ascii=False))
@@ -476,8 +479,19 @@ def esegui(lotto, modello, uscita, sforzo='medium', per_richiesta=None, registro
         gruppi = [[per_chiave[c] if c in per_chiave and impronta(per_chiave[c]) == i else None for c, i in g] for g in stato['gruppi']]
         print(f'riprendo il batch {batch_id}', file=sys.stderr)
     else:
-        fatte = {**leggi_tsv(registro or ''), **leggi_tsv(uscita)}
-        da_fare = [v for v in voci if not (v['chiave'] in fatte and fatte[v['chiave']][0] == v['originale'])]
+        nel_registro, qui = leggi_tsv(registro or ''), leggi_tsv(uscita)
+
+        def fatta(v):
+            if v['chiave'] in qui:
+                return qui[v['chiave']][0] == v['originale']
+            x = nel_registro.get(v['chiave'])
+            if not x or x[0] != v['originale']:
+                return False
+            # con tutti i sensi davanti si riprova anche una voce che nel registro era rimasta vuota, e una da rifare
+            # ha già una glossa per definizione; per tutte conta comunque l'esito di questo lotto, e non si pagano due volte
+            return v['tipo'] != 'sensi' or bool(x[1]) and not v.get('rifare')
+
+        da_fare = [v for v in voci if not fatta(v)]
         print(f'{lotto}: {len(voci)} voci, {len(voci) - len(da_fare)} già fatte', file=sys.stderr)
         if not da_fare:
             return
@@ -673,6 +687,25 @@ def scrivi(righe, percorso):
                       for k in sorted(righe)).encode('utf-8'), percorso)
 
 
+def unisci(registro, *esiti):
+    """Gli esiti nel registro, voce per voce. Se la glossa d'origine è la stessa (o la riga vecchia vale per qualunque
+    glossa) un campo vuoto non cancella quello che c'era: chi rifà la glossa non porta la definizione. Il modello è quello
+    che la pagina scrive sotto la definizione, e segue lei."""
+    reg = leggi_tsv(registro)
+    for f in esiti:
+        for k, (originale, tr, de, modello) in leggi_tsv(f).items():
+            v = reg.get(k)
+            if v and v[0] in ('', originale):
+                if not (tr or de):
+                    continue
+                if v[2] and not de:
+                    modello = v[3]
+                tr, de = tr or v[1], de or v[2]
+            reg[k] = (originale, tr, de, modello)
+    scrivi(reg, registro)
+    return reg
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'estrai':
@@ -688,8 +721,5 @@ if __name__ == '__main__':
     elif a[0] == 'raccogli':
         raccogli(a[2], a[3], a[4], a[a.index('--registro') + 1] if '--registro' in a else None)
     elif a[0] == 'unisci':
-        reg = leggi_tsv(a[1])
-        for f in a[2:]:
-            reg.update(leggi_tsv(f))
-        scrivi(reg, a[1])
+        reg = unisci(a[1], *a[2:])
         print(f'registro: {len(reg)} voci, {sum(1 for x in reg.values() if x[2])} con definizione', file=sys.stderr)

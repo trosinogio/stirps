@@ -148,6 +148,15 @@ with tempfile.TemporaryDirectory() as cartella:
     registro = os.path.join(cartella, 'registro.tsv.gz')
     d.scrivi(d.leggi_tsv(f_uscita), registro)
     assert all(len(r) == 5 and r[3] == '' for r in d.righe_tsv(registro))
+    # nel registro una glossa nuova non cancella la definizione che c'era, né un esito vuoto la glossa; una riga nata da
+    # un'altra glossa si sostituisce
+    d.scrivi({'a0': ('g a0', 'vecchia', 'una definizione', 'opus'), 'a2': ('g a2', 'resta', '', 'm'), 'e0': ('', 'c', 'vale sempre', 'opus'),
+              'b1': ('altra glossa', 'x', 'vecchia definizione', 'm'), 'q': ('g q', 'non toccata', '', 'm')}, registro)
+    unito = d.unisci(registro, f_uscita)
+    assert unito == d.leggi_tsv(registro) and len(unito) == 8, unito
+    assert unito['a0'] == ('g a0', 'l’acqua', 'una definizione', 'opus') and unito['a2'] == ('g a2', 'resta', '', 'm')
+    assert unito['e0'] == ('g e0', 'ultima', 'vale sempre', 'opus') and unito['q'] == ('g q', 'non toccata', '', 'm')
+    assert unito['b1'] == ('g b1', 'animale domestico', '', 'claude-haiku-5-5')
     # il secondo giro manda solo ciò che manca, e i sensi scelti nel primo restano
     rispondi = lambda r: ('succeeded', 'end_turn', risposta((1, 1, 'recuperata')))
     d.esegui(f_lotto, 'claude-haiku-5-5', f_uscita, sforzo='high')
@@ -156,6 +165,18 @@ with tempfile.TemporaryDirectory() as cartella:
     assert len(esiti) == 10 and esiti['a0'][5] == '2' and esiti['a3'][2] == 'recuperata' and not os.path.exists(f_uscita + '.batch')
     d.esegui(f_lotto, 'claude-haiku-5-5', f_uscita)
     assert len(mandate) == 2, 'niente da fare, niente da pagare'
+
+    # contro il registro: una voce con la glossa è fatta, una rimasta vuota si riprova, una da rifare si manda comunque;
+    # poi conta l'esito del lotto, e al secondo giro non si paga più niente
+    d.scrivi({'a0': ('g a0', 'c’è', '', 'm'), 'a1': ('g a1', '', '', 'm'), 'a2': ('g a2', 'c’è', '', 'm'), 'a3': ('altra', 'c’è', '', 'm')}, registro)
+    d.scrivi_gz(''.join(json.dumps({**v, **({'rifare': True} if v['chiave'] == 'a2' else {})}) + '\n' for v in voci[:5]).encode(), f_lotto)
+    rispondi = lambda r: ('succeeded', 'end_turn', risposta(*((n, 1, '') for n in range(1, 5))))
+    f, mandati = os.path.join(cartella, 'contro_registro.tsv.gz'), len(mandate)
+    d.esegui(f_lotto, 'claude-haiku-5-5', f, registro=registro)
+    assert {r[0] for r in d.righe_tsv(f)} == {'a1', 'a2', 'a3', 'a4'}, d.righe_tsv(f)
+    d.esegui(f_lotto, 'claude-haiku-5-5', f, registro=registro)
+    assert len(mandate) == mandati + 1, 'una voce lasciata vuota da questo lotto non si rimanda'
+    assert rifare['enwikt:en:run']['rifare'] and 'rifare' not in boiler
 
     # chi salta una voce sposta tutte le altre: un numero doppio o un elenco che finisce prima non valgono, un buco sì
     d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in voci[:5]).encode(), f_lotto)
