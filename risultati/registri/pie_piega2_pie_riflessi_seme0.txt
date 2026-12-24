@@ -9,3 +9,7 @@ pie/piega2 pie_riflessi seme 0 su cuda
   epoca 120: perdita 4.294, sviluppo ACC 0.211 TED 1.909 (migliore all’epoca 110: TED 1.863)
   epoca 140: perdita 4.158, sviluppo ACC 0.208 TED 1.881 (migliore all’epoca 110: TED 1.863)
   epoca 160: perdita 3.929, sviluppo ACC 0.218 TED 1.892 (migliore all’epoca 144: TED 1.854)
+  epoca 180: perdita 3.812, sviluppo ACC 0.211 TED 1.903 (migliore all’epoca 144: TED 1.854)
+  epoca 200: perdita 3.725, sviluppo ACC 0.224 TED 1.857 (migliore all’epoca 144: TED 1.854)
+  epoca 220: perdita 3.576, sviluppo ACC 0.224 TED 1.868 (migliore all’epoca 144: TED 1.854)
+  prova: ACC 0.1989 TED 1.7864 TER 0.3992 (epoca 144, 1307.5 s, 574419 parametri)

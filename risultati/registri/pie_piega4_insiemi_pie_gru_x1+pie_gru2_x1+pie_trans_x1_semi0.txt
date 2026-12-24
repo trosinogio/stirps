@@ -1,0 +1,2 @@
+pie/piega4 insieme pie_gru_x1+pie_gru2_x1+pie_trans_x1 semi 0 su cuda
+  fascio 10: prova ACC 0.1639 TED 2.3525 (sviluppo ACC 0.1654, 16.1 s)

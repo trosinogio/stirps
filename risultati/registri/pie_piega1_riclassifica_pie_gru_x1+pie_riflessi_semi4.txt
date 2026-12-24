@@ -1,0 +1,2 @@
+pie/piega1 riclassifica pie_gru_x1+pie_riflessi semi 4, riflessi seme 4 su cuda
+  ottimo sullo sviluppo: 4 candidate, peso 1.2, ACC 0.2126 (9.4 s)

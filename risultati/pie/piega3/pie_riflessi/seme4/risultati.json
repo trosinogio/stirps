@@ -1,0 +1,76 @@
+{
+ "banco": "pie",
+ "codice": "20cb4257afcb5734da6ce1ea77ed52f4aab12463",
+ "conf": {
+  "allenamento": {
+   "beta1": 0.9,
+   "beta2": 0.98,
+   "campione": {
+    "aiuto": 1.0
+   },
+   "clip": null,
+   "epoche": 230,
+   "eps": 1e-09,
+   "lotto": 32,
+   "lotto_per_serie": true,
+   "lr": 0.0005610756031014256,
+   "perdita": "somma_per_esempio",
+   "registra_ogni": 20,
+   "riscaldamento": 6,
+   "valuta_ogni": 2,
+   "weight_decay": 0.0
+  },
+  "compito": "riflessi",
+  "fonte": "conf/riflessi_jambu.json sul banco «pie»: dalla protoforma indoeuropea a ogni figlia attestata, e altrettante serie dalle protolingue intermedie alle loro figlie; le epoche danno gli stessi aggiornamenti che ha su WikiHan",
+  "modello": {
+   "dim": 64,
+   "dropout": 0.1995054358098306,
+   "dropout_attenzione": 0.1,
+   "embedding_separati": true,
+   "ff": 295,
+   "lingua": false,
+   "prenorm": true,
+   "strati_cod": 4,
+   "strati_dec": 4,
+   "teste": 4,
+   "tipo": "transformer"
+  },
+  "nome": "pie_riflessi"
+ },
+ "dispositivo": "cuda",
+ "divisione": "piega3",
+ "epoca_migliore": 172,
+ "misure": {
+  "altre": {
+   "ACC": 0.3879310344827586,
+   "BCFS": 0.6434314387977628,
+   "FER": null,
+   "NED": 0.2748768472906404,
+   "TED": 1.5086206896551724,
+   "TER": 0.3017241379310345,
+   "n": 116
+  },
+  "dev": {
+   "ACC": 0.22416534181240064,
+   "BCFS": 0.5099436092233054,
+   "FER": null,
+   "NED": 0.36054761790055906,
+   "TED": 1.8314785373608904,
+   "TER": 0.38145695364238413,
+   "n": 629
+  },
+  "test": {
+   "ACC": 0.18890814558058924,
+   "BCFS": 0.47328140090596454,
+   "FER": null,
+   "NED": 0.4104007392568918,
+   "TED": 1.9653379549393415,
+   "TER": 0.4311787072243346,
+   "n": 577
+  }
+ },
+ "parametri": 574419,
+ "secondi": 1322.7,
+ "secondi_per_epoca": 5.691,
+ "seme": 4
+}
