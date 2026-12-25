@@ -438,6 +438,17 @@ Le chiavi scritte con la s stanno in `identificativi.tsv` con la regola `scritta
 
 **`{{etymid}}` nelle parole attestate.** Il russo весь² «villaggio» cita l’antico slavo orientale вьсь con `id=village`, ma le due etimologie di вьсь si danno l’identificativo con `{{etymid|orv|village}}`, che il filtro leggeva solo nelle pagine ricostruite: весь² restava sotto вьсь «tutto». Ora vale per tutte le pagine, dopo `{{etymon|…|id=}}`, ed è la pagina a dire quale omografo è suo: `precisa_omografi_parole()` passa all’omografo giusto 359 archi in più, letti tutti; uno solo è sbagliato (*leese*², la cui pagina cita un senso che non è il suo), e lo era anche prima.
 
+## La quantità delle vocali protoslave (25 dicembre 2026)
+
+Chi cita una parola protoslava ne scrive spesso la quantità e il tono (\*dāvàti, \*mǭkà), ma nessuna delle 5.233 pagine li ha nel titolo (\*davati, \*mǫka). `nome_pagina()` toglieva gli accenti e lasciava il macron, il doppio acuto e la breve: 112 voci erano scritte con il segno, e 94 di loro stavano accanto alla stessa parola senza (\*dāvati e \*davati). Ora in protoslavo si tolgono anche macron e doppio acuto (`QUANTITA_PROTOSLAVA`), come gli accenti solo sopra una vocale: la ś resta. La breve non è una quantità: chi scrive \*licemĕrъ, \*netrĕbьnъ, \*nevĕsta, \*namĕtъ intende ě, e la parola va a \*liceměrъ (`BREVE_PER_PIPA`), non a \*licemerъ.
+
+**Gli omografi.** Le 112 voci sono state lette tutte, con la glossa della pagina, le citazioni e le parole sotto (`esempio/quantita_lette.tsv`): 90 sono la stessa parola della voce senza il segno, 18 non avevano un doppione, 3 sono un’altra parola e 1 è dubbia (\*rūti: non ha una pagina). Le 3 non si uniscono:
+
+- se la pagina ha più etimologie, vale quella che nella testata ha la stessa quantità della citazione (`con_la_quantita()`), a meno che la citazione non dica un numero o un identificativo: \*mǭka «farina» è la seconda di \*mǫka («\*mǭkà»), la prima è «tormento» (\*mǫ̀ka); \*pāxati «arare» è la seconda di \*paxati, la prima è «spazzare». Un nodo dell’albero dei discendenti con la quantità sceglie allo stesso modo;
+- un affisso con la quantità che non ha una pagina resta com’è scritto: \*-ǭ è lo strumentale femminile (polacco antico *-ą*), \*-ǫ la prima persona dei verbi.
+
+Le chiavi scritte con il segno stanno in `identificativi.tsv` con la regola `scritta_con_la_quantita`, e `rimappa_registri.py` ne porta le righe sulla chiave nuova, come per la ś. Le voci già nel database che non avevano il doppione, e i due omografi, cambiano lemma con `db/aggiornamenti/2026-12-25-quantita-protoslavo.sql`, prima dell’import, e restano la stessa riga con il loro indirizzo; delle coppie resta la voce senza il segno, che prende l’indirizzo senza numero se lo teneva l’altra (\*vīno → `sla-pro/vino`).
+
 ## Quattro errori alla fonte (24 dicembre 2026)
 
 Trovati nello stesso controllo. Tre avevano una causa generale, corretta nel filtro o nel parser; il quarto è di Wiktionary.
