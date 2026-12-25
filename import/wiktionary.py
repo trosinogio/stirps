@@ -851,10 +851,27 @@ SEGNI_DELLA_PAGINA = {'ang': '\u0304\u0306\u0307',             # macron, breve, 
 # авиомотор, ma ćuprija resta ćuprija; 2.323 voci serbocroate avevano il loro doppione senza segni (18 novembre 2026).
 # In protoslavo gli accenti (acuto, grave, doppio grave, breve rovesciata, circonflesso, tilde) non stanno nel titolo, che
 # tiene invece pipa e ogonek (*šȅstь → *šestь, *pę̑tь → *pętь); ma *vьśь «all» e *vьsь «village» sono due pagine: tolto anche
-# da ś, l'acuto metteva il russo весь «tutto» sotto il villaggio (24 dicembre 2026)
+# da ś, l'acuto metteva il russo весь «tutto» sotto il villaggio (24 dicembre 2026). Nemmeno la quantità sta nel titolo: il
+# macron (*dāvàti → *davati, *mǭtìti → *mǫtiti) e il doppio acuto (*őlkota → *olkota); 112 voci li avevano, 94 con il doppione
+# senza (25 dicembre 2026). Due parole che si scrivono uguali senza il segno le tiene distinte con_la_quantita()
+ACCENTI_PROTOSLAVI, QUANTITA_PROTOSLAVA = '\u0301\u0300\u030f\u0311\u0302\u0303', '\u0304\u030b'
 SEGNI_SU_VOCALE = {'sh': '\u0300\u0301\u030f\u0311\u0304\u0303\u0302', 'mk': '\u0300\u0301', 'bg': '\u0300\u0301',
-                   'sla-pro': '\u0301\u0300\u030f\u0311\u0302\u0303'}
+                   'sla-pro': ACCENTI_PROTOSLAVI + QUANTITA_PROTOSLAVA}
 VOCALI_SLAVE = set('aeiouyAEIOUYrRаеиоуяюАЕИОУЯЮрРъЪьЬѣѢ')   # я e ю: in bulgaro следя́, ря́зък; ь e y: *vь̀sь, *bỳti
+# la breve invece non è una quantità: *licemĕrъ, *nevĕsta sono *liceměrъ, *nevěsta, con ĕ scritta per ě
+BREVE_PER_PIPA = str.maketrans('ĕĔ', 'ěĚ')
+
+
+def senza_segni(termine, segni):
+    """Il termine senza questi segni sopra le vocali e la r sillabica: *dāvàti → *davati, ma la ś di *vьśь resta."""
+    out, lettera = [], ''
+    for ch in unicodedata.normalize('NFD', termine):
+        if ch in segni and lettera in VOCALI_SLAVE:
+            continue
+        if not unicodedata.combining(ch):
+            lettera = ch                # la lettera, non l'ultimo segno: tra ě, ę, ǫ e l'accento c'è la pipa o l'ogonek
+        out.append(ch)
+    return unicodedata.normalize('NFC', ''.join(out))
 
 
 NOTAZIONE_SEMITICA = {'sem-pro', 'sem-wes-pro', 'afa-pro'}
@@ -873,14 +890,9 @@ def nome_pagina(lingua, termine):
     elif (lingua or '').split('-')[0] in SENZA_VOCALI or lingua in SENZA_VOCALI:
         termine = SEGNI_VOCALICI.sub('', unicodedata.normalize('NFC', termine))
     elif lingua in SEGNI_SU_VOCALE and len(termine) > 1:      # ѝ (bulgaro, «le») è una parola con il suo accento
-        segni, out, lettera = SEGNI_SU_VOCALE[lingua], [], ''
-        for ch in unicodedata.normalize('NFD', termine):
-            if ch in segni and lettera in VOCALI_SLAVE:
-                continue
-            if not unicodedata.combining(ch):
-                lettera = ch            # la lettera, non l'ultimo segno: tra ě, ę, ǫ e l'accento c'è la pipa o l'ogonek
-            out.append(ch)
-        termine = unicodedata.normalize('NFC', ''.join(out))
+        termine = senza_segni(termine, SEGNI_SU_VOCALE[lingua])
+        if lingua == 'sla-pro':
+            termine = termine.translate(BREVE_PER_PIPA)
     elif lingua in SEGNI_DELLA_PAGINA:
         segni = SEGNI_DELLA_PAGINA[lingua]
         termine = unicodedata.normalize('NFC', ''.join(ch for ch in unicodedata.normalize('NFD', termine) if ch not in segni))
@@ -1539,6 +1551,7 @@ class Importatore:
         self.identificativi_decisi = False      # unisci_identificativi() è passata: la voce senza identificativo è una parola
         self.uniti = {}              # chiave con identificativo → la voce a cui si è unita (unisci_identificativi)
         self.identificativi = []     # (chiave con identificativo, voce o None, regola): le parole ricostruite, per il registro
+        self.con_quantita = {}       # chiave protoslava scritta con la quantità (*dāvati, *dāvàti) → la voce (con_la_quantita)
         self.ident_citato = {}       # (esito, etimo attestato) → l'identificativo della citazione (ὄψις < ὄψ<id:eye>)
         self.scelta_omografo = {}    # (esito, etimo) → come si è scelto l'omografo dell'etimo, se non per difetto: 'numero'
                                      # (boil#Etymology 2), 'forme' o 'radice' (risolvi), 'identificativo', o la regola che
@@ -1569,7 +1582,9 @@ class Importatore:
             termine, ident = m.group(1), ident or m.group(2)
         if ident is not None and not re.search(r'\w', ident):
             ident = None                # «<id:?>», «id=?»: nessun identificativo (*seyb-@?, *bʰew-@? erano nodi fantasma)
-        termine = self.con_la_consonante(lingua, nome_pagina(lingua, termine), glossa, ident)
+        citato, termine = termine, self.con_la_consonante(lingua, nome_pagina(lingua, termine), glossa, ident)
+        if lingua == 'sla-pro':
+            termine, omografo = self.con_la_quantita(citato, termine, omografo, ident)
         ric = termine.startswith('*')
         if not ric and lingua in VARIETA_ATTESTATE:
             lingua = VARIETA_ATTESTATE[lingua]
@@ -1626,6 +1641,32 @@ class Importatore:
         self.stat['protoslavo_s_per_ś'] += 1
         return termine[:len(termine) - len(scritta)] + altra
 
+    def con_la_quantita(self, citato, termine, omografo=1, ident=None):
+        """Lemma e omografo di una parola protoslava citata con la quantità, che il titolo della pagina non ha (nome_pagina()
+        l'ha già tolta: *mǭka → *mǫka). Se la pagina ha più etimologie, è quella che nella testata ha la stessa quantità:
+        *mǭkà «flour» è la seconda di *mǫka, la prima è *mǫ̀ka «torment», e la farina finiva sotto il tormento. Un affisso
+        senza pagina tiene il segno: *-ǭ, lo strumentale femminile, non è *-ǫ, la prima persona dei verbi, e non lo dice
+        altro. Le grafie di prima restano in self.con_quantita: le hanno i registri (scrivi(), rimappa_registri.py)."""
+        lemma = senza_segni(citato, ACCENTI_PROTOSLAVI)
+        if nome_pagina('sla-pro', lemma) == lemma:
+            return termine, omografo            # nessun segno di quantità
+        pagina, idx = termine.lstrip('*'), self.chiusura.get('sla-pro') or {'lemmi': (), 'omografi': {}}
+        if pagina.startswith('-') and pagina not in idx['lemmi']:
+            return lemma.translate(BREVE_PER_PIPA), omografo
+        come = lambda f: senza_segni(f.lstrip('*').lower(), ACCENTI_PROTOSLAVI)
+        uguali = [o for o, forme in idx['omografi'].get(pagina, ()) if come(lemma) in map(come, forme)]
+        generico = omografo if omografo > 1 or len(uguali) != 1 else uguali[0]
+        if not ident and generico != omografo:
+            omografo = generico
+            self.stat['protoslavo_omografi_per_quantità'] += 1
+        self.stat['protoslavo_quantità_tolta'] += 1
+        for grafia in (citato, lemma):
+            k = chiave('sla-pro', unicodedata.normalize('NFC', grafia))
+            self.con_quantita.setdefault(k, chiave('sla-pro', termine, generico))
+            if ident:
+                self.con_quantita.setdefault(f'{k}@{ident}', f"{chiave('sla-pro', termine, omografo)}@{ident}")
+        return termine, omografo
+
     def aggiungi_sensi(self, k, pos, se):
         """I sensi di una sezione della pagina (una parte del discorso di un'etimologia) nella voce. La prima sezione dà la
         riga delle forme e i sensi; una sezione della stessa etimologia con un'altra parte del discorso aggiunge i suoi
@@ -1669,11 +1710,13 @@ class Importatore:
 
     def chiave_di(self, lingua, termine):
         """La chiave che lessema() darebbe a questo termine, senza crearlo."""
-        lingua = codice_lingua(lingua)
-        termine = self.con_la_consonante(lingua, nome_pagina(lingua, termine))
+        lingua, omografo = codice_lingua(lingua), 1
+        citato, termine = termine, self.con_la_consonante(lingua, nome_pagina(lingua, termine))
+        if lingua == 'sla-pro':
+            termine, omografo = self.con_la_quantita(citato, termine)
         if not termine.startswith('*') and lingua in VARIETA_ATTESTATE:
             lingua = VARIETA_ATTESTATE[lingua]
-        return chiave(lingua, termine)
+        return chiave(lingua, termine, omografo)
 
     def nome_lingua(self, t, termine, mostra):
         codice = codice_lingua(t['a'].get('2'))
@@ -4993,8 +5036,8 @@ class Importatore:
     # ---- i discendenti dichiarati: l'albero, le parole nuove, le etimologie per chi non ne ha ----
     def archi_discendenti(self, percorsi):
         """Gli archi dell'albero dei discendenti (filtra.py con DISCENDENTI): genitore e figlio come voci del
-        dizionario (None se la voce non c'è, o se ce n'è più d'una con quella forma), poi lingua, parola e segni del
-        figlio. Un nodo senza parola è il nome di un ramo («Hellenic:»): ciò che gli sta sotto discende dal nodo che gli
+        dizionario (None se la voce non c'è, o se ce n'è più d'una con quella forma e la quantità di una parola
+        protoslava non dice quale: *mǭka è *mǫka:2), poi lingua, parola e segni del figlio. Un nodo senza parola è il nome di un ramo («Hellenic:»): ciò che gli sta sotto discende dal nodo che gli
         sta sopra. Un nodo segnato incerto o un calco non porta la discendenza, nemmeno ai nodi sotto di lui. Da una
         radice con omografe vale solo quella che la pagina dichiara con il suo identificativo, mai il nodo generico."""
         pagine = Counter()
@@ -5019,7 +5062,7 @@ class Importatore:
                 k = proprio if proprio in self.lessemi else base if omografo == 1 and self.identificativi_decisi \
                     and not base.endswith('-') else None
             l = self.lessemi.get(k)
-            if not l or (not omografo and pagine[(l['lingua'], l['lemma'])] > 1):
+            if not l or (not omografo and l['omografo'] == 1 and pagine[(l['lingua'], l['lemma'])] > 1):
                 return None
             return k
 
@@ -5489,6 +5532,12 @@ class Importatore:
             for k in sorted(k for k, l in self.lessemi.items() if l['lingua'] == 'sla-pro' and 'ś' in l['lemma']):
                 if k.replace('ś', 's') not in self.lessemi:
                     f.write(f"{esc(k.replace('ś', 's'))}\t{esc(k)}\tscritta_con_la_s\n")
+            # e quelle citate con la quantità, che era nella chiave finché nome_pagina() non la toglieva (*dāvati → *davati,
+            # *dōlto@chisel → *dolto, *mǭka → *mǫka:2)
+            for k, dove in sorted(self.con_quantita.items()):
+                dove = self.uniti.get(dove, dove)
+                if k not in self.lessemi and dove in self.lessemi:
+                    f.write(f'{esc(k)}\t{esc(dove)}\tscritta_con_la_quantita\n')
         self.stat.update({'lessemi': len(self.lessemi), 'ipotesi': len(self.ipotesi), 'relazioni': len(self.relazioni),
                           'lingue': len(usate), 'doppioni_dichiarati': len(self.doppioni), 'radici_dichiarate': len(self.radici)})
         json.dump(dict(self.stat), open(os.path.join(cartella, 'rapporto_parser.json'), 'w'), indent=1)

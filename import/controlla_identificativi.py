@@ -19,7 +19,8 @@ righe = lambda f: [r.rstrip('\n').split('\t') for r in open(f, encoding='utf-8')
 
 
 def main():
-    decise = [c for c in righe(sys.argv[1]) if '@' in c[0]]      # non le parole protoslave scritte con la s (*sědъ → *śědъ)
+    # non le grafie di prima delle parole protoslave, con la s o con la quantità (*sědъ → *śědъ, *dōlto@chisel → *dolto)
+    decise = [c for c in righe(sys.argv[1]) if '@' in c[0] and c[2] != 'scritta_con_la_quantita']
     lette = {c[0]: c[1] for c in righe(sys.argv[2])}
     conti = {'unite': Counter(), 'distinte': Counter()}
     regole, sbagliate, da_leggere, con_piu = Counter(), [], [], 0

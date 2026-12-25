@@ -1185,6 +1185,13 @@ assert nome_pagina('mk', 'аспира́нт') == 'аспирант' and nome_pa
 # pipa e l'ogonek
 assert nome_pagina('sla-pro', '*vьśь') == '*vьśь' and nome_pagina('sla-pro', '*vь̀sь') == '*vьsь' and nome_pagina('sla-pro', '*šȅstь') == '*šestь'
 assert [nome_pagina('sla-pro', x) for x in ('*pę̑tь', '*bě̀gati', '*mǫ́ka', '*bỳti', '*śě̀rъ')] == ['*pętь', '*běgati', '*mǫka', '*byti', '*śěrъ']
+# né la quantità sta nel titolo: via il macron e il doppio acuto, con l'accento o senza; «ĕ» è una ě scritta con la breve, non una e
+assert [nome_pagina('sla-pro', x) for x in ('*dāvàti', '*vīnò', '*gvě̄zdà', '*vę̄zàti', '*őlkota', '*zaby̋ti')] == ['*davati', '*vino', '*gvězda', '*vęzati', '*olkota', '*zabyti']
+assert [nome_pagina('sla-pro', x) for x in ('*licemĕrъ', '*nevĕsta', '*netrĕbьnъ', '*ne')] == ['*liceměrъ', '*nevěsta', '*netrěbьnъ', '*ne']
+# le 112 voci che li avevano, lette una per una il 25 dicembre 2026 (esempio/quantita_lette.tsv: la voce con il segno, quella di
+# adesso, il giudizio): solo un affisso senza pagina tiene il segno, perché senza sarebbe un'altra desinenza (con_la_quantita)
+_lette = [r.rstrip('\n').split('\t') for r in open('esempio/quantita_lette.tsv', encoding='utf-8')]
+assert len(_lette) == 112 and [c[0] for c in _lette if nome_pagina('sla-pro', c[0].split('@')[0]) != c[1].split(':')[0]] == ['*-ǭ@nominal'], _lette
 assert nome_pagina('bg', 'а̀виомотор') == 'авиомотор' and nome_pagina('bg', 'ѝ') == 'ѝ' and nome_pagina('bg', 'следя́') == 'следя' and nome_pagina('bg', 'ю́ноша') == 'юноша' and nome_pagina('sl', 'nosīti') == 'nositi'
 # un lemma di sole cifre o segni non è una parola
 from wiktionary import senza_lettere
@@ -1504,6 +1511,85 @@ for _ in range(2):          # ripeterlo non cambia niente
 # non sono identificativi, e il controllo delle coppie lette a mano non le conta
 esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', 'esempio/identificativi_letti.tsv'], check=True, capture_output=True, text=True).stdout
 assert ' 1 uniti, 0 distinti' in esito and 'contro il giudizio 0, coppie da leggere 0' in esito, esito
+PY
+rm -rf "$PROVA"
+# la quantità delle vocali protoslave (*dāvàti, *őlkota), che chi cita la parola scrive e il titolo della pagina non ha: faceva
+# una seconda voce (112, 94 con il doppione), e la breve di *licemĕrъ è la pipa di *liceměrъ (esempio/quantita_protoslavo.jsonl,
+# righe minime di Kaikki, 25 dicembre 2026). Dal filtro ai registri
+PROVA=$(mktemp -d)
+for L in sla-pro zlw-ocs sk sl ru zlw-opl sh cu pl; do
+  grep "\"lang_code\": \"$L\"" esempio/quantita_protoslavo.jsonl | LINGUA=$L python3 filtra.py "$PROVA/$L.lemmi" "$PROVA/$L.glosse" 2> /dev/null
+done
+python3 - "$PROVA" <<'PY'
+import gzip, json, os, subprocess, sys
+from wiktionary import Importatore
+d = sys.argv[1]
+S = 'enwikt:sla-pro:'
+
+def prova(chiudi=True):
+    imp = Importatore()
+    imp.carica_chiusura('sla-pro', f'{d}/sla-pro.lemmi', glosse=f'{d}/sla-pro.glosse')
+    for l in ('zlw-ocs', 'sk', 'sl', 'ru', 'zlw-opl', 'sh', 'cu', 'pl') if chiudi else ():
+        for v in map(json.loads, open(f'{d}/{l}.lemmi', encoding='utf-8')):
+            imp.voce(v, l)
+    if chiudi:
+        imp.chiudi(4)
+        imp.unisci_identificativi()
+        imp.risolvi_intermedi()
+        imp.accogli_principali()
+    return imp
+imp = prova()
+accolte = {h['chiave'] for h in imp.ipotesi.values() if h['stato'] == 'accolta'}
+etimo = {r['esito'][7:]: r['etimo'][7:].removeprefix('sla-pro:') for r in imp.relazioni if r['ordine'] == 1 and r['ipotesi'] in accolte}
+glossa = lambda k: imp.scegli_glossa(imp.lessemi[S + k])
+protoslave = sorted(k[len(S):] for k in imp.lessemi if k.startswith(S))
+# una voce sola, scritta come il titolo della pagina: anche citata con l'identificativo (dláto: *dōltò<id:chisel>)
+assert etimo['ru:давать'] == etimo['sh:davati'] == '*davati' and etimo['zlw-ocs:dláto'] == etimo['sk:dláto'] == '*dolto', etimo
+assert etimo['cu:лицемѣръ'] == '*liceměrъ' and not any(c in ''.join(protoslave).replace('*-ǭ', '') for c in 'āēīōūȳǭĕ'), protoslave
+# due parole che si scrivono uguali senza la quantità: la pagina ha due etimologie, e la testata dice quale. *mǭkà «flour» è la
+# seconda di *mǫka (la prima è *mǫ̀ka «torment»), *pāxàti «to plow» la seconda di *paxati «to sweep», anche con id=plow; una
+# citazione senza il segno resta alla prima
+assert [etimo[k] for k in ('zlw-ocs:múka', 'sk:múka', 'sl:moka', 'ru:мука')] == ['*mǫka:2'] * 4 and etimo['ru:мука:2'] == '*mǫka', etimo
+assert etimo['ru:пахать'] == etimo['zlw-opl:pachać'] == '*paxati:2' and etimo['ru:пахать:2'] == '*paxati', etimo
+assert [glossa(k) for k in ('*mǫka', '*mǫka:2', '*paxati')] == ['torment, torture', 'flour', 'to sweep'] and glossa('*paxati:2').startswith('to plow?')
+# un affisso senza pagina tiene la quantità, che è tutta la desinenza: *-ǭ (lo strumentale femminile) non è *-ǫ (la prima persona)
+assert etimo['zlw-opl:-ą:2'] == '*-ǭ@nominal' and etimo['pl:-ę:2'] == '*-ǫ', etimo
+assert imp.stat['protoslavo_omografi_per_quantità'] and imp.stat['protoslavo_quantità_tolta'] > imp.stat['protoslavo_omografi_per_quantità'], imp.stat
+# l'albero dei discendenti: un nodo scritto con la quantità è l'omografo che lei dice, senza la quantità non si sa quale
+with open(f'{d}/albero.tsv', 'w', encoding='utf-8') as f:
+    f.writelines('\t'.join(r) + '\n' for r in (['davati', '1', '1', '1', 'sh', 'davati', ''], ['prova', '1', '1', '1', 'sla-pro', '*mǭkà', ''],
+                                               ['prova', '1', '1', '2', 'sk', 'múka', ''], ['prova', '1', '1', '1', 'sla-pro', '*mǫka', '']))
+assert [(g and g[7:], f and f[7:]) for g, f, *_ in imp.archi_discendenti([('sla-pro', f'{d}/albero.tsv')])] == [
+    ('sla-pro:*davati', 'sh:davati'), (None, 'sla-pro:*mǫka:2'), ('sla-pro:*mǫka:2', 'sk:múka'), (None, None)]
+# le righe dei registri scritte sotto la chiave con la quantità, con e senza l'accento, passano alla voce rimasta: la farina non al
+# tormento; tra due definizioni resta quella nata dalla glossa che la voce ha, e quella di un'altra glossa si riscrive (*pāxati)
+imp.scrivi(f'{d}/tsv')
+s = {r[0][len(S):]: r[1][len(S):] for r in (x.rstrip('\n').split('\t') for x in open(f'{d}/tsv/identificativi.tsv', encoding='utf-8')) if r[2] == 'scritta_con_la_quantita'}
+assert s == {'*dāvati': '*davati', '*dāvàti': '*davati', '*dōlto': '*dolto', '*dōltò': '*dolto', '*dōlto@chisel': '*dolto', '*dōltò@chisel': '*dolto',
+             '*licemĕrъ': '*liceměrъ', '*mǭka': '*mǫka:2', '*mǭkà': '*mǫka:2', '*pāxati': '*paxati:2', '*pāxàti': '*paxati:2', '*pāxati@plow': '*paxati:2',
+             '*pāxàti@plow': '*paxati:2'}, s
+os.mkdir(f'{d}/dati')
+registri = {'definizioni': [['*davati', 'to give (iterative)', 'dare', 'dare più volte', 'x'], ['*dāvati', 'give', 'dare', '', 'x'], ['*pāxati', 'plow', 'arare', '', 'x']],
+            'glosse_tradotte': [['*dōlto@chisel', 'chisel', 'scalpello'], ['*mǫka', 'torment, torture', 'tormento'], ['*mǭka', 'flour', 'farina']],
+            'campi_radici': [['*mǫka', 'torment, torture', 'pain, torment', 'dolore', 'x'], ['*mǭka', 'flour', 'flour, grind', 'farina', 'x']],
+            'aree_radici': [['*dāvàti', 'scambio', '', 'x'], ['*-ǭ@nominal', 'grammatica', '', 'x']]}
+def leggi(nome):
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'rt', encoding='utf-8') as f:
+        return [r.rstrip('\n').split('\t') for r in f]
+for nome, righe in registri.items():
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'wt', encoding='utf-8') as f:
+        f.writelines(S + '\t'.join(r) + '\n' for r in righe)
+for giro in range(2):          # ripeterlo non cambia niente
+    esito = subprocess.run([sys.executable, 'rimappa_registri.py', f'{d}/tsv/identificativi.tsv', f'{d}/tsv/lessemi.tsv', f'{d}/dati'], check=True, capture_output=True, text=True).stdout
+    assert 'da riscrivere: sla-pro:*paxati:2' in esito and esito.count('da riscrivere') == 1, esito
+    assert ('definizioni: 2 righe portate' in esito) == (giro == 0), esito
+    assert [[r[0][len(S):], *r[1:4]] for r in leggi('definizioni')] == [['*davati', 'to give (iterative)', 'dare', 'dare più volte'], ['*paxati:2', 'plow', 'arare', '']]
+    assert [[r[0][len(S):], r[2]] for r in leggi('glosse_tradotte')] == [['*dolto', 'scalpello'], ['*mǫka', 'tormento'], ['*mǫka:2', 'farina']], leggi('glosse_tradotte')
+    assert [[r[0][len(S):], r[3]] for r in leggi('campi_radici')] == [['*mǫka', 'dolore'], ['*mǫka:2', 'farina']], leggi('campi_radici')
+    assert [r[0][len(S):] for r in leggi('aree_radici')] == ['*-ǭ@nominal', '*davati'], leggi('aree_radici')
+# non sono decisioni sugli identificativi, e il controllo delle coppie lette a mano non le conta
+esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', 'esempio/identificativi_letti.tsv'], check=True, capture_output=True, text=True).stdout
+assert 'contro il giudizio 0, coppie da leggere 0' in esito, esito
 PY
 rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
