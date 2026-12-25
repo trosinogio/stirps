@@ -25,12 +25,17 @@ Sono testi automatici: nel dizionario portano il segno ≈ e il nome del modello
         Le voci di un elenco di chiavi (una per riga) con la sola glossa inglese o con una traduzione di OPUS-MT: le voci
         nuove di un import (il 15 novembre 2026, le 9 mila parole entrate dagli alberi dei discendenti).
 
-    python3 definisci.py sensi DATI comuni|altre|rifare|prova lotto.jsonl.gz
+    python3 definisci.py scalate DATI lotto.jsonl.gz esito.tsv.gz [registro.tsv.gz]
+        Dopo un lotto grande: i gruppi in cui il modello ha dato a ogni voce la glossa della vicina. Con il registro li
+        toglie, e il giro dopo li rimanda.
+
+    python3 definisci.py sensi DATI comuni|altre|rifare|rimandi|prova lotto.jsonl.gz
         Dal pacchetto (la cartella dati/), senza database: ogni voce con tutti i suoi sensi inglesi. Claude sceglie il
         principale e ne scrive la glossa italiana: di «boiler» il dizionario prendeva il primo senso della pagina, «a
         person who boils something», ma la parola vuol dire «caldaia». comuni: il lessico degli elenchi di frequenza
         senza glossa italiana o con la sola OPUS-MT; altre: tutte le altre così; rifare: le glosse che Claude ha già
-        tradotto dal solo primo senso, nelle voci che ne hanno più d'uno; prova: 1.000 voci, per confrontare i modelli.
+        tradotto dal solo primo senso, nelle voci che ne hanno più d'uno; rimandi: quelle rimaste «variante di …» quando
+        il significato della parola a cui rimandano c'è; prova: 1.000 voci, per confrontare i modelli.
 
     python3 definisci.py blocchi lotto.jsonl.gz cartella [--per-blocco 500]
     python3 definisci.py raccogli lotto.jsonl.gz cartella MODELLO uscita.tsv.gz [--registro dati/definizioni.tsv.gz]
@@ -43,7 +48,7 @@ Sono testi automatici: nel dizionario portano il segno ≈ e il nome del modello
 Una voce senza risposta (il modello non conosce la parola con sicurezza) resta nel registro con i campi vuoti, così
 non si paga due volte.
 """
-import glob, gzip, hashlib, json, os, re, subprocess, sys, time
+import glob, gzip, hashlib, json, os, re, subprocess, sys, time, unicodedata
 from collections import Counter
 
 SISTEMA = """Sei un lessicografo italiano. Lavori a Stirps, un dizionario etimologico in rete che per ogni parola mostra la catena degli etimi fino alla radice. Il dizionario contiene parole italiane, latine, greche antiche, forme ricostruite (indoeuropee, protogermaniche, protoitaliche…) e parole di altre lingue. Molte voci hanno solo una glossa inglese, presa da Wiktionary o dai dizionari Lewis & Short (latino) e Liddell–Scott–Jones (greco); alcune non ne hanno nessuna.
@@ -780,6 +785,50 @@ def unisci(registro, *esiti):
     return reg
 
 
+def scalate(dati, lotto, esito, registro=None, per_richiesta=40, soglia=5):
+    """I gruppi in cui il modello ha dato a ogni voce la glossa della vicina: a dicembre 2026 uno su 25.667, il lituano, dove
+    Haiku aveva risposto un senso per riga (Marijampolė «isola di Malta», abbazia sulla «parola dopo»). In un gruppo così le
+    glosse combaciano con le righe accanto più che con la propria: si confrontano le prime cinque lettere delle parole con i
+    significati inglesi, il lemma e la traduzione di OPUS-MT. Con il registro le voci di quei gruppi escono dall'esito e, se
+    ne portano la glossa, dal registro: al giro dopo si rimandano da sole."""
+    voci = sorted((json.loads(r) for r in gzip.open(lotto, 'rt', encoding='utf-8')),
+                  key=lambda v: ((v['tipo'], v.get('cella', ''), v['lingua']), v['chiave']))
+    risposte = leggi_tsv(esito)
+    originale = {v['chiave']: v['originale'] for v in voci}
+    tradotte = {r[0]: r[2] for r in righe_pacchetto(dati, 'glosse_tradotte')
+                if len(r) > 2 and r[0] in originale and r[1] in ('', originale[r[0]])}
+    vuote = set('della dello delle degli dell alla allo alle nella nello nelle dalla dallo dalle sulla sullo sulle come cosa persona '
+                'qualcosa qualcuno essere fare avere forma parola variante sinonimo relativo that which with from having used form '
+                'word synonym alternative person something someone being'.split())
+    nudo = lambda x: ''.join(c for c in unicodedata.normalize('NFD', x.lower()) if not unicodedata.combining(c))
+    tronchi = lambda x: {w[:5] for w in re.findall('[a-z]{4,}', nudo(x)) if w not in vuote}
+    gruppi, conta = {}, Counter()
+    for v in voci:
+        gruppi.setdefault((v['lingua'], conta[v['lingua']] // per_richiesta), []).append(v)
+        conta[v['lingua']] += 1
+    trovati = []
+    for nome, g in gruppi.items():
+        proprie = [tronchi(' '.join([tradotte.get(v['chiave'], ''), v['lemma'], v.get('translit') or ''] + [s for _, s in v.get('sensi', [])])) for v in g]
+        date = [tronchi(risposte[v['chiave']][1]) if v['chiave'] in risposte else set() for v in g]
+        for k in (-3, -2, -1, 1, 2, 3):
+            punti = migliore = 0
+            for i in range(max(0, -k), min(len(g), len(g) - k)):
+                qui, accanto = bool(date[i] & proprie[i]), bool(date[i] & proprie[i + k])
+                punti = max(0, punti + (1 if accanto and not qui else -1.5 if qui and not accanto else 0))
+                migliore = max(migliore, punti)
+            if migliore >= soglia:
+                trovati.append(nome)
+                break
+    via = {v['chiave'] for nome in trovati for v in gruppi[nome]}
+    print(f'gruppi scalati: {len(trovati)} su {len(gruppi)} {trovati[:20]}, {len(via)} voci', file=sys.stderr)
+    if registro and via:
+        nel_registro = leggi_tsv(registro)
+        scrivi({k: x for k, x in nel_registro.items() if k not in via or k not in risposte or x[1] != risposte[k][1]}, registro)
+        scelti = {c[0]: c[5:] for c in righe_tsv(esito)}
+        scrivi({k: x + tuple(scelti[k]) for k, x in risposte.items() if k not in via}, esito)
+    return via
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'estrai':
@@ -794,6 +843,8 @@ if __name__ == '__main__':
         blocchi(a[1], a[2], int(a[a.index('--per-blocco') + 1]) if '--per-blocco' in a else 500)
     elif a[0] == 'raccogli':
         raccogli(a[2], a[3], a[4], a[a.index('--registro') + 1] if '--registro' in a else None)
+    elif a[0] == 'scalate':
+        scalate(a[1], a[2], a[3], a[4] if len(a) > 4 else None)
     elif a[0] == 'unisci':
         reg = unisci(a[1], *a[2:])
         print(f'registro: {len(reg)} voci, {sum(1 for x in reg.values() if x[2])} con definizione', file=sys.stderr)

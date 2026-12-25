@@ -249,6 +249,22 @@ with tempfile.TemporaryDirectory() as cartella:
     d.scrivi({**d.leggi_tsv(f), **{v['chiave']: (v['originale'], 'x', '', 'm') for v in tante if v['chiave'] not in restano}}, f)
     d.esegui(f_lotto, 'claude-haiku-5-5', f)
     assert len(mandate[-1]) == 2 and len(d.righe_tsv(f)) == 100, (len(mandate[-1]), len(d.righe_tsv(f)))
+# --- un gruppo con le glosse scalate di una riga si trova e si toglie, dall'esito e dal registro; gli altri restano
+with tempfile.TemporaryDirectory() as cartella:
+    nomi = 'casa cane gatto ponte monte fiume lampada tavola sedia porta finestra strada albero foglia radice'.split()
+    lotto = [{'tipo': 'sensi', 'chiave': f'{l}{i:02d}', 'lingua': l, 'lemma': f'x{i}', 'translit': '', 'originale': n, 'sensi': [[1, n]]}
+             for l in ('ceco', 'lituano') for i, n in enumerate(nomi)]
+    f_lotto, f, reg = (os.path.join(cartella, x) for x in ('l.jsonl.gz', 'e.tsv.gz', 'r.tsv.gz'))
+    d.scrivi_gz(''.join(json.dumps(v) + '\n' for v in lotto).encode(), f_lotto)
+    d.scrivi_gz(b'', os.path.join(cartella, 'glosse_tradotte.tsv.gz'))
+    date = {v['chiave']: v['originale'] if v['lingua'] == 'ceco' else nomi[i % 15 - 1] for i, v in enumerate(lotto)}
+    d.scrivi({k: (dict((v['chiave'], v['originale']) for v in lotto)[k], g, '', 'm', '1') for k, g in date.items()}, f)
+    d.scrivi({**{k: x[:4] for k, x in d.leggi_tsv(f).items()}, 'altra': ('a', 'b', 'c', 'm'), 'lituano03': ('ponte', 'viadotto', '', 'm')}, reg)
+    via = d.scalate(cartella, f_lotto, f, reg)
+    assert via == {v['chiave'] for v in lotto if v['lingua'] == 'lituano'}, via
+    assert set(d.leggi_tsv(f)) == {v['chiave'] for v in lotto if v['lingua'] == 'ceco'} and all(r[5] == '1' for r in d.righe_tsv(f))
+    assert set(d.leggi_tsv(reg)) == set(d.leggi_tsv(f)) | {'altra', 'lituano03'}      # una glossa di un altro lotto resta
+
 # --- il campione della giuria: le lingue grandi una per una, tutte le altre insieme solo se pesano
 import giuria
 gruppo, pesi = giuria.per_lingua([{'lingua': 'russo'}] * 1000 + [{'lingua': 'ceco'}] * 400 + [{'lingua': 'osco'}] * 60)
