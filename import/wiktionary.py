@@ -3608,7 +3608,8 @@ class Importatore:
         s = sezioni.get(propria)
         if not unica:
             # più identificativi: la pagina decide se ha una sola etimologia, che si dà l'identificativo (*kwād@bad e @dung,
-            # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»; non *-ê@agent noun, gli avverbi)
+            # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»); se no è un'altra parola, come
+            # era *vьsь@all con la pagina di *vьsь «village» (ora va a *vьśь: con_la_consonante())
             if s and len(sezioni) == 1 and len(s.etimologia) <= 1 and (n or legate(parole(ident), parole(s.glossa))):
                 return base, 'dell_unica_etimologia'
             # o se la voce senza identificativo è la sua prima etimologia, letta con la sua glossa, e l'identificativo è suo
@@ -3655,7 +3656,7 @@ class Importatore:
         grafie = {k.replace('ś', 's'): k for k, l in self.lessemi.items() if l['lingua'] == 'sla-pro' and 'ś' in l['lemma']}
         grafie = {a: b for a, b in grafie.items() if a in self.lessemi and not self.ha_pagina(a) and not self.ha_pagina(b)}
         self.stat['protoslavo_due_grafie_unite'] = len(grafie)
-        mappa.update(grafie)
+        mappa = {k: grafie.get(dove, dove) for k, dove in mappa.items()} | grafie        # *X@id → *X → *Xś in un passo solo
         self.uniti = mappa
         if not mappa:
             return

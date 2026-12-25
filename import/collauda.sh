@@ -1345,6 +1345,9 @@ assert sotto(imp, 'ine-pro:*wékʷtis') == ['wihtiz'] and imp.stat['identificati
 assert voci(imp, 'fukkōną') == ['*fukkōną', '*fukkōną@blow', '*fukkōną@strike'], voci(imp, 'fukkōną')
 # di più forme nello stesso modello vale quella che ha una pagina: «*pug-, *pewǵ- (“to strike, assail”)», *fukkōną
 assert imp.una_forma('ine-pro', '*ḱwḗn, *ḱwṓ') == '*ḱwṓ' and imp.una_forma('ine-pro', '*ḱwḗn, *ḱwns') == '*ḱwḗn'
+# una parola protoslava senza pagina, scritta con la s e con la ś, è una voce sola, anche per chi la cita con un identificativo
+imp = prova([('orv', 'вьсьде', [('sla-pro:*vьsьde', None)]), ('ru', 'везде', [('sla-pro:*vьsьde', 'everywhere')]), ('zlw-ocs', 'vešde', [('sla-pro:*vьśьde', None)])])
+assert voci(imp, 'vьsьde') == [] and voci(imp, 'vьśьde') == ['*vьśьde'] and sotto(imp, 'sla-pro:*vьśьde') == ['vešde', 'везде', 'вьсьде'], imp.lessemi.keys()
 # le radici omografe restano distinte, e così una radice con un identificativo solo
 imp = prova([('grc', 'κείρω', [('ine-pro:*(s)ker-', 'cut')]), ('la', 'curvus', [('ine-pro:*(s)ker-', 'turn')]), ('la', 'caro', [('ine-pro:*(s)ker-', None)]),
              ('grc', 'φημί', [('ine-pro:*bʰeh₂-', 'speak')]), ('la', 'for', [('ine-pro:*bʰeh₂-', None)])])

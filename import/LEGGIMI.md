@@ -424,6 +424,20 @@ La glossa della voce unita è quella a cui sono legate le definizioni di Claude,
 
 Restano come prima le 31 parole con il nodo generico e più di un identificativo (\*armaz@arm «braccio» e @poor «povero»): lì le citazioni generiche non dicono di quale parlano.
 
+## La ś del protoslavo (24 dicembre 2026)
+
+Nella notazione protoslava di Wiktionary «ś» è una consonante: \*vьśь «all, the whole of» (da \*wišas) e \*vьsь «hamlet, village» (da \*weyḱ-) sono due pagine. `nome_pagina()` toglieva l’acuto dovunque, e il pronome finiva nella voce del villaggio, con il russo весь «tutto», l’antico slavo orientale e lo slavo ecclesiastico вьсь e tutti i loro derivati. È lo stesso errore di *ć*, *ќ* e *ѓ*, corretto allo stesso modo: in protoslavo gli accenti si tolgono solo sopra una vocale o una sonante (`SEGNI_SU_VOCALE`), guardando la lettera e non il segno che la precede (\*šȅstь → \*šestь, \*vь̀sь → \*vьsь).
+
+**Le citazioni scritte con la s.** Delle 5.233 pagine protoslave 11 hanno ś, ma chi le cita scrive anche \*sědъ, \*sěpati. `con_la_consonante()` decide quando la parola si cita:
+
+- se c’è solo la pagina con ś, la citazione è sua (\*sědъ → \*śědъ, \*sěpati → \*śěpati);
+- se ci sono tutte e due, vale com’è scritta, a meno che l’identificativo o la glossa della citazione non siano della sola pagina con ś (\*vьsь@all; «\*vьsь (“all”)» nella pagina bielorussa усялякі);
+- se nessuna delle due ha una pagina e la parola è citata nei due modi (\*vьsьde e \*vьśьde), è una voce sola, con la ś (`unisci_identificativi()`).
+
+Le chiavi scritte con la s stanno in `identificativi.tsv` con la regola `scritta_con_la_s`: `rimappa_registri.py` ne porta le righe sulla chiave nuova come per gli identificativi. Le voci già nel database cambiano lemma con `db/aggiornamenti/2026-12-24-acuto-protoslavo.sql`, prima dell’import, e restano la stessa riga, con il loro indirizzo.
+
+**`{{etymid}}` nelle parole attestate.** Il russo весь² «villaggio» cita l’antico slavo orientale вьсь con `id=village`, ma le due etimologie di вьсь si danno l’identificativo con `{{etymid|orv|village}}`, che il filtro leggeva solo nelle pagine ricostruite: весь² restava sotto вьсь «tutto». Ora vale per tutte le pagine, dopo `{{etymon|…|id=}}`, ed è la pagina a dire quale omografo è suo: `precisa_omografi_parole()` passa all’omografo giusto 359 archi in più, letti tutti; uno solo è sbagliato (*leese*², la cui pagina cita un senso che non è il suo), e lo era anche prima.
+
 ## Quattro errori alla fonte (24 dicembre 2026)
 
 Trovati nello stesso controllo. Tre avevano una causa generale, corretta nel filtro o nel parser; il quarto è di Wiktionary.
