@@ -698,6 +698,54 @@ select pg_temp.verifica(
   'l''import ritrova le voci con la ś nella loro riga: *vьśь «all» resta a sla-pro/vьsь-2, *vьsь «village» a sla-pro/vьsь');
 rollback;
 
+\echo '— la quantità delle vocali protoslave: una voce sola con il suo indirizzo, e gli omografi restano due'
+begin;
+insert into lessema (lingua, lemma, omografo, ricostruito, glossa, glossa_lingua, provenienza, stato_editoriale, id_esterno) values
+  ('sla-pro', 'pokāzati', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*pokāzati'),
+  ('sla-pro', 'žārā', 1, true, null, 'en', 'wiktionary', 'rivisto', 'enwikt:sla-pro:*žārā'),
+  ('sla-pro', 'mǭka', 1, true, 'flour', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*mǭka'),
+  ('sla-pro', 'mǫka', 2, true, 'torment, torture', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*mǫka'),
+  ('sla-pro', 'pāxati', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*pāxati'),
+  ('sla-pro', 'pāxati', 2, true, 'plow', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*pāxati@plow'),
+  ('sla-pro', 'paxati', 3, true, 'to sweep', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*paxati'),
+  ('sla-pro', 'vīno', 1, true, 'wine', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*vīno'),
+  ('sla-pro', 'vino', 2, true, 'wine', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*vino');
+create temp table prima_quantita on commit drop as select id, id_esterno, slug from lessema where id_esterno like 'enwikt:sla-pro:%';
+\ir aggiornamenti/2026-12-25-quantita-protoslavo.sql
+\ir aggiornamenti/2026-12-25-quantita-protoslavo.sql
+select pg_temp.verifica(
+  (select array_agg(p.id_esterno || ' → ' || l.id_esterno || ' ' || l.lemma order by p.id) from prima_quantita p join lessema l using (id) where l.slug = p.slug)
+    = array['enwikt:sla-pro:*pokāzati → enwikt:sla-pro:*pokazati pokazati', 'enwikt:sla-pro:*žārā → enwikt:sla-pro:*žārā žārā',
+            'enwikt:sla-pro:*mǭka → enwikt:sla-pro:*mǫka:2 mǫka', 'enwikt:sla-pro:*mǫka → enwikt:sla-pro:*mǫka mǫka',
+            'enwikt:sla-pro:*pāxati → enwikt:sla-pro:*pāxati pāxati', 'enwikt:sla-pro:*pāxati@plow → enwikt:sla-pro:*paxati:2 paxati',
+            'enwikt:sla-pro:*paxati → enwikt:sla-pro:*paxati paxati', 'enwikt:sla-pro:*vīno → enwikt:sla-pro:*vīno vīno', 'enwikt:sla-pro:*vino → enwikt:sla-pro:*vino vino'],
+  '*pokāzati diventa *pokazati, *mǭka «flour» *mǫka:2 e *pāxati@plow *paxati:2, nella stessa riga e con lo stesso indirizzo; una voce rivista dalla redazione non cambia');
+-- nel pacchetto che segue *vīno non c'è più: la voce rimasta prende l'indirizzo senza numero, come *paxati «to sweep»
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito, glossa) values
+  ('enwikt:sla-pro:*pokazati', 'sla-pro', 'pokazati', 1, true, 'to show'),
+  ('enwikt:sla-pro:*mǫka', 'sla-pro', 'mǫka', 1, true, 'torment, torture'), ('enwikt:sla-pro:*mǫka:2', 'sla-pro', 'mǫka', 2, true, 'flour'),
+  ('enwikt:sla-pro:*paxati', 'sla-pro', 'paxati', 1, true, 'to sweep'), ('enwikt:sla-pro:*paxati:2', 'sla-pro', 'paxati', 2, true, 'to plow?'),
+  ('enwikt:sla-pro:*vino', 'sla-pro', 'vino', 1, true, 'wine');
+select importa_wiktionary() is not null as importato \gset
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito)   -- la pulizia vuole un pacchetto intero
+  select 'riempi:' || n, 'la', 'zz' || n, 1, false from generate_series(1, 1000) n;
+select pulisci_wiktionary() is not null as pulito \gset
+select pg_temp.verifica(
+  (select array_agg(substr(l.id_esterno, 16) || ' ' || l.slug || ' ' || coalesce(l.glossa, '—') || case when p.id_esterno = l.id_esterno then '' else ' < ' || substr(p.id_esterno, 16) end order by l.id)
+     from lessema l left join prima_quantita p using (id) where l.lingua = 'sla-pro' and l.lemma in ('pokazati', 'pokāzati', 'mǫka', 'mǭka', 'paxati', 'pāxati', 'vino', 'vīno'))
+    = array['*pokazati sla-pro/pokazati to show < *pokāzati', '*mǫka:2 sla-pro/moka flour < *mǭka', '*mǫka sla-pro/moka-2 torment, torture',
+            '*paxati:2 sla-pro/paxati-2 to plow? < *pāxati@plow', '*paxati sla-pro/paxati to sweep', '*vino sla-pro/vino wine'],
+  'dopo l''import *vino ha l''indirizzo che teneva *vīno; la farina resta a sla-pro/moka e il tormento a sla-pro/moka-2, nessuna voce nuova');
+-- *pāxati senza la voce a sé dell'identificativo (il pacchetto della ś): è lui che diventa *paxati:2
+delete from lessema where id_esterno in ('enwikt:sla-pro:*paxati:2', 'enwikt:sla-pro:*pāxati');
+insert into lessema (lingua, lemma, omografo, ricostruito, provenienza, stato_editoriale, id_esterno) values ('sla-pro', 'pāxati', 2, true, 'wiktionary', 'importato', 'enwikt:sla-pro:*pāxati');
+\ir aggiornamenti/2026-12-25-quantita-protoslavo.sql
+select pg_temp.verifica(
+  (select array_agg(id_esterno || ' ' || slug order by slug) from lessema where lingua = 'sla-pro' and lemma in ('paxati', 'pāxati'))
+    = array['enwikt:sla-pro:*paxati sla-pro/paxati', 'enwikt:sla-pro:*paxati:2 sla-pro/paxati-2'],
+  '*pāxati diventa *paxati:2 anche dove *pāxati@plow non è una voce a sé');
+rollback;
+
 \echo '— etimologie dei dizionari e analisi della forma'
 select pg_temp.verifica(
   (select h.etichetta = 'Lewis & Short' and h.stato = 'accolta' and h.confidenza = 3 and h.provenienza = 'perseus'
