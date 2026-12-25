@@ -678,6 +678,24 @@ select pg_temp.verifica(
   and (select l.lemma = 'vьsь' and l.id_esterno = p.id_esterno and l.slug = p.slug from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*vьsь')
   and (select l.lemma = 'sěrъ' from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*sěrъ'),
   '*sědъ diventa *śědъ e *vьsь@all diventa *vьśь «all», con il loro indirizzo; *vьsь resta il villaggio, e una voce rivista dalla redazione non cambia');
+-- e l'import che segue le ritrova: nel pacchetto *vьsь e *vьśь sono tutte e due l'omografo 1, ma slug_di() toglie l'acuto
+-- e l'indirizzo senza numero è uno solo. Resta al villaggio; le righe sono le stesse, nessuna voce nuova
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito, glossa) values
+  ('enwikt:sla-pro:*śědъ', 'sla-pro', 'śědъ', 1, true, 'gray'),
+  ('enwikt:sla-pro:*vьsь', 'sla-pro', 'vьsь', 1, true, 'hamlet, village'),
+  ('enwikt:sla-pro:*vьśь', 'sla-pro', 'vьśь', 1, true, 'all, the whole of');
+select importa_wiktionary() is not null as importato \gset
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito)   -- la pulizia vuole un pacchetto intero
+  select 'riempi:' || n, 'la', 'zz' || n, 1, false from generate_series(1, 1000) n;
+select pulisci_wiktionary() is not null as pulito \gset
+select pg_temp.verifica(
+  (select array_agg(l.id_esterno || ' ' || l.slug || ' ' || l.glossa order by l.id) from lessema l where l.lingua = 'sla-pro' and l.lemma in ('śědъ', 'sědъ', 'vьśь', 'vьsь'))
+    = (select array_agg(case p.id_esterno when 'enwikt:sla-pro:*sědъ' then 'enwikt:sla-pro:*śědъ ' || p.slug || ' gray'
+                                          when 'enwikt:sla-pro:*vьsь@all' then 'enwikt:sla-pro:*vьśь ' || p.slug || ' all, the whole of'
+                                          else p.id_esterno || ' ' || p.slug || ' hamlet, village' end order by p.id)
+         from prima_acuto p where p.id_esterno <> 'enwikt:sla-pro:*sěrъ')
+  and (select slug from lessema where id_esterno = 'enwikt:sla-pro:*vьśь') = 'sla-pro/vьsь-2',
+  'l''import ritrova le voci con la ś nella loro riga: *vьśь «all» resta a sla-pro/vьsь-2, *vьsь «village» a sla-pro/vьsь');
 rollback;
 
 \echo '— etimologie dei dizionari e analisi della forma'

@@ -38,7 +38,7 @@ Per i dettagli: `README.md` (app, database, redazione, storie, glosse, indirizzi
 
 - `npm run dev`: sviluppo (con un `DATABASE_URL` locale).
 - `npx tsc --noEmit`: controllo dei tipi.
-- `PGURL=postgres://utente:password@localhost:5432 scripts/collauda.sh`: tutti i test su un Postgres vuoto, i 103 del seme (`db/04_test.sql`) e i 122 dell’import (`db/06_test_import.sql`). Devono passare prima di ogni push; la stessa cosa la fa `.github/workflows/collaudo.yml`.
+- `PGURL=postgres://utente:password@localhost:5432 scripts/collauda.sh`: tutti i test su un Postgres vuoto, i 103 del seme (`db/04_test.sql`) e i 123 dell’import (`db/06_test_import.sql`). Devono passare prima di ogni push; la stessa cosa la fa `.github/workflows/collaudo.yml`.
 - `DATABASE_URL=postgres://utente:password@localhost:5432/copia scripts/prova-import.sh`: la prova dell’import su una copia del database, con il confronto prima e dopo e i cancelli che fermano (voci, etimologie e indirizzi persi, definizioni cadute, lavoro della redazione toccato). È obbligatoria prima di pubblicare dati, `db/05` o un aggiornamento datato: le tappe sono in `import/PROGRAMMA.md`. La stessa prova gira su un ramo di Neon, creato dalla produzione e cancellato alla fine, con il workflow «Prova dell’import» (pull request che toccano `dati/` o `db/`, o un push su un ramo `prova-import-*`).
 - `node scripts/applica-sql.mjs file.sql`: applica un file SQL in una transazione.
 - `node scripts/esporta-redazione.mjs cartella`: copia del lavoro della redazione in JSON; ogni notte la fa `.github/workflows/copia-redazione.yml` nel ramo `copia-redazione`.
