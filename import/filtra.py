@@ -1116,7 +1116,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = radici_con_suffisso = 0
+    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = radici_con_suffisso = dalle_ancore = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -1311,6 +1311,12 @@ if __name__ == '__main__':
         # <id:eye> o id=eye cita questa voce (precisa_omografi_parole, unisci_identificativi)
         id_pagina = next(((t.get('args') or {}).get('id', '').strip() for t in tpl
                           if t.get('name') in ('ety', 'etymon') and (t.get('args') or {}).get('id', '').strip()), None)
+        if not id_pagina and not ricostruita:
+            # {{etymid|orv|village}} è la stessa ancora: вьсь² «villaggio», che il russo весь² cita con id=village. Delle parole
+            # ricostruite la legge identificativi_pagina(), che distingue l'etimologia dai sensi
+            id_pagina = next(((t.get('args') or {}).get('2', '').strip() for t in tpl
+                              if t.get('name') == 'etymid' and (t.get('args') or {}).get('2', '').strip()), None)
+            dalle_ancore += bool(id_pagina)
         # il composto di verbo e oggetto vale al suo posto anche quando la pagina dà un'altra ipotesi (paraculo = parare +
         # culo, «Alternatively, a univerbation of pararsi + il + culo»): senza, l'alternativa restava l'unico etimo
         if any(t.get('name') == 'it-verb-obj' for t in tpl) and any(t.get('name') in UTILI for t in tpl):
@@ -1438,7 +1444,7 @@ if __name__ == '__main__':
         print(f'  pos, conti in {LINGUA}: {dict(conti_pos)}', file=sys.stderr)
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
-    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; radici con il suffisso ricostruito {radici_con_suffisso}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}), forme flesse {flesse} '
+    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; radici con il suffisso ricostruito {radici_con_suffisso}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}; con l’identificativo dato da {{{{etymid}}}} {dalle_ancore}), forme flesse {flesse} '
           f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:

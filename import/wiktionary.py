@@ -843,17 +843,18 @@ SEGNI_DELLA_PAGINA = {'ang': '\u0304\u0306\u0307',             # macron, breve, 
                       # e nelle lingue che lo scrivono solo nelle citazioni (слу́жа → служа, ора́ти → орати, jézik → jezik);
                       # non in ceco, slovacco, polacco, serbocroato e macedone, dove l'acuto fa parte delle lettere (á, ó, ć, ќ)
                       'orv': '\u0301\u0300', 'zle-ort': '\u0301\u0300', 'zle-mru': '\u0301\u0300',
-                      'sl': '\u0300\u0301\u0302\u030f\u0311\u0304',
-                      # protoslavo: gli accenti (acuto, grave, doppio grave, breve rovesciata, circonflesso, tilde) non
-                      # stanno nel titolo, che tiene invece pipa e ogonek: *šȅstь → *šestь, *pę̑tь → *pętь
-                      'sla-pro': '\u0301\u0300\u030f\u0311\u0302\u0303'}
+                      'sl': '\u0300\u0301\u0302\u030f\u0311\u0304'}
 
 
-# serbocroato, macedone e bulgaro: i segni tonali e l'accento si tolgono solo sopra le vocali (e la r sillabica), perché
-# ć, ќ e ѓ hanno l'acuto nella lettera stessa: rȍđen → rođen, аспира́нт → аспирант, а̀виомотор → авиомотор, ma ćuprija
-# resta ćuprija; 2.323 voci serbocroate avevano il loro doppione senza segni (18 novembre 2026)
-SEGNI_SU_VOCALE = {'sh': '\u0300\u0301\u030f\u0311\u0304\u0303\u0302', 'mk': '\u0300\u0301', 'bg': '\u0300\u0301'}
-VOCALI_SLAVE = set('aeiouAEIOUrRаеиоуяюАЕИОУЯЮрРъЪѣѢ')   # я e ю: in bulgaro следя́, ря́зък
+# serbocroato, macedone, bulgaro e protoslavo: i segni tonali e l'accento si tolgono solo sopra le vocali (e la r sillabica),
+# perché ć, ќ, ѓ e la ś protoslava hanno l'acuto nella lettera stessa: rȍđen → rođen, аспира́нт → аспирант, а̀виомотор →
+# авиомотор, ma ćuprija resta ćuprija; 2.323 voci serbocroate avevano il loro doppione senza segni (18 novembre 2026).
+# In protoslavo gli accenti (acuto, grave, doppio grave, breve rovesciata, circonflesso, tilde) non stanno nel titolo, che
+# tiene invece pipa e ogonek (*šȅstь → *šestь, *pę̑tь → *pętь); ma *vьśь «all» e *vьsь «village» sono due pagine: tolto anche
+# da ś, l'acuto metteva il russo весь «tutto» sotto il villaggio (24 dicembre 2026)
+SEGNI_SU_VOCALE = {'sh': '\u0300\u0301\u030f\u0311\u0304\u0303\u0302', 'mk': '\u0300\u0301', 'bg': '\u0300\u0301',
+                   'sla-pro': '\u0301\u0300\u030f\u0311\u0302\u0303'}
+VOCALI_SLAVE = set('aeiouyAEIOUYrRаеиоуяюАЕИОУЯЮрРъЪьЬѣѢ')   # я e ю: in bulgaro следя́, ря́зък; ь e y: *vь̀sь, *bỳti
 
 
 NOTAZIONE_SEMITICA = {'sem-pro', 'sem-wes-pro', 'afa-pro'}
@@ -872,10 +873,12 @@ def nome_pagina(lingua, termine):
     elif (lingua or '').split('-')[0] in SENZA_VOCALI or lingua in SENZA_VOCALI:
         termine = SEGNI_VOCALICI.sub('', unicodedata.normalize('NFC', termine))
     elif lingua in SEGNI_SU_VOCALE and len(termine) > 1:      # ѝ (bulgaro, «le») è una parola con il suo accento
-        segni, out = SEGNI_SU_VOCALE[lingua], []
+        segni, out, lettera = SEGNI_SU_VOCALE[lingua], [], ''
         for ch in unicodedata.normalize('NFD', termine):
-            if ch in segni and out and out[-1] in VOCALI_SLAVE:
+            if ch in segni and lettera in VOCALI_SLAVE:
                 continue
+            if not unicodedata.combining(ch):
+                lettera = ch            # la lettera, non l'ultimo segno: tra ě, ę, ǫ e l'accento c'è la pipa o l'ogonek
             out.append(ch)
         termine = unicodedata.normalize('NFC', ''.join(out))
     elif lingua in SEGNI_DELLA_PAGINA:
@@ -1564,9 +1567,9 @@ class Importatore:
         m = re.fullmatch(r'(\*\S+-) \(([a-z][a-z ]*)\)', termine)
         if m:
             termine, ident = m.group(1), ident or m.group(2)
-        termine = nome_pagina(lingua, termine)
         if ident is not None and not re.search(r'\w', ident):
             ident = None                # «<id:?>», «id=?»: nessun identificativo (*seyb-@?, *bʰew-@? erano nodi fantasma)
+        termine = self.con_la_consonante(lingua, nome_pagina(lingua, termine), glossa, ident)
         ric = termine.startswith('*')
         if not ric and lingua in VARIETA_ATTESTATE:
             lingua = VARIETA_ATTESTATE[lingua]
@@ -1599,6 +1602,29 @@ class Importatore:
         if pos and (not l['pos'] or l['pos'] == 'rad.'):
             l['pos'] = pos              # la sua pagina dice che è un nome (*kekoh₂n- «stork»), non la radice che sembrava
         return k
+
+    def con_la_consonante(self, lingua, termine, glossa=None, ident=None):
+        """Una parola protoslava citata con la s della lingua che la cita, quando la sua pagina è scritta con ś: il
+        serbocroato sijed cita *sědъ, che non ha una pagina, e la parola è *śědъ «gray». Se le pagine sono due vale com'è
+        scritta (*vьsь «village», *vьśь «all»), a meno che l'identificativo o la glossa della citazione non siano quelli della
+        sola pagina con ś (*vьsь@all; «*vьsь (“all”)», nella pagina bielorussa di усялякі)."""
+        idx = self.chiusura.get(lingua) if lingua == 'sla-pro' and 's' in termine else None
+        if not idx:
+            return termine
+        if 'con_acuta' not in idx:
+            idx['con_acuta'] = {p.replace('ś', 's'): p for p in idx['lemmi'] if 'ś' in p}
+        scritta = termine.lstrip('*')
+        altra = idx['con_acuta'].get(scritta)
+        if not altra:
+            return termine
+        if scritta in idx['lemmi']:
+            def dice(pagina):
+                sezioni = idx['ricostruite'].get(pagina, {}).values()
+                return {g.strip() for x in sezioni for g in (*x.etimologia, *x.sensi, *re.split('[,;]', x.glossa))}
+            if not {glossa, ident} & (dice(altra) - dice(scritta)):
+                return termine
+        self.stat['protoslavo_s_per_ś'] += 1
+        return termine[:len(termine) - len(scritta)] + altra
 
     def aggiungi_sensi(self, k, pos, se):
         """I sensi di una sezione della pagina (una parte del discorso di un'etimologia) nella voce. La prima sezione dà la
@@ -1644,7 +1670,7 @@ class Importatore:
     def chiave_di(self, lingua, termine):
         """La chiave che lessema() darebbe a questo termine, senza crearlo."""
         lingua = codice_lingua(lingua)
-        termine = nome_pagina(lingua, termine)
+        termine = self.con_la_consonante(lingua, nome_pagina(lingua, termine))
         if not termine.startswith('*') and lingua in VARIETA_ATTESTATE:
             lingua = VARIETA_ATTESTATE[lingua]
         return chiave(lingua, termine)
@@ -3582,7 +3608,7 @@ class Importatore:
         s = sezioni.get(propria)
         if not unica:
             # più identificativi: la pagina decide se ha una sola etimologia, che si dà l'identificativo (*kwād@bad e @dung,
-            # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»; non *vьsь@all, «village»)
+            # l'aggettivo e il nome) o ne ha il senso (*leuhtaz@brightness, «light, bright»; non *-ê@agent noun, gli avverbi)
             if s and len(sezioni) == 1 and len(s.etimologia) <= 1 and (n or legate(parole(ident), parole(s.glossa))):
                 return base, 'dell_unica_etimologia'
             # o se la voce senza identificativo è la sua prima etimologia, letta con la sua glossa, e l'identificativo è suo
@@ -3623,8 +3649,14 @@ class Importatore:
                 if dove:
                     mappa[k] = dove
         self.identificativi_decisi = True
-        self.uniti = mappa
         self.stat['identificativi_uniti'] = len(mappa)
+        # una parola protoslava senza pagina, scritta nei due modi (*vьsьde nell'antico slavo orientale, *vьśьde nel ceco antico):
+        # è una voce sola, con la consonante che scrivono le pagine; quelle con una pagina le decide con_la_consonante()
+        grafie = {k.replace('ś', 's'): k for k, l in self.lessemi.items() if l['lingua'] == 'sla-pro' and 'ś' in l['lemma']}
+        grafie = {a: b for a, b in grafie.items() if a in self.lessemi and not self.ha_pagina(a) and not self.ha_pagina(b)}
+        self.stat['protoslavo_due_grafie_unite'] = len(grafie)
+        mappa.update(grafie)
+        self.uniti = mappa
         if not mappa:
             return
         m = lambda k: mappa.get(k, k)
@@ -3712,7 +3744,7 @@ class Importatore:
             if g and (sicura or not pagina or g == pagina or legate(parole(g), parole(pagina))):
                 l['glossa_unita'] = g
                 return
-        if not l['glosse']:
+        if not l['glosse'] and ident:
             l['glosse'][ident] += 1
 
     def campi_di_senso(self):
@@ -5451,6 +5483,11 @@ class Importatore:
         with open(os.path.join(cartella, 'identificativi.tsv'), 'w', encoding='utf-8') as f:
             for k, dove, regola in sorted(self.identificativi, key=lambda x: x[0]):
                 f.write(f"{esc(k)}\t{esc(dove) if dove else ''}\t{regola}\n")
+            # e le parole protoslave scritte con ś: finché l'acuto si toglieva dovunque la loro chiave aveva la s, e così la
+            # scrivono le citazioni di prima e i registri (*sědъ → *śědъ); non *vьsь, che è un'altra voce
+            for k in sorted(k for k, l in self.lessemi.items() if l['lingua'] == 'sla-pro' and 'ś' in l['lemma']):
+                if k.replace('ś', 's') not in self.lessemi:
+                    f.write(f"{esc(k.replace('ś', 's'))}\t{esc(k)}\tscritta_con_la_s\n")
         self.stat.update({'lessemi': len(self.lessemi), 'ipotesi': len(self.ipotesi), 'relazioni': len(self.relazioni),
                           'lingue': len(usate), 'doppioni_dichiarati': len(self.doppioni), 'radici_dichiarate': len(self.radici)})
         json.dump(dict(self.stat), open(os.path.join(cartella, 'rapporto_parser.json'), 'w'), indent=1)

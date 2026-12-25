@@ -1181,6 +1181,10 @@ assert nome_pagina('bg', 'слу́жа') == 'служа' and nome_pagina('zle-or
 assert nome_pagina('cs', 'dál') == 'dál' and nome_pagina('pl', 'ósmy') == 'ósmy' and nome_pagina('sh', 'ćuprija') == 'ćuprija'
 assert nome_pagina('sh', 'rȍđen') == 'rođen' and nome_pagina('sh', 'ра̀чӯн') == 'рачун' and nome_pagina('sh', 'krèpati') == 'krepati'
 assert nome_pagina('mk', 'аспира́нт') == 'аспирант' and nome_pagina('mk', 'ќе') == 'ќе' and nome_pagina('mk', 'ѓубре') == 'ѓубре'
+# e così in protoslavo, dove ś è una consonante: *vьśь «all» non è *vьsь «village»; via gli accenti delle vocali, anche sopra la
+# pipa e l'ogonek
+assert nome_pagina('sla-pro', '*vьśь') == '*vьśь' and nome_pagina('sla-pro', '*vь̀sь') == '*vьsь' and nome_pagina('sla-pro', '*šȅstь') == '*šestь'
+assert [nome_pagina('sla-pro', x) for x in ('*pę̑tь', '*bě̀gati', '*mǫ́ka', '*bỳti', '*śě̀rъ')] == ['*pętь', '*běgati', '*mǫka', '*byti', '*śěrъ']
 assert nome_pagina('bg', 'а̀виомотор') == 'авиомотор' and nome_pagina('bg', 'ѝ') == 'ѝ' and nome_pagina('bg', 'следя́') == 'следя' and nome_pagina('bg', 'ю́ноша') == 'юноша' and nome_pagina('sl', 'nosīti') == 'nositi'
 # un lemma di sole cifre o segni non è una parola
 from wiktionary import senza_lettere
@@ -1325,7 +1329,7 @@ assert (imp.stat['identificativi_uniti'], imp.stat['identificativi_dichiarato_da
 assert not imp.con_ident, 'una parola unita non è più tra quelle con omografi'
 # con più identificativi la citazione senza non si sa di quale sia, e la parola resta com'è, se la pagina ha più etimologie (*bukъ);
 # se ne ha una sola, è sua la voce il cui identificativo lei dichiara (track) o che ne ha il senso (trail, *leuhtaz@brightness «light,
-# bright»), non un'altra (road, *vьsь@all con la pagina di *vьsь «village»)
+# bright»), non un'altra (road)
 imp = prova([('ru', 'дорога', [('sla-pro:*dorga', None)]), ('pl', 'droga', [('sla-pro:*dorga', 'track')]), ('cs', 'dráha', [('sla-pro:*dorga', 'trail')]),
              ('sl', 'draga', [('sla-pro:*dorga', 'road')]), ('ru', 'бук', [('sla-pro:*bukъ', None)]), ('pl', 'buk', [('sla-pro:*bukъ', 'beech')]),
              ('cs', 'buk', [('sla-pro:*bukъ', 'echo')])])
@@ -1422,6 +1426,81 @@ with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
     f.write('enwikt:gem-pro:*wistiz@being\tstessa\t\t\n')
 esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout
 assert 'contro il giudizio 0, coppie da leggere 0' in esito and 'più di uno: 1' in esito, esito
+PY
+rm -rf "$PROVA"
+# *vьśь «all» e *vьsь «village», due pagine protoslave che l'acuto tolto da ś faceva una voce sola: il russo весь «tutto» stava
+# sotto il villaggio (esempio/acuto_protoslavo.jsonl, righe minime di Kaikki, 24 dicembre 2026). Dal filtro ai registri
+PROVA=$(mktemp -d)
+for L in sla-pro orv ru cu zlw-opl zlw-ocs be sh pl; do
+  grep "\"lang_code\": \"$L\"" esempio/acuto_protoslavo.jsonl | LINGUA=$L python3 filtra.py "$PROVA/$L.lemmi" "$PROVA/$L.glosse" 2> "$PROVA/$L.registro"
+done
+grep -q 'con l’identificativo dato da {{etymid}} 2)' "$PROVA/orv.registro"
+python3 - "$PROVA" <<'PY'
+import gzip, json, os, subprocess, sys
+from wiktionary import Importatore
+d = sys.argv[1]
+
+def prova():
+    imp = Importatore()
+    for l in ('orv', 'sla-pro'):
+        imp.carica_chiusura(l, f'{d}/{l}.lemmi', glosse=f'{d}/{l}.glosse')
+    for l in ('orv', 'ru', 'cu', 'zlw-opl', 'zlw-ocs', 'be', 'sh', 'pl'):       # le lingue slave entrano con tutte le loro etimologie
+        for v in map(json.loads, open(f'{d}/{l}.lemmi', encoding='utf-8')):
+            imp.voce(v, l)
+    imp.chiudi(4)
+    imp.unisci_identificativi()
+    imp.risolvi_intermedi()
+    imp.accogli_principali()
+    imp.precisa_omografi_parole()
+    return imp
+imp = prova()
+K = lambda k: k[7:]
+accolte = {h['chiave'] for h in imp.ipotesi.values() if h['stato'] == 'accolta'}
+etimo = {K(r['esito']): K(r['etimo']) for r in imp.relazioni if r['ordine'] == 1 and r['ipotesi'] in accolte}
+def catena(k):
+    out = []
+    while k in etimo and len(out) < 6:
+        k = etimo[k]
+        out.append(k)
+    return out
+# le due parole russe passano per la pagina antico-russa, che si dà gli identificativi con {{etymid}}: prima весь² «villaggio» finiva
+# sul primo omografo, вьсь «entire»
+assert catena('ru:весь')[:3] == ['orv:вьсь', 'sla-pro:*vьśь', 'ine-bsl-pro:*wišas'], catena('ru:весь')
+assert catena('ru:весь:2')[:3] == ['orv:вьсь:2', 'sla-pro:*vьsь', 'ine-bsl-pro:*wiśis'], catena('ru:весь:2')
+assert (etimo['cu:вьсь'], etimo['cu:вьсь:2']) == ('sla-pro:*vьśь', 'sla-pro:*vьsь'), etimo
+# citata con l'identificativo che la pagina si dà (wiesz: *vьśь<id:all>), è quella voce; e così *vьsь@all e «*vьsь (“all”)», scritte con
+# la s ma con l'identificativo o la glossa dell'altra pagina (усялякі); senza un indizio vale com'è scritta
+assert etimo['zlw-opl:wiesz'] == etimo['be:усялякі'] == 'sla-pro:*vьśь' and not any('sla-pro' in k and '@' in k for k in imp.lessemi), etimo
+assert K(imp.lessema('sla-pro', '*vьsь', ident='all')) == 'sla-pro:*vьśь@all' and K(imp.lessema('sla-pro', '*vь̀sь')) == 'sla-pro:*vьsь'
+assert K(imp.lessema('sla-pro', '*vьsь', glossa='village')) == K(imp.lessema('sla-pro', '*vьsь', glossa='entire')) == 'sla-pro:*vьsь'
+# una parola che ha la pagina solo con ś, citata con la s della lingua che la cita; una senza pagina, scritta nei due modi, è una voce sola
+assert (etimo['sh:sijed'], etimo['pl:siepać']) == ('sla-pro:*śědъ', 'sla-pro:*śěpati'), etimo
+assert (etimo['orv:вьсьде'], etimo['zlw-ocs:vešde']) == ('sla-pro:*vьśьde', 'sla-pro:*vьśьde') and 'enwikt:sla-pro:*vьsьde' not in imp.lessemi, etimo
+assert (imp.stat['protoslavo_s_per_ś'] > 2, imp.stat['protoslavo_due_grafie_unite']) == (True, 1), imp.stat
+glossa = lambda k: imp.scegli_glossa(imp.lessemi[f'enwikt:sla-pro:{k}'])
+assert (glossa('*vьśь'), glossa('*vьsь')) == ('all, the whole of', 'hamlet, village'), (glossa('*vьśь'), glossa('*vьsь'))
+# i registri scritti quando la chiave aveva la s passano alla voce con ś; quelli del villaggio restano al villaggio, che c'è
+imp = prova()
+imp.scrivi(f'{d}/tsv')
+s = {r.split('\t')[0]: r.rstrip('\n').split('\t')[1] for r in open(f'{d}/tsv/identificativi.tsv', encoding='utf-8') if 'scritta_con_la_s' in r}
+S = 'enwikt:sla-pro:'
+assert s == {f'{S}*sědъ': f'{S}*śědъ', f'{S}*sěpati': f'{S}*śěpati', f'{S}*vьsьde': f'{S}*vьśьde'}, s
+os.mkdir(f'{d}/dati')
+registri = {'definizioni': [[S + '*sědъ', 'gray', 'grigio', '', 'x'], [S + '*vьsь', 'hamlet, village', 'villaggio', '', 'x']], 'glosse_tradotte': [],
+            'campi_radici': [[S + '*vьsьde', 'everywhere', 'everywhere', 'dappertutto', 'x']], 'aree_radici': [[S + '*vьsьde', 'spazio', '', 'x']]}
+def leggi(nome):
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'rt', encoding='utf-8') as f:
+        return [r.rstrip('\n').split('\t') for r in f]
+for nome, righe in registri.items():
+    with gzip.open(f'{d}/dati/{nome}.tsv.gz', 'wt', encoding='utf-8') as f:
+        f.writelines('\t'.join(r) + '\n' for r in righe)
+for _ in range(2):          # ripeterlo non cambia niente
+    subprocess.run([sys.executable, 'rimappa_registri.py', f'{d}/tsv/identificativi.tsv', f'{d}/tsv/lessemi.tsv', f'{d}/dati'], check=True, capture_output=True)
+    assert [r[:3] for r in leggi('definizioni')] == [[S + '*vьsь', 'hamlet, village', 'villaggio'], [S + '*śědъ', 'gray', 'grigio']], leggi('definizioni')
+    assert [leggi(x)[0][0] for x in ('campi_radici', 'aree_radici')] == [S + '*vьśьde'] * 2, leggi('campi_radici')
+# non sono identificativi, e il controllo delle coppie lette a mano non le conta
+esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', 'esempio/identificativi_letti.tsv'], check=True, capture_output=True, text=True).stdout
+assert ' 1 uniti, 0 distinti' in esito and 'contro il giudizio 0, coppie da leggere 0' in esito, esito
 PY
 rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia

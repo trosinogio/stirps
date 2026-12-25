@@ -660,6 +660,26 @@ begin
 exception when sqlstate 'P0098' then null;
 end $$;
 
+\echo '— la ś del protoslavo: le voci scritte con la s cambiano lemma e restano la stessa riga'
+begin;
+insert into lessema (lingua, lemma, omografo, ricostruito, glossa, glossa_lingua, provenienza, stato_editoriale, id_esterno) values
+  ('sla-pro', 'sědъ', 1, true, 'gray', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*sědъ'),
+  ('sla-pro', 'sěrъ', 1, true, 'gray', 'en', 'wiktionary', 'rivisto', 'enwikt:sla-pro:*sěrъ'),
+  ('sla-pro', 'vьsь', 1, true, 'hamlet, village', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*vьsь'),
+  ('sla-pro', 'vьsь', 2, true, 'all', 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*vьsь@all');
+create temp table prima_acuto on commit drop as select id, id_esterno, lemma, slug from lessema where id_esterno like 'enwikt:sla-pro:%';
+\ir aggiornamenti/2026-12-24-acuto-protoslavo.sql
+\ir aggiornamenti/2026-12-24-acuto-protoslavo.sql
+select pg_temp.verifica(
+  (select l.lemma = 'śědъ' and l.id_esterno = 'enwikt:sla-pro:*śědъ' and l.slug = p.slug
+     from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*sědъ')
+  and (select l.lemma = 'vьśь' and l.id_esterno = 'enwikt:sla-pro:*vьśь' and l.slug = p.slug and l.omografo = 2
+         from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*vьsь@all')
+  and (select l.lemma = 'vьsь' and l.id_esterno = p.id_esterno and l.slug = p.slug from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*vьsь')
+  and (select l.lemma = 'sěrъ' from prima_acuto p join lessema l using (id) where p.id_esterno = 'enwikt:sla-pro:*sěrъ'),
+  '*sědъ diventa *śědъ e *vьsь@all diventa *vьśь «all», con il loro indirizzo; *vьsь resta il villaggio, e una voce rivista dalla redazione non cambia');
+rollback;
+
 \echo '— etimologie dei dizionari e analisi della forma'
 select pg_temp.verifica(
   (select h.etichetta = 'Lewis & Short' and h.stato = 'accolta' and h.confidenza = 3 and h.provenienza = 'perseus'

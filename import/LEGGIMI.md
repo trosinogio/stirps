@@ -415,7 +415,7 @@ Molte parole ricostruite stavano in due voci: il nodo generico, senza glossa, e 
 - se la pagina dà quell’identificativo a un’altra delle sue etimologie, è un’altra parola: va alla voce di quell’etimologia, se il dizionario ce l’ha (\*lěpъ@beautiful è \*lěpъ:2, l’aggettivo, non la «colla»), altrimenti resta una voce a sé con la glossa e gli etimi della sua sezione (\*bukъ@beech, il faggio, e \*bukъ «eco»);
 - se la parola è citata con più identificativi, le voci restano distinte;
 - se la pagina non c’è, è la stessa parola, purché gli etimi delle due voci non siano in conflitto (`etimi_in_conflitto()`);
-- se la prima etimologia della pagina si dà quell’identificativo, è la stessa parola (\*kʷetwóres@four); se però se ne dà più d’uno, resta distinta (\*vьsь: «villaggio» e «tutto»);
+- se la prima etimologia della pagina si dà quell’identificativo, è la stessa parola (\*kʷetwóres@four); se però se ne dà più d’uno, resta distinta (\*-janą@causative e @denominative);
 - se la pagina ha una sola etimologia, è la stessa parola; se ne ha più d’una e nessuna si dà quell’identificativo, resta distinta.
 
 La glossa della voce unita è quella a cui sono legate le definizioni di Claude, se c’è, poi quella della pagina (`glossa_della_voce_unita()`; `--definizioni` in `importa.sh`). Il parser scrive ogni decisione, con la sua regola, in `identificativi.tsv`; `rimappa_registri.py` porta sulla voce rimasta le righe di `definizioni`, `glosse_tradotte`, `campi_radici` e `aree_radici`.
