@@ -1,0 +1,61 @@
+  grezza (fr): {"word": "accueil", "etymology_texts": ["Déverbal de accueillir."]}
+  grezza (fr): {"word": "lire", "etymology_texts": ["Du latin lĕgĕre (« id. »), proprement « recueillir »"]}
+  grezza (fr): {"word": "encyclopédie", "etymology_texts": ["Du latin encyclopaedia forgé à la Renaissance, fausse lecture d’un manuscrit pour ἐγκύκλοπαιδεία ; mot tiré du grec ancien ἐγκύκλιος, énkúklios (« circulaire ») — voir encyclique — et παιδεία, paideía (« instruction ») soit le sens de « éducation compren
+  grezza (grc): {"word": "ἄγω", "etymology_texts": ["Du radical indo-européen commun *h₂eǵ- (« conduire », « mener »), qui donne également le latin ago (« conduire », « mouvoir »), le sanskrit अजति, ájati (« conduire »), et en arménien ancien ածեմ, acem (« porter »)."]}
+  grezza (grc): {"word": "ἄλφα", "etymology_texts": ["Le nom de cette lettre a été emprunté presque tel quel au nom qu'elle avait en phénicien (mais où elle transcrivait un autre son - sottise) : aleph (« bœuf, taureau ») ; la finale en -a vient peut-être de l’araméen."]}
+  grezza (grc): {"word": "ἄγος", "etymology_texts": ["La variante ἅγος, hágos porte la trace d’un ancien s- aspiré que certains rapprochent de sanguis (« sang, sang versé, meurtre »).", "Apparenté à ache (« douleur ») en anglais, आगस्, āgas (« faute, péché »), en sanscrit, de l’indo-européen commun *agos- (« faute,
+etimologie del Wiktionnaire (fr): {'con etimologia': 426009, 'derivazione': 18339, 'lette': 33921, 'generico': 14556, 'non lette': 240788, 'non voci': 151300, 'senza etimologia': 1651708, 'composizione': 1026}
+etimologie del Wiktionnaire (grc): {'con etimologia': 11462, 'non lette': 2767, 'senza etimologia': 2588, 'derivazione': 5341, 'lette': 8131, 'non voci': 564, 'generico': 202, 'composizione': 2588}
+  voci lette per lingua: {'fr': 2115720, 'it': 1199561, 'se': 741408, 'de': 534286, 'pt': 311551, 'fi': 273774, 'es': 219353, 'ru': 212804}
+  fr accueil: Déverbal de accueillir. → fr:accueillir
+  fr sionisme: De l’allemand Zionismus, dérivé de Zion, en français Sion, désignant une colline de Jérusa → de:Zionismus
+  fr épistémologie: Du grec ancien ἐπιστήμη, epistêmê (« science, connaissance »). → grc:ἐπιστήμη
+  fr bouddhisme: Dérivé de Bouddha, avec le suffixe -isme. → fr:Bouddha
+  fr pion: Du latin pedo, pedonis (« fantassin »), apparenté à peón en espagnol, pedone en italien, p → la:pedo
+  fr cheveu: Du moyen français cheveu, de l’ancien français cheveu, chevol, du latin capillus, de même  → frm:cheveu
+  fr justice: Emprunt au latin justitia, de justus (« juste »), lui-même dérivé de jus (« le droit »). → la:justitia
+  fr lacinié: Du latin laciniatus (« en lambeau »). → la:laciniatus
+  fr nu: Du latin nudus (sens identique), le d latin ayant subi un amuïssement progressif. → la:nudus
+  fr truc: Du latin populaire trudicare, de trudere « pousser », « cogner ». → la-vul:trudicare
+  fr tigresse: Dérivé de tigre, avec le suffixe -esse. → fr:tigre
+  fr tradition: Du latin traditio (« action de transmettre, de donner »). Lui-même du de trado (« donner,  → la:traditio
+  fr concurrent: Du latin concurrens, forme savante de concourant. → la:concurrens
+  fr métathèse: Du latin metathesis. → la:metathesis
+  fr signet: De l’ancien français signet, de signe. → fro:signet
+  fr apnée: Du grec ancien ἄπνοια, ápnoia (« absence d'air, absence de vent, apnée ») apparenté à πνέω → grc:ἄπνοια
+  fr incorrigiblement: Dérivé de incorrigible avec le suffixe -ment. → fr:incorrigible
+  fr illicitement: Dérivé de illicite avec le suffixe -ment. → fr:illicite
+  fr charitablement: Dérivé de charitable, avec le suffixe -ment. → fr:charitable
+  fr confusément: Dérivé de confus, par son féminin confuse, avec le suffixe -ment. Cet adverbe devrait être → fr:confus
+  fr décor: Du latin decor (« convenance », « parure, ornement ») apparenté au verbe impersonnel decer → la:decor
+  fr dogme: Emprunté au latin dogma, spécialisé en latin chrétien « doctrine de l’Église », du grec an → la:dogma
+  fr allegretto: De l’italien allegretto, diminutif de allegro. → it:allegretto
+  fr billet: De l’ancien français billette (1389), altération de bullette, diminutif de bulle. → fro:billette
+  fr abominable: Emprunté au latin abominabilis (« repoussant, répugnant, détestable »). → la:abominabilis
+  fr, inizi non letti più frequenti: voir à (101081); composé de (21875); → voir (14236); étymologie manquante (9520); composée de (3728); du nom (2684); de l’anglais (2479); dérivé du (2161); du latin (1980); dérivé de (1404); de l’italien (1361); initiales de (1265); composé du (1255); du japonais (992); de l’espagnol (988); du grec (982); variante de (866); du participe (850); sigle de (706); termecomposé de (665); féminisation de (655); de l’arabe (643); termedérivé de (609); de la (603); de l’occitan (588); abréviation de (580); du préfixe (570); calque de (536); du verbe (464); de l’allemand (452)
+  grc ἀπρόσικτος: dérivé de προσιτός, prositós (« accessible »), avec le préfixe ἀ-, a- (« in-, non »), lui- → grc:προσιτός
+  grc γένος: De γίγνομαι, apparenté au latin genus, au sanskrit जनस्, jánas, à ծին cin en arménien anci → grc:γίγνομαι
+  grc παραφορά: Déverbal de παραφέρω, paraphérô (« emporter »). → grc:παραφέρω
+  grc θαυμάζω: dérivé de θαῦμα, thaúma (« objet d'admiration ou de curiosité »), avec le suffixe -άζω, -á → grc:θαῦμα
+  grc γεῦμα: Dérivé de γεύω, geúō (« goûter »), avec le suffixe -μα, -ma. → grc:γεύω
+  grc μάθημα: dérivé de μανθάνω, manthánô (« apprendre »), avec le suffixe -μα, -ma. → grc:μανθάνω
+  grc πεπτικός: De πεπτός, participe passé de πέσσω, pessô (« cuire »), avec le suffixe -ικός. → grc:πεπτός
+  grc πενία: Déverbal de πένομαι, pénomai. → grc:πένομαι
+  grc κάππα: Voir κόππα, kóppa, apparenté à kaf, koph. → grc:κόππα
+  grc ὑπόγειος: composé de ὑπό, hypó (« sous »), γῆ, gê (« terre ») et -ιος, -ios. → grc:ὑπό + grc:γῆ
+  grc οἶδος: Déverbal de ἔδω, édô (« manger ») → voir jed en tchèque qui lui est apparenté et le latin  → grc:ἔδω
+  grc γαῖα: De γῆ, gê (« terre »). → grc:γῆ
+  grc τροχιά: De τροχός, trokhós (« roue, tour »). → grc:τροχός
+  grc παίζω: De παῖς, παιδός, paîs, paidós (« enfant ») avec le sens de « faire l’enfant, être puéril » → grc:παῖς
+  grc σχιστός: De σχίζω, skhízô (« fendre »). → grc:σχίζω
+  grc ἐλλείπω: dérivé de λείπω, leipô (« laisser »), avec le préfixe ἐν-, en- (« en »). → grc:λείπω
+  grc ἑξακόσιοι: Dérivé de ἕξ, hex, avec le suffixe -ακόσιοι, -ākósioi. → grc:ἕξ
+  grc ὑγίεια: Dérivé de ὑγιής, hygiḗs (« sain »), avec le suffixe -εια, -eia. → grc:ὑγιής
+  grc ἔντερον: Dérivé de ἐντός, entós (« dans ») et apparenté à ἦτρον, êtron (« abdomen »), au latin intu → grc:ἐντός
+  grc εὐχαριστέω: Dénominal de εὐχάριστος, εὐχαριστία. → grc:εὐχάριστος
+  grc τις: Voir τίς. → grc:τίς
+  grc βατός: Du verbe βαίνω, baínô (« aller »). → grc:βαίνω
+  grc ζυγόν: Déverbal de ζεύγνυμι, zeúgnymi (« joindre »), apparenté à jugum en latin. → grc:ζεύγνυμι
+  grc ἀντιτάσσω: composé de ἀντί, anti (« contre ») et de τάσσω, tássô (« mettre en ordre [de bataille] »). → grc:ἀντί + grc:τάσσω
+  grc μηδέ: composé de μή, mê et de δέ, dé. → grc:μή + grc:δέ
+  grc, inizi non letti più frequenti: apparenté à (462); apparenté au (444); de l’indo-européen (363); composé de (71); forme collatérale (67); avec le (54); de l’hébreu (54); → voir (50); du proto-grec (42); du radical (35); variante de (31); il est (30); étymologie obscure (19); probablement apparenté (18); étymologie discutée (17); antonomase de (17); de l’égyptien (17); adjectif verbal (16); avec pour (14); du vieux (14); peut-être apparenté (13); d’origine inconnue. (13); neutre de (12); voir le (11); forme contractée (11); féminin substantivé (10); le sens (10); de l'indo-européen (9); de même (9); dérivé de (9)
