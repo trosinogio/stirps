@@ -1,0 +1,213 @@
+discendenti dichiarati: 172917 pagine, 2159223 righe, 1144336 archi distinti; dove la parola ha già un'etimologia l'albero concorda nel 91% su 388515 (diretto 286605, più su 22639, nella stessa famiglia per altra via 45795, diverso 33441, rovesciato 35); archi nuovi possibili 3820; figlio assente 639618, genitore assente 112383
+per segno dell'arco: calco 53% su 1067, nuovi 64; derivato 88% su 1027, nuovi 415; ereditato 91% su 264939, nuovi 2129; incerto 72% su 2449, nuovi 310; prestito 93% su 119033, nuovi 902
+per lingua del figlio (concordanza, nuovi, figlio assente):
+  en: 88% su 34223, nuovi 169, assenti 16902
+  it: 95% su 15361, nuovi 125, assenti 3823
+  es: 94% su 13893, nuovi 40, assenti 2729
+  enm: 78% su 13282, nuovi 297, assenti 42078
+  fr: 93% su 14677, nuovi 49, assenti 4162
+  pt: 94% su 12213, nuovi 46, assenti 4091
+  sh: 94% su 8703, nuovi 25, assenti 5780
+  ca: 95% su 8916, nuovi 18, assenti 2671
+  de: 93% su 8896, nuovi 63, assenti 5414
+  pl: 94% su 7773, nuovi 18, assenti 3431
+  ro: 94% su 10006, nuovi 15, assenti 1394
+  hy: 93% su 6584, nuovi 8, assenti 7550
+  nl: 92% su 7351, nuovi 65, assenti 3924
+  la: 92% su 6753, nuovi 121, assenti 4330
+  ru: 94% su 6793, nuovi 24, assenti 6004
+  el: 94% su 5726, nuovi 16, assenti 4603
+  ang: 91% su 5736, nuovi 53, assenti 5841
+  gl: 92% su 5254, nuovi 24, assenti 3571
+  cs: 93% su 4579, nuovi 33, assenti 2511
+  sv: 90% su 4697, nuovi 40, assenti 4277
+  gmw-pro: 97% su 3751, nuovi 6, assenti 1288
+  bg: 93% su 4374, nuovi 16, assenti 3206
+  fro: 87% su 3980, nuovi 56, assenti 4187
+  non: 90% su 3613, nuovi 42, assenti 2592
+  is: 95% su 3772, nuovi 26, assenti 2900
+  hi: 82% su 4443, nuovi 10, assenti 2878
+  gmh: 91% su 4042, nuovi 53, assenti 10789
+  nn: 90% su 3731, nuovi 53, assenti 3138
+  mk: 96% su 3261, nuovi 3, assenti 1231
+  da: 90% su 3976, nuovi 13, assenti 2169
+per lingua del genitore (concordanza, nuovi, figlio assente):
+  la: 94% su 95226, nuovi 327, assenti 57058
+  sla-pro: 94% su 27067, nuovi 109, assenti 27204
+  grc: 93% su 17315, nuovi 145, assenti 13233
+  enm: 81% su 16603, nuovi 354, assenti 42510
+  fr: 97% su 14622, nuovi 67, assenti 14136
+  non: 90% su 14361, nuovi 191, assenti 20095
+  gmw-pro: 93% su 13110, nuovi 111, assenti 24265
+  gem-pro: 93% su 10022, nuovi 68, assenti 6894
+  ang: 79% su 10852, nuovi 257, assenti 33849
+  fro: 87% su 11561, nuovi 114, assenti 17519
+  sa: 90% su 8365, nuovi 48, assenti 17638
+  en: 93% su 7345, nuovi 47, assenti 14798
+  gmh: 92% su 8766, nuovi 109, assenti 13425
+  ine-pro: 83% su 6032, nuovi 553, assenti 11136
+  ar: 92% su 6388, nuovi 59, assenti 26015
+  xcl: 94% su 4627, nuovi 5, assenti 1683
+  ota: 95% su 4779, nuovi 46, assenti 22566
+  de: 92% su 4846, nuovi 28, assenti 4124
+  dum: 90% su 4489, nuovi 59, assenti 5573
+  zlw-opl: 98% su 3806, nuovi 7, assenti 3204
+  nl: 93% su 3554, nuovi 64, assenti 21069
+  goh: 90% su 4235, nuovi 69, assenti 11721
+  roa-opt: 97% su 3692, nuovi 14, assenti 2708
+  fa: 67% su 6843, nuovi 82, assenti 17813
+  pra: 77% su 4857, nuovi 56, assenti 16016
+  it: 95% su 3417, nuovi 28, assenti 4005
+  ru: 95% su 3127, nuovi 9, assenti 14881
+  sga: 92% su 3091, nuovi 11, assenti 1972
+  frm: 92% su 3748, nuovi 14, assenti 1623
+  zlw-ocs: 97% su 2506, nuovi 12, assenti 1072
+diverso, un campione a caso:
+  de zicken < gmh zecken (ereditato); ora: gmh:zicken
+  sla-pro *blǫ̑dъ < ine-bsl-pro *blandás (ereditato); ora: ine-bsl-pro:*blandas
+  is sænskur < non svænskr (ereditato); ora: non:sœnskr
+  goh waga < gmw-pro *wagā (ereditato); ora: gmw-pro:*wāgu
+  dum fondament < fro fondement (prestito); ora: fro:fundement
+  non alri < non ǫlr (ereditato); ora: non:alr
+  en draft < enm draght (ereditato); ora: enm:draught
+  hi पहरा < fa پهره (ereditato); ora: fa-cls:پهره
+  uk картопля < de Kartoffel (prestito); ora: zle-muk:*карто́плꙗ
+  mga maccasamla < non maki (incerto); ora: sga:samail
+  gem-pro *-mô < ine-pro *-mn̥ (ereditato); ora: ine-pro:*-mō
+  en raven < enm reven (ereditato); ora: enm:raven, enm:ravin
+  csb włôsny < pl własny (prestito); ora: zlw-mpl:własny
+  ar أُشْتُرْغَار < fa اشترخار (prestito); ora: fa-cls:اشترخار
+  en love < enm lowen (ereditato); ora: enm:love, enm:loven
+  en orthodox < la orthodoxus (prestito); ora: enm:orthodoxe
+  enm blame < fro blasmer (prestito); ora: fro:blasme
+  af hutsmerk < en hashtag (calco); ora: af:huts, af:merk
+  ru -лог < grc λόγος (prestito); ora: grc:-λόγος
+  as অমিয় < pra 𑀅𑀫𑀺𑀬 (ereditato); ora: sa:अमृत
+  pa ਜੀਭ < pra 𑀚𑀺𑀩𑁆𑀪𑀸 (ereditato); ora: inc-opa:ਜੀਭ
+  en March < enm Mars (ereditato); ora: enm:March
+  en coop < enm kipe (ereditato); ora: enm:coupe
+  sh Valèntīn < la Valentinus (ereditato); ora: la:Valentinus
+  enm mane < ang mǣnan (ereditato); ora: ang:manu
+  sh pȕpak < sla-pro *pǫpъ (ereditato); ora: sla-pro:*pǫpъkъ
+  ar زط < pa ਜੱਟ (prestito); ora: inc-nwe:*जट्ट
+  en percontatorial < la percontor (ereditato); ora: la:percontatorius
+  fa آذر < pal 𐭠𐭲𐭥𐭥𐭩 (ereditato); ora: pal:𐭭𐭥𐭥𐭠
+  ps لار < ira-pro *Hrāθáh (ereditato); ora: ira-pro:*HraθHiH
+  ks سِپاہ < fa سپاه (prestito); ora: fa-cls:سپاہ
+  rm sigir < la securus (ereditato); ora: la:securis
+  ru маг < grc μάγος (prestito); ora: gkm:μάγος
+  gl gustar < roa-opt gostar (ereditato); ora: la:gusto
+  nl pincet < fr pincette (prestito); ora: frm:pincette
+  pa ਮੰਗਣਾ < pra 𑀫𑀕𑁆𑀕𑀇 (ereditato); ora: inc-opa:ਮੰਗਿ
+  mr गळा < pra 𑀕𑀮 (ereditato); ora: omr:गळा
+  dum u < odt iu (ereditato); ora: odt:iuwa
+  xcl տիեզերք < ine-pro *dṓm (ereditato); ora: xcl:եզերք
+  lb Bull < gmh bolle (incerto); ora: la:ampulla
+rovesciato, un campione a caso:
+  it morena < fr moraine (prestito); ora: frp:mor
+  sla-pro *čь < sla-pro *čьto (ereditato); ora: ine-bsl-pro:*ki
+  grc Βρεττᾰνῐ́ᾱ < cel-bry-pro *Brɨθon (prestito); ora: grc:Βρεττανός
+  grc ἐσθίω < grc ἔδω (ereditato); ora: ine-pro:*h₁ed-@eat
+  pl żłób < yi זשלאָב (ereditato); ora: zlw-opl:żłób
+  ar زُمُرُّد < fa-cls زمرد (prestito); ora: fa:زمرد
+  fr crucial < en crucial (ereditato); ora: la:crux
+  grc αὐξάνω < grc αὔξω (ereditato); ora: ine-pro:*h₂weks-
+  ar قَوَّاس < ota قواس (ereditato); ora: ar:ق و س
+  de Lohe < de lohen (ereditato); ora: gmh:lohe, gmh:lōwen
+  odt *būti < cel-gau *boudi (incerto); ora: cel-pro:*boudi
+  en chit < en chitty (ereditato); ora: enm:*chit, enm:chitte, hi:चिट्ठी
+  la placenta < grc πλακοῦς (prestito); ora: grc:πλακόεις
+  he תּחת < yi תּחת (ereditato); ora: he:ת־ח־ת
+  sa कूट < hi कूट (prestito); ora: dra-pro:*kūṭ-, en:code
+  gem-pro *bugô < gem-pro *bukkōną (ereditato); ora: ine-pro:*bʰugʰ-
+  la armentum < la armenta (ereditato); ora: ine-pro:*h₂er-mn̥-teh₂
+  pt tanque < en tank (ereditato); ora: gu:ટાંકી
+  ar نِيل < fa نیل (prestito); ora: pal:𐭭𐭩𐭫
+  la noctula < fr noctule (prestito); ora: la:noctua
+  fr fennec < en fennec (prestito); ora: ar:فنك
+  sq vdes < sq vdekje (ereditato); ora: sqj-pro:*awa-deja
+  ota پنجره < fa پنجره (prestito); ora: fa-cls:پنجره
+  en boss < ja ボス (prestito); ora: en:bast, enm:bos, nl:baas
+  es guadaña < es guadañar (ereditato); ora: frk:*waiþanjan
+  fr hulotte < enm howlat (prestito); ora: frm:huller
+  en quag < en quagmire (ereditato); ora: enm:quabbe
+  fro parlement < enm parlement (ereditato); ora: fro:parler
+  sa क्षोटयति < pra 𑀙𑁄𑀟𑁂𑀤𑀺 (prestito); ora: sa:क्षोट्
+  en prompt < fr prompt (prestito); ora: enm:prompte
+  inc-ash 𑀅𑀁𑀩 < pra 𑀅𑀁𑀩 (ereditato); ora: sa:आम्र
+  ta மிருதங்கம் < sa मृदङ्ग (prestito); ora: hi:मृदङ्ग
+  la iuncus < it giunco (prestito); ora: itc-pro:*joinikos
+  la iuncus < it giunca (prestito); ora: itc-pro:*joinikos
+  de Handy < en handy (incerto); ora: en:handie-talkie
+nuovo, un campione a caso:
+  en teeth < enm teth (ereditato)
+  it upupa < la upupa (incerto)
+  enm non < ang nān (ereditato)
+  gml politīe < frm policie (prestito)
+  it cuba < scn cubba (prestito)
+  yi זאָלן < gmh scholen (ereditato)
+  ga iomair < mga imrid (ereditato)
+  it stimato < la aestimatus (incerto)
+  nl walrus < da hvalros (prestito)
+  enm eornest < ang eornest (ereditato)
+  he ליטר < fr litre (prestito)
+  sk delfín < de Delfin (prestito)
+  inc-ash 𑀯𑀻𑀲𑀢𑀺 < sa विंशति (ereditato)
+  lt mãzgas < ine-bsl-pro *masgas (ereditato)
+  gmq-osw ramber < non rammr (ereditato)
+  en chomer < he חומר (ereditato)
+  syc ܢܘܩܝܐ < grc οὐγγία (ereditato)
+  ine-pro *(s)tl̥H-ti < ine-pro *(s)telH- (derivato)
+  sv mantel < de Mantel (prestito)
+  zlw-opl sulica < orv сулица (incerto)
+  fr pie-grièche < fro grezois (ereditato)
+  grc σκᾰ́λοψ < ine-pro *(s)kel(H)-p- (incerto)
+  enm ther < ang þǣr (ereditato)
+  zlw-osk breskyňa < sla-pro *bersky (ereditato)
+  axm ուպան < grc ὀποπάναξ (incerto)
+  pt cisalha < fr cisailles (ereditato)
+  hi कराहना < sa कारयति (incerto)
+  ine-pro *kʷoyh₁-o- < ine-pro *kʷyeh₁- (derivato)
+  en -in < enm -yng (ereditato)
+  ine-pro *lubʰ-ró-s < ine-pro *lewbʰ- (derivato)
+  roa-oca volar < la volo (ereditato)
+  ine-pro *gʷél-ye-ti < ine-pro *gʷelH- (derivato)
+  sco daur < enm durren (ereditato)
+  no ved < non við (ereditato)
+  sa सिरा < ine-pro *ser- (ereditato)
+  it tina < la tina (ereditato)
+  ine-pro *(s)mord-éye-ti < ine-pro *(s)merd- (derivato)
+  dum pak < odt *pakko (ereditato)
+  cs Kábul < fa کابل (prestito)
+  la *rencus < gmw-pro *rank (incerto)
+nuovi con il greco antico da una parte: 195
+  ar مُصْطَكَاء < grc μαστίχη (prestito)
+  syc ܦܓܢܐ < grc πήγανον (ereditato)
+  grc ταμίᾱ < ine-pro *temh₁- (ereditato)
+  grc θρᾶνος < ine-pro *dʰer- (ereditato)
+  he אוטו < grc Ὄθων (prestito)
+  mul Encephalartos < grc ἄρτος (ereditato)
+  am ብርሌ < grc βηρύλλιον (prestito)
+  sq veri < grc Βορέας (incerto)
+  cu баснословити < grc μυθολογέω (calco)
+  grc λοῖσθος < ine-pro *leys- (incerto)
+  el εξ < grc ἐκ (ereditato)
+  orv сахаръ < grc σάκχαρις (prestito)
+  el δι- < grc δι- (ereditato)
+  grc κροκόδειλος < grc κρόκη (ereditato)
+  nl syn- < grc σύν (prestito)
+  la Sinus Gangēticus < grc Κόλπος Γαγγητικός (calco)
+  la gentiāna < grc γεντιανή (prestito)
+  grc ἕκητι < ine-pro *weḱ- (ereditato)
+  la Minyēs < grc Μινύης (ereditato)
+  grc περάω < grc πέρᾱν (ereditato)
+  grc βράθυ < akk burāšum (incerto)
+  ar حَرْقُوس < grc χαλκός (prestito)
+  ar أَفِيثِيمُون < grc ἐπίθυμον (prestito)
+  ar حَلْقُوص < grc χαλκός (prestito)
+  got 𐍆𐌹𐌳𐌿𐍂𐍂𐌰𐌲𐌹𐌽𐌾𐌰 < grc τετράρχης (calco)
+  ar أَفِيثِمُون < grc ἐπίθυμον (prestito)
+  ar أَسْفَارَاج < grc ἀσφάραγος (prestito)
+  grc γεννητός < ine-pro *ǵenh₁- (ereditato)
+  syc ܢܘܩܝܐ < grc οὐγγία (ereditato)
+  it Alessandra < grc Ἀλεξάνδρα (ereditato)
