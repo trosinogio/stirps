@@ -1181,6 +1181,9 @@ CIMA_GRANDE = 10
 # con almeno 10 parole sotto e due voti: con la forma intera la radice votata è giusta 408 volte su 419, senza e con meno
 # di 7 voti 7 su 11, con 7 o più 6 su 6
 VOTI_SENZA_LA_FORMA = 7
+# la pagina che comincia dicendo ignota l'origine della sua parola: «Unknown.», «Of unknown origin», «Origin unknown», «The root
+# is unknown»; non «The origin of the long -ā- is unknown» (contāgiō), che parla d'altro
+ORIGINE_IGNOTA = re.compile(r'^\W*(?:of\s+|(?:the\s+)?(?:origin|etymology|root)\s+(?:is\s+)?)?unknown\b', re.I)
 
 
 # i suffissi che vengono da una parola ma sono diventati grammaticali: un avverbio in -mente non sta nella famiglia di mens
@@ -4724,6 +4727,19 @@ class Importatore:
                     and not ha_la_forma_intera(lc['lemma'], self.lessemi[radice]['lemma']):
                 self.stat['radici_senza_la_forma_intera'] += 1
                 print(f"    radice senza la forma intera: {cima} non < {radice} ({sotto[cima]} parole sotto; voti: "
+                      f"{', '.join(sorted(p_ for p_, _ in chi_vota[(cima, radice)]))})", file=sys.stderr)
+                scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
+                continue
+            # la pagina della cima dice che l'origine è ignota e non propone niente: resta ignota, se la radice non la dichiara
+            # lei o una pagina che la scrive subito dopo la cima (kyle: «from Proto-Celtic *koilos, from Proto-Indo-European
+            # *skey-»). I voti delle altre parole sono di composti e di seconde ipotesi: *poplos stava sotto *kh₂eyd-
+            # «tagliare» per populicide, con 643 parole, e *dn̥ǵʰwéh₂s «lingua» andava sotto *ǵʰewH- «chiamare» per l'altra
+            # ipotesi di *ȷ́iȷ́ʰwáH, con 846, appena tong è passato al suo omografo e non votava più contro
+            if radice not in dette and not altre.get(cima) and all(p_ != cima for p_, _ in chi_vota[(cima, radice)]) \
+                    and any(self.ipotesi[kk]['origine'] == 'ignota' and ORIGINE_IGNOTA.match(self.ipotesi[kk].get('nota') or '')
+                            for kk in senza_archi.get(cima, ()) if kk in self.ipotesi):
+                self.stat['radici_negate_da_origine_ignota'] += 1
+                print(f"    radice negata da un'origine ignota: {cima} non < {radice} ({sotto[cima]} parole sotto; voti: "
                       f"{', '.join(sorted(p_ for p_, _ in chi_vota[(cima, radice)]))})", file=sys.stderr)
                 scartate.extend((p_, radice, c_) for p_, c_ in chi_vota[(cima, radice)])
                 continue

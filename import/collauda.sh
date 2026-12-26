@@ -2313,7 +2313,8 @@ PY
 # variante della dichiarata le si lega (*terbʰ-); la cima che le parole dichiarano come radice resta cima (*ob-), il voto
 # lontano di un composto resta fermo (immaterial), e la radice che non va in cima resta un'alternativa della pagina incerta.
 # Dalla revisione: niente ripiego se la principale nomina un altro etimo o la pagina dice l'origine ignota (luxus, fulmen), la
-# radice scritta dopo la cima in un confronto non ribalta la maggioranza (*kwikwaz), un altro etimo non è una co-forma (baillier)
+# radice scritta dopo la cima in un confronto non ribalta la maggioranza (*kwikwaz), un altro etimo non è una co-forma (baillier). Dal
+# 26 dicembre 2026 una cima di origine ignota non prende la radice dai voti di altre parole (*dn̥ǵʰwéh₂s, *poplos)
 python3 - <<'PY'
 import json, os, subprocess, sys, tempfile
 from collections import OrderedDict, defaultdict, Counter
@@ -2408,6 +2409,14 @@ assert accolta('kwikwaz', 'gem-pro', '*kwikwaz') == [(2, ['kʷek-'])], ipotesi('
 # un altro etimo della stessa lingua votato da un'altra pagina non è una co-forma: fro:baillier resta senza *bʰer-
 assert not ipotesi('baillier', 'fro', 'baillier') and 'baillier' in alternative('baillier', 'enm', 'baren'), \
     (ipotesi('baillier', 'fro', 'baillier'), ipotesi('baillier', 'enm', 'baren'))
+# l'origine ignota resta ignota: la radice che dichiarano altre parole non basta (*dn̥ǵʰwéh₂s «lingua» sotto *ǵʰewH- «chiamare»
+# per la seconda ipotesi di *ȷ́iȷ́ʰwáH; *poplos sotto *kh₂eyd- «tagliare» per populicide), se la pagina non la dichiara lei
+# (νόα) e nessuna pagina la scrive subito dopo la cima (kyle: «from Proto-Celtic *koilos, from Proto-Indo-European *skey-»)
+for c, w, attesa in [('ine-pro', '*dn̥ǵʰwéh₂s', []), ('itc-pro', '*poplos', []), ('cel-pro', '*koilos', ['skey-']), ('grc', 'νόα', ['(s)neh₂-'])]:
+    assert [x for _, e in accolta('ignota', c, w) for x in e] == attesa, (w, ipotesi('ignota', c, w))
+assert accolta('ignota', 'iir-pro', '*ȷ́iȷ́ʰwáH')[0][1] == ['dn̥ǵʰwéh₂s'] and accolta('ignota', 'la', 'populus')[0][1] == ['poplos'], \
+    (ipotesi('ignota', 'iir-pro', '*ȷ́iȷ́ʰwáH'), ipotesi('ignota', 'la', 'populus'))
+assert imps['ignota'].stat['radici_negate_da_origine_ignota'] == 2, dict(imps['ignota'].stat)
 st = sum((i.stat for i in imps.values()), Counter())
 assert st['radici_ripiego_negato_da_un_altro_etimo'] == 1 and st['radici_ripiego_negato_origine_ignota'] == 1 \
     and st['alternative_non_co_forme_senza_radice'] == 1, dict(st)
