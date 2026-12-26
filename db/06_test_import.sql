@@ -746,6 +746,71 @@ select pg_temp.verifica(
   '*pāxati diventa *paxati:2 anche dove *pāxati@plow non è una voce a sé');
 rollback;
 
+\echo '— l''ipotesi segue la voce che cambia chiave e la proposta che cambia numero'
+begin;
+insert into lessema (lingua, lemma, omografo, ricostruito, glossa, glossa_lingua, provenienza, stato_editoriale, id_esterno) values
+  ('ine-pro', 'zzalzare-', 1, true, 'raise', 'en', 'wiktionary', 'importato', 'enwikt:ine-pro:*zzalzare-'),
+  ('ine-pro', 'zzaltra-', 1, true, 'other', 'en', 'wiktionary', 'importato', 'enwikt:ine-pro:*zzaltra-'),
+  ('sla-pro', 'pőlziti', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*pőlziti'),
+  ('sla-pro', 'zzuno', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*zzuno'),
+  ('sla-pro', 'zzdue', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*zzdue'),
+  ('sla-pro', 'zztre', 1, true, null, 'en', 'wiktionary', 'importato', 'enwikt:sla-pro:*zztre'),
+  ('la-med', 'zzgemella', 1, false, null, 'en', 'wiktionary', 'importato', 'enwikt:la-med:zzgemella');
+insert into ipotesi (esito_id, etichetta, stato, confidenza, origine, provenienza, stato_editoriale, id_esterno)
+  select l.id, h.etichetta, 'accolta', 3, 'etimo', 'wiktionary', h.stato::stato_editoriale, l.id_esterno || h.chiave
+    from (values ('*pőlziti', 'Wiktionary', '#wikt', 'importato'), ('*zzuno', 'Wiktionary (radice dichiarata)', '#wikt-radice', 'importato'),
+                 ('*zztre', 'Wiktionary (radice dichiarata)', '#wikt-radice', 'rivisto')) h(lemma, etichetta, chiave, stato)
+    join lessema l on l.id_esterno = 'enwikt:sla-pro:' || h.lemma;
+insert into relazione (ipotesi_id, esito_id, etimo_id, tipo, ordine, confidenza, provenienza, stato_editoriale, id_esterno)
+  select h.id, h.esito_id, e.id, 'derivazione', 1, 3, 'wiktionary', 'importato', h.id_esterno || '#0'
+    from ipotesi h join lessema e on e.id_esterno = 'enwikt:ine-pro:*zzalzare-' where h.id_esterno like 'enwikt:sla-pro:%';
+create temp table prima_ipotesi on commit drop as select id, esito_id, id_esterno from ipotesi where id_esterno like 'enwikt:sla-pro:%';
+\ir aggiornamenti/2026-12-25-quantita-protoslavo.sql
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito, glossa) values
+  ('enwikt:ine-pro:*zzalzare-', 'ine-pro', 'zzalzare-', 1, true, 'raise'), ('enwikt:ine-pro:*zzaltra-', 'ine-pro', 'zzaltra-', 1, true, 'other'),
+  ('enwikt:sla-pro:*polziti', 'sla-pro', 'polziti', 1, true, null), ('enwikt:sla-pro:*zzuno', 'sla-pro', 'zzuno', 1, true, null),
+  ('enwikt:sla-pro:*zzdue', 'sla-pro', 'zzdue', 1, true, null), ('enwikt:sla-pro:*zztre', 'sla-pro', 'zztre', 1, true, null),
+  ('enwikt:la:zzgemella', 'la', 'zzgemella', 1, false, null), ('enwikt:la-med:zzgemella', 'la-med', 'zzgemella', 1, false, null);
+insert into stg_ipotesi (chiave, esito, etichetta, stato, confidenza, origine) values   -- il latino e il latino medievale, una riga sola
+  ('enwikt:la:zzgemella#wikt', 'enwikt:la:zzgemella', 'Wiktionary', 'accolta', 3, 'etimo'),
+  ('enwikt:la-med:zzgemella#wikt', 'enwikt:la-med:zzgemella', 'Wiktionary', 'accolta', 3, 'etimo');
+insert into stg_ipotesi (chiave, esito, etichetta, stato, confidenza, origine)
+  select 'enwikt:sla-pro:' || lemma || chiave, 'enwikt:sla-pro:' || lemma, etichetta, stato::stato_ipotesi, confidenza, 'etimo'
+    from (values ('*polziti', '#wikt', 'Wiktionary', 'accolta', 3),
+                 ('*zzuno', '#wikt', 'Wiktionary', 'accolta', 3), ('*zzuno', '#wikt-radice-alt1', 'Wiktionary (radice dichiarata)', 'alternativa', 1),
+                 ('*zzdue', '#wikt-aaa', 'Wiktionary (radice dichiarata)', 'alternativa', 1), ('*zzdue', '#wikt-radice', 'Wiktionary (radice dichiarata)', 'accolta', 2),
+                 ('*zztre', '#wikt-radice-alt1', 'Wiktionary (radice dichiarata)', 'alternativa', 1)) v(lemma, chiave, etichetta, stato, confidenza);
+insert into stg_relazione (chiave, ipotesi, esito, etimo, tipo, ordine, confidenza)
+  select chiave || '#0', chiave, esito, 'enwikt:ine-pro:' || case when chiave ~ '(aaa|alt1|zzuno#wikt)$' then '*zzaltra-' else '*zzalzare-' end, 'derivazione', 1, 3
+    from stg_ipotesi where chiave like 'enwikt:sla-pro:%';
+select importa_wiktionary() is not null as importato \gset
+insert into stg_lessema (chiave, lingua, lemma, omografo, ricostruito)   -- la pulizia vuole un pacchetto intero
+  select 'riempi:' || n, 'la', 'zz' || n, 1, false from generate_series(1, 1000) n;
+select pulisci_wiktionary() is not null as pulito \gset
+create temp table dopo_ipotesi on commit drop as
+  select substr(h.id_esterno, 16) as chiave, h.stato, h.id, p.id is not null as stessa_riga, (select string_agg(e.lemma, '+') from relazione r join lessema e on e.id = r.etimo_id where r.ipotesi_id = h.id) as etimo
+    from ipotesi h join lessema l on l.id = h.esito_id left join prima_ipotesi p on p.id = h.id where l.id_esterno like 'enwikt:sla-pro:%' and h.id_esterno like 'enwikt:sla-pro:%';
+select pg_temp.verifica(
+  (select array_agg(concat_ws(' ', chiave, stato, etimo, case when stessa_riga then 'stessa riga' end)) from dopo_ipotesi where chiave like '*p%')
+    = array['*polziti#wikt accolta zzalzare- stessa riga'],
+  'una voce che cambia chiave (*pőlziti → *polziti) tiene la sua etimologia: prima la nuova non entrava e la pulizia toglieva la vecchia');
+select pg_temp.verifica(
+  (select array_agg(concat_ws(' ', chiave, stato, etimo, case when stessa_riga then 'stessa riga' end) order by chiave) from dopo_ipotesi where chiave like '*zzuno%')
+    = array['*zzuno#wikt accolta zzaltra-', '*zzuno#wikt-radice-alt1 alternativa zzaltra- stessa riga'],
+  'la radice dichiarata che passa da accolta ad alternativa (#wikt-radice → #wikt-radice-alt1) resta tra le ipotesi');
+select pg_temp.verifica(
+  (select array_agg(concat_ws(' ', chiave, stato, etimo) order by chiave) from dopo_ipotesi where chiave like '*zzdue%') = array['*zzdue#wikt-radice accolta zzalzare-'],
+  'tra due ipotesi del pacchetto con la stessa etichetta entra l''accolta');
+select pg_temp.verifica(
+  (select array_agg(concat_ws(' ', chiave, stato, etimo, case when stessa_riga then 'stessa riga' end)) from dopo_ipotesi where chiave like '*zztre%')
+    = array['*zztre#wikt-radice accolta zzalzare- stessa riga'],
+  'un''ipotesi rivista dalla redazione resta com''è, con la sua chiave');
+select pg_temp.verifica(
+  (select array_agg(l.id_esterno || ' ' || h.id_esterno || ' ' || h.stato) from lessema l join ipotesi h on h.esito_id = l.id where l.lemma = 'zzgemella')
+    = array['enwikt:la-med:zzgemella enwikt:la-med:zzgemella#wikt accolta'],
+  'due voci del pacchetto nella stessa riga (una lingua e la sua varietà): vale l''ipotesi della voce stessa');
+rollback;
+
 \echo '— etimologie dei dizionari e analisi della forma'
 select pg_temp.verifica(
   (select h.etichetta = 'Lewis & Short' and h.stato = 'accolta' and h.confidenza = 3 and h.provenienza = 'perseus'

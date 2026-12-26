@@ -172,7 +172,7 @@ Ogni voce con un'etimologia ha la sua linea del tempo, disegnata sul server in S
 Il pacchetto `dati/*.tsv.gz` ha un'impronta (SHA-256 dei file e della logica d'import, `db/05_import_wiktionary.sql`), registrata nella tabella `meta`. A ogni deploy `scripts/inizializza-db.mjs` applica prima gli aggiornamenti datati; poi, se l'impronta è cambiata, rifà l'import in una sola transazione:
 
 1. carica le tabelle di appoggio;
-2. esegue `importa_wiktionary()`, che non tocca nulla di ciò che la redazione ha rivisto o verificato, nemmeno gli archi rimasti «importato» delle sue ipotesi;
+2. esegue `importa_wiktionary()`, che non tocca nulla di ciò che la redazione ha rivisto o verificato, nemmeno gli archi rimasti «importato» delle sue ipotesi. Se una voce cambia chiave, o una proposta cambia numero, la sua ipotesi importata la segue (`ipotesi_rinominate` nel registro);
 3. esegue `pulisci_wiktionary()`, che toglie ipotesi e voci che Wiktionary non dà più se nessuno le ha toccate, riattiva le ipotesi accolte e toglie i numeri di omografo diventati inutili;
 4. esegue `importa_dizionari()`, che aggiunge i lemmi latini e greci del Lewis & Short e del Liddell–Scott–Jones che Wiktionary non ha (strato `perseus`, vedi `import/LEGGIMI.md`);
 5. esegue `importa_etimi_dizionari()`, le etimologie dei dizionari e l’analisi della forma, e poi di nuovo `togli_voci_uscite()`: una voce uscita dal pacchetto poteva restare solo perché un’analisi la citava;

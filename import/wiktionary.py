@@ -5053,9 +5053,10 @@ class Importatore:
     def archi_discendenti(self, percorsi):
         """Gli archi dell'albero dei discendenti (filtra.py con DISCENDENTI): genitore e figlio come voci del
         dizionario (None se la voce non c'è, o se ce n'è più d'una con quella forma e la quantità di una parola
-        protoslava non dice quale: *mǭka è *mǫka:2), poi lingua, parola e segni del figlio. Un nodo senza parola è il nome di un ramo («Hellenic:»): ciò che gli sta sotto discende dal nodo che gli
-        sta sopra. Un nodo segnato incerto o un calco non porta la discendenza, nemmeno ai nodi sotto di lui. Da una
-        radice con omografe vale solo quella che la pagina dichiara con il suo identificativo, mai il nodo generico."""
+        protoslava non dice quale: *mǭka è *mǫka:2), poi lingua, parola e segni del figlio. Un nodo senza parola è il
+        nome di un ramo («Hellenic:»): ciò che gli sta sotto discende dal nodo che gli sta sopra. Un nodo segnato
+        incerto o un calco non porta la discendenza, nemmeno ai nodi sotto di lui. Da una radice con omografe vale solo
+        quella che la pagina dichiara con il suo identificativo, mai il nodo generico."""
         pagine = Counter()
         for l in self.lessemi.values():
             pagine[(l['lingua'], l['lemma'])] += 1

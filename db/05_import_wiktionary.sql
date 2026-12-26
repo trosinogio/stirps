@@ -273,6 +273,22 @@ begin
                       and (x.provenienza <> 'wiktionary' or x.stato_editoriale <> 'importato'));
   get diagnostics n = row_count;
   r := r || jsonb_build_object('ipotesi_spostate', n);
+  -- la stessa ipotesi con un altro nome: la voce ha cambiato chiave (un aggiornamento datato: *pőlziti → *polziti) o la
+  -- proposta ha cambiato numero (#wikt-radice → #wikt-radice-alt1). Una voce ha una sola ipotesi per etichetta: la nuova non
+  -- entrava perché c'era ancora la vecchia, che poi la pulizia toglieva, e la voce restava senza etimologia (26 dicembre
+  -- 2026). La riga importata che il pacchetto non dà più prende la chiave nuova, e qui sotto il suo contenuto. Tra più
+  -- ipotesi del pacchetto per lo stesso posto vale l'accolta, poi quella della voce stessa (una riga può averne due, il
+  -- persiano e il persiano classico), poi la prima
+  update ipotesi h set id_esterno = v.chiave
+    from (select distinct on (le.id, s.etichetta) le.id as esito_id, s.etichetta, s.chiave
+            from stg_ipotesi s join m_les le on le.chiave = s.esito join lessema l on l.id = le.id
+           where not exists (select 1 from ipotesi x where x.id_esterno = s.chiave)
+           order by le.id, s.etichetta, s.stato, (s.esito is distinct from l.id_esterno), s.ctid) v
+   where h.esito_id = v.esito_id and h.etichetta = v.etichetta and h.id_esterno is not null
+     and h.provenienza = 'wiktionary' and h.stato_editoriale = 'importato'
+     and not exists (select 1 from stg_ipotesi s where s.chiave = h.id_esterno);
+  get diagnostics n = row_count;
+  r := r || jsonb_build_object('ipotesi_rinominate', n);
   create temp table m_ip (chiave text primary key, id bigint not null) on commit drop;
   insert into m_ip select s.chiave, h.id from stg_ipotesi s join ipotesi h on h.id_esterno = s.chiave;
   update ipotesi h
@@ -296,8 +312,9 @@ begin
            case when s.stato = 'accolta' and exists (select 1 from ipotesi x where x.esito_id = le.id and x.stato = 'accolta')
                 then 'alternativa'::stato_ipotesi else s.stato end,
            s.confidenza, s.origine, s.nota, 'en', 'wiktionary', 'importato', s.chiave
-      from stg_ipotesi s join m_les le on le.chiave = s.esito
+      from stg_ipotesi s join m_les le on le.chiave = s.esito join lessema l on l.id = le.id
      where not exists (select 1 from m_ip m where m.chiave = s.chiave)
+     order by s.stato, (s.esito is distinct from l.id_esterno), s.ctid      -- come sopra: ne entra una sola per etichetta
     on conflict do nothing
     returning id, id_esterno)
   insert into m_ip select id_esterno, id from ins;
