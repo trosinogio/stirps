@@ -49,7 +49,7 @@ begin
      and not exists (select 1 from connessione c where c.da_id = v.id or c.a_id = v.id)
      and not exists (select 1 from rimando m where m.lessema_id = v.id)
      and not exists (select 1 from glossa g where g.lessema_id = v.id
-                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica')
+                      and not (g.provenienza in ('wikizionario', 'wikidata', 'traduzione-automatica', 'claude')
                                and g.stato_editoriale = 'importato'));
   delete from ipotesi h
    where h.provenienza = 'perseus' and h.stato_editoriale = 'importato'

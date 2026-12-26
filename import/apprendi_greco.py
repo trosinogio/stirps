@@ -15,8 +15,9 @@ Il 16 novembre 2026: 801 casi in addestramento, nella famiglia giusta l'89%, e l
 Ogni regola si misura dove scatta, sulle voci note dell'80% di addestramento. Una previsione è esatta se la base è un
 etimo greco della voce; è della stessa famiglia se la base e l'etimo hanno un antenato comune nel greco (εὔσηπτος =
 εὐ- + σηπτός, e σηπτός viene da σήπω, l'etimo dell'LSJ): la voce finisce nella famiglia giusta anche se per un'altra
-strada. Restano le regole con almeno SUPPORTO casi, almeno PRECISIONE nella stessa famiglia e almeno ESATTEZZA esatte;
-poi si misura il tutto sul 20% tenuto da parte, che le regole non hanno visto.
+strada. Restano le regole con almeno SUPPORTO casi, almeno ESATTEZZA esatte e almeno PRECISIONE_PICCOLE nella stessa
+famiglia, o PRECISIONE se hanno almeno GRANDE casi; poi si misura il tutto sul 20% tenuto da parte, che le regole non
+hanno visto, e se non arriva a SOGLIA_PROVA il giro si ferma.
 
 Le voci greche senza etimologia ricevono la previsione della regola migliore, in righe con opera «analisi» (certezza 2,
 mai nelle storie): le righe greche di analisi_composti.py nel file degli etimi sono sostituite da queste.
@@ -53,6 +54,23 @@ def preverbio(n):
         return p
     return None
 SUPPORTO, PRECISIONE, ESATTEZZA = 5, 0.85, 0.5
+# una regola con pochi casi deve fare di più: tra centinaia di regole da 5 casi, quelle sopra l'85% sono anche le
+# fortunate, e sulla prova scendevano all'80% (16 dicembre 2026). L'85% basta solo con almeno GRANDE casi
+PRECISIONE_PICCOLE, GRANDE = 0.9, 100
+# e le regole scelte, tutte insieme, valgono solo se sul 20% tenuto da parte mettono la parola nella famiglia giusta
+# almeno SOGLIA_PROVA delle volte, su almeno MINIMO_PROVA previsioni: altrimenti il giro si ferma
+SOGLIA_PROVA, MINIMO_PROVA = 0.85, 30
+
+
+def regola_buona(casi, famiglia, esatte):
+    """Una regola resta se scatta abbastanza, è abbastanza esatta e mette la parola nella famiglia giusta: l'85% basta
+    solo a una regola con almeno GRANDE casi, alle altre serve PRECISIONE_PICCOLE."""
+    return (casi >= SUPPORTO and esatte >= ESATTEZZA * casi
+            and famiglia >= (PRECISIONE if casi >= GRANDE else PRECISIONE_PICCOLE) * casi)
+
+
+def prova_superata(previsioni, famiglia):
+    return previsioni >= MINIMO_PROVA and famiglia >= SOGLIA_PROVA * previsioni
 VOCALI_DI_UNIONE = 'οιαυ'
 # le finali con cui un tema diventa una parola, per il primo elemento di un composto (μοσχ- → μόσχος)
 FINALI = ('οσ', 'ον', 'η', 'α', 'ησ', 'ασ', 'ισ', 'υσ', 'ευσ', 'ω', 'εω', 'αω', 'οω', 'ων', 'ηρ', 'μα', 'ια', 'ιον')
@@ -267,8 +285,7 @@ def main():
             scatta[r] += 1
             esatte[r] += e
             famiglia[r] += f
-    prec = {r: famiglia[r] / scatta[r] for r in scatta
-            if scatta[r] >= SUPPORTO and famiglia[r] / scatta[r] >= PRECISIONE and esatte[r] / scatta[r] >= ESATTEZZA}
+    prec = {r: famiglia[r] / scatta[r] for r in scatta if regola_buona(scatta[r], famiglia[r], esatte[r])}
 
     def prevedi(l):
         cand = [c for c in scatti(l) if c[0] in prec]
@@ -277,6 +294,24 @@ def main():
         meglio = max(prec[c[0]] for c in cand)
         migliori = {c[1] for c in cand if prec[c[0]] == meglio}
         return next(c for c in cand if prec[c[0]] == meglio) if len(migliori) == 1 else None
+
+    def per_analisi(b, prof=3):
+        """La base e le parole a cui la porta l'analisi stessa, dove non ha un'etimologia nota: nel dizionario anche lei
+        riceve la sua previsione (κιθαριστής < κιθαρίζω, e κιθαρίζω, senza etimologia, < κιθάρα)."""
+        s = {b}
+        if prof and b not in con_etimo:
+            q = prevedi(b)
+            for x in q[1] if q else ():
+                s |= per_analisi(x, prof - 1)
+        return s
+
+    def esito_catena(prev, l):
+        """Come esito(), ma la famiglia è quella della catena che la voce avrà nel dizionario, con le analisi delle basi
+        senza etimologia: è la famiglia in cui il lettore la trova."""
+        e, f = esito(prev, l)
+        if f or not oro[l]:
+            return e, f
+        return e, all(any(esito((x,), l)[1] for x in per_analisi(p)) for p in prev)
 
     # 3. la prova sul 20% tenuto da parte, e le regole a mano senza scelta sulle stesse voci, per confronto
     conta = Counter()
@@ -292,6 +327,8 @@ def main():
         if not p:
             continue
         e, f = esito(p[1], l)
+        conta['catena'] += esito_catena(p[1], l)[1]
+        conta['tipo_catena', p[0][0]] += esito_catena(p[1], l)[1]
         fonte = 'mano' if p[0][0] == 'mano' else 'appresa'
         conta['previsioni'] += 1
         conta['esatte'] += e
@@ -307,14 +344,17 @@ def main():
     scelte = Counter(r[0] for r in prec)
     print(f'greco, regole apprese: {len(m.S)} finali, {len(m.P)} prefissi, {len(m.C)} secondi elementi, '
           f'{sum(1 for r in scatta if r[0] == "mano")} regole a mano; scelte: {dict(scelte)} '
-          f'(almeno {SUPPORTO} casi, {PRECISIONE:.0%} nella famiglia, {ESATTEZZA:.0%} esatte)', file=sys.stderr)
+          f'(almeno {SUPPORTO} casi, {ESATTEZZA:.0%} esatte, nella famiglia {PRECISIONE_PICCOLE:.0%}, o {PRECISIONE:.0%} '
+          f'con almeno {GRANDE} casi)', file=sys.stderr)
     print(f'  prova su {len(prova)} voci note tenute da parte: {conta["previsioni"]} previsioni '
           f'({conta["da_appresa"]} dalle regole apprese, {conta["da_mano"]} da quelle a mano), '
-          f'esatte {pct(conta["esatte"], conta["previsioni"])}, nella famiglia giusta {pct(conta["famiglia"], conta["previsioni"])}; '
+          f'esatte {pct(conta["esatte"], conta["previsioni"])}, nella famiglia giusta {pct(conta["famiglia"], conta["previsioni"])}, '
+          f'sulla catena del dizionario {pct(conta["catena"], conta["previsioni"])}; '
           f'tutte le regole a mano, senza scelta: {conta["mano"]} previsioni, esatte {pct(conta["mano_esatte"], conta["mano"])}, '
           f'nella famiglia giusta {pct(conta["mano_famiglia"], conta["mano"])}', file=sys.stderr)
-    print('  per tipo di regola (prova: previsioni, esatte, famiglia): ' + '; '.join(
-        f'{t} {conta["tipo", t]} {pct(conta["tipo_esatte", t], conta["tipo", t])} {pct(conta["tipo_famiglia", t], conta["tipo", t])}'
+    print('  per tipo di regola (prova: previsioni, esatte, famiglia, sulla catena): ' + '; '.join(
+        f'{t} {conta["tipo", t]} {pct(conta["tipo_esatte", t], conta["tipo", t])} {pct(conta["tipo_famiglia", t], conta["tipo", t])} '
+        f'{pct(conta["tipo_catena", t], conta["tipo", t])}'
         for t in sorted({k[1] for k in conta if isinstance(k, tuple) and k[0] == 'tipo'}))
         + f'; V in addestramento: {scatta["V", "preverbio"]} casi, esatte {pct(esatte["V", "preverbio"], scatta["V", "preverbio"])}, '
         f'famiglia {pct(famiglia["V", "preverbio"], scatta["V", "preverbio"])}', file=sys.stderr)
@@ -383,6 +423,10 @@ def main():
               file=sys.stderr)
         for k, v in esempi.items():
             print(f'    {k}: ' + '; '.join(v), file=sys.stderr)
+    if not prova_superata(conta['previsioni'], conta['famiglia']):
+        print(f'  la prova non passa: servono almeno {MINIMO_PROVA} previsioni e il {SOGLIA_PROVA:.0%} nella famiglia '
+              'giusta; le regole non si applicano e il giro si ferma', file=sys.stderr)
+        sys.exit(0 if solo_rapporto else 1)
     if solo_rapporto:
         return
     # 4. le voci greche senza etimologia: la previsione migliore, al posto delle righe greche di analisi_composti.py

@@ -70,6 +70,10 @@ async function importa(client, pulisci) {
     console.log('[db] stime:', JSON.stringify(stm.s), `(${secondi()} s)`);
     const { rows: [ed] } = await client.query('select importa_etimi_dizionari() as e');
     console.log('[db] etimologie dei dizionari:', JSON.stringify(ed.e), `(${secondi()} s)`);
+    if (pulisci) {      // di nuovo: con le etimologie dei dizionari cadono anche le analisi che citavano una voce uscita
+      const { rows: [vu] } = await client.query('select togli_voci_uscite() as n');
+      console.log(`[db] voci uscite dal pacchetto: altre ${vu.n} tolte (${secondi()} s)`);
+    }
     const { rows: [g] } = await client.query('select importa_glosse_wikizionario() as g');
     console.log('[db] glosse italiane:', JSON.stringify(g.g), `(${secondi()} s)`);
     const { rows: [ga] } = await client.query('select importa_glosse_aggiuntive() as g');

@@ -78,7 +78,7 @@ export interface Testi {
   formaRicostruita: string;
   formaAntiquata: string;
   pronuncia: { titolo: string; sillabazione: string; ascolta: string; audio: string; varieta: (etichette: string) => string };
-  inBreve: { titolo: string; origine: string; radice: string; radici: string; attestazione: string; parenti: string; parentiN: (n: number, lingue: number) => string };
+  inBreve: { titolo: string; origine: string; radice: string; radici: string; radiciIncerte: (n: number) => string; attestazione: string; parenti: string; parentiN: (n: number, lingue: number) => string };
   scheda: { etichette: (etichette: string) => string; grammatica: (testo: string) => string; sensiWiktionary: string };
   dati: (nome: string, licenza: string) => string;
   sezioni: {
@@ -93,6 +93,10 @@ export interface Testi {
   capostipite: string;
   capostipiti: string;
   toccaCapo: (n: number) => string;
+  // le forme ricostruite in fila della stessa protolingua: la funzione di ciascuna (lib/tratti.ts)
+  funzioni: { nomi: Record<string, string>; di: (funzione: string, radice: boolean) => string; variante: string; segnoRadice: string };
+  // l'origine incerta: catena accolta di certezza 1, con ipotesi alternative o più capostipiti
+  incerta: { origine: string; alternative: string; oppure: string; capostipitiPossibili: (n: number) => string; vediIpotesi: string; vediIpotesiDi: string };
   ipotesiPrincipale: string;
   stati: Record<string, string>;
   fiducia: Record<number, string>;
@@ -264,6 +268,18 @@ const etichette = (mappa: Record<string, string> | null) => (e: string) =>
 const GRAMMATICA_RE = new RegExp(`\\b(${Object.keys(GRAMMATICA_IT).sort((a, b) => b.length - a.length).join('|')})\\b`, 'g');
 const grammaticaIt = (testo: string) => testo.replace(GRAMMATICA_RE, (m) => GRAMMATICA_IT[m] ?? m);
 
+// la funzione delle forme ricostruite in fila (lib/tratti.ts): radice, forma verbale, derivato, tema
+const FUNZIONI_IT: Record<string, string> = {
+  radice: 'radice', verbale: 'forma verbale', derivato: 'derivato', tema: 'tema', ricostruita: 'forma ricostruita',
+  'suff.': 'suffisso', 'avv.': 'avverbio', 'num.': 'numerale', 'pron.': 'pronome', 'prep.': 'preposizione', 'det.': 'determinante',
+  'cong.': 'congiunzione', 'inter.': 'interiezione', 'loc.': 'locuzione', np: 'nome proprio',
+};
+const FUNZIONI_EN: Record<string, string> = {
+  radice: 'root', verbale: 'verbal form', derivato: 'derivative', tema: 'stem', ricostruita: 'reconstructed form',
+  'suff.': 'suffix', 'avv.': 'adverb', 'num.': 'numeral', 'pron.': 'pronoun', 'prep.': 'preposition', 'det.': 'determiner',
+  'cong.': 'conjunction', 'inter.': 'interjection', 'loc.': 'phrase', np: 'proper noun',
+};
+
 export const TESTI: Record<Lang, Testi> = /*@@TESTI*/{
   it: {
     nomeInterfaccia: 'Italiano',
@@ -360,7 +376,8 @@ export const TESTI: Record<Lang, Testi> = /*@@TESTI*/{
     formaAntiquata: 'forma antiquata',
     pronuncia: { titolo: 'Pronuncia', sillabazione: 'sillabazione', ascolta: 'Ascolta la pronuncia',
                  audio: 'audio: Wikimedia Commons', varieta: varieta(VARIETA_IT) },
-    inBreve: { titolo: 'In breve', origine: 'Origine', radice: 'Capostipite', radici: 'Capostipiti', attestazione: 'Prima attestazione', parenti: 'Parole imparentate',
+    inBreve: { titolo: 'In breve', origine: 'Origine', radice: 'Capostipite', radici: 'Capostipiti',
+               radiciIncerte: (n) => (n > 1 ? 'Capostipiti possibili' : 'Capostipite possibile'), attestazione: 'Prima attestazione', parenti: 'Parole imparentate',
                parentiN: (n, l) => `${n} ${n === 1 ? 'parola' : 'parole'} in ${l} ${l === 1 ? 'lingua' : 'lingue'}` },
     scheda: { etichette: etichette(ETICHETTE_IT), grammatica: grammaticaIt, sensiWiktionary: 'Accezioni di Wiktionary, in inglese.' },
     dati: (n, l) => `dati ${n}, ${l}`,
@@ -377,6 +394,19 @@ export const TESTI: Record<Lang, Testi> = /*@@TESTI*/{
     capostipite: 'Capostipite:',
     capostipiti: 'Capostipiti:',
     toccaCapo: (n) => (n > 1 ? 'Tocca un capostipite per vederne lo stemma, con tutta la famiglia.' : 'Toccalo per vederne lo stemma, con tutta la famiglia.'),
+    funzioni: {
+      nomi: FUNZIONI_IT,
+      // «derivato di», «forma verbale della radice»; senza funzione nota (o tra due radici) solo la provenienza
+      di: (f, r) => (f === 'ricostruita' || f === 'radice'
+        ? `${FUNZIONI_IT[f]}, ${r ? 'dalla radice' : 'da'}`
+        : `${FUNZIONI_IT[f] ?? f} ${r ? 'della radice' : 'di'}`),
+      variante: 'variante di',
+      segnoRadice: 'radice',
+    },
+    incerta: {
+      origine: 'Origine incerta.', alternative: 'Le ipotesi:', oppure: 'oppure', capostipitiPossibili: (n) => (n > 1 ? 'Capostipiti possibili:' : 'Capostipite possibile:'),
+      vediIpotesi: 'Vedi le ipotesi e le loro fonti.', vediIpotesiDi: 'Vedi le ipotesi su',
+    },
     ipotesiPrincipale: 'Ipotesi principale',
     stati: { accolta: 'accolta', alternativa: 'alternativa', minoritaria: 'minoritaria', respinta: 'respinta' },
     fiducia: { 4: 'certa', 3: 'probabile', 2: 'possibile', 1: 'dubbia' },
@@ -630,7 +660,8 @@ export const TESTI: Record<Lang, Testi> = /*@@TESTI*/{
     formaAntiquata: 'archaic form',
     pronuncia: { titolo: 'Pronunciation', sillabazione: 'hyphenation', ascolta: 'Listen to the pronunciation',
                  audio: 'audio: Wikimedia Commons', varieta: varieta(null) },
-    inBreve: { titolo: 'At a glance', origine: 'Origin', radice: 'Earliest ancestor', radici: 'Earliest ancestors', attestazione: 'First attested', parenti: 'Related words',
+    inBreve: { titolo: 'At a glance', origine: 'Origin', radice: 'Earliest ancestor', radici: 'Earliest ancestors',
+               radiciIncerte: (n) => (n > 1 ? 'Possible earliest ancestors' : 'Possible earliest ancestor'), attestazione: 'First attested', parenti: 'Related words',
                parentiN: (n, l) => `${n} ${n === 1 ? 'word' : 'words'} in ${l} ${l === 1 ? 'language' : 'languages'}` },
     scheda: { etichette: etichette(null), grammatica: (x) => x, sensiWiktionary: 'Senses from Wiktionary.' },
     dati: (n, l) => `${n} data, ${l}`,
@@ -647,6 +678,18 @@ export const TESTI: Record<Lang, Testi> = /*@@TESTI*/{
     capostipite: 'Ancestor:',
     capostipiti: 'Ancestors:',
     toccaCapo: (n) => (n > 1 ? 'Tap an ancestor to see its stemma, with the whole family.' : 'Tap it to see its stemma, with the whole family.'),
+    funzioni: {
+      nomi: FUNZIONI_EN,
+      di: (f, r) => (f === 'ricostruita' || f === 'radice'
+        ? `${FUNZIONI_EN[f]}, ${r ? 'from the root' : 'from'}`
+        : `${FUNZIONI_EN[f] ?? f} of${r ? ' the root' : ''}`),
+      variante: 'variant of',
+      segnoRadice: 'root',
+    },
+    incerta: {
+      origine: 'Uncertain origin.', alternative: 'The hypotheses:', oppure: 'or', capostipitiPossibili: (n) => (n > 1 ? 'Possible ancestors:' : 'Possible ancestor:'),
+      vediIpotesi: 'See the hypotheses and their sources.', vediIpotesiDi: 'See the hypotheses on',
+    },
     ipotesiPrincipale: 'Main hypothesis',
     stati: { accolta: 'accepted', alternativa: 'alternative', minoritaria: 'minority view', respinta: 'rejected' },
     fiducia: { 4: 'certain', 3: 'probable', 2: 'possible', 1: 'doubtful' },
