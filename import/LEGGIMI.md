@@ -449,6 +449,16 @@ Chi cita una parola protoslava ne scrive spesso la quantità e il tono (\*dāvà
 
 Le chiavi scritte con il segno stanno in `identificativi.tsv` con la regola `scritta_con_la_quantita`, e `rimappa_registri.py` ne porta le righe sulla chiave nuova, come per la ś. Le voci già nel database che non avevano il doppione, e i due omografi, cambiano lemma con `db/aggiornamenti/2026-12-25-quantita-protoslavo.sql`, prima dell’import, e restano la stessa riga con il loro indirizzo; delle coppie resta la voce senza il segno, che prende l’indirizzo senza numero se lo teneva l’altra (\*vīno → `sla-pro/vino`).
 
+**La misura** (giro Dati del 25 dicembre, contro il pacchetto della ś). Le voci passano da 1.625.317 a 1.625.226: 91 in meno, tutte protoslave, come atteso (le 90 coppie e la dubbia); altre 20 cambiano solo chiave, e \*-ǭ resta. Sotto le voci con il segno stavano 1.816 parole. A 256 voci cambia solo la chiave dell’etimo; 21 cambiano in un altro modo, lette tutte:
+
+- per nove voci unite si legge ora la pagina, con la sua etimologia: \*mǫka «farina» < \*mh₂ǵyéti < \*meh₂ǵ- «impastare» (anche il secondo passaggio è nuovo), \*pokazati = \*po- + \*kazati, \*viňaga «uva» = \*vino + \*aga;
+- la dubbia, \*ruti, prende l’etimo di \*rūti, \*(H)rewH-, la radice di *рыть* «scavare»; prima era legata a \*řuti «ruggire» come variante;
+- cinque parole antiche citavano la stessa parola in due grafie e avevano un’alternativa uguale all’accolta (*давити* < \*dāviti o \*daviti): l’alternativa sparisce, e in quattro la certezza torna da 2 a 3;
+- tre parole senza etimologia la ricevono dall’albero dei discendenti (lo slovacco *páchať*, il polacco antico *krobia*, lo slovacco antico *múka*);
+- due forme indoeuropee (\*ml̥wHeh₂ e \*pleh₂-no-s) passano dal nodo generico alla radice precisa, ma non per questa regola: `co_forme_sulla_radice()` legge le dichiarazioni in un ordine che cambia da un giro all’altro.
+
+Risalendo le catene, 1.006 parole raggiungono una radice indoeuropea che prima non avevano, perché si fermavano al doppione (161 sotto \*vę̄zati, 156 sotto \*kāzati, 123 sotto \*dāvati), e 456 ne raggiungono un’altra: 336 salgono da \*mh₂ǵyéti alla sua radice, 16 parole del vello (*руно*) lasciano «ruggire», le altre seguono la pagina al posto della citazione. Dieci perdono quella giusta: *пояс* «cintura» e i suoi derivati salgono ora per \*pojasъ = \*po- + \*jasъ, come dice la pagina, e \*jasъ, che una pagina non ce l’ha, resta senza etimo (quella di \*pojasъ glielo dà, annidato nel modello, e il parser non lo legge). Le radici dichiarate e raggiunte restano l’80,5%.
+
 ## Quattro errori alla fonte (24 dicembre 2026)
 
 Trovati nello stesso controllo. Tre avevano una causa generale, corretta nel filtro o nel parser; il quarto è di Wiktionary.
