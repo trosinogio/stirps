@@ -1,5 +1,5 @@
 # Filtra il dump di Kaikki: lemmi con etimologia (JSONL) e glosse di tutti i lemmi (TSV).
-import json, os, re, signal, sys
+import json, os, re, signal, sys, unicodedata
 from collections import Counter
 LINGUA = os.environ.get('LINGUA', 'it')
 UTILI = {'inh', 'inh+', 'bor', 'bor+', 'lbor', 'slbor', 'ubor', 'obor', 'der', 'der+', 'uder', 'cal', 'calque', 'sl', 'psm',
@@ -25,6 +25,9 @@ ETY_CHIAVI = {'inh': 'inh', 'bor': 'bor', 'ubor': 'ubor', 'obor': 'obor', 'lbor'
               'from': 'der', 'calque': 'cal', 'cal': 'cal', 'sl': 'sl', 'psm': 'psm', 'bf': 'bf', 'back-formation': 'bf',
               'clipping': 'clipping', 'ellipsis': 'ellipsis', 'af': 'af', 'afeq': 'af', 'affix': 'af', 'compound': 'af',
               'com': 'af', 'univ': 'af', 'univerbation': 'af', 'blend': 'blend'}
+
+# le chiavi che non danno un etimo: un influsso, una parola imparentata, un doppione
+NON_ETIMI = {'influence', 'cog', 'ncog', 'noncog', 'doublet', 'dbt'}
 
 
 # I preverbi latini e greci: in {{ety|la|:af|ad<id:to>|quiēscō}} il preverbo è scritto come parola, ma il composto
@@ -63,9 +66,9 @@ def vrddhi(t):
 
 def catena_ety(t, lingua):
     '''Gli anelli annidati del primo termine di un {{ety}}: clāmō < itc-pro:<alt:*klām-><ety:inh<ine-pro:<alt:*kl̥h₁m-><ety:af
-    <*kelh₁-><*-mós>>>> dà [('inh', 'ine-pro', '*kl̥h₁m-'), ('af', 'ine-pro', '*kelh₁-')]: per ogni livello la chiave, la
-    lingua e l'etimo (in un'analisi in affissi, la sola base). Si ferma a un livello incerto (<unc>), a un'analisi con
-    più basi o senza base, a una chiave che non dà un etimo.'''
+    <*kelh₁-><*-mós>>>> dà [('inh', 'ine-pro', '*kl̥h₁m-', None), ('af', 'ine-pro', '*kelh₁-', None)]: per ogni livello la chiave, la
+    lingua e l'etimo (in un'analisi in affissi, la sola base), e quarto l'identificativo con cui è citato, o None. Si ferma
+    a un livello incerto (<unc>), a un'analisi con più basi o senza base, a una chiave che non dà un etimo.'''
     a = t.get('args') or {}
     lv = (a.get('1') or lingua).strip()
     primo = next((x.strip() for _, x in sorted((int(k), v) for k, v in a.items() if k.isdigit() and int(k) >= 2 and v and v.strip())
@@ -92,7 +95,7 @@ def catena_ety(t, lingua):
         lt, termine, mod = termine_ety(figli[0], lt)
         if not termine.strip('*- ') or '<' in termine or 'unc' in mod or 'unk' in mod:
             break
-        anelli.append((nome, lt, termine))
+        anelli.append((nome, lt, termine, mod.get('id') if '<' not in mod.get('id', '') else None))
     return anelli
 
 
@@ -261,29 +264,60 @@ def da_ety(t, lingua):
         if not termine.strip('*- ') or '<' in termine or '>' in termine or re.search(r'\s(?:and|or|of|to|the)\s|^(?:and|or|of)\s', termine):
             continue                        # «itc-pro:» senza parola, o una frase al posto del termine: nessun etimo
         if nome in ('bf', 'clipping', 'ellipsis'):
-            return {'name': nome, 'args': {'1': lv, '2': termine if lt == lv else f'{lt}:{termine}'}, 'expansion': ''}
+            return {'name': nome, 'args': {'1': lv, '2': termine if lt == lv else f'{lt}:{termine}',
+                                           **({'id': mod['id']} if mod.get('id') and '<' not in mod['id'] else {})}, 'expansion': ''}
         args = {'1': lv, '2': lt, '3': termine}
         for k, dove in (('alt', '4'), ('t', 't'), ('id', 'id')):
             if mod.get(k) and '<' not in mod[k]:
                 args[dove] = mod[k]
         return {'name': nome, 'args': args, 'expansion': ''}
     return None
+
+
+def senza_segni(termine):
+    """Un termine senza i segni che i titoli delle pagine non hanno (le quantità, le vocali ebraiche e arabe), per confrontare
+    due citazioni della stessa parola nella stessa pagina: «ᾰ̓́νῑσον» e «ἄνισον». Non per il titolo: quello lo dà
+    wiktionary.nome_pagina(), lingua per lingua."""
+    return unicodedata.normalize('NFC', re.sub('[\u0304\u0306\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u064b-\u0652\u0670]', '',
+                                               unicodedata.normalize('NFD', termine))).strip()
+
+
 def porta_identificativi(classici, tpl, lingua):
     """ὄψις: «{{etymon|grc|:af|grc:ὄψ<id:eye>|grc:-σῐς}}» accanto a «{{af|grc|ὄψ|-σῐς|t1=eye}}». Il modello classico dà
     l'etimo, ma solo {{etymon}} dice quale degli omografi (ὄψ «voce» o ὄψ² «occhio», che si dà id=eye): l'identificativo
-    passa al termine uguale del modello classico, che non ne ha uno (idN per gli affissi, id per gli altri)."""
-    ident = {}
+    passa al termine uguale del modello classico, che non ne ha uno (idN per gli affissi, id per gli altri). Una parola
+    attestata è uguale anche se una delle due citazioni ha i segni di quantità e l'altra no (anis: «ᾰ̓́νῑσον» e «ἄνισον»),
+    se i due modi di scriverla non portano due identificativi, e vale anche quella annidata in un altro termine (gens:
+    «gents<ety:der<fro:gent<id:people>>>»). Non le parole sotto :influence o :cog, che non sono etimi: *mere* è stato
+    influenzato da mere² «famous», e viene da mere."""
+    citati = []         # (livello, lingua, termine, identificativo)
+
+    def raccogli(x, lingua_x, livello=0):
+        lt, termine, mod = termine_ety(x, lingua_x)
+        if mod.get('id') and '<' not in mod['id'] and termine.strip('*- ') and not (livello and termine.startswith('*')):
+            citati.append((livello, lt, termine.strip(), mod['id'].strip()))
+        for f in albero_ety(mod['ety'])[1] if mod.get('ety') and livello < 12 else ():
+            raccogli(f, lt, livello + 1)
     for t in tpl:
         if t.get('name') not in ('ety', 'etymon'):
             continue
-        for k, x in (t.get('args') or {}).items():
-            if not k.isdigit() or int(k) < 2 or not x or x.strip().startswith(':'):
-                continue
-            lt, termine, mod = termine_ety(x.strip(), (t['args'].get('1') or lingua).strip())
-            if mod.get('id') and '<' not in mod['id'] and termine.strip('*- '):
-                ident.setdefault((lt, termine.strip()), mod['id'].strip())
-    if not ident:
+        chiave = 'from'
+        for _, x in sorted((int(k), x) for k, x in (t.get('args') or {}).items() if k.isdigit() and int(k) >= 2 and x and x.strip()):
+            if x.strip().startswith(':'):
+                chiave = re.split(r'[<\s]', x.strip()[1:], maxsplit=1)[0]
+            elif chiave not in NON_ETIMI:
+                raccogli(x.strip(), (t['args'].get('1') or lingua).strip())
+    if not citati:
         return 0
+    ident, nudi = {}, {}
+    for _, lt, termine, i in sorted(citati, key=lambda c: c[0]):
+        ident.setdefault((lt, termine), i)
+        if not termine.startswith('*'):
+            nudi.setdefault((lt, senza_segni(termine)), set()).add(i)
+
+    def suo(lt, termine):
+        uguali = nudi.get((lt, senza_segni(termine)), ()) if not termine.startswith('*') else ()
+        return ident.get((lt, termine)) or (next(iter(uguali)) if len(uguali) == 1 else None)
     portati = 0
     for t in classici:
         n, a = t.get('name'), t.get('args')
@@ -298,34 +332,53 @@ def porta_identificativi(classici, tpl, lingua):
                 testo = scomponi(x)[0]
                 m = re.match(r'^([a-z]{2,3}(?:-[a-z]{2,4})*):(.*)$', testo)
                 lt, termine = (m.group(1), m.group(2).strip()) if m else (lv, testo.strip())
-                if ident.get((lt, termine)):
-                    a[f'id{j}'] = ident[(lt, termine)]
+                if suo(lt, termine):
+                    a[f'id{j}'] = suo(lt, termine)
                     portati += 1
         elif not a.get('id'):
             lt, termine = (a.get('2') or '').strip(), scomponi(a.get('3') or '')[0].strip()
-            if ident.get((lt, termine)):
-                a['id'] = ident[(lt, termine)]
+            if '<id:' not in (a.get('3') or '') and suo(lt, termine):
+                a['id'] = suo(lt, termine)
                 portati += 1
     return portati
 
 
 def identificativi_pagina(v, lingua):
-    """Gli identificativi con cui chi cita una pagina ricostruita chiama questa sua sezione, in due elenchi separati da «|»:
-    quelli dell'etimologia ({{etymon|ine-pro|id=four}}, {{ety}}) e quelli dei sensi ({{etymid}} e {{senseid}}, che Kaikki
-    scrive «gem-pro:have»). Sono le colonne dieci e undici di glosse.tsv: una pagina senza un etimo leggibile non va in
-    lemmi.jsonl, e il parser non sapeva né che *kʷetwóres ha una pagina né che la pagina si chiama «four» (301 parole in due
-    voci, *kʷetwóres e *kʷetwóres@four, nel pacchetto del 22 dicembre 2026; unisci_identificativi)."""
-    etimologia, sensi = [], []
+    """Gli identificativi con cui chi cita una pagina chiama questa sua sezione, in due elenchi separati da «|»: quelli
+    dell'etimologia ({{etymon|ine-pro|id=four}}, {{ety}}) e quelli dei sensi ({{senseid}}, che Kaikki scrive «gem-pro:have»).
+    L'ancora {{etymid}} sta tra i sensi nelle pagine ricostruite, dove una sezione può averne più d'una
+    (voce_dell_identificativo), e con l'etimologia nelle altre: вьсь² «villaggio» si dà {{etymid|orv|village}}. Sono le
+    colonne dieci e undici di glosse.tsv: una pagina senza un etimo leggibile non va in lemmi.jsonl, e il parser non sapeva
+    né che *kʷetwóres ha una pagina né che la pagina si chiama «four» (301 parole in due voci, *kʷetwóres e *kʷetwóres@four,
+    nel pacchetto del 22 dicembre 2026; unisci_identificativi), né che ـيّ, il suffisso della nisba, è la terza etimologia
+    di ي e θεῖος «zio» la seconda (omografo_dichiarato)."""
+    ricostruita = (v.get('original_title') or '').startswith('Reconstruction:')
+    etimologia, ancore, sensi = [], [], []
     for t in v.get('etymology_templates') or []:
         a = t.get('args') or {}
         if t.get('name') in ('ety', 'etymon'):
             etimologia.append(a.get('id'))
         elif t.get('name') == 'etymid':
-            sensi.append(a.get('2'))
+            ancore.append(a.get('2'))
     for s in v.get('senses') or []:
         sensi += [re.sub('^' + re.escape(lingua) + ':', '', str(x)) for x in s.get('senseid') or []]
     return tuple('|'.join(dict.fromkeys(re.sub(r'[\t\n|]+', ' ', x).strip() for x in xs if x and re.search(r'\w', x)))
-                 for xs in (etimologia, sensi))
+                 for xs in ((etimologia, ancore + sensi) if ricostruita else (etimologia + ancore, sensi)))
+
+
+def identificativo_del_lemma(v, lemma, lingua):
+    """L'identificativo con cui la pagina di una forma flessa cita il suo lemma: insertus, participio, dice «{{etymon|la|
+    īnserō<id:link>}}», e il suo verbo è īnserō² «inserire», non īnserō «seminare». Vuoto se non lo dice."""
+    for t in v.get('etymology_templates') or []:
+        a = t.get('args') or {}
+        if t.get('name') not in ('ety', 'etymon'):
+            continue
+        for k, x in sorted(a.items()):
+            if k.isdigit() and int(k) >= 2 and x and not x.strip().startswith(':'):
+                lt, termine, mod = termine_ety(x.strip(), (a.get('1') or lingua).strip())
+                if lt == lingua and mod.get('id') and '<' not in mod['id'] and senza_segni(termine) == senza_segni(lemma):
+                    return re.sub(r'\s+', ' ', mod['id']).strip()
+    return ''
 
 
 # Le radici semitiche: la parola araba, ebraica o maltese dichiara la sua radice triconsonantica ({{etymon|ar|:root|ك ت ب}},
@@ -633,6 +686,12 @@ def lemma_della_forma(v):
     return None
 
 
+def con_id(termine, ident, chiave='id'):
+    """L'identificativo di una menzione che diventa un modello etimologico ({{m|it|saggio|id=test}} → der con id=test), solo
+    per una parola attestata: le radici e le forme ricostruite omografe si precisano con le loro regole."""
+    return {chiave: ident.strip()} if ident and ident.strip() and '<' not in ident and not termine.lstrip().startswith('*') else {}
+
+
 def menzione_come_der(v):
     """Un'etimologia scritta solo nel testo, con i modelli di menzione: «From the verb {{m|it|segare}}». Se il testo
     comincia con «From» (o «Derived from», «Deverbal from», «Back-formation from») e la voce non ha modelli etimologici,
@@ -660,8 +719,8 @@ def menzione_come_der(v):
         if m is None or (m.get('expansion') or m['args']['2']) not in frase:
             return []
     a = m['args']
-    return [{'n': 'der', 'a': {'1': v.get('lang_code'), '2': a['1'], '3': a['2'].split('#')[0], **({'t': a['4']} if a.get('4') else {})},
-             'e': m.get('expansion', '')}]
+    return [{'n': 'der', 'a': {'1': v.get('lang_code'), '2': a['1'], '3': a['2'].split('#')[0], **({'t': a['4']} if a.get('4') else {}),
+                               **con_id(a['2'], a.get('id'))}, 'e': m.get('expansion', '')}]
 
 
 # Le lingue in cui una variante senza etimologia si lega al suo lemma: quelle che entrano intere (INTERE), dove la
@@ -712,7 +771,9 @@ def base_dalla_menzione(v, lingua):
             if m.get('name') in MENZIONI and base and not base.startswith('-') and not base.endswith('-') and PAROLA_RICOSTRUITA.match(base):
                 lm = (ma.get('1') or lingua).strip()
                 return {'name': 'af', 'args': {'1': lingua, '2': base if lm == lingua else f'{lm}:{base}',
-                                               '3': '-' + scomponi(a['3'])[0].lstrip('-')}, 'expansion': ''}
+                                               '3': '-' + scomponi(a['3'])[0].lstrip('-'),
+                                               **con_id(base, ma.get('id'), 'id1'),
+                                               **con_id(a['3'], a.get('id2'), 'id2')}, 'expansion': ''}
         return None
     return None
 
@@ -779,7 +840,8 @@ def nominalizzazione(tpl, testo, lingua):
             a = t.get('args') or {}
             termine = (a.get('2') or '').strip() or (a.get('3') or '').strip()
             if termine and (a.get('1') or lingua).strip() == lingua:
-                return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': termine}, 'expansion': e}
+                return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': termine, **con_id(termine, a.get('id'))},
+                        'expansion': e}
         if e and e in testo:
             break
     return None
@@ -813,14 +875,17 @@ def prima_ipotesi_menzionata(v, lingua):
     for t in scelte:
         a = t['args']
         lm = (a.get('1') or lingua).strip()
-        termini.append((lm, scomponi(a['2'])[0]))
+        termini.append((lm, scomponi(a['2'])[0], a.get('id')))
     e = testo[m.end():pos].rstrip()
     if len(termini) == 2:
         return {'name': 'af', 'args': {'1': lingua, **{str(i + 2): (b if lm == lingua else f'{lm}:{b}')
-                                                       for i, (lm, b) in enumerate(termini)}}, 'expansion': e}
+                                                       for i, (lm, b, _) in enumerate(termini)},
+                                       **{k: x for i, (_, b, ident) in enumerate(termini, 1)
+                                          for k, x in con_id(b, ident, f'id{i}').items()}}, 'expansion': e}
     if termini[0][1].startswith('-') or (termini[0][1].endswith('-') and not termini[0][1].startswith('*')):
         return None
-    return {'name': 'der', 'args': {'1': lingua, '2': termini[0][0], '3': termini[0][1]}, 'expansion': e}
+    return {'name': 'der', 'args': {'1': lingua, '2': termini[0][0], '3': termini[0][1],
+                                    **con_id(termini[0][1], termini[0][2])}, 'expansion': e}
 
 
 # la stessa prima ipotesi quando il dump non conserva i modelli di menzione (Kaikki tiene {{m}} e {{l}} solo in parte): la
@@ -1061,6 +1126,8 @@ def surf_come_af(v):
     parti = {k: x for k, x in a.items() if k.isdigit() and int(k) >= 2 and x}
     if len(parti) < 2 or v.get('word') in parti.values():          # de = «la» + «de»: un'analisi di sé stessa no
         return []
+    parti.update({k: x for i in range(2, 10) if parti.get(str(i))
+                  for k, x in con_id(parti[str(i)].split(':', 1)[-1], a.get(f'id{i - 1}'), f'id{i - 1}').items()})
     return [{'n': 'af', 'a': {'1': a.get('1') or LINGUA, **parti}, 'e': t.get('expansion', '')}]
 
 
@@ -1116,7 +1183,7 @@ def forme_per_analisi(v):
 
 
 if __name__ == '__main__':
-    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = radici_con_suffisso = dalle_ancore = 0
+    n = tenuti = flesse = senza = glosse_di_titolo = promosse = flesse_dalla_glossa = glosse_lessicali = dalla_ety = non_parole = dal_testo = radici_dalla_ety = varianti_legate = basi_dalla_menzione = prime_menzionate = dalle_radici = prima_della_alternativa = radici_prima = origini_dopo_la_radice = ety_prima_dei_classici = nominalizzazioni = radici_con_suffisso = dalle_ancore = con_identificativi = forme_con_identificativo = 0
     esempi_testo = 0
     out = open(sys.argv[1], 'w', encoding='utf-8')
     glosse = open(sys.argv[2], 'w', encoding='utf-8')
@@ -1250,7 +1317,13 @@ if __name__ == '__main__':
             # forma citata in una catena (noctem → nox; battipanni < battere, forma citata «batti»)
             lf = lemma_della_forma(v)
             if forme and lf:
-                forme.write(f"{v['word']}\t{lf[0]}\t{','.join(lf[1])}\n")
+                # quarta e quinta colonna, quando ci sono: l'identificativo del lemma, se è un omografo (insertus < īnserō²
+                # «inserire»), e quelli che si dà questa sezione, quando la pagina ne ha altre (nona «nine» è il femminile di
+                # nono, nona «nonna» un'altra parola: nonágono cita la prima)
+                ident_l = identificativo_del_lemma(v, lf[0], LINGUA)
+                propri = '|'.join(dict.fromkeys(x for c in identificativi_pagina(v, LINGUA) for x in c.split('|') if x))
+                forme_con_identificativo += bool(ident_l or propri)
+                forme.write(f"{v['word']}\t{lf[0]}\t{','.join(lf[1])}" + f'\t{ident_l}\t{propri}'.rstrip('\t') + '\n')
             continue
         # i «Derived terms» per etimologia: parola, numero dell'etimologia, derivato (solo le pagine con più etimologie)
         if derivati_f and v.get('etymology_number') and not (v.get('original_title') or '').startswith('Reconstruction:'):
@@ -1289,6 +1362,8 @@ if __name__ == '__main__':
                 distintive.append(f.get('form', ''))
         # sesta colonna: 1 per le forme ricostruite (pagine Reconstruction:), che non sono parole attestate
         ricostruita = (v.get('original_title') or '').startswith('Reconstruction:')
+        ident_sezione = identificativi_pagina(v, LINGUA)
+        con_identificativi += not ricostruita and any(ident_sezione)
         glosse.write('\t'.join((v['word'], str(v.get('etymology_number') or 1), v.get('pos') or '',
                                  (g[0] if g else '').replace('\t', ' ').replace('\n', ' ')[:200],
                                  ','.join(x.replace(',', ' ') for x in distintive if x),
@@ -1299,8 +1374,9 @@ if __name__ == '__main__':
                                  json.dumps(dati_scheda(v), ensure_ascii=False) if dati_scheda(v) else '',
                                  # nona colonna: la prima glossa della pagina, se è una forma e la glossa è un'altra
                                  gf.replace('\t', ' ').replace('\n', ' ')[:200],
-                                 # decima e undicesima, solo nelle pagine ricostruite: gli identificativi della sezione
-                                 *(identificativi_pagina(v, LINGUA) if ricostruita else ()))) + '\n')
+                                 # decima e undicesima: gli identificativi della sezione (nelle pagine di parole
+                                 # attestate solo quando ci sono)
+                                 *(ident_sezione if ricostruita or any(ident_sezione) else ()))) + '\n')
         tpl = [{**t, 'name': ALIAS.get(t.get('name'), t.get('name'))} for t in tpl]
         if (conv := nominalizzazione(tpl, v.get('etymology_text') or '', LINGUA)):
             tpl = [conv] + tpl
@@ -1444,8 +1520,8 @@ if __name__ == '__main__':
         print(f'  pos, conti in {LINGUA}: {dict(conti_pos)}', file=sys.stderr)
     if corrispondenti:
         print(f'  radici corrispondenti dichiarate dalle radici: {corrispondenti}', file=sys.stderr)
-    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; radici con il suffisso ricostruito {radici_con_suffisso}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}; con l’identificativo dato da {{{{etymid}}}} {dalle_ancore}), forme flesse {flesse} '
-          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
+    print(f'righe {n}, lemmi con etimologia {tenuti} (dal solo testo {promosse}, dal testo senza modelli o da surf, it-verb-obj, from, contraction {dal_testo}, da {{{{ety}}}} {dalla_ety}, di cui {prima_della_alternativa} prima di un altro modello senza la base e {ety_prima_dei_classici} scritti prima del modello classico, in un’altra frase; la radice semitica prima di un confronto o di un altro etimo {radici_prima}, con l’origine affermata nella frase dopo la radice {origini_dopo_la_radice}; con una radice dichiarata da {{{{ety}}}} {radici_dalla_ety}; varianti senza etimologia legate al lemma {varianti_legate}; basi lette dalla menzione prima del suffisso {basi_dalla_menzione}; prime ipotesi scritte con le menzioni {prime_menzionate}; radici con il suffisso ricostruito {radici_con_suffisso}; nominalizzazioni di una menzione {nominalizzazioni}; dalla radice semitica {dalle_radici}; con l’identificativo dato da {{{{etymid}}}} {dalle_ancore}), sezioni di parole attestate con un identificativo {con_identificativi}, forme flesse {flesse} '
+          f'(riconosciute dalla sola glossa: {flesse_dalla_glossa}; con un identificativo, loro o del lemma: {forme_con_identificativo}), glossa dal primo senso che non è una forma {glosse_lessicali}, glosse di titolo sostituite dal sottosenso {glosse_di_titolo}, '
           f'lemmi senza etimologia utile {senza}, sigle e simboli esclusi {non_parole}', file=sys.stderr)
     if discendenti_f:
         print(f'  discendenti dichiarati: {pagine_discendenti} pagine, {righe_discendenti} righe', file=sys.stderr)

@@ -146,6 +146,9 @@ jobs:
           cd import
           python3 controlla_identificativi.py dati/it/tsv/identificativi.tsv esempio/identificativi_letti.tsv | tee /tmp/identificativi.txt
           echo "::notice title=Identificativi::$(head -1 /tmp/identificativi.txt)"
+          # e le parole attestate: gli archi letti a mano stanno sull'omografo che la citazione dichiara?
+          python3 controlla_identificativi.py --parole dati/it/tsv esempio/identificativi_parole_letti.tsv | tee /tmp/identificativi_parole.txt
+          echo "::notice title=Identificativi di parole attestate::$(head -1 /tmp/identificativi_parole.txt)"
           python3 rimappa_registri.py dati/it/tsv/identificativi.tsv dati/it/tsv/lessemi.tsv ../dati | tee /tmp/registri.txt
           echo "::notice title=Registri::$(tr '\n' ';' < /tmp/registri.txt | cut -c1-900)"
 

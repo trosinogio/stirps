@@ -11,9 +11,16 @@ si dà proprio quell'identificativo non servono. Una parola citata con più iden
 resta com'è, per scelta: le sue coppie «stessa» si contano a parte, non tra le decisioni contro il giudizio.
 
     python3 controlla_identificativi.py dati/it/tsv/identificativi.tsv esempio/identificativi_letti.tsv
+
+Con --parole, le parole attestate: l'identificativo con cui una pagina cita un omografo (libellus < liber<id:book>, liber²)
+decide l'omografo (omografo_dichiarato() in wiktionary.py). Gli archi che la regola sposta, letti a mano il 28 dicembre 2026
+(esempio/identificativi_parole_letti.tsv: fonte, voce, omografo dichiarato, identificativo, giudizio), stanno ancora lì?
+
+    python3 controlla_identificativi.py --parole dati/it/tsv esempio/identificativi_parole_letti.tsv
 """
+import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 righe = lambda f: [r.rstrip('\n').split('\t') for r in open(f, encoding='utf-8') if r.strip()]
 
@@ -49,5 +56,33 @@ def main():
             print(f'  {nome}: {x}')
 
 
+def parole_attestate(cartella, file_letti):
+    letti = [c for c in righe(file_letti) if not c[0].startswith('#')]
+    voci, accolte, etimi = {c[1] for c in letti}, set(), defaultdict(set)
+    for riga in open(f'{cartella}/ipotesi.tsv', encoding='utf-8'):
+        c = riga.rstrip('\n').split('\t')
+        if c[1] in voci and c[3] == 'accolta':
+            accolte.add(c[0])
+    for riga in open(f'{cartella}/relazioni.tsv', encoding='utf-8'):
+        c = riga.rstrip('\n').split('\t')
+        if c[1] in accolte:
+            etimi[c[2]].add(c[3])
+    parola = lambda k: re.sub(r':\d+$', '', k)
+    conti, elenco = defaultdict(Counter), []
+    for fonte, voce, omografo, ident, giudizio, *_ in letti:
+        altri = sorted(e for e in etimi[voce] if parola(e) == parola(omografo))
+        dove = 'dichiarato' if omografo in etimi[voce] else 'altro' if altri else 'senza'
+        conti[giudizio][dove] += 1
+        if giudizio == 'giusto' and dove != 'dichiarato':
+            elenco.append(f"{fonte}, {voce[7:]} < {omografo[7:]} ({ident}): "
+                          + (f'sta su {altri[0][7:]}' if altri else f"viene da {', '.join(sorted(e[7:] for e in etimi[voce])) or 'niente'}"))
+    n = conti['giusto']
+    print(f"identificativi di parole attestate: dei {sum(n.values())} archi letti come giusti {n['dichiarato']} sull'omografo dichiarato, "
+          f"{n['altro']} su un altro omografo, {n['senza']} senza più quella parola tra gli etimi; letti come sbagliati o dubbi "
+          f"{sum(sum(c.values()) for g, c in conti.items() if g != 'giusto')}")
+    for x in elenco[:100]:
+        print(f'  {x}')
+
+
 if __name__ == '__main__':
-    main()
+    parole_attestate(*sys.argv[2:4]) if sys.argv[1] == '--parole' else main()

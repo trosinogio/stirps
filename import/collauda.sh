@@ -1506,6 +1506,93 @@ esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv
 assert ' 1 uniti, 0 distinti' in esito and 'contro il giudizio 0, coppie da leggere 0' in esito, esito
 PY
 rm -rf "$PROVA"
+# l'identificativo con cui una pagina cita un omografo ({{etymon}}, {{ety}}, {{etymid}}, {{senseid}}) decide l'omografo alla fonte, anche
+# quando la pagina citata non ha un'etimologia leggibile: libellus < liber<id:book> è liber², e θεῖος² «zio» e ـيّ, la nisba, non
+# erano ancora voci quando si sceglieva (esempio/identificativi_parole.jsonl, righe ridotte di Kaikki, 28 dicembre 2026). Dal filtro
+# ai registri, con il comando del workflow Dati; insert e le tre «prova» francesi sono scritte a mano
+PROVA=$(mktemp -d)
+cat esempio/identificativi_parole.jsonl - > "$PROVA/pagine.jsonl" <<'JSON'
+{"word": "insert", "lang_code": "en", "pos": "verb", "etymology_text": "From Latin insertus.", "etymology_templates": [{"name": "der", "args": {"1": "en", "2": "la", "3": "insertus"}, "expansion": "Latin insertus"}], "senses": [{"glosses": ["To put in between or into."]}]}
+{"word": "prova", "lang_code": "fr", "pos": "noun", "etymology_text": "From Middle French provo, from Latin liber (“book”).", "etymology_templates": [{"name": "inh", "args": {"1": "fr", "2": "frm", "3": "provo"}, "expansion": "Middle French provo"}, {"name": "inh", "args": {"1": "fr", "2": "la", "3": "liber", "id": "book"}, "expansion": "Latin liber (“book”)"}], "senses": [{"glosses": ["book"]}]}
+{"word": "provin", "lang_code": "fr", "pos": "noun", "etymology_text": "From Middle French provo, from Latin liber.", "etymology_templates": [{"name": "inh", "args": {"1": "fr", "2": "frm", "3": "provo"}, "expansion": "Middle French provo"}, {"name": "inh", "args": {"1": "fr", "2": "la", "3": "liber"}, "expansion": "Latin liber"}], "senses": [{"glosses": ["book"]}]}
+{"word": "provon", "lang_code": "fr", "pos": "noun", "etymology_text": "From Middle French provo, from Latin liber.", "etymology_templates": [{"name": "inh", "args": {"1": "fr", "2": "frm", "3": "provo"}, "expansion": "Middle French provo"}, {"name": "inh", "args": {"1": "fr", "2": "la", "3": "liber"}, "expansion": "Latin liber"}], "senses": [{"glosses": ["book"]}]}
+JSON
+CHIUDI=()
+for L in it la grc en enm ar fa pl fr fro da; do
+  mkdir "$PROVA/$L"
+  grep "\"lang_code\": \"$L\"" "$PROVA/pagine.jsonl" | LINGUA=$L FORME="$PROVA/$L/forme.tsv" python3 filtra.py "$PROVA/$L/lemmi.jsonl" "$PROVA/$L/glosse.tsv" 2> /dev/null &
+  [ "$L" = it ] || CHIUDI+=(--chiudi "$L=$PROVA/$L/lemmi.jsonl,$PROVA/$L/glosse.tsv,$PROVA/$L/forme.tsv")
+done
+wait
+python3 wiktionary.py "$PROVA/it/lemmi.jsonl" "$PROVA/tsv" "$PROVA/it/glosse.tsv" "${CHIUDI[@]}" --passi 5 --forme-base "it=$PROVA/it/forme.tsv" \
+  --intere la,grc,ar --con-etimologia en,enm,fa,pl,fr,fro,da > /dev/null 2> "$PROVA/registro"
+python3 - "$PROVA" <<'PY'
+import re, sys
+from filtra import con_id, identificativo_del_lemma, porta_identificativi
+from wiktionary import Importatore, identificativo_citato, pulisci_identificativo
+d = sys.argv[1]
+righe = lambda f: [r.rstrip('\n').split('\t') for r in open(f'{d}/{f}', encoding='utf-8')]
+K = lambda k: k[7:]
+accolte = {c[1] for c in righe('tsv/ipotesi.tsv') if c[3] == 'accolta'} | {c[0] for c in righe('tsv/ipotesi.tsv') if c[3] == 'accolta'}
+etimi, forme = {}, {}
+for c in sorted(righe('tsv/relazioni.tsv'), key=lambda c: int(c[5])):
+    if c[1] in accolte:
+        etimi.setdefault(K(c[2]), []).append(K(c[3]))
+        forme[(K(c[2]), K(c[3]))] = c
+glossa = {K(c[0]): c[7] for c in righe('tsv/lessemi.tsv')}
+ATTESI = {
+    # {{senseid}}: l'identificativo è di un senso di quell'etimologia
+    'la:libellus': ['la:liber:2'], 'it:bruschetta': ['it:bruscare:2'], 'en:gore': ['enm:gore:2'],
+    # {{ety}} e {{etymon}} di una pagina che non ha un etimo leggibile; «id=world>», scritto male; l'altro omografo resta il suo
+    'la:thius': ['grc:θεῖος:2'], 'it:mondo': ['la:mundus:2'], 'it:mondo:2': ['la:mundus'], 'ar:إسلامي': ['ar:إسلام', 'ar:ي:3'],
+    # l'identificativo scritto nel termine, con i macron che il titolo non ha; quello di un elemento di composizione, secondo etimo
+    'it:Ateneo': ['la:Athenaeus:2'], 'en:gonarthritis': ['en:arthritis', 'en:gon-:2'],
+    # {{ety}} accanto al modello classico: annidato in un altro termine, o con altri segni (ᾰ̓́νῑσον e ἄνισον)
+    'fr:gens': ['fro:gent'], 'da:anis': ['grc:ἄνισον:2'],
+    # due etimologie che si danno lo stesso identificativo (gore «campo» e «fango»): la citazione non sceglie, resta la prima
+    'en:gore:3': ['enm:gore'],
+    # una forma flessa la cui pagina dice l'omografo del suo lemma (īnserō<id:link>)
+    'la:insertus': ['la:insero:2'],
+    # l'identificativo di una sezione che è una forma flessa: il verbo di quel participio, non quello della prima sezione (to mock);
+    # se la pagina è anche un lemma (appetītus «attack»), il lemma della forma, con la forma citata
+    'fa:مسخر': ['ar:مسخر'], 'ar:مسخر': ['ar:سخر:2'], 'pl:apetyt': ['la:appeto'],
+    # i voti per una forma intermedia che citano liber senza identificativo vanno all'omografo che un'altra pagina dichiara
+    'frm:provo': ['la:liber:2'],
+}
+assert {k: etimi.get(k) for k in ATTESI} == ATTESI, {k: (etimi.get(k), v) for k, v in ATTESI.items() if etimi.get(k) != v}
+assert any('appet' in x for x in forme[('pl:apetyt', 'la:appeto')][6:]), forme[('pl:apetyt', 'la:appeto')]
+assert glossa['grc:θεῖος:2'].startswith('the brother of one') and glossa['ar:ي:3'].startswith('The nisba suffix'), 'la glossa è della pagina'
+registro = open(f'{d}/registro', encoding='utf-8').read()
+m = re.search(r'archi accolti: (\d+) sull\'omografo dichiarato, 0 altrove', registro)
+assert m and int(m.group(1)) >= 10 and 'voti generici passati all\'omografo dichiarato 1' in registro, re.findall('identificativi delle parole.*', registro)
+# il controllo degli archi letti a mano (nel workflow Dati): sull'omografo dichiarato, su un altro, o senza più quella parola
+import subprocess
+with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
+    f.write('# fonte, voce, omografo dichiarato, identificativo, giudizio\nsenseid\tenwikt:la:libellus\tenwikt:la:liber:2\tbook\tgiusto\n'
+            'etymid\tenwikt:en:gore:3\tenwikt:enm:gore:2\tgore\tgiusto\netymon\tenwikt:la:thius\tenwikt:la:liber:2\tx\tgiusto\n'
+            'etymid\tenwikt:it:mondo\tenwikt:la:mundus\tworld\tsbagliato\n')
+esito = subprocess.run([sys.executable, 'controlla_identificativi.py', '--parole', f'{d}/tsv', f'{d}/letti.tsv'], check=True, capture_output=True, text=True).stdout
+assert 'dei 3 archi letti come giusti 1 sull\'omografo dichiarato, 1 su un altro omografo, 1 senza più' in esito and 'sbagliati o dubbi 1' in esito, esito
+assert 'en:gore:3 < enm:gore:2 (gore): sta su enm:gore\n' in esito and 'viene da grc:θεῖος:2' in esito, esito
+# le letture minute
+assert [pulisci_identificativo(x) for x in ('world>', 'dad,_daddy', '?', '', None)] == ['world', 'dad, daddy', None, None, None]
+assert identificativo_citato({'id2': 'x'}, 'liber<t:book><id:book>') == 'book' and identificativo_citato({'id2': 'x'}, 'liber<id:book>', 'id2') == 'x'
+imp = Importatore()
+imp.chiusura['la'] = {'identificativi': {'liber': {'book': 2, 'doppio': 0}}}
+assert [imp.omografo_dichiarato('la', t, i) for t, i in (('līber', 'book'), ('liber', 'doppio'), ('liber', 'free'), ('*liber', 'book'), ('liber', None))] == [2, 0, None, None, None]
+# un influsso non è l'etimo: l'identificativo della parola sotto :influence non passa al modello classico (جهنم, *mere*)
+def passa(ety, modello):
+    porta_identificativi([modello], [{'name': 'ety', 'args': ety}], ety['1'])
+    return modello['args'].get('id')
+bor = lambda c, w: {'name': 'bor', 'args': {'1': 'ar', '2': c, '3': w}}
+arabo = {'1': 'ar', '2': ':bor', '3': 'arc:גיהנם<id:Gehinnom>', '4': ':influence', '5': 'gez:ገሀነም<id:hell>'}
+assert (passa(arabo, bor('arc', 'גיהנם')), passa(arabo, bor('gez', 'ገሀነም'))) == ('Gehinnom', None)
+# due modi di scrivere una parola con due identificativi non scelgono; una menzione dà il suo solo a una parola attestata
+assert passa({'1': 'ar', '2': ':bor', '3': 'grc:ᾰ̓́νῑσον<id:anise>', '4': 'grc:ᾰ̓́νῐσον<id:inequality>'}, bor('grc', 'ἄνισον')) is None
+assert (con_id('saggio', 'test'), con_id('*saggo', 'test'), con_id('saggio', '')) == ({'id': 'test'}, {}, {})
+assert identificativo_del_lemma({'etymology_templates': [{'name': 'etymon', 'args': {'1': 'la', '2': 'īnserō<id:link>'}}]}, 'inserō', 'la') == 'link'
+PY
+rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
 # (esempio/collegamenti.jsonl, righe minime di Kaikki): κίδναμαι è una variante di σκεδάννυμι, e *ḱís la seconda ipotesi;
 # prima restava solo la seconda, accolta. Mai «Related to» (bagliore, sqaroj) né un'altra etimologia della stessa pagina

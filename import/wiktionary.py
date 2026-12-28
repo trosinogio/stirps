@@ -1450,6 +1450,19 @@ def ancora_etimologia(termine):
     return termine, None
 
 
+def pulisci_identificativo(ident):
+    """Un identificativo di Wiktionary come si confronta: senza le parentesi angolari che restano da un modello scritto male
+    («id=world>», mondo < mundus²), con gli spazi semplici (nelle ancore delle pagine sono «_»). None se non dice niente («?»)."""
+    ident = re.sub(r'[\s_]+', ' ', re.sub(r'[<>]', '', ident or '')).strip()
+    return ident if re.search(r'\w', ident) else None
+
+
+def identificativo_citato(a, termine, chiave_id='id'):
+    """L'identificativo con cui un modello cita una parola: id= (id1, id2… in un'analisi in affissi) o quello scritto nel termine,
+    «Athēnaeus<id:male given name>» (Ateneo, show), come fa {{etymon}}."""
+    return pulisci_identificativo(a.get(chiave_id) or modificatori(termine or '').get('id'))
+
+
 def esc(v):
     if v is None:
         return r'\N'
@@ -1547,6 +1560,11 @@ class Importatore:
                                      # (boil#Etymology 2), 'forme' o 'radice' (risolvi), 'identificativo', o la regola che
                                      # l'ha spostato (precisa_omografi_parole)
         self.ultima_scelta = 'difetto'   # come risolvi() ha scelto l'omografo del suo ultimo termine
+        self.ident_risolto = None    # l'identificativo che vale per la voce scelta dall'ultimo risolvi()
+        self.verbi_dichiarati = defaultdict(Counter)   # (lingua, participio) → il verbo della sezione che le citazioni
+                                     # dichiarano, con il suo identificativo: concretus «condensed» < concrēscō, non concernō
+        self.dichiarati = set()      # le voci a cui una citazione è arrivata con il loro identificativo (completa_glosse)
+        self.omografo_affisso = {}   # (esito, affisso) → l'omografo che la citazione dichiara: gon-² «ginocchio» (gonarthritis)
         self.termini_derivati = []   # --termini-derivati en=termini_derivati.tsv: i «Derived terms» per etimologia (filtra.py)
         self.senza_nomi = set()      # lingue intere senza nomi propri né locuzioni (--senza-nomi he)
         self.con_etimologia = set()  # lingue di chiusura di cui entrano tutte le voci con un'etimologia, ma non i lemmi
@@ -1669,6 +1687,33 @@ class Importatore:
         scelta = scelta or self.ultima_scelta
         if scelta != 'difetto':
             self.scelta_omografo.setdefault((esito, etimo), scelta)
+        if scelta == 'identificativo':
+            self.dichiarati.add(etimo)
+
+    def omografo_dichiarato(self, lingua, termine, ident):
+        """L'omografo di una parola attestata che la citazione dichiara con il suo identificativo: il numero dell'etimologia che
+        nella pagina si dà quell'identificativo ({{etymon|…|id=}}, {{etymid}}) o lo dà a un suo senso ({{senseid}}: libellus <
+        liber<id:book>, liber²). Si legge dalle pagine e non dalle voci, perché l'omografo può non avere un'etimologia
+        leggibile (ـيّ, la nisba; θεῖος² «zio»), e allora entrava nel dizionario solo dopo la scelta. None se nessuna
+        etimologia della pagina si chiama così; 0 se si chiama così più d'una (il medio inglese gore, «triangle-shaped plot
+        of land» e «muck»): allora la citazione non sceglie, e restano le altre regole."""
+        ident, lingua = pulisci_identificativo(ident), codice_lingua(lingua)
+        if not ident or not termine or termine.startswith('*'):
+            return None
+        lingua = VARIETA_ATTESTATE.get(lingua, lingua)
+        idx = self.chiusura.get(lingua)
+        return idx['identificativi'].get(nome_pagina(lingua, termine), {}).get(ident) if idx else None
+
+    def lessema_dichiarato(self, k0, lingua, termine, ident):
+        """La voce di una parola citata senza passare da risolvi() (una formazione locale, una radice attestata, un anello di
+        {{ety}}): con un identificativo è l'omografo che la pagina chiama così, senza è la prima voce, come lessema()."""
+        omo = self.omografo_dichiarato(lingua, termine, ident)
+        k = self.lessema(lingua, termine, omografo=omo or 1)
+        if omo:
+            self.stat['omografi_identificativo_alla_fonte'] += 1
+            self.segna_scelta(k0, k, 'identificativo')
+        self.annota_identificativo(k0, k, pulisci_identificativo(ident))
+        return k
 
     def chiave_di(self, lingua, termine):
         """La chiave che lessema() darebbe a questo termine, senza crearlo."""
@@ -1831,7 +1876,9 @@ class Importatore:
                     x = a.get(str(i))
                     if x and a.get('2'):
                         ident = (a.get(f'id{i - 2}') or (a.get('id') if i == 3 else '') or '').strip() or None
-                        self.radici.add((k0, self.lessema(codice_lingua(a['2']), pulisci_parte(x)[0], ident=ident)))
+                        radice = pulisci_parte(x)[0]
+                        self.radici.add((k0, self.lessema(codice_lingua(a['2']), radice, ident=ident) if radice.startswith('*')
+                                         else self.lessema_dichiarato(k0, a['2'], radice, ident)))
                 continue
             if n == 'etydate':
                 d = data_etydate(a)
@@ -2249,9 +2296,10 @@ class Importatore:
                 b = (a.get('1') or '').strip()
                 if b and primo:
                     m = re.search(r'\+ (-\w+)', e)
-                    archi.append({'etimo': self.lessema(lingua_voce, b), 'esito': k0, 'tipo': 'derivazione', 'ordine': 1,
+                    kb = self.lessema_dichiarato(k0, lingua_voce, b, identificativo_citato(a, a.get('1')))
+                    archi.append({'etimo': kb, 'esito': k0, 'tipo': 'derivazione', 'ordine': 1,
                                   'affisso': m.group(1) if m else None, 'conf': 3, 'forma': None})
-                    primo, prec = False, self.lessema(lingua_voce, b)
+                    primo, prec = False, kb
                 continue
             if n in LOCALI:
                 b, lb = pulisci_parte(a.get('2') or '')
@@ -2268,13 +2316,13 @@ class Importatore:
                         primo, prec = False, kb
                     continue
                 if b and primo:
-                    kb = self.lessema(lb or codice_lingua(a.get('1')) or lingua_voce, b)
+                    kb = self.lessema_dichiarato(k0, lb or codice_lingua(a.get('1')) or lingua_voce, b, identificativo_citato(a, a.get('2')))
                     archi.append({'etimo': kb, 'esito': k0, 'tipo': LOCALI[n], 'ordine': 1, 'affisso': None, 'conf': 3, 'forma': None})
                     primo, prec = False, kb
                 elif b and a.get('altra') and n != 'variante':
                     # l'altra ipotesi è una formazione nella lingua della voce: «From berg or clipping of bergsäker + -is»
                     # (bergis), «Either from manto or back-formation from ammantare» (ammanto)
-                    kb = self.lessema(lb or codice_lingua(a.get('1')) or lingua_voce, b)
+                    kb = self.lessema_dichiarato(k0, lb or codice_lingua(a.get('1')) or lingua_voce, b, identificativo_citato(a, a.get('2')))
                     if kb != k0 and all(x['etimo'] != kb for alt in [archi, *alternative] for x in alt):
                         alternative.append([{'etimo': kb, 'esito': k0, 'tipo': LOCALI[n], 'ordine': 1, 'affisso': None, 'conf': 2,
                                              'forma': None}])
@@ -2456,11 +2504,13 @@ class Importatore:
                     dopo_radice = n == 'radice'
                     if a.get('anelli'):
                         # i livelli annidati del {{ety}} messo davanti dal filtro (clāmō < *klām- < *kl̥h₁m- < *kelh₁-)
-                        for chiave_a, lingua_a, termine_a in json.loads(a['anelli']):
-                            ka = self.lessema(lingua_a, termine_a)
+                        for chiave_a, lingua_a, termine_a, *ident_a in json.loads(a['anelli']):
+                            omo_a = self.omografo_dichiarato(lingua_a, termine_a, ident_a[0] if ident_a else None)
+                            ka = self.lessema(lingua_a, termine_a, omografo=omo_a or 1)
                             if chiave_a in AFFISSI and self.lessemi[prec]['ricostruito']:
                                 self.lessemi[prec]['tema'] = True   # *kl̥h₁m- = *kelh₁- + *-mós: un tema, non una radice
-                            if ka == prec or not self.anello(prec, ka, CATENA.get(chiave_a, 'derivazione'), 3, None, None, None):
+                            scelta_a = 'identificativo' if omo_a else 'difetto'
+                            if ka == prec or not self.anello(prec, ka, CATENA.get(chiave_a, 'derivazione'), 3, None, None, scelta_a):
                                 break
                             prec_padre, prec = prec, ka
                             self.stat['anelli_annidati_di_ety'] += 1
@@ -2621,6 +2671,7 @@ class Importatore:
             termine = re.split(r'\s*[~;`]\s*|,\s+(?=\*)', (a.get('4') or '').strip(), maxsplit=1)[0].strip()
         if not lingua or not termine or termine == '-':
             return None
+        ident_t = identificativo_citato(a, termine)
         termine = pulisci_parte(termine)[0]
         if termine.startswith('*') and re.search(r'\s+\*', termine):
             # due forme ricostruite nello stesso argomento («*kankl-  *kantl-», olt:kañklės; «*ahýh ~ *aíh», sq:ai;
@@ -2690,12 +2741,11 @@ class Importatore:
             self.stat['primi_etimi_non_validi_saltati'] += 1
             return None
         self.nome_lingua(t, termine, mostra)
-        lingua, termine, omo_t, forma_extra = self.risolvi(lingua, termine, mostra)
+        lingua, termine, omo_t, forma_extra = self.risolvi(lingua, termine, mostra, ident_t)
         mostra = mostra or forma_extra
         kt = self.lessema(lingua, termine, glossa=glossa_t, translit=tr, omografo=omo_t, ident=(a.get('id') or '').strip() or None)
         scelta_t = self.ultima_scelta
-        if (a.get('id') or '').strip() and not termine.startswith('*'):
-            self.ident_citato.setdefault((k0, kt), a['id'].strip())
+        self.annota_identificativo(k0, kt, self.ident_risolto)
         if glossa_t and termine.startswith('*') and termine.endswith('-'):
             # per il controllo delle radici omografe (GLOSSE_RADICI): chi cita la radice, e con quale senso
             citanti = self.lessemi[kt].setdefault('citanti', {}).setdefault(glossa_t, [])
@@ -2872,11 +2922,13 @@ class Importatore:
         glosse_el, ident_el = {}, {}
         for j in range(1, 12):
             termine_j = (a.get(str(j + 1)) or '').strip()
-            # l'omografo che l'elemento cita: id1 o «ὄψ<id:eye>» (ὄψ², che si dà id=eye, non ὄψ «voce»)
-            m_id = re.search(r'<id:([^<>]+)>', termine_j)
-            id_j = (a.get(f'id{j}') or (m_id.group(1) if m_id else '')).strip()
-            if termine_j and id_j:
-                ident_el[pulisci_parte(termine_j)[0]] = id_j
+            # l'omografo che l'elemento cita: id1 o «ὄψ<id:eye>» (ὄψ², che si dà id=eye, non ὄψ «voce»). Anche senza i
+            # trattini, che parti_affissi() aggiunge a un prefisso o a un suffisso scritto senza ({{suffix|en|x|ard}})
+            id_j = identificativo_citato(a, termine_j, f'id{j}') if termine_j else None
+            if id_j:
+                p_j = pulisci_parte(termine_j)[0]
+                ident_el[p_j] = id_j
+                ident_el.setdefault(p_j.strip('-'), id_j)
             g_j = (a.get(f't{j}') or a.get(f'gloss{j}') or '').strip()
             if not g_j:
                 # la sintassi di {{ety}} porta la glossa nel termine: «ὄψ<t:eye>» (ὄψις, ὀφθαλμός)
@@ -2884,23 +2936,30 @@ class Importatore:
                 g_j = m_t.group(1).strip() if m_t else ''
             if termine_j and g_j:
                 glosse_el[pulisci_parte(termine_j)[0]] = g_j[:80]
+        for p in affissi:
+            # l'affisso resta un'etichetta, ma se è un elemento di composizione (gon-² «ginocchio», gonarthritis) l'omografo
+            # che la citazione dichiara è quello che darà il secondo etimo (elementi_di_composizione)
+            id_p = ident_el.get(p) or ident_el.get(p.strip('-'))
+            omo_p = self.omografo_dichiarato(lingua_voce, p, id_p) if id_p else None
+            if omo_p:
+                self.omografo_affisso[(k0, p)] = omo_p
         for i, (b, lb) in enumerate(basi, 1):
             lingua_b, forma_b = lb or codice_lingua(a.get('1')) or lingua_voce, None
-            fx = None
+            fx, id_b = None, ident_el.get(b) or ident_el.get(b.strip('-'))
             if not b.startswith('*'):
                 # un elemento che è una forma flessa va al suo lemma, come forma citata (quattrocchi < occhio,
                 # «occhi»); le altre forme e i participi li lega poi collega_participi()
-                lr, pr, omo_r, fx = self.risolvi(lingua_b, b, None)
-            if fx or (not b.startswith('*') and self.ultima_scelta == 'numero'):
-                # anche un elemento che dichiara il suo omografo (boil#Etymology 2); le forme che distinguono gli
-                # omografi qui non contano, come prima
+                lr, pr, omo_r, fx = self.risolvi(lingua_b, b, None, id_b)
+                id_b = self.ident_risolto
+            if fx or (not b.startswith('*') and self.ultima_scelta in BANCO_OMOGRAFI):
+                # anche un elemento che dichiara il suo omografo (boil#Etymology 2, ὄψ<id:eye>); le forme che
+                # distinguono gli omografi qui non contano, come prima
                 kb, forma_b = self.lessema(lr, pr, omografo=omo_r), fx
                 self.segna_scelta(k0, kb)
             else:
                 # senza l'ancora anche quando il numero non è della pagina (risolvi): «#Etymology 2» non resta nel lemma
                 kb = self.lessema(lingua_b, ancora_etimologia(b)[0], ident=ident_el.get(b))
-                if ident_el.get(b) and not b.startswith('*'):
-                    self.ident_citato.setdefault((k0, kb), ident_el[b])
+            self.annota_identificativo(k0, kb, id_b)
             if kb != k0:
                 nuovi.append({'etimo': kb, 'esito': k0, 'tipo': tipo, 'ordine': i,
                               'affisso': ' '.join(affissi) or None, 'conf': conf, 'forma': forma_b})
@@ -2948,6 +3007,7 @@ class Importatore:
             termine = re.split(r'\s*[~;`]\s*|,\s+(?=\*)', (a.get('4') or '').strip(), maxsplit=1)[0].strip()
         if not lingua or not termine or termine == '-' or '/' in termine or re.match(r'^[A-Z][a-z]+:', termine):
             return None
+        ident_t = identificativo_citato(a, termine)
         termine = pulisci_parte(termine)[0]
         if termine.startswith('*') and re.search(r'\s+\*', termine):
             termine = prima_forma(termine)
@@ -2956,14 +3016,13 @@ class Importatore:
         if not termine or not termine.startswith('*') and (termine.startswith('-') or termine.endswith('-')):
             return None
         mostra = (a.get('4') or a.get('alt') or '').strip() or None
-        lingua, termine, omo_t, _ = self.risolvi(lingua, termine, None if mostra and ',' in mostra else mostra)
+        lingua, termine, omo_t, _ = self.risolvi(lingua, termine, None if mostra and ',' in mostra else mostra, ident_t)
         glossa_t = (a.get('5') or a.get('t') or a.get('gloss') or '').strip() or None
         kt = self.lessema(lingua, termine, glossa=glossa_t, omografo=omo_t, ident=(a.get('id') or '').strip() or None)
         if kt == k0 or any(x['etimo'] == kt for x in archi + [y for alt in alternative for y in alt]):
             return None
         self.segna_scelta(k0, kt)
-        if (a.get('id') or '').strip() and not termine.startswith('*'):
-            self.ident_citato.setdefault((k0, kt), a['id'].strip())
+        self.annota_identificativo(k0, kt, self.ident_risolto)
         if glossa_t:
             # la glossa della citazione sceglie poi tra radici e parole omografe (*suH- «pig», suka lettone)
             self.glossa_arco.setdefault((k0, kt), glossa_t[:80])
@@ -2976,7 +3035,8 @@ class Importatore:
         lemma, conservata come forma citata (quattrocchi < occhio, «occhi»), non resta una voce a sé."""
         voci = VociChiusura(lemmi)
         idx = {'voci': voci, 'lemmi': set(), 'omografi': defaultdict(list), 'forme': {}, 'participi': {}, 'flesse': {},
-               'file_glosse': glosse, 'omo_radice': {}, 'varianti': [], 'ricostruite': {}, 'participi_di_lemmi': {}}
+               'file_glosse': glosse, 'omo_radice': {}, 'varianti': [], 'ricostruite': {}, 'participi_di_lemmi': {},
+               'identificativi': {}, 'lemma_della_forma': {}, 'forme_dichiarate': {}}
         if varianti and os.path.exists(varianti):
             # le ricostruzioni alternative (filtra.py con VARIANTI): *gʰeh₁bʰ- e *gʰebʰ- sono la stessa radice
             for riga in open(varianti, encoding='utf-8'):
@@ -3000,9 +3060,22 @@ class Importatore:
                         tuple(dict.fromkeys((*s.etimologia, *filter(None, c[9].split('|'))))),
                         tuple(dict.fromkeys((*s.sensi, *filter(None, c[10].split('|'))))),
                         s.glossa or c[3][:200], s.pos or c[2])
+                elif c[9] or c[10]:
+                    # pagina → identificativo → (0 se se lo dà l'etimologia, 1 se è di un suo senso; le etimologie): -ew
+                    # «nominal», due volte, non sceglie; en:a- «away» è l'etimologia 1, non la 7, che ha solo un senso così
+                    for rango, colonna in enumerate((c[9], c[10])):
+                        for ident in filter(None, map(pulisci_identificativo, colonna.split('|'))):
+                            r_, numeri_i = idx['identificativi'].setdefault(pagina, {}).setdefault(ident, (rango, {omo}))
+                            if rango < r_:
+                                idx['identificativi'][pagina][ident] = (rango, {omo})
+                            elif rango == r_:
+                                numeri_i.add(omo)
                 forme_omografi[pagina].setdefault(omo, set()).update(
                     unicodedata.normalize('NFC', x.lower()) for x in c[4].split(',') if x)
                 pos_omografi[pagina].setdefault(omo, set()).add(c[2])
+        idx['identificativi'] = {pagina: {i: next(iter(n)) if len(n) == 1 else 0 for i, (_, n) in di.items()}
+                                 for pagina, di in idx['identificativi'].items()}
+        self.stat['identificativi_di_piu_etimologie'] += sum(not n for di in idx['identificativi'].values() for n in di.values())
         per_pagina = defaultdict(set)
         pagine = {}
         for v in voci.tutte():
@@ -3038,17 +3111,11 @@ class Importatore:
         if forme and os.path.exists(forme):
             migliori = {}
             for riga in open(forme, encoding='utf-8'):
-                f, l, etichette = (riga.rstrip('\n').split('\t') + ['', ''])[:3]
+                f, l, etichette, ident_l, propri = (riga.rstrip('\n').split('\t') + ['', '', '', ''])[:5]
                 pf, pl = nome_pagina(lingua, f), nome_pagina(lingua, l)
-                if not pf or not pl or pf == pl:
+                if not pf or not pl:
                     continue
                 et = set(etichette.split(','))
-                if pf in idx['lemmi']:
-                    # victus è un lemma, «vitto» (da vīvō), e il participio di vincō: chi lo cita dicendo «participle of
-                    # vincō» parla del participio (verbo_del_participio)
-                    if 'participle' in et and not base and l not in idx['participi_di_lemmi'].setdefault(pf, []):
-                        idx['participi_di_lemmi'][pf].append(l)
-                    continue
                 # solo le forme di citazione sono la parola stessa (noctem è nox); educere è sia congiuntivo di
                 # ēducō sia infinito di ēdūcō: vince la forma di citazione
                 if NON_FINITE & et:
@@ -3059,21 +3126,45 @@ class Importatore:
                     rango = 1 if 'accusative' in et else 2
                 else:
                     rango = 4                            # illōrum: un'altra forma di ille, non ille
-                if pf not in migliori or rango < migliori[pf][0]:
-                    migliori[pf] = (rango, l)
-            for pf, (rango, l) in migliori.items():
                 dove = 'forme' if rango <= 2 or (base and rango == 4) else 'participi' if rango == 3 else 'flesse'
+                if not {'comparative', 'superlative'} & et:
+                    # la sezione della forma si dà un identificativo (nona «nine», femminile di nono): chi cita la forma con
+                    # quello parla di lei. Non i comparativi: plus «adverb» è di multō, ma la parola è plūs
+                    for i in filter(None, map(pulisci_identificativo, propri.split('|'))):
+                        if idx['forme_dichiarate'].setdefault((pf, i), (l, ident_l, dove)) != (l, ident_l, dove):
+                            idx['forme_dichiarate'][(pf, i)] = None         # due sezioni con lemmi diversi: non sceglie
+                if pf == pl:
+                    continue
+                if ident_l:             # la pagina della forma dice quale omografo è il suo lemma: insertus < īnserō² «inserire»
+                    idx['lemma_della_forma'].setdefault((pf, pl), ident_l)
+                if pf in idx['lemmi']:
+                    # victus è un lemma, «vitto» (da vīvō), e il participio di vincō: chi lo cita dicendo «participle of
+                    # vincō» parla del participio (verbo_del_participio)
+                    if 'participle' in et and not base and l not in idx['participi_di_lemmi'].setdefault(pf, []):
+                        idx['participi_di_lemmi'][pf].append(l)
+                    continue
+                if pf not in migliori or rango < migliori[pf][0]:
+                    migliori[pf] = (rango, l, dove)
+            for pf, (_, l, dove) in migliori.items():
                 idx[dove][pf] = l                        # il lemma conserva i macron (ēdūcō)
         self.chiusura[lingua] = idx
         self.stat[f'chiusura_{lingua}_voci_disponibili'] = len(voci)
 
-    def risolvi(self, lingua, termine, mostra):
+    def annota_identificativo(self, k0, kt, ident):
+        """La citazione k0 < kt porta un identificativo: resta scritto anche se la pagina non lo dà a nessuna etimologia
+        (precisa_omografi_parole); solo per una parola attestata."""
+        if ident and not self.lessemi[kt]['ricostruito']:
+            self.ident_citato.setdefault((k0, kt), ident)
+
+    def risolvi(self, lingua, termine, mostra, ident=None):
         """Lingua, pagina e omografo di un etimo citato; più la forma da conservare come citata. In self.ultima_scelta come
-        si è scelto l'omografo: 'numero' (la citazione lo dichiara: boil#Etymology 2), 'forme' (le forme che distinguono
-        gli omografi), 'radice' (il solo omografo che è una radice), 'difetto' (il primo)."""
+        si è scelto l'omografo: 'numero' (la citazione lo dichiara: boil#Etymology 2), 'identificativo' (lo dichiara con
+        l'identificativo della pagina: liber<id:book>, omografo_dichiarato), 'forme' (le forme che distinguono gli
+        omografi), 'radice' (il solo omografo che è una radice), 'difetto' (il primo). In self.ident_risolto
+        l'identificativo che vale per la voce scelta: quello della citazione, o quello del lemma se è citata una forma."""
         lingua = codice_lingua(lingua)
         termine, numero = ancora_etimologia(termine)
-        self.ultima_scelta = 'numero' if numero else 'difetto'
+        self.ultima_scelta, self.ident_risolto = 'numero' if numero else 'difetto', ident
         if numero:
             self.stat['omografi_numero_dichiarato'] += 1
         ric = termine.startswith('*')
@@ -3086,10 +3177,34 @@ class Importatore:
         pagina = nome_pagina(lingua, termine)
         forma_extra = None
         lemma_macron = None
-        if pagina not in idx['lemmi'] and pagina in idx['forme']:
+        dichiarato = None if numero else self.omografo_dichiarato(lingua, pagina, ident)
+        # l'identificativo può essere di una sezione che è una forma flessa: nonágono < nona «nine», il femminile di nono, non
+        # nona «nonna»; irritate² < irrītātus «invalidate», participio di irrītō². È il suo lemma, con la forma citata
+        sua = idx['forme_dichiarate'].get((pagina, pulisci_identificativo(ident))) if ident and not numero and dichiarato is None else None
+        if sua and nome_pagina(lingua, sua[0]) not in idx['lemmi']:
+            sua = None
+        if sua and sua[2] != 'forme' and pagina not in idx['lemmi']:
+            # un participio la cui pagina non ha lemmi resta una voce sua, e viene dal verbo di quella sezione (collega_participi)
+            self.verbi_dichiarati[(lingua, pagina)][sua[:2]] += 1
+            self.participi.add((lingua, pagina, sua[2]))
+            self.ident_risolto = None
+            self.stat['forme_dichiarate_col_loro_verbo'] += 1
+        elif sua:
+            lemma_macron, ident_l, _ = sua
+            forma_extra = originale if nome_pagina(lingua, lemma_macron) != pagina else None
+            pagina = nome_pagina(lingua, lemma_macron)
+            dichiarato, self.ident_risolto = self.omografo_dichiarato(lingua, pagina, ident_l), ident_l or None
+            self.stat['forme_dichiarate_al_lemma'] += 1
+        elif pagina not in idx['lemmi'] and pagina in idx['forme']:
             lemma_macron = idx['forme'][pagina]
+            ident_l = idx['lemma_della_forma'].get((pagina, nome_pagina(lingua, lemma_macron)))
             pagina = nome_pagina(lingua, lemma_macron)   # noctem → nox: la forma flessa resta come forma citata
             forma_extra = originale
+            if not numero:
+                # l'identificativo della citazione, se è del lemma, o quello con cui la pagina della forma cita il lemma
+                dichiarato = self.omografo_dichiarato(lingua, pagina, ident)
+                if dichiarato is None:
+                    dichiarato, self.ident_risolto = self.omografo_dichiarato(lingua, pagina, ident_l), ident_l
             self.stat[f'forme_ricondotte_al_lemma_{lingua}'] += 1
         elif pagina not in idx['lemmi'] and pagina in idx['participi']:
             self.participi.add((lingua, pagina, 'participi'))
@@ -3104,8 +3219,11 @@ class Importatore:
             numero = None
             self.ultima_scelta = 'difetto'
             self.stat['omografi_numero_non_della_pagina'] += 1
-        omo = numero or 1
-        if not numero and pagina in idx['omografi']:
+        omo = numero or dichiarato or 1
+        if dichiarato:
+            self.ultima_scelta = 'identificativo'
+            self.stat['omografi_identificativo_alla_fonte'] += 1
+        if not numero and not dichiarato and pagina in idx['omografi']:
             cercate = {unicodedata.normalize('NFC', x.lower().lstrip('*')) for x in (originale, mostra, lemma_macron) if x}
             punti = [(len(forme & cercate), o) for o, forme in idx['omografi'][pagina]]
             migliore = max(punti)[0] if punti else 0
@@ -3114,11 +3232,11 @@ class Importatore:
                 omo = scelti[0]                 # a parità vince l'etimologia principale, la prima                 # mālum «mela», non malum «male»; fundere, non fundāre
                 self.stat[f'omografi_distinti_{lingua}'] += 1
                 self.ultima_scelta = 'forme'
-        if not numero and omo == 1 and pagina in idx.get('omo_radice', {}):
+        if not numero and not dichiarato and omo == 1 and pagina in idx.get('omo_radice', {}):
             omo = idx['omo_radice'][pagina]
             self.stat[f'omografi_radice_{lingua}'] += 1
             self.ultima_scelta = 'radice'
-        verbo = self.verbo_del_participio(idx, lingua, pagina) if not numero and not forma_extra else None
+        verbo = self.verbo_del_participio(idx, lingua, pagina) if not numero and not dichiarato and not forma_extra else None
         if verbo:
             # «from Latin victus, perfect passive participle of vincō»: il testo parla del participio, e il lemma scelto è
             # un'altra parola (victus «vitto», da vīvō). Se una sezione della pagina è quel participio, è quella; altrimenti
@@ -3140,10 +3258,14 @@ class Importatore:
                 self.stat[f'participi_di_lemmi_al_verbo_{lingua}'] += 1
                 self.participi_al_verbo.append((self.voce_in_lettura, lingua, originale, verbo))
                 seguito, self.dopo_citazione = self.dopo_citazione, ''
-                _, pagina, omo, _ = self.risolvi(lingua, verbo, None)
+                _, pagina, omo, _ = self.risolvi(lingua, verbo, None, self.identificativo_del_verbo(lingua, pagina, verbo))
                 self.dopo_citazione = seguito
                 forma_extra = originale
         return lingua, pagina, omo, forma_extra
+
+    def identificativo_del_verbo(self, lingua, pagina, verbo):
+        """L'identificativo con cui la pagina di una forma flessa cita il suo lemma (forme.tsv, quarta colonna), o None."""
+        return self.chiusura[lingua]['lemma_della_forma'].get((pagina, nome_pagina(lingua, verbo)))
 
     def verbo_del_participio(self, idx, lingua, pagina):
         """Il verbo di cui la pagina è il participio, se la pagina è anche un lemma e il testo dopo la citazione lo dice, nella
@@ -3418,8 +3540,17 @@ class Importatore:
                 k = chiave(lingua, pagina)
                 if k not in self.lessemi or k in self.ipotesi:
                     continue
-                verbo = self.chiusura[lingua][dove][pagina]
-                _, pv, omo_v, _ = self.risolvi(lingua, verbo, None)
+                verbo = self.chiusura[lingua][dove].get(pagina)
+                ident_v = self.identificativo_del_verbo(lingua, pagina, verbo) if verbo else None
+                # le citazioni possono dire di quale participio parlano: concretus «condensed» è di concrēscō, e la pagina ha
+                # prima quello di concernō. Vale il verbo più dichiarato, se è uno solo
+                voti = self.verbi_dichiarati.get((lingua, pagina), Counter()).most_common(2)
+                if voti and (len(voti) == 1 or voti[0][1] > voti[1][1]):
+                    self.stat['participi_al_verbo_dichiarato'] += (verbo, ident_v) != (voti[0][0][0], voti[0][0][1] or None)
+                    verbo, ident_v = voti[0][0]
+                if not verbo:
+                    continue
+                _, pv, omo_v, _ = self.risolvi(lingua, verbo, None, ident_v)
                 kv = self.lessema(lingua, pv, omografo=omo_v)
                 if kv == k:
                     continue
@@ -3440,7 +3571,7 @@ class Importatore:
             k = chiave(lingua, pagina, omo)
             if k not in self.lessemi:
                 continue
-            _, pv, omo_v, _ = self.risolvi(lingua, verbo, None)
+            _, pv, omo_v, _ = self.risolvi(lingua, verbo, None, self.identificativo_del_verbo(lingua, pagina, verbo))
             nuovo = chiave(lingua, pv, omo_v) not in self.lessemi
             kv = self.lessema(lingua, pv, omografo=omo_v)
             if nuovo:
@@ -3774,6 +3905,23 @@ class Importatore:
             idx['senza_accento'] = {senza_accento(x) for x in idx['lemmi']}
         return senza_accento(pagina) in idx['senza_accento']
 
+    def unisci_voti_di_omografi(self, esito, conta):
+        """I voti per l'etimo di una forma intermedia che citano la stessa parola, una pagina dicendo quale omografo («mundus»
+        con id=world: mundus²) e le altre no (mundus, che per difetto è il primo), sono voti per la stessa parola: vanno
+        all'omografo dichiarato, se è uno solo. Divisi, l'omografo sbagliato vinceva o restava come un'altra ipotesi."""
+        per_parola = defaultdict(set)
+        for etimo, *_ in conta:
+            l = self.lessemi.get(etimo)
+            if l and not l['ricostruito']:
+                per_parola[(l['lingua'], l['lemma'])].add(etimo)
+        for etimi in per_parola.values():
+            dichiarati = [e for e in etimi if self.scelta_omografo.get((esito, e)) in BANCO_OMOGRAFI]
+            if len(etimi) < 2 or len(dichiarati) != 1:
+                continue
+            for c in [c for c in conta if c[0] in etimi and c[0] != dichiarati[0]]:
+                conta[(dichiarati[0], *c[1:])] += conta.pop(c)
+                self.stat['voti_generici_all_omografo_dichiarato'] += 1
+
     def risolvi_intermedi(self):
         # gli etimi che ogni voce ha già, letti una volta: cercarli in tutti i passaggi per ogni forma intermedia era
         # quadratico (21 dicembre 2026: il passo non finiva in un'ora e mezza)
@@ -3852,6 +4000,7 @@ class Importatore:
                     del conta[c]
             if not conta:
                 continue
+            self.unisci_voti_di_omografi(esito, conta)
             # l'ordine in cui i candidati sono stati votati la prima volta (l'ordine delle pagine): decide i pareggi
             primo_voto = {}
             for c in conta:
@@ -4108,7 +4257,10 @@ class Importatore:
     def precisa_omografi_parole(self):
         """ὄψις «From ὄψ (óps, “eye”) + -σῐς»: Wiktionary cita la parola senza dire quale degli omografi (ὄψ «voce»,
         ὄψ² «occhio»), e il parser prendeva il primo: ὄψις, -οψία, *autopsia*, ὀπτικός finivano sotto *wekʷ- «parlare».
-        Prima vale l'identificativo che la citazione dichiara. Poi tre regole, nell'ordine: la parola che cita è tra i
+        Prima vale l'identificativo che la citazione dichiara. Quasi sempre l'ha già deciso risolvi(), dalle pagine
+        (omografo_dichiarato: {{etymon}}, {{etymid}}, {{senseid}}), anche quando l'omografo non ha un'etimologia sua; qui
+        passano gli archi che non vengono da risolvi() e le parole di cui conosciamo l'identificativo solo dalla loro voce.
+        Un identificativo che due etimologie della pagina si danno non sceglie. Poi tre regole, nell'ordine: la parola che cita è tra i
         «Derived terms» di uno solo degli omografi (boiler sotto boil², il verbo; OMOGRAFI_PER_DERIVATI); la glossa della
         citazione ha una linea di senso con uno solo degli omografi (OMOGRAFI_PER_GLOSSA); i sensi del derivato hanno più
         parole piene in comune con quelli di un omografo (devolo < volo² «to fly»; OMOGRAFI_PER_DERIVATO, misurata a parte
@@ -4149,12 +4301,19 @@ class Importatore:
         per_ident = {}
         for k in gruppo_di:
             if self.id_proprio.get(k):
-                per_ident.setdefault((tuple(sorted(gruppo_di[k])), self.id_proprio[k]), k)
+                per_ident.setdefault((tuple(sorted(gruppo_di[k])), pulisci_identificativo(self.id_proprio[k])), k)
         for r in self.relazioni:
             ident = self.ident_citato.get((r['esito'], r['etimo']))
             if not ident or r['etimo'] not in gruppo_di:
                 continue
-            s = per_ident.get((tuple(sorted(gruppo_di[r['etimo']])), ident))
+            lt = self.lessemi[r['etimo']]
+            omo = self.omografo_dichiarato(lt['lingua'], lt['lemma'], ident)
+            if omo == 0:                # due etimologie si chiamano così: la citazione non sceglie, decidono le altre regole
+                self.stat['omografi_identificativo_di_piu_etimologie'] += 1
+                continue
+            s = chiave(lt['lingua'], lt['lemma'], omo) if omo else None
+            if s not in gruppo_di[r['etimo']]:
+                s = per_ident.get((tuple(sorted(gruppo_di[r['etimo']])), ident)) if omo is None else None
             if s and s != r['etimo']:
                 self.glossa_arco[(r['esito'], s)] = self.glossa_arco.get((r['esito'], r['etimo']))
                 r['etimo'] = s
@@ -4413,6 +4572,32 @@ class Importatore:
                   + ', '.join(f'{l} {c[True]} su {c[True] + c[False]}' for l, c in sorted(
                       trasmessi.items(), key=lambda x: (-sum(x[1].values()), x[0]))[:20]), file=sys.stderr)
 
+    def conta_identificativi(self):
+        """Nel registro, gli archi accolti la cui citazione porta un identificativo: quanti stanno sull'omografo che la pagina
+        chiama così (precisa_omografi_parole), quanti no (con gli esempi: dovrebbe essere nessuno), e quanti citano un
+        identificativo che la pagina non si dà o che dà a più etimologie."""
+        accolte = {h['chiave'] for h in self.ipotesi.values() if h['stato'] == 'accolta'}
+        conti, altrove = Counter(), []
+        for r in self.relazioni:
+            ident = self.ident_citato.get((r['esito'], r['etimo'])) if r['ipotesi'] in accolte else None
+            l = self.lessemi.get(r['etimo'])
+            if not ident or not l:
+                continue
+            omo = self.omografo_dichiarato(l['lingua'], l['lemma'], ident)
+            conti['senza una pagina che si chiami così' if not omo else 'giusti' if omo == l['omografo'] else 'altrove'] += 1
+            if omo and omo != l['omografo']:
+                altrove.append(f"{r['esito']} < {r['etimo']}, non {omo} ({ident})")
+        for n, x in conti.items():
+            self.stat[f"identificativi_citati_{n.replace(' ', '_')}"] = x
+        print(f"  identificativi delle parole citate, archi accolti: {conti['giusti']} sull'omografo dichiarato, {conti['altrove']} "
+              f"altrove, {conti['senza una pagina che si chiami così']} con un identificativo che la pagina non si dà o dà a più "
+              f"etimologie; citazioni decise alla fonte {self.stat['omografi_identificativo_alla_fonte']}, voti generici passati "
+              f"all'omografo dichiarato {self.stat['voti_generici_all_omografo_dichiarato']}, forme flesse dichiarate "
+              f"{self.stat['forme_dichiarate_al_lemma']} al loro lemma e {self.stat['forme_dichiarate_col_loro_verbo']} al loro verbo "
+              f"(cambia per {self.stat['participi_al_verbo_dichiarato']} participi)", file=sys.stderr)
+        for x in sorted(altrove)[:60]:
+            print(f'    altrove: {x}', file=sys.stderr)
+
     def togli_archi_impossibili(self):
         """Ultimo controllo su tutti gli archi (arco_impossibile): quelli che non possono stare escono, e con loro le
         ipotesi rimaste senza archi; un'alternativa, se c'è, viene promossa alla scrittura."""
@@ -4471,7 +4656,7 @@ class Importatore:
                 continue
             lingua = self.lessemi[r['esito']]['lingua'] if r['esito'] in self.lessemi else None
             for a in r['affisso'].split():
-                ka = chiave(lingua, a) if lingua else None
+                ka = chiave(lingua, a, self.omografo_affisso.get((r['esito'], a), 1)) if lingua else None
                 if ka not in buoni or ka == r['esito'] or any(x['etimo'] == ka for x in per_ipotesi[r['ipotesi']] + nuovi):
                     continue
                 ordine = max(x['ordine'] for x in per_ipotesi[r['ipotesi']]) + 1 + sum(1 for x in nuovi if x['ipotesi'] == r['ipotesi'])
@@ -5381,6 +5566,7 @@ class Importatore:
 
     def scrivi(self, cartella):
         self.promuovi_alternative()
+        self.conta_identificativi()
         os.makedirs(cartella, exist_ok=True)
         usate = Counter(l['lingua'] for l in self.lessemi.values())
         with open(os.path.join(cartella, 'lingue.tsv'), 'w', encoding='utf-8') as f:
@@ -5537,6 +5723,14 @@ def completa_glosse(imp, percorso, lingua=None):
     for k, l in imp.lessemi.items():
         if l['lingua'] != lingua:
             continue
+        if k in imp.dichiarati and k in gl and not l.get('propria'):
+            # un omografo che una citazione dichiara e la cui pagina non ha un'etimologia (θεῖος² «zio»): la glossa è quella
+            # della pagina, non quella con cui lo si cita, come quando entrava da sé alla fine (lemmi_da_glosse)
+            l['propria'] = gl[k][:200]
+            l['glosse'][l['propria']] += 1
+            if k in gf:
+                l.setdefault('glossa_forma', gf[k])
+            n += 1
         if not l['glosse'] and k in gl:
             l['glosse'][gl[k]] += 1
             if k in gf:                 # resta se è la glossa pubblicata (scegli_glossa)
