@@ -12,6 +12,15 @@ export async function scheda(slug: string, lang: Lang): Promise<Scheda | null> {
   return r[0]?.s ?? null;
 }
 
+// Gli etimi accolti di una parola, dal primo all'ultimo elemento (*pojasъ: *po-, *jasъ). La scheda dà quest'ordine solo per la
+// voce che si apre, nelle sue ipotesi: serve per un composto che sta più su nella catena
+export async function etimiInOrdine(id: number): Promise<number[]> {
+  const r = await query<{ id: number }>(
+    `select r.etimo_id::int as id from relazione r join ipotesi h on h.id = r.ipotesi_id
+      where h.esito_id = $1 and h.stato = 'accolta' order by r.ordine, r.id`, [id]);
+  return r.map((x) => x.id);
+}
+
 // La pronuncia della voce (tabella pronuncia), letta accanto alla scheda: null se Wiktionary non ne dà
 export async function pronuncia(slug: string): Promise<Pronuncia | null> {
   const r = await query<Pronuncia>(

@@ -2,7 +2,7 @@ import type { Testi } from '@/lib/i18n';
 import type { Lang } from '@/lib/i18n';
 import { datazione } from '@/lib/forme';
 import { intercala, VoceLink } from '@/components/comuni';
-import { nodiUnici } from '@/lib/forme';
+import { nodiUnici, passaggi } from '@/lib/forme';
 import type { Scheda } from '@/lib/tipi';
 
 // «In breve», come il riquadro riassuntivo dei grandi dizionari storici: l'origine (il primo passaggio e il suo etimo),
@@ -10,7 +10,7 @@ import type { Scheda } from '@/lib/tipi';
 // scheda; il riquadro non compare se non ha almeno due righe.
 export default function InBreve({ sc, t, lang }: { sc: Scheda; t: Testi; lang: Lang }) {
   // un composto ha più etimi al primo passo (girasole: girare + sole) e più capostipiti, uno per elemento
-  const primi = nodiUnici(sc.catena.filter((n) => n.profondita === 1));
+  const primi = passaggi(sc)[0] ?? [];
   const primo = primi[0];
   const conGenitori = new Set(sc.catena.map((n) => n.esito));
   const cime = nodiUnici(sc.catena.filter((n) => !conGenitori.has(n.id) && n.ricostruito));   // radici o parole ricostruite in cima

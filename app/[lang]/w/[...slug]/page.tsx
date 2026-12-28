@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isLang, TESTI, type Lang, type Testi } from '@/lib/i18n';
-import { lingueGeo, pronuncia, scheda, sensi, periodiLingue } from '@/lib/dati';
-import { classeRamo, datazione, fmt, G, nodiUnici, perLingua, tx } from '@/lib/forme';
+import { etimiInOrdine, lingueGeo, pronuncia, scheda, sensi, periodiLingue } from '@/lib/dati';
+import { classeRamo, datazione, fmt, G, nellOrdine, nodiUnici, passaggi, perLingua, tx } from '@/lib/forme';
 import { Fiducia, intercala, VoceLink } from '@/components/comuni';
 import Mappa from '@/components/Mappa';
 import Automatica from '@/components/Automatica';
@@ -23,7 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const sc = await scheda(slug.map(decodeURIComponent).join('/'), lang);
   if (!sc) return {};
   const L = sc.lessema;
-  const catena = nodiUnici(sc.catena).slice(0, 3).map((c) => `${c.lingua_sigla} ${fmt(c)}`).join(' < ');
+  // come «In breve»: « + » tra gli elementi di un composto, « < » solo da una parola al suo etimo
+  const passi = await Promise.all(passaggi(sc).slice(0, 3).map(async (p, i) =>
+    (i > 0 && p.length > 1 ? nellOrdine(p, await etimiInOrdine(p[0].esito)) : p)));
+  const catena = passi.map((p) => p.map((c) => `${c.lingua_sigla} ${fmt(c)}`).join(' + ')).join(' < ');
   return {
     title: TESTI[lang].etimologiaDi(fmt(L), L.lingua_nome),
     description: [L.glossa, catena ? `${fmt(L)} < ${catena}` : ''].filter(Boolean).join('. '),

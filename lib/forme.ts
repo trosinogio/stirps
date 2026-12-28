@@ -1,6 +1,6 @@
 // Regole di forma condivise tra server e browser.
 import type { Lang, Testi } from './i18n';
-import type { Attestazione, Nodo, Scheda } from './tipi';
+import type { Attestazione, Nodo, NodoCatena, Scheda } from './tipi';
 
 export const ORDINE_RAMI = ['proto', 'italica', 'ellenica', 'germanica', 'slava', 'indoiranica', 'semitica'];
 // le lingue principali di ogni ramo, prima gli antenati: ordinano elenchi, stemmi e mappe (le altre vengono dopo)
@@ -61,6 +61,31 @@ export function nodiUnici<T extends { id: number }>(lista: T[] | null | undefine
   const m = new Map<number, T>();
   for (const d of lista ?? []) if (!m.has(d.id)) m.set(d.id, d);
   return [...m.values()];
+}
+
+// Gli elementi di un composto nell'ordine della parola (grattacielo: grattare, cielo). La catena, a parità di passo, è in
+// ordine di identificativo; l'ordine giusto è quello delle relazioni, che qui arriva come elenco di identificativi. Un
+// prefisso va davanti anche quando i dati lo danno dopo la base (mezzogiorno: giorno, mezzo-); una forma ricostruita che
+// finisce con il trattino è invece una radice o un tema, e resta al suo posto (cohors: *kom, *horti-).
+export function nellOrdine(elementi: NodoCatena[], etimi: number[]): NodoCatena[] {
+  const prefisso = (n: NodoCatena) => Number(!n.ricostruito && n.lemma.endsWith('-') && !n.lemma.startsWith('-'));
+  return [...elementi].sort((a, b) => prefisso(b) - prefisso(a) || etimi.indexOf(a.id) - etimi.indexOf(b.id));
+}
+
+// L'etimologia un passaggio per volta, a partire dalla parola, finché la linea è una sola. Gli elementi di un composto stanno
+// nello stesso passaggio (pomodoro: pomo, d', oro) e lì ci si ferma: più su le linee sono tante quanti gli elementi.
+// La scheda dà l'ordine degli elementi solo per la voce stessa, nelle sue ipotesi; per un composto più su nella linea
+// (пояс < *pojasъ < *po- + *jasъ) lo si chiede a etimiInOrdine(), in lib/dati.ts.
+export function passaggi(sc: Scheda): NodoCatena[][] {
+  const etimi = (id: number) => nodiUnici(sc.catena.filter((c) => c.esito === id));
+  const relazioni = sc.ipotesi.find((i) => i.stato === 'accolta')?.relazioni ?? [];
+  const passi: NodoCatena[][] = [];
+  let p = nellOrdine(etimi(sc.lessema.id), relazioni.map((r) => r.etimo.id));
+  while (p.length) {
+    passi.push(p);
+    p = p.length > 1 ? [] : etimi(p[0].id);
+  }
+  return passi;
 }
 
 // La stessa parola trasmessa per eredità (il primo passo dalla radice può essere una formazione)
