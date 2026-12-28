@@ -1564,6 +1564,7 @@ class Importatore:
         self.verbi_dichiarati = defaultdict(Counter)   # (lingua, participio) → il verbo della sezione che le citazioni
                                      # dichiarano, con il suo identificativo: concretus «condensed» < concrēscō, non concernō
         self.dichiarati = set()      # le voci a cui una citazione è arrivata con il loro identificativo (completa_glosse)
+        self.voti_spostati = []      # per il registro: i voti generici passati a un omografo dichiarato (unisci_voti_di_omografi)
         self.omografo_affisso = {}   # (esito, affisso) → l'omografo che la citazione dichiara: gon-² «ginocchio» (gonarthritis)
         self.termini_derivati = []   # --termini-derivati en=termini_derivati.tsv: i «Derived terms» per etimologia (filtra.py)
         self.senza_nomi = set()      # lingue intere senza nomi propri né locuzioni (--senza-nomi he)
@@ -3908,19 +3909,23 @@ class Importatore:
     def unisci_voti_di_omografi(self, esito, conta):
         """I voti per l'etimo di una forma intermedia che citano la stessa parola, una pagina dicendo quale omografo («mundus»
         con id=world: mundus²) e le altre no (mundus, che per difetto è il primo), sono voti per la stessa parola: vanno
-        all'omografo dichiarato, se è uno solo. Divisi, l'omografo sbagliato vinceva o restava come un'altra ipotesi."""
+        all'omografo dichiarato, se è uno solo. Divisi, l'omografo sbagliato vinceva o restava come un'altra ipotesi. Un voto
+        che ha scelto l'omografo dalle forme (mālum, non malum) o dal participio non è generico, e resta dov'è."""
         per_parola = defaultdict(set)
         for etimo, *_ in conta:
             l = self.lessemi.get(etimo)
             if l and not l['ricostruito']:
                 per_parola[(l['lingua'], l['lemma'])].add(etimo)
         for etimi in per_parola.values():
-            dichiarati = [e for e in etimi if self.scelta_omografo.get((esito, e)) in BANCO_OMOGRAFI]
+            scelte = {e: self.scelta_omografo.get((esito, e), 'difetto') for e in etimi}
+            dichiarati = [e for e in etimi if scelte[e] in BANCO_OMOGRAFI]
             if len(etimi) < 2 or len(dichiarati) != 1:
                 continue
-            for c in [c for c in conta if c[0] in etimi and c[0] != dichiarati[0]]:
-                conta[(dichiarati[0], *c[1:])] += conta.pop(c)
+            for c in [c for c in conta if c[0] in etimi and scelte[c[0]] in ('difetto', 'radice')]:
+                voti = conta.pop(c)
+                conta[(dichiarati[0], *c[1:])] += voti
                 self.stat['voti_generici_all_omografo_dichiarato'] += 1
+                self.voti_spostati.append(f'{esito} < {dichiarati[0]}, non {c[0]} ({voti})')
 
     def risolvi_intermedi(self):
         # gli etimi che ogni voce ha già, letti una volta: cercarli in tutti i passaggi per ogni forma intermedia era
@@ -4597,6 +4602,8 @@ class Importatore:
               f"(cambia per {self.stat['participi_al_verbo_dichiarato']} participi)", file=sys.stderr)
         for x in sorted(altrove)[:60]:
             print(f'    altrove: {x}', file=sys.stderr)
+        for x in sorted(self.voti_spostati)[:60]:
+            print(f'    voti: {x}', file=sys.stderr)
 
     def togli_archi_impossibili(self):
         """Ultimo controllo su tutti gli archi (arco_impossibile): quelli che non possono stare escono, e con loro le

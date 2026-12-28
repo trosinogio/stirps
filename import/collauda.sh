@@ -1528,6 +1528,7 @@ python3 wiktionary.py "$PROVA/it/lemmi.jsonl" "$PROVA/tsv" "$PROVA/it/glosse.tsv
   --intere la,grc,ar --con-etimologia en,enm,fa,pl,fr,fro,da > /dev/null 2> "$PROVA/registro"
 python3 - "$PROVA" <<'PY'
 import re, sys
+from collections import Counter
 from filtra import con_id, identificativo_del_lemma, porta_identificativi
 from wiktionary import Importatore, identificativo_citato, pulisci_identificativo
 d = sys.argv[1]
@@ -1564,7 +1565,8 @@ assert any('appet' in x for x in forme[('pl:apetyt', 'la:appeto')][6:]), forme[(
 assert glossa['grc:θεῖος:2'].startswith('the brother of one') and glossa['ar:ي:3'].startswith('The nisba suffix'), 'la glossa è della pagina'
 registro = open(f'{d}/registro', encoding='utf-8').read()
 m = re.search(r'archi accolti: (\d+) sull\'omografo dichiarato, 0 altrove', registro)
-assert m and int(m.group(1)) >= 10 and 'voti generici passati all\'omografo dichiarato 1' in registro, re.findall('identificativi delle parole.*', registro)
+assert m and int(m.group(1)) >= 10 and 'voti generici passati all\'omografo dichiarato 1' in registro \
+    and 'voti: enwikt:frm:provo < enwikt:la:liber:2, non enwikt:la:liber (2)' in registro, re.findall('identificativi delle parole.*', registro)
 # il controllo degli archi letti a mano (nel workflow Dati): sull'omografo dichiarato, su un altro, o senza più quella parola
 import subprocess
 with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
@@ -1580,6 +1582,13 @@ assert identificativo_citato({'id2': 'x'}, 'liber<t:book><id:book>') == 'book' a
 imp = Importatore()
 imp.chiusura['la'] = {'identificativi': {'liber': {'book': 2, 'doppio': 0}}}
 assert [imp.omografo_dichiarato('la', t, i) for t, i in (('līber', 'book'), ('liber', 'doppio'), ('liber', 'free'), ('*liber', 'book'), ('liber', None))] == [2, 0, None, None, None]
+# un voto generico passa all'omografo dichiarato; uno che l'ha scelto dalle forme (mālum, non malum) no
+imp.lessemi = {k: {'lingua': 'la', 'lemma': 'malum', 'ricostruito': False} for k in ('primo', 'altro')}
+for scelta, attesi in (('difetto', {'altro': 3}), ('radice', {'altro': 3}), ('forme', {'primo': 2, 'altro': 1})):
+    imp.scelta_omografo = {('x', 'altro'): 'identificativo', **({('x', 'primo'): scelta} if scelta != 'difetto' else {})}
+    conta = Counter({('primo', 'eredita'): 2, ('altro', 'eredita'): 1})
+    imp.unisci_voti_di_omografi('x', conta)
+    assert {c[0]: n for c, n in conta.items()} == attesi, (scelta, conta)
 # un influsso non è l'etimo: l'identificativo della parola sotto :influence non passa al modello classico (جهنم, *mere*)
 def passa(ety, modello):
     porta_identificativi([modello], [{'name': 'ety', 'args': ety}], ety['1'])
