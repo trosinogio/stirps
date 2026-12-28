@@ -379,6 +379,25 @@ for _lingua in ('enm', 'sco'):
     imp.radici = {(belu, bhelgh), (barjhis, bhelgh)}
     imp.chiudi_su_radici()
     assert [r['etimo'] for r in imp.relazioni if r['esito'] == tema] == [bhelgh], (_lingua, [r for r in imp.relazioni if r['esito'] == tema])
+# una co-forma (*pleh₂-no-s, alternativa di *pl̥h₂-nó-s) prende la radice della prima parola che la dichiara, in ordine alfabetico:
+# le dichiarazioni sono un insieme, e secondo l'ordine in cui uscivano era *pleh₂- o *pleh₂-@flat (28 dicembre 2026)
+class _Insieme(set):
+    """Un insieme che esce in un ordine scelto: due giri con gli stessi dati."""
+    rovescio = False
+    def __iter__(self):
+        return iter(sorted(set.__iter__(self), reverse=self.rovescio))
+for _rovescio in (False, True):
+    imp = Importatore()
+    aquaplane, piano, planus = imp.lessema('en', 'aquaplane'), imp.lessema('it', 'piano'), imp.lessema('la', 'planus')
+    pl, pleh = imp.lessema('ine-pro', '*pl̥h₂-nó-s'), imp.lessema('ine-pro', '*pleh₂-no-s')
+    gen, flat = imp.lessema('ine-pro', '*pleh₂-'), imp.lessema('ine-pro', '*pleh₂-', ident='flat')
+    arco(imp, aquaplane, planus); arco(imp, piano, planus); arco(imp, planus, pl); arco(imp, pl, flat)
+    arco(imp, planus, pleh, planus + '#wikt-alt1')
+    imp.ipotesi[planus + '#wikt-alt1']['stato'] = 'alternativa'
+    imp.radici = _Insieme({(aquaplane, gen), (piano, flat)})
+    imp.radici.rovescio = _rovescio
+    imp.co_forme_sulla_radice()
+    assert [r['etimo'] for r in imp.relazioni if r['esito'] == pleh] == [gen], (_rovescio, [r for r in imp.relazioni if r['esito'] == pleh])
 # una parola con la sua pagina, che non dichiara una radice, non la prende da due voti lontani se non ne ha la forma intera,
 # laringali comprese: *h₁nómn̥ «nome» stava sotto *nem-, *pótis «signore» sotto *peh₃- «bere», *h₁en (la pagina è *h₁én)
 # sotto *h₂en-. *pénkʷe resta sotto *penkʷ-; senza una pagina, con il voto di un figlio o con sette voti il ripiego vale

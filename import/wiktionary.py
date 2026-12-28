@@ -4964,7 +4964,9 @@ class Importatore:
             return
         con_ipotesi = {h['esito'] for h in self.ipotesi.values()}
         omografe = None                 # le basi delle voci omografe con un identificativo (i nodi generici)
-        for parola, radice in self.radici:
+        # in ordine: una co-forma prende la radice della prima parola che la dichiara, e da un giro all'altro *pleh₂-no-s
+        # passava da *pleh₂- a *pleh₂-@flat
+        for parola, radice in sorted(self.radici):
             x, visti = parola, [parola]
             while x in primo_ora and primo_ora[x] not in visti:
                 x = primo_ora[x]
