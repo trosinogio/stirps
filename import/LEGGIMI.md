@@ -423,7 +423,7 @@ La glossa della voce unita è quella a cui sono legate le definizioni di Claude,
 
 **La misura.** Le 301 coppie sono state lette tutte, una per una, con la glossa della pagina, le glosse delle citazioni e gli etimi (`esempio/identificativi_letti.tsv`): 227 sono la stessa parola, 72 sono omografi veri, che unire sarebbe stato un errore (uno su quattro), 2 sono dubbie (\*faldiz@fold, \*-eh₂@collective nouns: senza pagina, e il senso delle parole sotto non basta a dirlo). La regola unisce le 227 e le 2 dubbie e tiene distinti i 72 omografi. Non è una prova indipendente, perché la regola è scritta su queste coppie: la prova vera sono le coppie che i dump portano dopo, e il workflow Dati le elenca come «da leggere» (`controlla_identificativi.py`, annotazione «Identificativi»). Riguardando le 2.261 unioni che il parser faceva già, 51 erano sbagliate: \*hwat «che cosa» con \*hwat «svelto», \*vьsь «tutto» con «villaggio». Ora sono distinte.
 
-Restano come prima le 31 parole con il nodo generico e più di un identificativo (\*armaz@arm «braccio» e @poor «povero»): lì le citazioni generiche non dicono di quale parlano.
+Restano distinte le 31 parole con il nodo generico e più di un identificativo (\*armaz@arm «braccio» e @poor «povero»). Di quale parlano le citazioni generiche lo dicono quasi sempre gli elenchi della pagina e i sensi: «Le omografe delle parole ricostruite», più sotto.
 
 ## La ś del protoslavo (24 dicembre 2026)
 
@@ -460,7 +460,7 @@ Le chiavi scritte con il segno stanno in `identificativi.tsv` con la regola `scr
 - la dubbia, \*ruti, prende l’etimo di \*rūti, \*(H)rewH-, la radice di *рыть* «scavare»; prima era legata a \*řuti «ruggire» come variante;
 - cinque parole antiche citavano la stessa parola in due grafie e avevano un’alternativa uguale all’accolta (*давити* < \*dāviti o \*daviti): l’alternativa sparisce, e in quattro la certezza torna da 2 a 3;
 - tre parole senza etimologia la ricevono dall’albero dei discendenti (lo slovacco *páchať*, il polacco antico *krobia*, lo slovacco antico *múka*);
-- una forma indoeuropea (\*pleh₂-no-s) passa dalla radice precisa al nodo generico, ma non per questa regola: `co_forme_sulla_radice()` legge le dichiarazioni in un ordine che cambia da un giro all’altro (nel giro di prima succedeva il contrario, e anche a \*ml̥wHeh₂).
+- una forma indoeuropea (\*pleh₂-no-s) passa dalla radice precisa al nodo generico, ma non per questa regola: `co_forme_sulla_radice()` leggeva le dichiarazioni in un ordine che cambiava da un giro all’altro (nel giro di prima succedeva il contrario, e anche a \*ml̥wHeh₂); dal 28 dicembre l’ordine è fisso, prima le radici precise.
 
 Risalendo le catene, 1.006 parole raggiungono una radice indoeuropea che prima non avevano, perché si fermavano al doppione (161 sotto \*vę̄zati, 156 sotto \*kāzati, 123 sotto \*dāvati), e 455 ne raggiungono un’altra: 336 salgono da \*mh₂ǵyéti alla sua radice, 16 parole del vello (*руно*) lasciano «ruggire», le altre seguono la pagina al posto della citazione. Dieci perdono quella giusta: *пояс* «cintura» e i suoi derivati salgono ora per \*pojasъ = \*po- + \*jasъ, come dice la pagina, e \*jasъ, che una pagina non ce l’ha, resta senza etimo (quella di \*pojasъ glielo dà, annidato nel modello, e il parser non lo legge). Le radici dichiarate e raggiunte restano l’80,5%.
 

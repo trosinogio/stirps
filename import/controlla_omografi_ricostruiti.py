@@ -8,7 +8,8 @@ entrano nel file.
 
 Gli archi che le regole non decidono (una regola con meno di 50 prove, due regole in contrasto, un'etimologia della pagina
 che nel dizionario non è una voce) restano sulla prima omografa e vanno nella lista di lavoro, gruppo «Omografa da
-scegliere» (db/aggiornamenti/2026-12-28-omografi-ricostruiti.sql): --sql ne scrive le righe.
+scegliere» (db/aggiornamenti/2026-12-28-omografi-ricostruiti.sql): --sql ne scrive le righe, tranne quelli che
+la lettura dà giusti dove sono («sbagliata» la proposta).
 
     python3 controlla_omografi_ricostruiti.py dati/it/tsv/omografi_ricostruiti.tsv dati/it/rapporto_parser.json esempio/omografi_ricostruiti_letti.tsv [--sql]
 """
@@ -27,18 +28,19 @@ def scrivi_sql(archi, lette):
     """Le righe del gruppo «Omografa da scegliere»: chi cita, l'etimo di ora, il suggerimento per la redazione."""
     corta = lambda g: (g[:70].rsplit(' ', 1)[0] + '…') if len(g) > 70 else g
     for esito, chi, g_chi, etimo, g_etimo, dove, g_dove, regole in archi:
-        if esito not in NON_DECISI:
+        giudizio, *_, perche_letta = lette.get((chi, dove), ('', '', '', ''))
+        if esito not in NON_DECISI or giudizio == 'sbagliata':      # sbagliata la proposta: l'arco è giusto dov'è
             continue
         dette = ' e '.join(REGOLE[x.split('=')[0]] for x in regole.split(','))
         base = etimo.split(':', 2)[2].split('@')[0]
-        nota = lette.get((chi, dove), ('', '', '', ''))[3]
         if esito == 'in_contrasto':
             perche = f'{dette} dicono due omografe diverse'
         elif esito == 'senza_voce':
             perche = f"secondo {dette} è l'etimologia {dove} della pagina, che nel dizionario non è una voce"
         else:
             perche = f'secondo {dette} è {dove.split(":", 2)[2]} «{corta(g_dove)}»'
-        testo = f'Wiktionary cita {base} senza dire quale, e l\'arco va alla prima, «{corta(g_etimo)}»: {perche}.' + (f' {nota[0].upper()}{nota[1:]}.' if nota else '')
+        testo = f'Wiktionary cita {base} senza dire quale, e l\'arco va alla prima, «{corta(g_etimo)}»: {perche}.' + (
+            f' {perche_letta[0].upper()}{perche_letta[1:]}.' if perche_letta else '')
         print("  ('" + "', '".join(x.replace("'", "''") for x in (chi, etimo, testo.replace("'", '’'))) + "'),")
 
 
