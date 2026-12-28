@@ -43,6 +43,21 @@ scarica() {   # scarica <nome inglese della lingua> : stampa il dump di Kaikki
     || { [[ $file == *-* ]] && curl -sf "${lento[@]}" "https://kaikki.org/dictionary/$pagina/kaikki.org-dictionary-$(printf '%s' "$file" | tr -d '-').jsonl"; }
 }
 
+# i file del Perseus servono dopo il parser, ma si scaricano per primi: il 28 dicembre 2026 il server ha risposto con un errore
+# dopo 37 minuti di giro, e il lavoro del parser è andato perso. Gli otto tentativi insistono per quattro minuti
+locali=()
+if [ "$DIZIONARI" = 1 ]; then
+  echo "     file dei dizionari del Perseus"
+  mkdir -p dati/perseus
+  file=(lat/ls/lat.ls.perseus-eng2.xml)
+  for i in $(seq 1 27); do file+=("grc/lsj/grc.lsj.perseus-eng$i.xml"); done
+  for f in "${file[@]}"; do
+    locale="dati/perseus/$(basename "$f")"; locali+=("$locale")
+    [ -s "$locale" ] || curl -sSfL --retry 8 --retry-all-errors -o "$locale" \
+      "https://raw.githubusercontent.com/PerseusDL/lexica/$PERSEUS/CTS_XML_TEI/perseus/pdllex/$f"
+  done
+fi
+
 echo "1/4  scarico e filtro il dump di Kaikki ($NOME)"
 scarica "$NOME" | SENZA="$DATI/senza_etimologia.tsv" FORME="$DATI/forme.tsv" ANALISI="$DATI/forme_analisi.tsv" DISCENDENTI="$DATI/discendenti.tsv" TERMINI_DERIVATI="$DATI/termini_derivati.tsv" python3 filtra.py "$DATI/lemmi.jsonl" "$DATI/glosse.tsv"
 ARGOMENTI=()
@@ -122,15 +137,6 @@ python3 wiktionary.py "$DATI/lemmi.jsonl" "$DATI/tsv" "$DATI/glosse.tsv" ${ARGOM
   ${PRECEDENTI:+--glosse-precedenti "$PRECEDENTI" --definizioni ../dati/definizioni.tsv.gz} > "$DATI/rapporto_parser.json"
 if [ "$DIZIONARI" = 1 ]; then
   echo "     dizionari del Perseus: Lewis & Short e Liddell–Scott–Jones"
-  mkdir -p dati/perseus
-  file=(lat/ls/lat.ls.perseus-eng2.xml)
-  for i in $(seq 1 27); do file+=("grc/lsj/grc.lsj.perseus-eng$i.xml"); done
-  locali=()
-  for f in "${file[@]}"; do
-    locale="dati/perseus/$(basename "$f")"; locali+=("$locale")
-    [ -s "$locale" ] || curl -sfL --retry 3 -o "$locale" \
-      "https://raw.githubusercontent.com/PerseusDL/lexica/$PERSEUS/CTS_XML_TEI/perseus/pdllex/$f"
-  done
   if ! python3 filtra_perseus.py "$DATI/tsv/dizionari.tsv" --escludi "$DATI/tsv/lessemi.tsv" --etimi "$DATI/tsv/etimi_dizionari.tsv" \
        "${locali[@]}" 2> "$DATI/rapporto_perseus.txt"; then
     cat "$DATI/rapporto_perseus.txt" >&2; exit 1
