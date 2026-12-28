@@ -480,6 +480,8 @@ Delle 9.494 righe di `aree_radici` 381 non avevano più la loro voce, e 193 la r
 
 Vale per i quattro registri, a ogni giro Dati: se domani `nome_pagina()` toglie un altro segno, le righe seguono la voce da sole. Il registro del giro (annotazione «Registri») conta le righe portate ed elenca i campi e le aree portati, da rileggere con la glossa di oggi, e le righe «da leggere», che non si sa a chi dare.
 
+**La misura.** Sui registri di `main` la voce giusta si conosce per le chiavi con la quantità, che il giro del 26 dicembre ha portato con l’elenco del parser. La regola da sola, senza quell’elenco, ne porta 99 righe, tutte sulla stessa voce, anche tra omografe: le tre della farina vanno a \*mǫka:2, non al tormento. Una definizione (\*kroma «slice», oggi «edge, boundary») era nata da un’altra glossa, e la segnala come «da riscrivere».
+
 **La lettura.** La regola porta 174 righe; le altre quattro si sono portate a mano. \*bolěti e \*tьma hanno un omografo (\*bolěti@suffer, \*tьma@myriad) e la loro riga non aveva una glossa; \*morčьnъ «dark» ne aveva due, «sentimenti» (\*mòrčьnъ) e «luce» (\*mȍrčьnъ), e vale la seconda. Poi si sono lette tutte le 177 voci, con la glossa di oggi, i sensi, l’etimo e le parole sotto. 28 aree non andavano:
 
 - sentimenti: \*mьrzěti «to loathe, to abhor» e \*groza «terror» (erano elementi), \*gaditi «to creep out, to disgust» e \*xoliti «to take care of» (corpo);
@@ -488,9 +490,9 @@ Vale per i quattro registri, a ogni giro Dati: se domani `nome_pagina()` toglie 
 - azione: \*grabiti «to grab» (società), \*krojiti «to cut» (casa), \*pьrati «to beat» (elementi), \*sęgati «to reach for» (misura);
 - casa: \*kolo «wheel» (qualità; \*kʷékʷlos era già lì), \*prǫtъ «rod, bar» (azione); movimento: \*majati «to wave, to sway» (parola), \*viti «to bend, to twist» (casa); corpo: \*pęta «heel» (luce); misura: \*pustъ «empty» (elementi); mente: \*čutъkъ «attentive» (sentimenti).
 
-Venticinque delle 28 erano tra le 153 righe nate senza glossa, quando la voce con l’accento era un nodo che le pagine citavano senza dirne il significato, e l’area veniva dai soli discendenti: una su sei era sbagliata. Accanto alle 177 righe ora c’è la glossa con cui sono state lette. Solo \*žalь non segue la sua: è «burial monument», il primo senso della pagina, ma le 83 parole sotto vengono dal secondo, «regret, sorrow, pity, grief», e resta tra i sentimenti.
+Venticinque delle 28 erano tra le 153 righe nate senza glossa su voci che oggi ne hanno una: la voce con l’accento era un nodo che le pagine citavano senza dirne il significato, e l’area veniva dai soli discendenti. Una su sei era sbagliata. Accanto alle 177 righe ora c’è la glossa con cui sono state lette. Solo \*žalь non segue la sua: è «burial monument», il primo senso della pagina, ma le 83 parole sotto vengono dal secondo, «regret, sorrow, pity, grief», e resta tra i sentimenti.
 
-**Che cosa resta.** Le 15 righe su voci che hanno già la loro, che l’import non legge, e 188 orfane che non tornano a una voce: parole uscite dal pacchetto, o rimaste sotto un altro numero o senza l’identificativo (\*gъbnǫ̀ti@bend, oggi \*gъbnǫti, senza area). Altre 403 righe sono nate senza glossa su voci che oggi ne hanno una (136 indoeuropee, 82 protoslave): con la stessa misura una sessantina avrebbe l’area sbagliata.
+**Che cosa resta.** Le 15 righe su voci che hanno già la loro, che l’import non legge, e 188 orfane che non tornano a una voce: di 149 la parola non c’è più, di 39 c’è, ma con un altro identificativo o senza (\*gъbnǫ̀ti@bend, oggi \*gъbnǫti; \*burźus, oggi \*burźus@fast), e per 35 di loro la voce di oggi non ha un’area. Altre 403 righe sono nate senza glossa su voci che oggi ne hanno una (136 indoeuropee, 82 protoslave): con la stessa misura una sessantina avrebbe l’area sbagliata.
 
 ## Quattro errori alla fonte (24 dicembre 2026)
 
