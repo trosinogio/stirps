@@ -16,3 +16,6 @@ l'etimo che il banco di prova non ha) e quattro scritte a mano per la prova di i
 l'etimologia di Wiktionary), moveo ← carus (una riga finta, solo per provare l'analisi della forma: certezza 2).
 Due righe finte del Wikizionario (etimi_wikizionario.py), solo per provare la funzione: oscuro ← chiaro (Wikizionario,
 certezza 3, con la fonte) e torto ← chiaro (un rimando «vedi», certezza 2).
+identificativi_parole.jsonl: 54 sezioni di pagine del 25 dicembre 2026, ridotte ai campi che servono, per l'omografo che la
+citazione dichiara (libellus < liber², la nisba ـيّ, θεῖος² «zio»…); identificativi_parole_letti.tsv: i 567 archi che la
+regola sposta, letti a mano, con il giudizio (li verifica controlla_identificativi.py --parole).
