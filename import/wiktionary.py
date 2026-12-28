@@ -1232,6 +1232,39 @@ def e_pagina_affisso(v):
     return v.get('p') in POS_AFFISSI or any(x[:1] in TRATTINI_AFFISSO or x[-1:] in TRATTINI_AFFISSO for x in testa.split())
 
 
+# un elemento scritto dopo un «+», con le parole che lo presentano («+ *-ica», «+ Proto-Slavic *-ati», «+ and from surdus»),
+# fino al «+» che segue, a un segno o a un «from»
+ELEMENTO_DOPO_IL_PIU = re.compile(r'\s*\+\s*(?:(?:and\s+)?from\s+)?([^+,;:()\[\]]*?)\s*(?=[+,;:()\[\]]|\bfrom\b|$)')
+SUFFISSO_A_PAROLE = re.compile(r'\b(?:suffix(?:es)?|interfix|infix|endings?)\b', re.I)
+# di quale elemento parla il testo: del primo («the former from», «with the first element from») o di un altro
+QUALE_ELEMENTO = re.compile(r'\b(?:(former|first\s+(?:element|component|constituent|part|member|half))|latter|second|last)\b', re.I)
+
+
+def di_un_altro_elemento(tra, forma):
+    """Il testo tra una forma e la radice scritta dopo di lei dice che la radice è di un altro elemento del composto: un «+»
+    subito dopo la forma e poi un elemento intero («*to- + *messus (“measurement”), from … *med-», tomus: *med- è di
+    *messus). Se l'elemento è un affisso la base è la forma, anche con il nome della lingua in mezzo («*pauš- + Proto-Slavic
+    *-ati, from … *pews-»); di più elementi basta uno intero («*to- + ad- + Proto-Celtic *weideti»). Un «from» prima del «+»
+    è l'etimo del composto («*trito-sth₂-o-s, from *tri- + *steh₂-»). Il testo può tornare alla forma, e vale ciò che segue
+    l'ultima volta («क्रिय् + आ, in which क्रिय् is a back-formation from»), o dirlo da sé («with the first element from»)."""
+    while re.search(r'\([^()]*\)', tra):
+        tra = re.sub(r'\([^()]*\)', ' ', tra)
+    tra = re.split(r'(?<!\w)' + re.escape(forma) + r'(?![\w\u0300-\u036f₀-₉ʰʷ])', tra)[-1]
+    quali = QUALE_ELEMENTO.findall(tra)
+    if quali and quali[-1]:
+        return False
+    m = ELEMENTO_DOPO_IL_PIU.match(tra)
+    while m:
+        elemento = [x for x in m.group(1).split() if any(c.isalpha() for c in x)]
+        if m.end() == len(tra):
+            return True             # l'elemento è la radice stessa («+ the root *med-»)
+        if elemento and not SUFFISSO_A_PAROLE.search(m.group(1)) \
+                and not any(e_affisso(x) or x.lstrip('*')[:1] in TRATTINI_AFFISSO for x in elemento):
+            return True
+        m = ELEMENTO_DOPO_IL_PIU.match(tra, m.end())
+    return False
+
+
 def forma_ricostruita(l):
     """«radice» per una radice ricostruita (*meh₂-, *(s)ker-), «tema» per un tema con un trattino interno (*meh₂-tu-,
     *wréǵ-ye-), None per il resto. Una radice è la cima della sua famiglia; un tema deriva dalla sua radice. Solo nelle
@@ -4527,10 +4560,11 @@ class Importatore:
         dall'arabo); una cima grande non si lega per il voto di una parola sola che le sta sotto, perché quasi sempre
         è un composto che dichiara la radice dell'altro suo elemento (immaterial per *méh₂tēr, omicidio per *ǵʰmṓ).
         Vale però il voto del figlio immediato con un solo etimo (vincio < *wi-n-k-), e la radice che la pagina di chi
-        vota scrive subito dopo la cima («*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»). Una forma che le parole dichiarano come radice è
-        una cima (*ob-). La radice dichiarata che non va in cima resta un'alternativa della prima pagina incerta della
-        catena (radici_come_alternative), e le co-forme rimaste alternative la prendono con la catena accolta
-        (co_forme_sulla_radice)."""
+        vota scrive subito dopo la cima («*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»); se la scrive dopo il secondo elemento di un
+        composto è di quell'elemento, e non conta nemmeno come voto («*to- + *messus, from *med-», di_un_altro_elemento).
+        Una forma che le parole dichiarano come radice è una cima (*ob-). La radice dichiarata che non va in cima resta
+        un'alternativa della prima pagina incerta della catena (radici_come_alternative), e le co-forme rimaste
+        alternative la prendono con la catena accolta (co_forme_sulla_radice)."""
         # le ipotesi principali con certezza 2 sono già accolte (accogli_principali): exemplum = ex + emō, *ǵr̥h₂nóm <
         # *ǵerh₂- non prendono la radice dichiarata al posto della loro etimologia. Un'accolta senza archi («origine ignota»
         # con le proposte alternative, secus) non è un etimo: la radice dichiarata può scegliere una delle proposte
@@ -4590,17 +4624,27 @@ class Importatore:
         def nota_di(parola):
             return (per_chiave.get(accolte.get(parola, '')) or {}).get('nota') or ''
 
-        def detta_dopo_la_cima(forma, dopo):
+        def fino_alla_radice(forma, dopo):
             # il testo subito dopo la cima, senza glosse tra parentesi, nella stessa frase: la radice entro un'ottantina
             # di caratteri, dopo un connettore di derivazione e senza un confronto («*polh₁ús (“much”), o-grade
-            # derivative of the root *pleh₁-», «*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»)
+            # derivative of the root *pleh₁-», «*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-»). Il testo tra le due, o niente
             tratto = re.split(r'[.;]\s', re.sub(r'\([^()]*\)', ' ', dopo), maxsplit=1)[0][:120]
             m_r = nel_testo(forma, tratto)
             if not m_r or m_r.start() > 80:
-                return False
+                return ''
             prima_r = tratto[:m_r.start()]
-            return bool(re.search(r'\b(?:from|deriv\w*|root)\b', prima_r, re.I)) and not CONFRONTO.search(prima_r) \
-                and not INTERROMPE.search(prima_r)
+            return prima_r if re.search(r'\b(?:from|deriv\w*|root)\b', prima_r, re.I) and not CONFRONTO.search(prima_r) \
+                and not INTERROMPE.search(prima_r) else ''
+
+        def detta_dopo_la_cima(cima, forma, dopo):
+            tra = fino_alla_radice(forma, dopo)
+            return bool(tra) and not di_un_altro_elemento(tra, forma_nel_testo(cima))
+
+        def detta_di_un_altro_elemento(cima, radice, nota):
+            # la pagina scrive la radice dopo l'altro elemento di un composto che comincia con la cima («*to- + *messus …»)
+            fc = forma_nel_testo(cima)
+            m_c = nel_testo(fc, nota) if '+' in nota and fc in nota else None
+            return bool(m_c) and di_un_altro_elemento(fino_alla_radice(forma_nel_testo(radice), nota[m_c.end():]), fc)
         sotto = Counter(cima_di(k) for k in primo_etimo)     # quante parole salgono fino a ogni cima
         voti, diretti = defaultdict(Counter), defaultdict(Counter)
         # le forme che le parole dichiarano come radice ({{root|sla-pro|sla-pro|*ob-}}): sono cime anche fuori dalle
@@ -4661,6 +4705,14 @@ class Importatore:
             if self.lessemi[cima]['ricostruito'] and not self.lessemi[radice]['ricostruito']:
                 self.stat['radici_attestate_per_forme_ricostruite'] += 1
                 continue
+            if any(detta_di_un_altro_elemento(cima, radice, nota_di(x)) for x in cammino[:-1]):
+                # la pagina di chi vota, o una pagina a metà della sua catena (tomhas < tomus), dice che la radice è del
+                # secondo elemento: la cima non la prende nemmeno dai voti (*trāns «across», una cima piccola, andava sotto
+                # *mey- «cambiare» per il solo voto di tremen, «*trāns + *mi-nV-, from … *mey-»)
+                self.stat['radici_di_un_altro_elemento'] += 1
+                print(f'    radice di un altro elemento: {cima} non < {radice} (voto di {parola})', file=sys.stderr)
+                scartate.append((parola, radice, cammino))
+                continue
             voti[cima][radice] += 1
             chi_vota[(cima, radice)].append((parola, cammino))
             # la pagina di chi vota scrive la cima e dopo di lei la radice («*dʰh₂bʰ-ró-s, from *dʰh₂ebʰ-», *faβros; «a
@@ -4695,7 +4747,8 @@ class Importatore:
             # (solo il passo che segue la cima, nella stessa frase e con un connettore di derivazione, senza un confronto in
             # mezzo; e non contro una maggioranza: decide un pareggio o porta oltre la soglia della cima grande la radice
             # che è anche la più votata. «*kwikwaz. Compare Latin vīvus, from *gʷeyh₃-» non toglie *kwikwaz a *kʷek-)
-            dette = sorted(r for r in conta if any(detta_dopo_la_cima(forma_nel_testo(r), n) for n in note_voti.get(cima, ())))
+            # né se la radice è scritta dopo l'altro elemento di un composto: è sua (*to- + *messus, from … *med-)
+            dette = sorted(r for r in conta if any(detta_dopo_la_cima(cima, forma_nel_testo(r), n) for n in note_voti.get(cima, ())))
             if len(dette) == 1 and conta[dette[0]] == n1:
                 radice, n1, resto = dette[0], max(n1, 2), []
                 self.stat['radici_scritte_dopo_la_cima'] += 1

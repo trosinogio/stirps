@@ -2333,11 +2333,12 @@ PY
 # lontano di un composto resta fermo (immaterial), e la radice che non va in cima resta un'alternativa della pagina incerta.
 # Dalla revisione: niente ripiego se la principale nomina un altro etimo o la pagina dice l'origine ignota (luxus, fulmen), la
 # radice scritta dopo la cima in un confronto non ribalta la maggioranza (*kwikwaz), un altro etimo non è una co-forma (baillier). Dal
-# 26 dicembre 2026 una cima di origine ignota non prende la radice dai voti di altre parole (*dn̥ǵʰwéh₂s, *poplos)
+# 26 dicembre 2026 una cima di origine ignota non prende la radice dai voti di altre parole (*dn̥ǵʰwéh₂s, *poplos); dal 28
+# la radice scritta dopo il secondo elemento di un composto non va al primo (*to-, *trāns)
 python3 - <<'PY'
 import json, os, subprocess, sys, tempfile
 from collections import OrderedDict, defaultdict, Counter
-from wiktionary import Importatore
+from wiktionary import Importatore, di_un_altro_elemento
 tmp = tempfile.mkdtemp()
 casi = OrderedDict()
 for l in open('esempio/incertezza_radici.jsonl', encoding='utf-8'):
@@ -2436,6 +2437,32 @@ for c, w, attesa in [('ine-pro', '*dn̥ǵʰwéh₂s', []), ('itc-pro', '*poplos'
 assert accolta('ignota', 'iir-pro', '*ȷ́iȷ́ʰwáH')[0][1] == ['dn̥ǵʰwéh₂s'] and accolta('ignota', 'la', 'populus')[0][1] == ['poplos'], \
     (ipotesi('ignota', 'iir-pro', '*ȷ́iȷ́ʰwáH'), ipotesi('ignota', 'la', 'populus'))
 assert imps['ignota'].stat['radici_negate_da_origine_ignota'] == 2, dict(imps['ignota'].stat)
+# la radice scritta dopo il secondo elemento di un composto è sua, non della cima: tomus «from Proto-Celtic *to- + *messus
+# (“measurement, judgement”), from Proto-Indo-European *med-» metteva *to- «verso» sotto *med- «misurare», con 109 parole (e
+# tomhas, che sale per tomus), tremen «*trāns + *mi-nV-, from … *mey-» metteva *trāns sotto *mey- «cambiare». *to- resta di
+# origine ignota, come dice la sua pagina, e *trāns, che una pagina non ce l'ha, resta una cima senza ipotesi
+assert not [x for _, e in accolta('secondo_elemento', 'cel-pro', '*to-') for x in e] and not alternative('secondo_elemento', 'cel-pro', '*to-'), \
+    ipotesi('secondo_elemento', 'cel-pro', '*to-')
+assert not ipotesi('secondo_elemento', 'cel-pro', '*trāns'), ipotesi('secondo_elemento', 'cel-pro', '*trāns')
+assert imps['secondo_elemento'].stat['radici_di_un_altro_elemento'] == 4, dict(imps['secondo_elemento'].stat)
+# le parole tengono i loro etimi, anche senza la radice
+for c, w, attesa in [('sga', 'tomus', 'to-'), ('ga', 'tomhas', 'tomus'), ('sga', 'táin', 'to-'), ('cel-bry-pro', '*tras-min-', 'trāns')]:
+    assert accolta('secondo_elemento', c, w) == [(3, [attesa])], (w, ipotesi('secondo_elemento', c, w))
+# se il secondo elemento è un suffisso la base è la cima, anche con il nome della lingua in mezzo (*pъtica «*pъta + *-ica, from …
+# *put-», *puxati «*pauš- + Proto-Slavic *-ati, from … *pews-»); e un «from» prima del «+» è l'etimo del composto intero
+# (*tristos «*trito-sth₂-o-s, from *tri- + *steh₂-»)
+for c, w, attesa in [('sla-pro', '*pъta', 'put-'), ('ine-bsl-pro', '*pauš-', 'pews-'), ('ine-pro', '*trito-sth₂-o-s', 'steh₂-')]:
+    assert accolta('secondo_elemento', c, w) == [(2, [attesa])], (w, ipotesi('secondo_elemento', c, w))
+# il testo tra la cima e la radice, come lo scrivono altre pagine (senza le parentesi)
+for tra, altro in [(' + *messus, from ', True), (' + Proto-Celtic *ageti, from ', True), (' +*h₁wr̥s-tó-s, from the root ', True),
+                   (' + ad- + Proto-Celtic *weideti, from ', True), (' (“to (go)”) + *wissus (ultimately from ', True),
+                   (' + *-ica, from ', False), (' + Proto-Slavic *-ati, from ', False), (' + Middle Indo-Aryan -𑀮𑁆𑀮-, from ', False),
+                   (' + the diminutive suffix *-ica, from ', False), (' + a feminine suffix, from ', False), (' + ־ה, from ', False),
+                   (', from *tri- + ', False), (', from ', False), (' + [Term?], from ', False), (' + the root ', True),
+                   (' + ගන්නවා, with the first element from ', False), (' + चर्य, the latter from the root ', True),
+                   (' + चर्य, the first element from बृंह्, the second from ', True),
+                   (' + आ, in which क्रिय् is a back-formation from ', False), (' + आ, from क्रिय् + ', True)]:
+    assert di_un_altro_elemento(tra, 'क्रिय्') is altro, (tra, altro)
 st = sum((i.stat for i in imps.values()), Counter())
 assert st['radici_ripiego_negato_da_un_altro_etimo'] == 1 and st['radici_ripiego_negato_origine_ignota'] == 1 \
     and st['alternative_non_co_forme_senza_radice'] == 1, dict(st)
