@@ -466,6 +466,32 @@ Risalendo le catene, 1.006 parole raggiungono una radice indoeuropea che prima n
 
 **La prova dell’import** del pacchetto finale (26 dicembre 2026) passa tutti i cancelli, in locale e su Neon: definizioni cadute 0, redazione intatta; in locale nessuna voce resta senza l’etimologia accolta che il pacchetto le dà. Con le voci uscite dal pacchetto se ne vanno ancora 55 definizioni, ma 28 parole che il dizionario ha sotto un’altra chiave («X ~ Y», \*homei senza l’identificativo), lette una per una, tengono la loro sulla voce di oggi: su Neon le definizioni passano da 5.583 a 5.562, senza sarebbero 5.534. Nel registro ne restano 32 senza la loro voce: 23 di parole che non ci sono più (\*buk-, \*gew-γυῖον), 8 di parole che ne hanno già una (\*men- «think») e \*loukēō «splendere», che non è \*loukeō «illuminare».
 
+## Le aree rimaste sotto la chiave di prima (28 dicembre 2026)
+
+Nell’indice delle radici \*ryba, \*podoba e \*olovo non avevano più un’area. L’area c’era, ma sotto la chiave che la voce aveva quando Claude l’ha proposta (\*rỳba, \*podòba), e `importa_aree()` abbina la chiave esatta. Quando il parser ha cominciato a togliere gli accenti dal titolo delle parole protoslave (`SEGNI_SU_VOCALE`) e a scrivere il semitico con ʔ e ʕ (`NOTAZIONE_SEMITICA`), le righe scritte prima sono rimaste indietro: `rimappa_registri.py` portava solo le chiavi elencate in `identificativi.tsv`, dove quelle con l’accento non sono mai state.
+
+Delle 9.494 righe di `aree_radici` 381 non avevano più la loro voce, e 193 la ritrovano se si scrive il lemma come lo scrive oggi `nome_pagina()`: 15 su voci che hanno già una riga, 178 su 177 voci senza (173 protoslave e 4 semitiche), di cui 20 capostipiti dell’indice con 758 parole sotto. Negli altri tre registri nessuna riga è rimasta indietro così.
+
+**La regola.** Una riga orfana, la cui chiave non è una voce e non sta in `identificativi.tsv`, prova la chiave di oggi (`chiave_di_oggi()`: il lemma di `nome_pagina()`, lo stesso numero, lo stesso identificativo). Passa alla voce solo se quella voce c’è, non ha già una riga sua ed è chiaro che è lei (`voce_di_oggi()`):
+
+- con un identificativo, è la voce che ha lo stesso (\*pàsti@to fall → \*pasti@to fall); se non c’è più, la riga resta dov’è (\*gъbnǫ̀ti@bend);
+- senza, è la voce sola di quella parola. Se la parola ha più voci, o se la chiave ha un numero d’omografo, che da un pacchetto all’altro può scorrere, lo dice la glossa da cui la riga è nata: deve avere una linea di senso con una voce sola (\*vȏrgъ «enemy, foe» → \*vorgъ «foe, enemy», non \*vorgъ@ravine). Mai una voce con un identificativo che la riga non ha: \*ʿayn- «eye» è il nodo generico \*ʕayn-, non \*ʕayn-@eye;
+- due righe orfane della stessa voce che non dicono la stessa cosa restano dove sono.
+
+Vale per i quattro registri, a ogni giro Dati: se domani `nome_pagina()` toglie un altro segno, le righe seguono la voce da sole. Il registro del giro (annotazione «Registri») conta le righe portate ed elenca i campi e le aree portati, da rileggere con la glossa di oggi, e le righe «da leggere», che non si sa a chi dare.
+
+**La lettura.** La regola porta 174 righe; le altre quattro si sono portate a mano. \*bolěti e \*tьma hanno un omografo (\*bolěti@suffer, \*tьma@myriad) e la loro riga non aveva una glossa; \*morčьnъ «dark» ne aveva due, «sentimenti» (\*mòrčьnъ) e «luce» (\*mȍrčьnъ), e vale la seconda. Poi si sono lette tutte le 177 voci, con la glossa di oggi, i sensi, l’etimo e le parole sotto. 28 aree non andavano:
+
+- sentimenti: \*mьrzěti «to loathe, to abhor» e \*groza «terror» (erano elementi), \*gaditi «to creep out, to disgust» e \*xoliti «to take care of» (corpo);
+- qualità: \*bolgъ «good» e \*naglъ «very quick, sudden» (sentimenti), \*pravъ «right, straight» e \*praviti «to straighten» (società), \*gladiti «to make smooth or even» (casa), \*glazъ «ball» (corpo), \*krǫtъ «winding, steep» (movimento);
+- natura: \*agoda «berry», \*kory «root» e \*xujь «stiff part of a plant» (corpo), \*loviti «to hunt» (azione; \*lovъ era già lì), \*porzъ «young domestic animal» (misura), \*stьblo «stem, stalk, trunk» (casa);
+- azione: \*grabiti «to grab» (società), \*krojiti «to cut» (casa), \*pьrati «to beat» (elementi), \*sęgati «to reach for» (misura);
+- casa: \*kolo «wheel» (qualità; \*kʷékʷlos era già lì), \*prǫtъ «rod, bar» (azione); movimento: \*majati «to wave, to sway» (parola), \*viti «to bend, to twist» (casa); corpo: \*pęta «heel» (luce); misura: \*pustъ «empty» (elementi); mente: \*čutъkъ «attentive» (sentimenti).
+
+Venticinque delle 28 erano tra le 153 righe nate senza glossa, quando la voce con l’accento era un nodo che le pagine citavano senza dirne il significato, e l’area veniva dai soli discendenti: una su sei era sbagliata. Accanto alle 177 righe ora c’è la glossa con cui sono state lette. Solo \*žalь non segue la sua: è «burial monument», il primo senso della pagina, ma le 83 parole sotto vengono dal secondo, «regret, sorrow, pity, grief», e resta tra i sentimenti.
+
+**Che cosa resta.** Le 15 righe su voci che hanno già la loro, che l’import non legge, e 188 orfane che non tornano a una voce: parole uscite dal pacchetto, o rimaste sotto un altro numero o senza l’identificativo (\*gъbnǫ̀ti@bend, oggi \*gъbnǫti, senza area). Altre 403 righe sono nate senza glossa su voci che oggi ne hanno una (136 indoeuropee, 82 protoslave): con la stessa misura una sessantina avrebbe l’area sbagliata.
+
 ## Quattro errori alla fonte (24 dicembre 2026)
 
 Trovati nello stesso controllo. Tre avevano una causa generale, corretta nel filtro o nel parser; il quarto è di Wiktionary.

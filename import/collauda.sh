@@ -1592,6 +1592,63 @@ esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv
 assert 'contro il giudizio 0, coppie da leggere 0' in esito, esito
 PY
 rm -rf "$PROVA"
+# le righe dei registri rimaste sotto la chiave che la voce aveva prima che il parser togliesse gli accenti protoslavi o scrivesse
+# il semitico con ʔ e ʕ, e che nessun elenco ha (178 aree, 26 dicembre 2026): passano alla voce di oggi se c'è, non ha una riga
+# sua ed è chiaro che è lei
+PROVA=$(mktemp -d)
+python3 - "$PROVA" <<'PY'
+import gzip, os, subprocess, sys
+from rimappa_registri import chiave_di_oggi
+d = sys.argv[1]
+S = 'sla-pro:'
+voci = [(S + '*podoba', ''), ('sem-pro:*ʔabal-', 'verdant growth'), ('sem-pro:*ʕayn-', ''), ('sem-pro:*ʕayn-@eye', 'eye'),
+        (S + '*čaša', 'bowl, cup, mug'), (S + '*mьrzěti', 'to loathe, to abhor'),
+        (S + '*mǫka', 'torment, torture'), (S + '*mǫka:2', 'flour'), (S + '*vorgъ', 'foe, enemy'), (S + '*vorgъ@ravine', 'ravine'),
+        (S + '*pasti', 'to pasture, herd'), (S + '*pasti@to fall', 'to fall'), (S + '*tьma', 'dark, darkness'), (S + '*tьma@myriad', 'myriad'),
+        (S + '*morčьnъ', 'dark'), (S + '*gъbnǫti', 'to bend, to fold'), (S + '*śědъ', 'gray'), (S + '*kosa:2', 'scythe'),
+        (S + '*-ǭ', ''), (S + '*-ǫ', ''), ('ru:водка', 'vodka')]
+with open(f'{d}/lessemi.tsv', 'w', encoding='utf-8') as f:
+    for k, g in voci:
+        lingua, lemma = k.split(':')[:2]
+        f.write('\t'.join(['enwikt:' + k, lingua, lemma.split('@')[0].lstrip('*'), '1', 't' if '*' in lemma else 'f', '\\N', '\\N', g or '\\N']) + '\n')
+with open(f'{d}/identificativi.tsv', 'w', encoding='utf-8') as f:
+    f.write(f'enwikt:{S}*sědъ\tenwikt:{S}*śědъ\tscritta_con_la_s\n')
+aree = {S + '*podòba': ['', 'qualita'], 'sem-pro:*ʾabal-': ['verdant growth', 'natura'],       # la parola ha una voce sola
+        S + '*sě̀dъ': ['', 'luce'],                                                              # tolto l'accento è *sědъ, che è *śědъ
+        S + '*pàsti@to fall': ['', 'movimento'],                                                # lo stesso identificativo
+        S + '*vȏrgъ': ['enemy, foe', 'societa'], S + '*mǭkà': ['flour', 'casa'],                # tra omografe dice la glossa: la farina
+        S + '*čàša': ['', 'corpo'], S + '*čaša': ['bowl', 'casa'],                              # ha già la sua riga
+        'sem-pro:*ʿayn-': ['eye', 'corpo'], 'sem-pro:*ʕayn-': ['', 'corpo'],                    # anche la generica: @eye è un'altra
+        S + '*tьmà': ['', 'luce'],                                                              # omografe, e nessuna glossa
+        S + '*kòsa:2': ['braid', 'corpo'],                                                      # un numero, e la glossa è d'altro
+        S + '*mòrčьnъ': ['', 'sentimenti'], S + '*mȍrčьnъ': ['', 'luce'],                       # due aree per *morčьnъ «dark»
+        S + '*gъbnǫ̀ti@bend': ['bend', 'qualita'], S + '*-ǭ': ['', 'grammatica']}                # la voce non c'è; è già una voce
+registri = {'aree_radici': [[k, g, a, '', 'Claude'] for k, (g, a) in aree.items()],
+            'campi_radici': [[S + '*mòrčьnъ', '', 'dark, gloomy', 'buio', 'x'], [S + '*mȍrčьnъ', '', 'dark, gloomy', 'buio', 'x']],
+            'definizioni': [['ru:во́дка', 'vodka', 'vodka', 'Acquavite di cereali.', 'x'], [S + '*mьrzě̀ti', 'to freeze', 'gelare', '', 'x']],
+            'glosse_tradotte': [['perseus:la:abacus', 'a table', 'tavola'], [S + '*vȏrgъ', 'foe, enemy', 'nemico']]}
+for nome, righe in registri.items():
+    with gzip.open(f'{d}/{nome}.tsv.gz', 'wt', encoding='utf-8') as f:
+        f.writelines(('' if r[0].startswith('perseus') else 'enwikt:') + '\t'.join(r) + '\n' for r in righe)
+def leggi(nome):
+    with gzip.open(f'{d}/{nome}.tsv.gz', 'rt', encoding='utf-8') as f:
+        return {c[0].removeprefix('enwikt:'): c[1:] for c in (r.rstrip('\n').split('\t') for r in f)}
+portate = {'*podòba': '*podoba', '*sě̀dъ': '*śědъ', '*pàsti@to fall': '*pasti@to fall', '*vȏrgъ': '*vorgъ', '*mǭkà': '*mǫka:2'}
+portate = {**{S + k: S + v for k, v in portate.items()}, 'sem-pro:*ʾabal-': 'sem-pro:*ʔabal-'}
+attese = {portate.get(k, k): [g, a, '', 'Claude'] for k, (g, a) in aree.items()}
+for giro in range(2):          # ripeterlo non cambia niente
+    prima = {nome: open(f'{d}/{nome}.tsv.gz', 'rb').read() for nome in registri}
+    esito = subprocess.run([sys.executable, 'rimappa_registri.py', f'{d}/identificativi.tsv', f'{d}/lessemi.tsv', d], check=True, capture_output=True, text=True).stdout
+    assert leggi('aree_radici') == attese, (leggi('aree_radici'), attese)
+    assert leggi('campi_radici') == {S + '*morčьnъ': ['', 'dark, gloomy', 'buio', 'x']}, leggi('campi_radici')   # due righe uguali: una
+    assert leggi('definizioni') == {'ru:водка': registri['definizioni'][0][1:], S + '*mьrzěti': registri['definizioni'][1][1:]}, leggi('definizioni')
+    assert leggi('glosse_tradotte') == {'perseus:la:abacus': ['a table', 'tavola'], S + '*vorgъ': ['foe, enemy', 'nemico']}, leggi('glosse_tradotte')
+    assert [f'{n} sulla chiave di oggi' in esito for n in (6, 2, 1)] == [giro == 0] * 3 and esito.count('aree_radici, portata: ') == (6 if giro == 0 else 0), esito
+    assert esito.count('da leggere') == 4 and 'da leggere: sla-pro:*tьmà «» (luce)' in esito, esito    # con *kòsa:2, *mòrčьnъ, *mȍrčьnъ
+    assert giro == 0 or prima == {nome: open(f'{d}/{nome}.tsv.gz', 'rb').read() for nome in registri}, 'un registro riscritto senza motivo'
+assert chiave_di_oggi('enwikt:sla-pro:*mǫ̀ka:2') == 'enwikt:sla-pro:*mǫka:2' and chiave_di_oggi('perseus:la:ăbăcus') == 'perseus:la:ăbăcus'
+PY
+rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
 # (esempio/collegamenti.jsonl, righe minime di Kaikki): κίδναμαι è una variante di σκεδάννυμι, e *ḱís la seconda ipotesi;
 # prima restava solo la seconda, accolta. Mai «Related to» (bagliore, sqaroj) né un'altra etimologia della stessa pagina
