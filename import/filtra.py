@@ -17,6 +17,9 @@ ALIAS = {'suf': 'suffix', 'pre': 'prefix', 'com': 'compound', 'com+': 'compound'
 CON_ETIMO = {'inh', 'inh+', 'bor', 'bor+', 'lbor', 'slbor', 'ubor', 'obor', 'der', 'der+', 'uder', 'cal', 'calque', 'sl',
              'psm', 'bf', 'back-form', 'clipping', 'ellipsis', 'af', 'affix', 'suffix', 'prefix', 'confix', 'compound',
              'blend', 'it-deverbal', 'deverbal', 'radice'}
+# tra questi, quelli i cui argomenti dal secondo in poi sono le parti della parola, nella sua lingua
+CON_LE_PARTI = {'bf', 'back-form', 'clipping', 'ellipsis', 'af', 'affix', 'suffix', 'prefix', 'confix', 'compound', 'blend',
+                'it-deverbal', 'deverbal', 'radice'}
 # {{ety}} e {{etymon}}, il sistema nuovo di Wiktionary (21.527 voci latine a novembre 2026): argomento 1 la lingua della
 # voce, poi parole chiave con i due punti (:inh, :bor, :af…) seguite dai loro termini, «lingua:termine<id:…><alt:…><t:…>»
 # o solo «termine» se è della stessa lingua; senza parola chiave vale :from. Dicono solo il primo livello: gli etimi
@@ -114,6 +117,13 @@ def porta_etimo(t):
         return bool(parti)
     # {{inh|grc|grk-pro||*pʰōnā́}}: una forma ricostruita senza pagina sta nel quarto argomento, e il parser la legge
     return bool(scomponi(a.get('3') or '')[0].strip('*- ')) or scomponi(a.get('4') or '')[0].startswith('*')
+
+
+def nomina_una_parola(t):
+    '''Come porta_etimo(), ma anche con la forma attestata senza pagina nel quarto argomento ({{inh|es|LL.||subterrō,
+    subterrāre}}, soterrar), che il parser legge: con porta_etimo() l'altra ipotesi cominciava dal modello dopo (sub).'''
+    return porta_etimo(t) or (t.get('name') in CON_ETIMO - CON_LE_PARTI
+                              and bool(scomponi((t.get('args') or {}).get('4') or '')[0].strip('*- ')))
 
 
 # I modificatori di una chiave nell'albero di {{ety}} («der<unc><ine-pro:…>»): gli altri gruppi sono termini
@@ -534,6 +544,18 @@ def dati_scheda(v):
     return d or None
 
 
+def forme_nominali(v):
+    '''I participi, il supino e il gerundio della tavola di un verbo che sta in una pagina con più etimologie: dicono di quale
+    omografo è una forma citata (volātum è di volō, volāre, non di volō, velle; exculptus di exculpō, exculpere).'''
+    if v.get('pos') != 'verb' or not v.get('etymology_number') or (v.get('original_title') or '').startswith('Reconstruction:'):
+        return ''
+    forme = (f.get('form') or '' for f in v.get('forms') or [] if NOMINALI & set(f.get('tags') or []))
+    return ','.join(list(dict.fromkeys(x for x in forme if PAROLA_RICOSTRUITA.match(x) and x != '-'))[:40])
+
+
+NOMINALI = {'participle', 'supine', 'gerundive', 'gerund'}
+
+
 def ricostruzioni_alternative(v):
     '''Le coppie (variante, principale, fonte) di una pagina ricostruita: un senso «alternative reconstruction of *X»
     (alt_of: questa forma è la variante di X) e le «Alternative reconstructions» della pagina (forms con il tag
@@ -831,7 +853,8 @@ _DUBBIO_PRIMA = (r'(?:(?:perhaps|possibly|probably|maybe|apparently|presumably|s
                  r'(?:(?:most|very|quite)\s+)?likely|(?:generally|usually|commonly|often|traditionally)\s+(?:thought|considered|'
                  r'believed|held)(?:\s+to\s+be)?|(?:is\s+|it\s+is\s+)?(?:may|might|could)\s+be)\s*,?\s+)*')
 _DI_CHE = r'(?:(?:the|an?|its|their)\s+)?(?:(?:dialectal|colloquial|regional|adjectival|adverbial|verbal|nominal|earlier|older|' \
-          r'obsolete|archaic|expressive|regular|simple|feminine|masculine|neuter|plural|singular|past|present|active|passive|agent)\s+)*'
+          r'obsolete|archaic|expressive|regular|simple|feminine|masculine|neuter|plural|singular|past|present|active|passive|agent|' \
+          r'iterative|causative|frequentative|intensive)\s+)*'
 _PARTE = (r'(?:(?:noun|verb|adjective|adverb|participle|pronoun|numeral|interjection|preposition|name|surname|word|term|root|'
           r'stem|base)\s+(?:of\s+)?)?')
 _FORMAZIONE = (r'(?:back-?formation|diminutive|augmentative|deverbal|denominal|denominative|derivative|derivation|extension|'
@@ -852,12 +875,22 @@ ALTRA_IPOTESI_DOPO = re.compile(
     r'hypothes\w+|possibilit\w+|suggestion|proposal|view)|(?:alternative|other|older)\s+(?:theor\w+|etymolog\w+|'
     r'explanations?|hypothes\w+|proposals?))\b', re.I)
 GLOSSA_TRA_PARENTESI = re.compile(r'\s*\((?:[^()]|\([^()]*\))*\)')
+# tra la prima parola e l'altra ipotesi, che cosa dice che un modello è l'etimo della parola («, from Latin …», «, derivative of
+# …»), e che cosa dice che non lo è («, from or related to κάλπις»)
+LA_CATENA_PROSEGUE = re.compile(r'\b(?:from|via|through|ultimately)\b|\b(?:derivative|causative|denominative|iterative|'
+                                r'frequentative|intensive|desiderative)\s+of\b|^\s*<\s*$', re.I)
+LA_CATENA_SI_FERMA = re.compile(r'\b(?:or|compare|cf|cognates?|related|see|akin|influenced|contamination|alongside|versus|vs)\b',
+                                re.I)
 # il testo preferisce l'ipotesi che segue («Possibly from a contraction of þunresdæġ, but more likely from Old Norse þōrsdagr»)
 PREFERISCE_L_ALTRA = re.compile(r'\b(?:(?:more|most)\s+(?:likely|probabl[ey]|plausibl[ey])|rather|actually)\b', re.I)
 # dopo l'«or» un dubbio in più, un inciso o un'altra forma: le due ipotesi non sono alla pari
 NON_ALLA_PARI = re.compile(r'\b(?:possibly|perhaps|probably|maybe|less|influenc\w*)\b|[.;,*(]', re.I)
-# due forme della stessa parola e un etimo solo: «From an earlier inog or ineg (“Griffin”), from Proto-Slavic *jьnogъ» (noj)
-SEGUE_IL_LORO_ETIMO = re.compile(r'\s*,?\s*(?:(?:both|all|each|itself|ultimately|in\s+turn|and)\s+)*(?:from|via)\s+$', re.I)
+# due forme della stessa parola e un etimo solo: «From an earlier inog or ineg (“Griffin”), from Proto-Slavic *jьnogъ» (noj),
+# «from earlier *latuvis or *latavis, apparently from the river name …, perhaps from Proto-Indo-European *lat-» (latvis)
+SEGUE_IL_LORO_ETIMO = re.compile(r'\s*,?\s*(?:(?:both|all|each|itself|ultimately|in\s+turn|and|perhaps|possibly|probably|maybe|'
+                                 r'apparently|presumably)\s+)*(?:from|via)\s', re.I)
+# la glossa tra parentesi di una parola citata: «coso (“road, way”)», «σκεδάννυμι (skedánnumi, “to scatter”)»
+GLOSSA_CITATA = re.compile(r'[“"]([^“”"]+)[”"]')
 
 
 def parola_collegata(link, lingua, nome_lingua):
@@ -910,7 +943,7 @@ def prima_ipotesi_collegata(v, lingua):
     m = PRIMA_COLLEGATA.match(testo)
     if not m:
         return None
-    pos, scelte = m.end(), []
+    pos, scelte, glosse = m.end(), [], []
     for link in v.get('etymology_links') or []:
         if not link or not link[0] or not testo.startswith(link[0], pos):
             continue
@@ -922,6 +955,7 @@ def prima_ipotesi_collegata(v, lingua):
         pos += len(link[0])
         g = GLOSSA_TRA_PARENTESI.match(testo, pos)
         pos = g.end() if g else pos
+        glosse.append(t.group(1).strip() if g and (t := GLOSSA_CITATA.search(g.group(0))) else '')
         piu = re.match(r'\s*\+\s*[\u200e\u200f]?\s*', testo[pos:])
         if not piu:
             break
@@ -933,6 +967,14 @@ def prima_ipotesi_collegata(v, lingua):
                  if ALIAS.get(t.get('name'), t.get('name')) in CON_ETIMO and t.get('expansion')]
     if not con_etimo or min(testo.find(t['expansion']) for t in con_etimo) < pos:
         return None                         # un modello prima della parola, o fuori dal testo: non si sa quale viene prima
+    # tra la parola e l'altra ipotesi c'è un etimo che la catena non leggerebbe: «From earlier nārō, for Proto-Italic *gnārāō …;
+    # or less likely …» (narro), «from earlier *calpulus, from or related to κάλπις» (caupulus). La parola resterebbe senza
+    # etimo, e vale quello del modello
+    primo = min((i for t in con_etimo if pos <= (i := testo.find(t['expansion'], pos)) < passa.end()), default=None)
+    if primo is not None:
+        tra = GLOSSA_TRA_PARENTESI.sub('', testo[pos:primo])
+        if LA_CATENA_SI_FERMA.search(tra) or not LA_CATENA_PROSEGUE.search(tra):
+            return None
     # il primo nel testo, non nell'elenco: «deverbal of nusar, from VL. *nōdāre, from Latin nōdus. Alternatively, from … nuu, …
     # alteration of Latin nōdus» (nus) ha due volte lo stesso modello, e l'altra ipotesi comincia da nuu
     dopo = sorted((i, n, t) for n, t in enumerate(con_etimo) if (i := testo.find(t['expansion'], passa.end())) >= 0)
@@ -941,41 +983,45 @@ def prima_ipotesi_collegata(v, lingua):
         tra = testo[passa.end():altra[0]]
         # il primo modello può nominare solo la lingua: «or from a Vulgar Latin root *blastemium, from …, Late Latin blasphemia»
         # (blestem): l'etimo dell'altra ipotesi è quello del primo che segue nella frase con una parola
-        altra = next((x for x in dopo if porta_etimo({**x[2], 'name': ALIAS.get(x[2].get('name'), x[2].get('name'))})
+        altra = next((x for x in dopo if nomina_una_parola({**x[2], 'name': ALIAS.get(x[2].get('name'), x[2].get('name'))})
                       and not re.search(r'[.;]\s', testo[altra[0]:x[0]])), altra)
         uguali = [t for t in con_etimo if t['expansion'] == altra[2]['expansion']]
         quale = min(testo.count(altra[2]['expansion'], 0, passa.end()), len(uguali) - 1)
         altra = (uguali[quale], altra[0])
         if '+' in GLOSSA_TRA_PARENTESI.sub('', tra):
             return None                     # «From X or Y + Z» (pompelmoes): un composto, non due ipotesi
-        seconda = re.match(r'\s*(?:from\s+)?', tra, re.I).end()
+        seconda = re.match(r'\s*(?:from\s+)?' + _DI_CHE, tra, re.I).end()      # «or the iterative *skurttōną» (*skurtaz)
         forma = re.match(r'\*\S+?(?=[\s,;]|$)', tra[seconda:])
         lunga = forma.end() if forma else max((len(x[0]) for x in v.get('etymology_links') or [] if x and x[0]
                                                and tra.startswith(x[0], seconda) and parola_collegata(x, lingua, v.get('lang') or '')
                                                and x[0][:1].isupper() <= (v.get('word') or '')[:1].isupper()), default=0)
-        if lunga and SEGUE_IL_LORO_ETIMO.fullmatch(GLOSSA_TRA_PARENTESI.sub('', tra[seconda + lunga:])):
+        if lunga and SEGUE_IL_LORO_ETIMO.match(GLOSSA_TRA_PARENTESI.sub('', tra[seconda + lunga:])):
             return None                     # «inog or ineg (…), from Proto-Slavic *jьnogъ»: l'etimo del modello è di tutte e due
-        # alla pari: «From grinnen or grijnen + -iken», «or from French nègre», non «or possibly from …» né «Alternatively …»
+        # alla pari: «From grinnen or grijnen + -iken», «or from French nègre», non «or possibly from …» né «Alternatively …»;
+        # nella stessa frase: «From gras or a Vulgar Latin root *ingrassiāre, from …» (îngrășa), non «From X. Alternatively …»
         segno = (altra[0], 'preferita' if PREFERISCE_L_ALTRA.search(testo[pos:altra[1]]) else
-                 'pari' if re.fullmatch(r'\s*,?\s*or', passa.group(0), re.I) and not NON_ALLA_PARI.search(tra) else '1', quale)
+                 'pari' if re.fullmatch(r'\s*,?\s*or', passa.group(0), re.I) and not NON_ALLA_PARI.search(tra) else
+                 '1' if re.search(r'[.;]', passa.group(0)) else 'frase', quale)
     e = testo[m.end():pos].rstrip()
     affisso = lambda w: w.startswith('-') or w.lstrip('*').startswith('-') or w.endswith('-')
     if len(scelte) == 2:
         if affisso(scelte[0][0]) and affisso(scelte[1][0]):
             return None
-        return {'name': 'af', 'args': {'1': lingua, '2': scelte[0][0], '3': scelte[1][0], 'prima': '1'}, 'expansion': e, 'altra': segno}
+        return {'name': 'af', 'args': {'1': lingua, '2': scelte[0][0], '3': scelte[1][0], 'prima': '1',
+                                       **{f't{i}': g for i, g in enumerate(glosse, 1) if g}}, 'expansion': e, 'altra': segno}
     pagina, mostrata = scelte[0]
+    glossa = {'t': glosse[0]} if glosse[0] else {}      # sceglie tra gli omografi della parola citata (precisa_omografi_parole)
     if affisso(pagina) or pagina.lstrip('*') == v.get('word'):
         return None
     if altra and not m.group('nudo') and passa.group(0).strip().lower() == 'or' and not tra.strip():
         insieme = con_gli_altri_elementi(v.get('word') or '', pagina, altra[0])
         if insieme:
-            return {'name': insieme[0], 'args': {'1': lingua, '2': pagina, **insieme[1], 'prima': '1'}, 'expansion': e,
-                    'altra': segno}
+            return {'name': insieme[0], 'args': {'1': lingua, '2': pagina, **insieme[1], 'prima': '1',
+                                                 **({'t1': glosse[0]} if glosse[0] else {})}, 'expansion': e, 'altra': segno}
     if m.group('che') and E_UNA_VARIANTE.fullmatch(m.group('che')):
-        return {'name': 'variante', 'args': {'1': lingua, '2': pagina, 'prima': '1'}, 'expansion': e, 'altra': segno}
+        return {'name': 'variante', 'args': {'1': lingua, '2': pagina, 'prima': '1', **glossa}, 'expansion': e, 'altra': segno}
     return {'name': 'der', 'args': {'1': lingua, '2': lingua, '3': pagina, **({'4': mostrata} if mostrata != pagina else {}),
-                                    'prima': '1'}, 'expansion': e, 'altra': segno}
+                                    'prima': '1', **glossa}, 'expansion': e, 'altra': segno}
 
 
 def con_la_prima_ipotesi(conv, classici):
@@ -1005,7 +1051,15 @@ def testo_come_der(v):
     lingua_voce = v.get('lang_code') or LINGUA
     m = TESTO_DI.match(frase)
     if m:
-        return [{'n': 'der', 'a': {'1': lingua_voce, '2': lingua_voce, '3': m.group('termine')}, 'e': ''}]
+        a = {'1': lingua_voce, '2': lingua_voce, '3': m.group('termine')}
+        if v.get('word') and re.match(r'[\w ]*\bparticiple\b', frase, re.I):
+            # «Perfect passive participle of exculpō» (exculptus): di quale dei due exculpō lo dice la forma, e se il verbo
+            # non porta da nessuna parte («adsumilō», un refuso) resta il participio di cui la pagina è la variante
+            a['participio'] = v['word']
+            variante = variante_di(v)
+            if variante:
+                a['variante'] = variante[0]['a']['2']
+        return [{'n': 'der', 'a': a, 'e': ''}]
     m = TESTO_DA.match(frase)
     if not m:
         return []
@@ -1299,8 +1353,10 @@ if __name__ == '__main__':
                                  json.dumps(dati_scheda(v), ensure_ascii=False) if dati_scheda(v) else '',
                                  # nona colonna: la prima glossa della pagina, se è una forma e la glossa è un'altra
                                  gf.replace('\t', ' ').replace('\n', ' ')[:200],
-                                 # decima e undicesima, solo nelle pagine ricostruite: gli identificativi della sezione
-                                 *(identificativi_pagina(v, LINGUA) if ricostruita else ()))) + '\n')
+                                 # decima e undicesima, solo nelle pagine ricostruite: gli identificativi della sezione;
+                                 # dodicesima, solo nei verbi delle pagine con più etimologie: i participi e il supino
+                                 *(identificativi_pagina(v, LINGUA) if ricostruita else ('', '', n_) if (n_ := forme_nominali(v))
+                                   else ()))) + '\n')
         tpl = [{**t, 'name': ALIAS.get(t.get('name'), t.get('name'))} for t in tpl]
         if (conv := nominalizzazione(tpl, v.get('etymology_text') or '', LINGUA)):
             tpl = [conv] + tpl
@@ -1381,13 +1437,15 @@ if __name__ == '__main__':
                         classici = [{'name': 'unc', 'args': {'1': LINGUA}, 'expansion': ''}] + classici
                     dalla_ety += 1
                     ety_prima_dei_classici += 1
+            dei_modelli = classici
             if (conv := prima_ipotesi_menzionata(v, LINGUA) or prima_ipotesi_collegata(v, LINGUA)):
                 classici = con_la_prima_ipotesi(conv, classici)
                 prime_menzionate += 1
             radice_s = radice_semitica(tpl, LINGUA)
             if radice_s and origine_dopo_la_radice(v.get('etymology_text') or '', classici):
                 origini_dopo_la_radice += 1
-            elif radice_s and radice_prima(v.get('etymology_text') or '', classici, radice_s):
+            elif radice_s and radice_prima(v.get('etymology_text') or '', dei_modelli, radice_s):
+                # «From دَلْو or related دَلَا» (دالية): la prima ipotesi letta dal testo non scalza la radice dichiarata
                 classici = [radice_s] + classici
                 radici_prima += 1
         if not any(t.get('name') == 'root' for t in classici):

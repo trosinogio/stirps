@@ -91,6 +91,10 @@ def main():
                         parti = parti[:1]
                     basi = [p for p in parti if p and not p.startswith('-') and not p.endswith('-')]
                     con_etimo.add(w)
+                    if a.get('prima') and not (len(basi) == 1 and basi[0] in della_lingua):
+                        # la prima di due ipotesi, letta dal testo («From by or by- + knife», filtra.prima_ipotesi_collegata):
+                        # se non porta a una voce del dizionario, decide il modello dell'altra
+                        continue
                     if len(basi) == 1 and parola(basi[0]):
                         coppie.setdefault(w, basi[0])
                         # per far entrare la voce valgono solo af, affix e compound: con {{prefix}} e {{suffix}}
@@ -99,6 +103,9 @@ def main():
                             primo.setdefault(w, (lingua, basi[0]))
                     break
                 if n in ('inh', 'bor', 'der', 'lbor', 'slbor', 'ubor', 'obor', 'bor+', 'inh+', 'der+', 'cal', 'calque'):
+                    if a.get('prima') and ((a.get('2') or '').strip(), (a.get('3') or '').strip().lstrip('*')) not in nel:
+                        con_etimo.add(w)
+                        continue
                     if a.get('2') and a.get('3'):
                         con_etimo.add(w)
                         primo.setdefault(w, (a['2'].strip(), a['3'].strip().lstrip('*')))

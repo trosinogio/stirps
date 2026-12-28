@@ -366,6 +366,23 @@ for f in figli:
 imp.radici = {(mater, h2el)}
 imp.chiudi_su_radici()
 assert ha(imp, mater), 'una cima che dichiara da sé la sua radice si lega anche se è grande'
+# la stessa radice in una protolingua intermedia, dichiarata insieme all'altra, non è una rivale (*wardah: *Hwerdʰ- e iir-pro:*Hwardʰ-);
+# dichiarata da sola sì. E in un pareggio vale la radice che la pagina della cima dichiara da sé (ver² «case»: *wes-, non *wer- di var)
+def _due_radici(protolingua, insieme, della_cima):
+    imp = Importatore()
+    cima = imp.lessema('ira-pro' if protolingua == 'iir-pro' else 'non', '*wardah' if protolingua == 'iir-pro' else 'ver')
+    prima, altra = imp.lessema('ine-pro', '*Hwerdʰ-'), imp.lessema(protolingua, '*Hwardʰ-')
+    figli = [imp.lessema('fa', f'parola{i}') for i in range(8)]
+    for f in figli:
+        arco(imp, f, cima)
+    imp.radici = {(f, prima) for f in figli[:4]} | {(f, altra) for f in (figli[:3] if insieme else figli[4:7])}
+    if della_cima:
+        imp.radici |= {(cima, altra)}
+    imp.chiudi_su_radici()
+    return [imp.lessemi[r['etimo']]['lingua'] + ':' + imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni if r['esito'] == cima]
+assert _due_radici('iir-pro', True, False) == ['ine-pro:*Hwerdʰ-'.replace('*', '')] and _due_radici('iir-pro', False, False) == [], \
+    (_due_radici('iir-pro', True, False), _due_radici('iir-pro', False, False))
+assert _due_radici('ine-pro', True, True) == ['ine-pro:Hwardʰ-'] and _due_radici('ine-pro', True, False) == [], _due_radici('ine-pro', True, True)
 # il tema in cima alla teoria di una parola prende da lì la radice, e non la prende una seconda volta come cima con i voti delle
 # sue parole: due passaggi con la stessa chiave fermavano il giro, ma solo se le radici dichiarate (un insieme, ora in ordine
 # alfabetico) uscivano prima dalla teoria e poi dal voto (*bʰólǵʰ-i-s, 24 dicembre 2026)
@@ -759,6 +776,28 @@ imp_m.precisa_omografi_parole()
 _em = {r['esito'].split(':')[2]: r['etimo'].split(':', 1)[1] for r in imp_m.relazioni}
 assert _em == {'milla': 'la:mille', 'millo': 'la:mille:2', 'baschet': 'fr:basket', 'trap': 'enm:trappe', 'trapping': 'enm:trappe:2'}, _em
 assert imp_m.stat['omografi_trasmessi_senso_principale_di_un_altro'] == 3, imp_m.stat
+# tra due lingue passa anche la parte del discorso: culto «educated», aggettivo e poi nome, è cultus, il participio, non cultus²
+# «worship»; e il senso principale conta con quello che dice tra parentesi (trol «troll (a giant supernatural being …)» e poi «a
+# person who provokes»: troll, non troll² «to roll; to provoke»). Una parola che la parte del discorso non esclude passa (trolear)
+imp_p = Importatore()
+_svp = lambda k, p, *g: imp_p.lessemi[k].__setitem__('sensi', {'s': [[x, ''] for x in g], 'p': p})
+for w, lingua, n, p, sensi in (('cultus', 'la', 1, 'adj', ['tilled, cultivated']), ('cultus', 'la', 2, 'noun', ['care', 'worship, reverence, culture']),
+                               ('troll', 'en', 1, 'noun', ['a giant supernatural being living in caves']),
+                               ('troll', 'en', 2, ['verb', 'noun'], ['to move by rolling', 'to provoke others, to annoy', 'one who provokes other people'])):
+    imp_p.voce({'w': w, 'l': lingua, 'en': n, 'g': sensi[:1], 'tpl': []}, lingua)
+    _svp(imp_p.chiave_di(lingua, w) + (':2' if n == 2 else ''), p, *sensi)
+for w, lingua, etimo, base, p, sensi in (('culto', 'es', 'la', 'cultus', ['adj', 'noun'], ['educated', 'worship, reverence']),
+                                         ('culte', 'fr', 'la', 'cultus', 'noun', ['worship, reverence']),
+                                         ('trol', 'es', 'en', 'troll', 'noun', ['troll (a giant supernatural being in caves)', 'one who provokes and annoys people']),
+                                         ('trolear', 'es', 'en', 'troll', 'verb', ['to provoke people'])):
+    imp_p.voce({'w': w, 'l': lingua, 'tpl': [{'n': 'der', 'a': {'1': lingua, '2': etimo, '3': base}, 'e': ''}]}, lingua)
+    _svp(imp_p.chiave_di(lingua, w), p, *sensi)
+imp_p.precisa_omografi_parole()
+_em = {r['esito'].split(':')[2]: r['etimo'].split(':', 1)[1] for r in imp_p.relazioni}
+assert _em == {'culto': 'la:cultus', 'culte': 'la:cultus:2', 'trol': 'en:troll', 'trolear': 'en:troll:2'}, _em
+assert imp_p.stat['omografi_trasmessi_altra_parte_del_discorso'] == 1 and imp_p.stat['omografi_trasmessi_senso_principale_tra_parentesi'] == 1, imp_p.stat
+from wiktionary import parole_piene
+assert parole_piene('a species of owl, though small') == {'owl'} and 'giant' not in parole_piene('troll (a giant)'), parole_piene('a species of owl, though small')
 imp_t, _ft = _foedus((50, 0.9))
 assert _ft['feo'] == [_f1] and imp_t.stat['omografi_trasmessi_altre_in_attesa'] == 2, ('ferma senza 50 prove', _ft, imp_t.stat)
 # ma non dove la pagina ha un solo lemma, con un numero (contactus²): è una parola in due voci, non due omografi, e spostarne una
@@ -785,6 +824,22 @@ imp_f.lessema('en', 'abolition'); imp_f.lessema('en', 'pew')
 assert imp_f.ammessa('en', {'w': 'abolitionist', 'p': 'noun', 'tpl': [{'n': 'af', 'a': {'1': 'en', '2': 'abolition', '3': '-ist'}}]})
 assert not imp_f.ammessa('en', {'w': 'pewmate', 'p': 'noun', 'tpl': [{'n': 'af', 'a': {'1': 'en', '2': 'pew', '3': 'mate'}}]}), 'fuori dall\'elenco'
 assert not imp_f.ammessa('en', {'w': 'Abolitionist', 'p': 'name', 'tpl': [{'n': 'af', 'a': {'1': 'en', '2': 'abolition', '3': '-ist'}}]}), 'nome proprio'
+# e nell'elenco va anche chi ha due ipotesi, se la prima, letta dal testo, non porta a una voce del dizionario: decide la seconda
+# (pansexualist «from pansexual or pansexualism + -ist», byknife). Prima uscivano dal dizionario
+import json as _json, subprocess as _sub, sys as _sys_, tempfile as _tf
+_s = _tf.mkdtemp()
+_due = lambda w, prima, base, aff: _json.dumps({'w': w, 'tpl': [{'n': 'der', 'a': {'1': 'en', '2': 'en', '3': prima, 'prima': '1'}},
+                                                                {'n': 'af', 'a': {'1': 'en', '2': base, '3': aff}}]}) + '\n'
+with open(f'{_s}/glosse.tsv', 'w', encoding='utf-8') as _f:
+    _f.writelines(f'{w}\t1\tnoun\tx\t\t\n' for w in ('knife', 'print', 'pansexualism', 'pansexualist', 'reprint', 'zibaldonist', 'byknife'))
+with open(f'{_s}/lemmi.jsonl', 'w', encoding='utf-8') as _f:
+    _f.write(_due('pansexualist', 'pansexual', 'pansexualism', '-ist') + _due('reprint', 'print', 'imprint', 're-') + _due('zibaldonist', 'zibaldo', 'zibaldone', '-ist'))
+    _f.write(_json.dumps({'w': 'byknife', 'tpl': [{'n': 'af', 'a': {'1': 'en', '2': 'by-', '3': 'knif', 'prima': '1'}}, {'n': 'af', 'a': {'1': 'en', '2': 'by-', '3': 'knife'}}]}))
+with open(f'{_s}/lessemi.tsv', 'w', encoding='utf-8') as _f:
+    _f.writelines(f'enwikt:en:{w}\ten\t{w}\t1\tf\t\n' for w in ('knife', 'print', 'pansexualism'))
+_sub.run([_sys_.executable, 'stima_derivati.py', 'en', f'{_s}/glosse.tsv', f'{_s}/lemmi.jsonl', f'{_s}/lessemi.tsv', '--scrivi-etimi', f'{_s}/etimi.tsv'],
+         check=True, capture_output=True)
+assert open(f'{_s}/etimi.tsv', encoding='utf-8').read() == 'byknife\ten:knife\npansexualist\ten:pansexualism\nreprint\ten:print\n', open(f'{_s}/etimi.tsv', encoding='utf-8').read()
 # --derivati en: aeration entra dalle glosse della lingua, senza etimologia (l'avrà dall'analisi della forma)
 import tempfile as _tf
 _g = _tf.NamedTemporaryFile('w', suffix='.tsv', delete=False, encoding='utf-8'); _g.write('aeration\t1\tnoun\tthe process of aerating\t\t\n'); _g.close()
@@ -1262,6 +1317,9 @@ cat > "$PROVA/ine-pro.jsonl" <<'JSON'
 {"word": "h₂ŕ̥tḱos", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/h₂ŕ̥tḱos", "pos": "noun", "senses": [{"glosses": ["bear"]}]}
 {"word": "bʰeh₂-", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/bʰeh₂-", "pos": "root", "etymology_templates": [{"name": "etymon", "args": {"1": "ine-pro", "id": "speak"}, "expansion": ""}], "senses": [{"glosses": ["to speak"]}]}
 {"word": "ḱwṓ", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/ḱwṓ", "pos": "noun", "senses": [{"glosses": ["dog"]}]}
+{"word": "pewǵ-", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/pewǵ-", "pos": "root", "senses": [{"glosses": ["to prick, to punch"]}]}
+{"word": "treb-", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/treb-", "pos": "root", "senses": [{"glosses": ["wooden beam"]}]}
+{"word": "welg-", "lang_code": "ine-pro", "original_title": "Reconstruction:Proto-Indo-European/welg-", "pos": "root", "senses": [{"glosses": ["moist, wet"]}]}
 JSON
 cat > "$PROVA/sla-pro.jsonl" <<'JSON'
 {"word": "bukъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bukъ", "etymology_number": 1, "pos": "noun", "etymology_text": "From *bučati.", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "onomatopoeia"}, "expansion": ""}, {"name": "der", "args": {"1": "sla-pro", "2": "sla-pro", "3": "*bučati"}, "expansion": "*bučati"}], "senses": [{"glosses": ["echo, noise of splashing water"]}]}
@@ -1270,11 +1328,15 @@ cat > "$PROVA/sla-pro.jsonl" <<'JSON'
 {"word": "lěpъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/lěpъ", "etymology_number": 2, "pos": "adj", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "beautiful"}, "expansion": ""}], "senses": [{"glosses": ["beautiful"]}]}
 {"word": "bogъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bogъ", "etymology_number": 1, "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "portion"}, "expansion": ""}], "senses": [{"glosses": ["portion, wealth"]}]}
 {"word": "bogъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/bogъ", "etymology_number": 2, "pos": "noun", "etymology_templates": [{"name": "etymid", "args": {"1": "sla-pro", "2": "god"}, "expansion": ""}], "senses": [{"glosses": ["god"]}]}
+{"word": "divъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/divъ", "etymology_number": 1, "pos": "noun", "senses": [{"glosses": ["wonder, astonishment"]}]}
+{"word": "divъ", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/divъ", "etymology_number": 2, "pos": "adj", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "unusual"}, "expansion": ""}], "senses": [{"glosses": ["astonishing, unusual"]}]}
 {"word": "dorga", "lang_code": "sla-pro", "original_title": "Reconstruction:Proto-Slavic/dorga", "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "sla-pro", "id": "track"}, "expansion": ""}], "senses": [{"glosses": ["track, trail"]}]}
 JSON
 cat > "$PROVA/gem-pro.jsonl" <<'JSON'
 {"word": "wihtiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wihtiz", "etymology_number": 1, "pos": "noun", "etymology_text": "From Proto-Indo-European *wékʷtis.", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "essence"}, "expansion": ""}, {"name": "inh", "args": {"1": "gem-pro", "2": "ine-pro", "3": "*wékʷtis"}, "expansion": "Proto-Indo-European *wékʷtis"}], "senses": [{"glosses": ["essence, being"], "senseid": ["gem-pro:thing"]}]}
 {"word": "wihtiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wihtiz", "etymology_number": 2, "pos": "noun", "senses": [{"glosses": ["weight"], "senseid": ["gem-pro:weight"]}]}
+{"word": "wistiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wistiz", "etymology_number": 1, "pos": "noun", "senses": [{"glosses": ["food, provisions"]}]}
+{"word": "wistiz", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/wistiz", "etymology_number": 2, "pos": "noun", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "being"}, "expansion": ""}], "senses": [{"glosses": ["being, stay"]}]}
 {"word": "fukkōną", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/fukkōną", "etymology_number": 1, "pos": "verb", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "blow"}, "expansion": ""}], "senses": [{"glosses": ["to blow, gust"]}]}
 {"word": "fukkōną", "lang_code": "gem-pro", "original_title": "Reconstruction:Proto-Germanic/fukkōną", "etymology_number": 2, "pos": "verb", "etymology_templates": [{"name": "etymon", "args": {"1": "gem-pro", "id": "strike"}, "expansion": ""}], "senses": [{"glosses": ["to strike, assail"]}]}
 JSON
@@ -1283,7 +1345,7 @@ for L in ine-pro sla-pro gem-pro; do
 done
 python3 - "$PROVA" <<'PY'
 import gzip, subprocess, sys
-from wiktionary import Importatore, etimi_simili
+from wiktionary import Importatore, etimi_simili, parole
 d = sys.argv[1]
 righe = lambda f: [r.rstrip('\n').split('\t') for r in open(f'{d}/{f}', encoding='utf-8')]
 g = {(r[0], r[1]): r[9:] for f in ('ine-pro.glosse', 'sla-pro.glosse') for r in righe(f)}
@@ -1292,16 +1354,17 @@ assert g[('bukъ', '2')] == ['beech', ''] and g[('bogъ', '2')] == ['', 'god'], 
 assert not any(x in open(f'{d}/ine-pro.lemmi', encoding='utf-8').read() for x in ('kʷetwóres', 'swéḱs')), 'senza etimo non va tra i lemmi'
 
 def prova(citazioni, precedenti={}, definite={}):
-    """Le voci e gli archi dopo le letture e l'unione: citazioni è un elenco di (lingua, parola, [(etimo, identificativo), …])."""
+    """Le voci e gli archi dopo le letture e l'unione: citazioni è un elenco di (lingua, parola, [(etimo, identificativo, e se c'è la
+    glossa della citazione), …], e se c'è la glossa della parola)."""
     imp = Importatore()
     imp.glosse_precedenti, imp.glosse_definite = dict(precedenti), dict(definite)
     for l in ('ine-pro', 'sla-pro', 'gem-pro'):
         imp.carica_chiusura(l, f'{d}/{l}.lemmi', glosse=f'{d}/{l}.glosse')
-    for lingua, parola, catena in citazioni:
-        testo = 'From ' + ', from '.join(e.split(':', 1)[1] for e, _ in catena) + '.'
-        imp.voce({'w': parola, 'p': 'noun', 't': testo, 'g': ['x'], 'tpl': [
-            {'n': 'inh', 'a': {'1': lingua, '2': e.split(':', 1)[0], '3': e.split(':', 1)[1], **({'id': i} if i else {})},
-             'e': e.split(':', 1)[1]} for e, i in catena]}, lingua_voce=lingua, parola=parola)
+    for lingua, parola, catena, *g in citazioni:
+        testo = 'From ' + ', from '.join(e.split(':', 1)[1] for e, *_ in catena) + '.'
+        imp.voce({'w': parola, 'p': 'noun', 't': testo, 'g': g or ['x'], 'tpl': [
+            {'n': 'inh', 'a': {'1': lingua, '2': e.split(':', 1)[0], '3': e.split(':', 1)[1], **({'id': i} if i else {}), **({'t': t[0]} if t else {})},
+             'e': e.split(':', 1)[1]} for e, i, *t in catena]}, lingua_voce=lingua, parola=parola)
     imp.chiudi(3)
     imp.unisci_identificativi()
     imp.risolvi_intermedi()
@@ -1339,8 +1402,21 @@ imp = prova([('ang', 'wiht', [('gem-pro:*wihtiz', 'thing')]), ('got', 'waihts', 
 assert voci(imp, 'wihtiz') == ['*wihtiz', '*wihtiz@weight'] and sotto(imp, 'gem-pro:*wihtiz') == ['waihts', 'wiht'], voci(imp, 'wihtiz')
 assert sotto(imp, 'ine-pro:*wékʷtis') == ['wihtiz'] and imp.stat['identificativi_della_prima_etimologia'] == 1, imp.stat
 assert voci(imp, 'fukkōną') == ['*fukkōną', '*fukkōną@blow', '*fukkōną@strike'], voci(imp, 'fukkōną')
-# di più forme nello stesso modello vale quella che ha una pagina: «*pug-, *pewǵ- (“to strike, assail”)», *fukkōną
-assert imp.una_forma('ine-pro', '*ḱwḗn, *ḱwṓ') == '*ḱwṓ' and imp.una_forma('ine-pro', '*ḱwḗn, *ḱwns') == '*ḱwḗn'
+# di più forme ricostruite nello stesso modello vale quella che ha una pagina, ma due parole unite da «and» o da «+» non sono due
+# forme della stessa, e a una radice la pagina non basta: deve essere quella che la voce dichiara («*pug-, *pewǵ-», *fukkōną, 110
+# parole) o avere il senso della citazione, nella glossa o nel campo (*þurpą «dwelling»: *treb- «beam»; *walkaną «to turn» non è *welg-)
+forma = lambda t, g=None: imp.una_ricostruita('ine-pro', t, g)
+assert forma('*ḱwḗn, *ḱwṓ') == '*ḱwṓ' and forma('*ḱwḗn, *ḱwns') == '*ḱwḗn' and forma('*ḱwḗn ~ *ḱwṓ') == '*ḱwṓ' and forma('*ḱwḗn') == '*ḱwḗn'
+assert forma('*ḱwḗn and *ḱwṓ') == '*ḱwḗn' and forma('*ḱwḗn + *ḱwṓ') == '*ḱwḗn' and forma('*ḱwḗn  *ḱwṓ') == '*ḱwṓ', forma('*ḱwḗn  *ḱwṓ')
+imp.campi_letti = {'enwikt:ine-pro:*treb-': parole('dwelling, build, beam')}
+assert forma('*trb-, *treb-', 'dwelling, settlement') == '*treb-' and forma('*welk-, *welg-', 'to turn') == '*welk-' == forma('*welk-, *welg-')
+assert forma('*welk-, *welg-', 'wet') == '*welg-' and forma('*pug-, *pewǵ-', 'to blow') == '*pug-', forma('*welk-, *welg-', 'wet')
+for radice, etimo in ((['*pug-', '*pewǵ-'], '*pewǵ-'), ([], '*pug-')):
+    imp = prova([])
+    imp.voce({'w': 'fukkaną', 'p': 'verb', 't': 'From *pug-, *pewǵ-.', 'g': ['to blow'], 'tpl': [
+        *([{'n': 'root', 'a': {'1': 'gem-pro', '2': 'ine-pro', '3': radice[0], '4': radice[1]}, 'e': ''}] if radice else []),
+        {'n': 'inh', 'a': {'1': 'gem-pro', '2': 'ine-pro', '3': '*pug-, *pewǵ-'}, 'e': '*pug-, *pewǵ-'}]}, lingua_voce='gem-pro', parola='*fukkaną')
+    assert sotto(imp, f'ine-pro:{etimo}') == ['fukkaną'], (radice, imp.relazioni)
 # le radici omografe restano distinte, e così una radice con un identificativo solo
 imp = prova([('grc', 'κείρω', [('ine-pro:*(s)ker-', 'cut')]), ('la', 'curvus', [('ine-pro:*(s)ker-', 'turn')]), ('la', 'caro', [('ine-pro:*(s)ker-', None)]),
              ('grc', 'φημί', [('ine-pro:*bʰeh₂-', 'speak')]), ('la', 'for', [('ine-pro:*bʰeh₂-', None)])])
@@ -1355,6 +1431,29 @@ assert (glossa(imp, 'sla-pro:*bukъ'), glossa(imp, 'sla-pro:*bukъ@beech')) == (
 assert voci(imp, 'bogъ') == ['*bogъ', '*bogъ@god'] and imp.stat['identificativi_di_un_altra_etimologia'] == 3, imp.stat
 # e se la voce di quell'etimologia c'è, è lei (*lěpъ:2)
 assert voci(imp, 'lěpъ') == ['*lěpъ:2'] and sotto(imp, 'sla-pro:*lěpъ:2') == ['lepý', 'лепый'], voci(imp, 'lěpъ')
+# chi cita la parola senza dire quale dice il senso: se è quello dell'altra etimologia, numerata o con l'identificativo, l'arco va a
+# lei (лѣпъ da *lěpъ «beautiful»), se è della prima resta (lep «glue»; диво «astonishment», non *divъ@unusual «astonishing»); di due
+# sensi conta quello della parola che cita (*wistiz «food; stay»: vist «a stay» e wist «food»). E la prima ha la sua glossa
+import wiktionary
+prima, wiktionary.OMOGRAFE_PER_GLOSSA = wiktionary.OMOGRAFE_PER_GLOSSA, (0, 0.0)
+L, V, W = 'sla-pro:*lěpъ', 'sla-pro:*divъ', 'gem-pro:*wistiz'
+imp = prova([('ru', 'лепый', [(L, 'beautiful')]), ('cs', 'lepý', [(L + '#Etymology 2', None)]), ('cu', 'лѣпъ', [(L, None, 'beautiful')]),
+             ('pl', 'lep', [(L, None, 'glue')]), ('uk', 'дивний', [(V, 'unusual', 'astonishing')]), ('ru', 'диво', [(V, None, 'astonishment')]),
+             ('ang', 'weson', [(W, 'being', 'being, stay')]), ('non', 'vist', [(W, None, 'food; stay')], 'a stay'), ('ang', 'wist', [(W, None, 'food; stay')], 'food')])
+imp.precisa_omografe()
+assert sotto(imp, L) == ['lep'] and sotto(imp, L + ':2') == ['lepý', 'лепый', 'лѣпъ'], (sotto(imp, L), sotto(imp, L + ':2'))
+assert sotto(imp, V) == ['диво'] and sotto(imp, V + '@unusual') == ['дивний'], (sotto(imp, V), sotto(imp, V + '@unusual'))
+assert sotto(imp, W) == ['wist'] and sotto(imp, W + '@being') == ['vist', 'weson'], (sotto(imp, W), sotto(imp, W + '@being'))
+wiktionary.OMOGRAFE_PER_GLOSSA = prima
+imp.scrivi(f'{d}/tsv0')
+glosse_scritte = {r.split('\t')[0]: r.rstrip('\n').split('\t')[7] for r in open(f'{d}/tsv0/lessemi.tsv', encoding='utf-8')}
+assert glosse_scritte[f'enwikt:{L}'] == 'glue' and glosse_scritte[f'enwikt:{L}:2'] == 'beautiful', glosse_scritte
+# il trattino che non va a capo e il segno meno sono lo stesso trattino; una parola indoeuropea senza una pagina non viene da un'altra
+# famiglia, per una pagina che la confronta (*mēǵeyos)
+imp = prova([('grc', 'φημί', [('ine-pro:*bʰeh₂-', None)]), ('la', 'for', [('ine-pro:*bʰeh₂\u2011', None)]), ('la', 'fama', [('ine-pro:*bʰeh₂\u2212', None)]),
+             ('sa', 'मेष', [('ine-pro:*mēǵeyos', None), ('cau-cir-pro:*maqa', None)])])
+assert sotto(imp, 'ine-pro:*bʰeh₂-') == ['fama', 'for', 'φημί'] and voci(imp, 'bʰeh₂-') == ['*bʰeh₂-'], imp.lessemi.keys()
+assert sotto(imp, 'ine-pro:*mēǵeyos') == ['मेष'] and not sotto(imp, 'cau-cir-pro:*maqa') and imp.stat['intermedi_pie_da_un_altra_famiglia'] == 1, imp.stat
 # citata solo con l'identificativo, la parola non fa entrare l'altra etimologia della pagina; e la voce resta una
 imp = prova([('pl', 'buk', [('sla-pro:*bukъ', 'beech')]), ('grc', 'τέσσαρες', [(Q, 'four')])])
 assert voci(imp, 'bukъ') == ['*bukъ@beech'] and voci(imp, 'kʷetwóres') == ['*kʷetwóres@four'] and not imp.stat['identificativi_uniti'], imp.lessemi.keys()
@@ -1375,6 +1474,12 @@ assert glossa(prova(due, {K: 'fourfold'}), Q) == 'fourfold' and glossa(prova(due
 assert glossa(prova(due, {K: 'sheepskin', K + '@four': 'four'}), Q) == 'four', 'una glossa senza linea di senso con la pagina non resta'
 assert glossa(prova(due, {}, {K: ('quaternion', True)}), Q) == 'quaternion' and glossa(prova(due, {}, {K: ('quaternion', False)}), Q) == 'four'
 assert glossa(prova(due, {K: 'fourfold'}, {K + '@four': ('tetrad', False)}), Q) == 'tetrad', 'prima ciò da cui è nata una definizione'
+# una riga del registro senza testo, che traduce soltanto una glossa, non porta una glossa che la pagina non ha (*Hsáns «real, true»
+# aveva «best», dalla citazione di un derivato; *moysós «ram» «sheepskin»): né in una voce unita né in un'altra
+assert glossa(prova(due, {}, {K: ('fourfold', False)}), Q) == 'four' and glossa(prova(due, {}, {K: ('fourfold', True)}), Q) == 'fourfold'
+for nata, attesa in ((('best', False), 'essence, being'), (('being', False), 'being'), (('best', True), 'best')):
+    imp = prova([('got', 'waihts', [('gem-pro:*wihtiz', None, nata[0])])], {}, {'enwikt:gem-pro:*wihtiz': nata})
+    assert glossa(imp, 'gem-pro:*wihtiz') == attesa, (nata, attesa)
 # l'albero dei discendenti di una parola unita conta di nuovo: 𐌐𐌄𐌕𐌉𐌓 non ha un'etimologia, e la pagina di *kʷetwóres lo dichiara
 import wiktionary
 imp = prova(due)
@@ -1385,6 +1490,15 @@ prima, wiktionary.DISCENDENTI_DICHIARATI = wiktionary.DISCENDENTI_DICHIARATI, (0
 imp.collega_discendenti([('ine-pro', f'{d}/disc.tsv')])
 wiktionary.DISCENDENTI_DICHIARATI = prima
 assert [r['etimo'] for r in imp.relazioni if r['esito'] == osco] == [K], imp.stat
+# le altre forme che la pagina di un suffisso elenca (*-ę e *-y, le desinenze di un caso) non sono i suoi figli, i discendenti sì
+imp = Importatore()
+y, e_, oy = imp.lessema('sla-pro', '*-y'), imp.lessema('sla-pro', '*-ę'), imp.lessema('ru', '-ы')
+with open(f'{d}/disc_aff.tsv', 'w', encoding='utf-8') as f:
+    f.write('-y\t1\t1\t1\tsla-pro\t*-ę\t\n-y\t1\t1\t1\tru\t-ы\t\n')
+wiktionary.DISCENDENTI_DICHIARATI = (0, 0.0)
+imp.collega_discendenti([('sla-pro', f'{d}/disc_aff.tsv')])
+wiktionary.DISCENDENTI_DICHIARATI = prima
+assert [(r['etimo'], r['esito']) for r in imp.relazioni] == [(y, oy)] and imp.stat['discendenti_affissi_della_stessa_lingua'] == 1, imp.relazioni
 # i registri passano alla voce rimasta, una riga per voce: la definizione nata dalla glossa che la voce ha ora, il campo pieno;
 # e la misura confronta le decisioni con le coppie lette a mano
 imp = prova(due + [('pl', 'buk', [('sla-pro:*bukъ', 'beech')]), ('ru', 'бук', [('sla-pro:*bukъ', None)])])
@@ -1424,6 +1538,138 @@ esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv
 assert 'contro il giudizio 0, coppie da leggere 0' in esito and 'più di uno: 1' in esito, esito
 PY
 rm -rf "$PROVA"
+# di quale omografo è una forma citata, e di quale verbo è un participio: lo dicono le tavole dei verbi, la testata, la pagina stessa,
+# il senso o il testo di chi cita. Prima exculptus andava al primo exculpō («to free from blame»), lendis a lēns «lentil», ἀνιόν ad
+# ἀνέρχομαι, minst «least» a weinig, e chi citava блаженъ o point «past participle of …» al verbo invece che alla stessa parola
+python3 - <<'PY'
+import json, os, subprocess, sys, tempfile
+from wiktionary import Importatore, altro_tema
+tmp = tempfile.mkdtemp()
+def pagina(lingua, parola, pos, sensi, testo='', modelli=(), n=None, forme=(), di=None, variante=None):
+    """Una riga di Kaikki: modelli è un elenco di (nome, argomenti dal secondo, espansione), forme di (forma, segni), di e variante
+    (lemma, segni) il verbo o il nome di cui la pagina è una forma, e il lemma di cui è una grafia."""
+    senso = {'glosses': [sensi]}
+    if di:
+        senso.update(form_of=[{'word': di[0]}], tags=['form-of', *di[1].split()])
+    if variante:
+        senso.update(alt_of=[{'word': variante}], tags=['alt-of', 'alternative'])
+    v = {'word': parola, 'lang_code': lingua, 'pos': pos, 'senses': [senso], 'forms': [{'form': f, 'tags': s.split()} for f, s in forme]}
+    if n:
+        v['etymology_number'] = n
+    if testo:
+        v['etymology_text'] = testo
+        v['etymology_templates'] = [{'name': m, 'args': {'1': lingua, **{str(i): x for i, x in enumerate(a, 2)}}, 'expansion': e} for m, a, e in modelli]
+    return v
+PP = 'participle passive perfect'
+PAGINE = [
+    pagina('la', 'exculpo', 'verb', 'to free from blame', 'From ex- + culpa.', [('af', ('ex-', 'culpa'), 'ex- + culpa')], n=1,
+           forme=[('exculpātus', PP), ('exculpātum', 'accusative supine')]),
+    pagina('la', 'exculpo', 'verb', 'to chisel out, to carve', 'From ex- + sculpō.', [('af', ('ex-', 'sculpō'), 'ex- + sculpō')], n=2,
+           forme=[('exculptus', PP), ('exculptum', 'accusative supine')]),
+    pagina('la', 'exculptus', 'verb', 'chiseled out', di=('exculpō', PP)),
+    pagina('la', 'volo', 'verb', 'to want', 'From *welh₁-.', [('der', ('ine-pro', '*welh₁-'), '*welh₁-')], n=1, forme=[('volēns', 'active participle present')]),
+    pagina('la', 'volo', 'verb', 'to fly', 'From *gʷelH-.', [('der', ('ine-pro', '*gʷelH-'), '*gʷelH-')], n=2, forme=[('volāns', 'active participle present')]),
+    pagina('la', 'volans', 'adj', 'flying', 'Present active participle of volō.'),
+    pagina('la', 'assimulo', 'verb', 'to feign', 'From ad- + simulō.', [('af', ('ad-', 'simulō'), 'ad- + simulō')]),
+    pagina('la', 'assimulatus', 'adj', 'feigned', 'Perfect passive participle of assimulō.'),
+    pagina('la', 'adsimulatus', 'adj', 'alternative form of assimulātus', 'Perfect passive participle of adsimulō.', variante='assimulātus'),
+    pagina('la', 'mille', 'num', 'thousand', 'From Proto-Italic *smīɣeslī.', [('inh', ('itc-pro', '*smīɣeslī'), 'Proto-Italic *smīɣeslī')], n=1),
+    pagina('la', 'mille', 'noun', 'a mile, particularly a Roman mile of 8 stades', 'From mīlle passūs.', [('af', ('passūs',), 'passūs')], n=2),
+    pagina('la', 'milia', 'num', 'nominative plural of mīlle', di=('mīlle', 'nominative plural')),
+    pagina('la', 'lens', 'noun', 'lentil', 'From *lent-.', [('der', ('ine-pro', '*lent-'), '*lent-')], n=1, forme=[('lēns', 'canonical'), ('lentis', 'genitive singular')]),
+    pagina('la', 'lens', 'noun', 'nit', 'From *ḱnid-.', [('der', ('ine-pro', '*ḱnid-'), '*ḱnid-')], n=2, forme=[('lēns', 'canonical'), ('lendis', 'genitive singular')]),
+    pagina('la', 'lendis', 'noun', 'genitive singular of lēns', di=('lēns', 'genitive singular')),
+    pagina('la', 'comprimo', 'verb', 'to press together', 'From com- + premō.', [('af', ('com-', 'premō'), 'com- + premō')]),
+    pagina('la', 'compressus', 'verb', 'compressed', di=('comprimō', PP), n=1),
+    pagina('la', 'compressus', 'adj', 'compressed', 'Perfect passive participle of comprimō.', n=1),
+    pagina('la', 'compressus', 'noun', 'a pressing, an embrace', 'From comprimō + -tus.', [('af', ('comprimō', '-tus'), 'comprimō + -tus')], n=2),
+    pagina('la', 'inseco', 'verb', 'to cut up', 'From in- + secō.', [('af', ('in-', 'secō'), 'in- + secō')]),
+    pagina('la', 'insectus', 'verb', 'cut up', di=('īnsecō', PP), n=1),
+    pagina('la', 'insectus', 'adj', 'uncut, whole', 'From in- + sectus.', [('af', ('in-', 'sectus'), 'in- + sectus')], n=2),
+    pagina('la', 'lego', 'verb', 'to read', 'From *leǵ-.', [('der', ('ine-pro', '*leǵ-'), '*leǵ-')]),
+    pagina('la', 'lectus', 'verb', 'read', di=('legō', PP), n=1),
+    pagina('la', 'lectus', 'noun', 'bed', 'From *legʰ-.', [('der', ('ine-pro', '*legʰ-'), '*legʰ-')], n=2),
+    pagina('cu', 'блажити', 'verb', 'to bless', 'From *bolžiti.', [('inh', ('sla-pro', '*bolžiti'), '*bolžiti')]),
+    pagina('cu', 'блаженъ', 'verb', 'passive participle of блажити', di=('блажити', 'participle passive')),
+    pagina('cu', 'блаженъ', 'adj', 'blissful, happy, blessed', 'From благъ + -ьнъ.', [('af', ('благъ', '-ьнъ'), 'благъ + -ьнъ')]),
+    pagina('fr', 'poindre', 'verb', 'to sting', 'From Latin pungere.', [('inh', ('la', 'pungere'), 'Latin pungere')]),
+    pagina('fr', 'point', 'verb', 'past participle of poindre', di=('poindre', 'participle past')),
+    pagina('fr', 'point', 'noun', 'point', 'From Latin punctum.', [('inh', ('la', 'pūnctum'), 'Latin pūnctum')]),
+    pagina('grc', 'ἀνέρχομαι', 'verb', 'to go up', 'From ἀνᾰ- + ἔρχομαι.', [('af', ('ἀνᾰ-', 'ἔρχομαι'), 'ἀνᾰ- + ἔρχομαι')]),
+    pagina('grc', 'ἀνιόν', 'verb', 'neuter nominative present participle of ἀνέρχομαι', di=('ἀνέρχομαι', 'neuter participle present')),
+    pagina('nl', 'weinig', 'adj', 'little, few', 'From Old Dutch *wēnag.', [('inh', ('odt', '*wēnag'), 'Old Dutch *wēnag')]),
+    pagina('nl', 'minst', 'adj', 'superlative degree of weinig', di=('weinig', 'superlative')),
+    pagina('nl', 'snel', 'adj', 'fast', 'From Old Dutch snel.', [('inh', ('odt', 'snel'), 'Old Dutch snel')]),
+    pagina('nl', 'snelst', 'adj', 'superlative degree of snel', di=('snel', 'superlative')),
+    pagina('nl', 'uitbouwen', 'noun', 'plural of uitbouw', di=('uitbouw', 'plural')),
+    pagina('en', 'tender', 'adj', 'sensitive', 'From Latin tener.', [('der', ('la', 'tener'), 'Latin tener')], n=1),
+    pagina('en', 'tender', 'verb', 'to offer', 'From Latin tendere.', [('der', ('la', 'tendere'), 'Latin tendere')], n=2),
+    pagina('en', 'tenderest', 'adj', 'superlative form of tender', di=('tender', 'superlative'))]
+imp = Importatore()
+for lingua in ('la', 'cu', 'fr', 'grc', 'nl', 'en'):
+    subprocess.run([sys.executable, 'filtra.py', f'{tmp}/{lingua}.lemmi', f'{tmp}/{lingua}.glosse'], check=True, stderr=subprocess.DEVNULL,
+                   input=''.join(json.dumps(v, ensure_ascii=False) + '\n' for v in PAGINE if v['lang_code'] == lingua).encode(),
+                   env={**os.environ, 'LINGUA': lingua, 'FORME': f'{tmp}/{lingua}.forme'})
+    imp.carica_chiusura(lingua, f'{tmp}/{lingua}.lemmi', f'{tmp}/{lingua}.forme', f'{tmp}/{lingua}.glosse')
+for lingua, parola, pos, senso, testo, nome, args, e in [
+        ('en', 'exsculpt', 'verb', 'to cut out', 'From Latin exculptus.', 'der', ('la', 'exculptus'), 'Latin exculptus'),
+        ('en', 'volant', 'adj', 'flying', 'From Latin volāns.', 'der', ('la', 'volāns'), 'Latin volāns'),
+        ('pt', 'assemelhado', 'adj', 'similar', 'From Latin adsimulātus.', 'der', ('la', 'adsimulātus'), 'Latin adsimulātus'),
+        ('it', 'miglia', 'noun', 'miles', 'From Latin mīlia (“miles”).', 'inh', ('la', 'mīlia', '', 'miles'), 'Latin mīlia (“miles”)'),
+        ('it', 'lendine', 'noun', 'nit', 'From Latin lendis.', 'inh', ('la', 'lendis'), 'Latin lendis'),
+        ('it', 'compressare', 'verb', 'to press', 'From Latin compressus, the past participle of comprimō.', 'der', ('la', 'compressus'), 'Latin compressus'),
+        ('en', 'insect', 'noun', 'insect', 'From Latin īnsectus, perfect passive participle of īnsecō.', 'der', ('la', 'īnsectus'), 'Latin īnsectus'),
+        ('it', 'insetto', 'noun', 'insect', 'From Latin insectus (“notched”).', 'der', ('la', 'insectus', '', 'notched'), 'Latin insectus (“notched”)'),
+        ('es', 'leído', 'adj', 'read', 'From Latin lēctus, past participle of legō.', 'inh', ('la', 'lēctus'), 'Latin lēctus'),
+        ('it', 'letto', 'noun', 'bed', 'From Latin lectus (“bed”).', 'inh', ('la', 'lectus', '', 'bed'), 'Latin lectus (“bed”)'),
+        ('ru', 'блаженный', 'adj', 'blissful', 'Borrowed from Old Church Slavonic блаженъ, passive participle of блажити.', 'bor', ('cu', 'блаженъ'), 'Old Church Slavonic блаженъ'),
+        ('fr', 'pointer', 'verb', 'to point to', 'From point + -er, from the past participle of poindre.', 'af', ('point', '-er'), 'point + -er'),
+        ('en', 'anion', 'noun', 'ion', 'From Ancient Greek ἀνιόν (anión), neuter present participle of ἄνειμι (áneimi, “go up”).', 'lbor', ('grc', 'ἀνιόν'), 'Ancient Greek ἀνιόν (anión)'),
+        ('da', 'minst', 'adj', 'least', 'From Dutch minst.', 'bor', ('nl', 'minst'), 'Dutch minst'),
+        ('da', 'snelst', 'adj', 'fastest', 'From Dutch snelst.', 'bor', ('nl', 'snelst'), 'Dutch snelst'),
+        ('da', 'tenderest', 'adj', 'most sensitive', 'From English tenderest.', 'bor', ('en', 'tenderest'), 'English tenderest')]:
+    imp.voce({'w': parola, 'l': lingua, 'p': pos, 't': testo, 'g': [senso], 'se': {'s': [[senso, '']], 'p': pos},
+              'tpl': [{'n': nome, 'a': {'1': lingua, **{str(i): x for i, x in enumerate(args, 2)}}, 'e': e}]}, lingua_voce=lingua, parola=parola)
+imp.voce({'w': 'uitbouw', 'l': 'nl', 'p': 'noun', 't': 'Deverbal from uitbouwen or from uit + bouw.', 'g': ['annex'], 'tpl': [
+    {'n': 'der', 'a': {'1': 'nl', '2': 'nl', '3': 'uitbouwen', 'prima': '1'}, 'e': 'uitbouwen'},
+    {'n': 'af', 'a': {'1': 'nl', '2': 'uit', '3': 'bouw', 'altra': '1'}, 'e': 'uit + bouw'}]}, lingua_voce='nl', parola='uitbouw')
+imp.collega_participi(); imp.chiudi(3); imp.collega_participi(); imp.lega_participi_muti()
+for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali', 'togli_cicli'):
+    getattr(imp, passo)()
+def etimi(k):
+    return [(r['etimo'][7:], r['tipo'], r['forma']) for r in imp.relazioni if r['esito'] == 'enwikt:' + k and r['ipotesi'] == f'enwikt:{k}#wikt']
+scelta = lambda k, e: imp.scelta_omografo.get(('enwikt:' + k, 'enwikt:' + e))
+# le tavole dei verbi (exculptus) e la testata (lendis); una forma flessa è del suo lemma, qualunque sia il senso con cui la citano
+assert etimi('la:exculptus') == [('la:exculpo:2', 'derivazione', None)] and etimi('la:lendis') == [('la:lens:2', 'generico', None)], (etimi('la:exculptus'), etimi('la:lendis'))
+assert etimi('la:volans') == [('la:volo:2', 'generico', None)], etimi('la:volans')          # «Present active participle of volō», nel testo
+assert etimi('la:milia') == [('la:mille', 'generico', None)] and scelta('la:milia', 'la:mille') == 'flessione', (etimi('la:milia'), imp.scelta_omografo)
+# il verbo nominato non ha una pagina con un'etimologia: vale il participio di cui la pagina è la variante
+assert etimi('la:adsimulatus') == [('la:assimulatus', 'variante', None)], etimi('la:adsimulatus')
+# la sezione che si dichiara il participio lo resta, senza che i sensi la spostino sul nome («a pressing»)
+assert etimi('it:compressare') == [('la:compressus', 'generico', None)] and scelta('it:compressare', 'la:compressus') == 'participio', imp.scelta_omografo
+# il participio che la pagina non ha come lemma: la citazione va al verbo, e la sua voce viene dal verbo se la citano con un senso
+# suo (insetto «notched»), non con quello del lemma (letto «bed»)
+assert etimi('en:insect') == [('la:inseco', 'generico', 'īnsectus')] and etimi('la:insectus') == [('la:inseco', 'derivazione', None)], (etimi('en:insect'), etimi('la:insectus'))
+assert etimi('es:leído') == [('la:lego', 'eredita', 'lēctus')] and etimi('it:letto') == [('la:lectus', 'eredita', None)] and not etimi('la:lectus'), etimi('la:lectus')
+# il participio che è la stessa parola del lemma: lo dicono i sensi, tra due parole della stessa parte del discorso o nella base di un derivato
+assert etimi('ru:блаженный') == [('cu:блаженъ', 'prestito', None)] and etimi('cu:блаженъ')[0][0] == 'cu:благъ', etimi('ru:блаженный')
+assert etimi('fr:pointer') == [('fr:point', 'derivazione', None)] and imp.stat['participi_stessa_parola_del_lemma'] == 2, (etimi('fr:pointer'), imp.stat)
+# chi cita ἀνιόν dice che è di ἄνειμι, da εἶμι, non di ἀνέρχομαι; e un superlativo di un altro tema non viene dal suo positivo
+assert etimi('en:anion')[0][0] == 'grc:ἀνιόν' and not etimi('grc:ἀνιόν'), etimi('grc:ἀνιόν')
+assert not etimi('nl:minst') and etimi('nl:snelst') == [('nl:snel', 'derivazione', None)], (etimi('nl:minst'), etimi('nl:snelst'))
+assert altro_tema('besser', 'gut') and altro_tema('najlepszy', 'dobry') and altro_tema('ellri', 'gamall')
+assert not any(altro_tema(*x) for x in (('najświętszy', 'święty'), ('fortissimus', 'fortis'), ('yngre', 'ung'), ('वरिष्ठ', 'उरु')))
+# una forma da cui la pagina del suo lemma dice che lui deriva non si lega anche al contrario: uitbouwen, plurale di uitbouw
+assert etimi('nl:uitbouw') == [('nl:uitbouwen', 'generico', None)] and not etimi('nl:uitbouwen'), (etimi('nl:uitbouw'), etimi('nl:uitbouwen'))
+assert imp.stat['forme_di_un_loro_derivato'] >= 1 and not imp.stat['archi_tolti_per_cicli'], imp.stat
+# il positivo di un superlativo è l'aggettivo, anche se la pagina ha un verbo omografo (tender «to offer»)
+assert etimi('en:tenderest') == [('en:tender', 'derivazione', None)], etimi('en:tenderest')
+# di più forme attestate nello stesso modello vale la prima, anche se è un'altra ad avere una pagina («bøna, bøn»: bøn è «preghiera»);
+# tra due che differiscono per la maiuscola, il nome comune
+assert imp.una_forma('la', 'lendina, lens') == 'lendina' and imp.una_forma('la', 'Lens, lens') == 'lens', imp.una_forma('la', 'Lens, lens')
+print('forme e participi:', imp.stat['omografi_dalla_flessione'] + imp.stat['omografi_dalla_flessione_cambiati'], 'omografi dalla flessione,',
+      imp.stat['participi_alla_variante'], 'alla variante,', imp.stat['gradi_di_un_altro_tema'], 'superlativo di un altro tema')
+PY
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia
 # (esempio/collegamenti.jsonl, righe minime di Kaikki): κίδναμαι è una variante di σκεδάννυμι, e *ḱís la seconda ipotesi;
 # prima restava solo la seconda, accolta. Mai «Related to» (bagliore, sqaroj) né un'altra etimologia della stessa pagina
@@ -1448,8 +1694,10 @@ assert esiti['κίδναμαι'] == {A: [('σκεδάννυμι', 'variante')], 
 assert esiti['colmare'] == {A: [('colmo', 'generico')], B: [('cumulo', 'generico')]}, esiti['colmare']
 assert esiti['malvar'][A] == [('mal', 'generico')] and esiti['malvar'][B] == [('balwōną', 'generico')], esiti['malvar']
 assert [x for (s, _), a in esiti['shtërras'].items() for x in a if s == 'accolta'] == [('shtëroj', 'variante')], esiti['shtërras']
-for parola, prima, seconda in [('cornupetus', 'cornupeta', 'cornu'), ('stator', 'stationary', 'stator')]:
-    assert esiti[parola][('accolta', 3)][0][0] == prima and esiti[parola][B][0][0] == seconda, esiti[parola]
+# in un'altra frase la seconda ipotesi non toglie certezza alla prima (cornupetus); un «or» nella stessa frase sì, anche se il modello
+# viene dopo («From stationary or static by analogy with rotor; alternatively from a hypothetical Latin stātor»)
+for parola, certezza, prima, seconda in [('cornupetus', 3, 'cornupeta', 'cornu'), ('stator', 2, 'stationary', 'stator')]:
+    assert esiti[parola][('accolta', certezza)][0][0] == prima and esiti[parola][B][0][0] == seconda, esiti[parola]
 assert esiti['snide'][('accolta', 3)] == [('snithe', 'generico')], esiti['snide']
 assert esiti['bagliore'] == {A: [('baidan', 'prestito')]} and 'sqaq' not in str(esiti['sqaroj']) and 'celibate' not in str(esiti['celibate']), esiti
 print('collegamenti: la prima ipotesi di', len(esiti) - 3, 'voci si legge anche senza un modello')
@@ -1490,7 +1738,7 @@ VOCI = [
      [der('en', 'fr', 'habitacle', 'French habitacle'), der('en', 'es', 'bitácula', 'Spanish bitácula')]),
     ('es', 'Spanish', 'soterrar', 'From tierra, or possibly a Late Latin subterrō, subterrāre, from Latin sub + terra.',
      [['tierra', 'tierra#Spanish'], ['subterrō', 'subterro#Latin'], ['subterrāre', 'subterro#Latin']],
-     [der('es', 'LL.', 'subterrō, subterrāre', 'Late Latin subterrō, subterrāre', 'inh'), der('es', 'la', 'sub', 'Latin sub')]),
+     [der('es', 'LL.', '', 'Late Latin subterrō, subterrāre', 'inh', **{'4': 'subterrō, subterrāre'}), der('es', 'la', 'sub', 'Latin sub')]),
     ('ca', 'Catalan', 'nus', 'Possibly a deverbal of nusar, from Vulgar Latin *nōdāre, from Latin nōdus. Alternatively, from the plural of nu, '
      'from older Old Catalan nuu, from Vulgar Latin *nūdus, alteration of Latin nōdus.', [['nusar', 'nusar#Catalan'], ['nuu', 'nuu#Old Catalan']],
      [der('ca', 'VL.', '*nōdāre', 'Vulgar Latin *nōdāre'), der('ca', 'la', 'nōdus', 'Latin nōdus'), der('ca', 'roa-oca', 'nuu', 'Old Catalan nuu', 'inh'),
@@ -1510,13 +1758,49 @@ VOCI = [
     ('nl', 'Dutch', 'neger', 'From earlier negro or from French nègre (“black person”), from Latin niger (“black”).', [['negro', 'negro#Dutch']],
      [der('nl', 'fr', 'nègre', 'French nègre (“black person”)'), der('nl', 'la', 'niger', 'Latin niger (“black”)')]),
     ('ro', 'Romanian', 'comânji', 'Probably from mânji, or possibly from Latin commingere, or influenced by it.', [['mânji', 'mânji#Romanian']],
-     [der('ro', 'la', 'commingere', 'Latin commingere', 'inh')])]
+     [der('ro', 'la', 'commingere', 'Latin commingere', 'inh')]),
+    ('gem-pro', 'Proto-Germanic', 'skurtaz', 'Deverbal from *skertaną (“to cut (off), shorten”) or the iterative *skurttōną (compare *skurtōną, possibly '
+     'continuing it), perhaps from Proto-Indo-European *(s)kerdʰ- (“to cut up”), assuming the Germanic *-t- was originally *-tt-.',
+     [['*skertaną', 'Reconstruction:Proto-Germanic/skertaną'], ['*skurttōną', 'Reconstruction:Proto-Germanic/skurttōną']],
+     [der('gem-pro', 'ine-pro', '*(s)kerdʰ-', 'Proto-Indo-European *(s)kerdʰ- (“to cut up”)')]),
+    ('lv', 'Latvian', 'latvis', 'Presumably from earlier *latuvis or *latavis, apparently from a proper name *Latuva or *Latava, applying to some region or '
+     'river, perhaps from Proto-Indo-European *lat- (“to flow”).', [['*latuvis', 'Reconstruction:Latvian/latuvis'], ['*latavis', 'Reconstruction:Latvian/latavis']],
+     [der('lv', 'ine-pro', '*lat-', 'Proto-Indo-European *lat- (“to flow”)')]),
+    ('nb', 'Norwegian Bokmål', 'fiskeri', 'From fiske or fisk + -eri.', [['fiske', 'fiske#Norwegian Bokmål'], ['fisk', 'fisk#Norwegian Bokmål']],
+     [{'name': 'suffix', 'args': {'1': 'nb', '2': 'fisk', '3': 'eri'}, 'expansion': 'fisk + -eri'}]),
+    ('la', 'Latin', 'narro', 'From earlier nārō, for Proto-Italic *gnārāō (“to make known, tell”), denominal from gnārus; or less likely for Proto-Italic '
+     '*gnārurāō. Ultimately from Proto-Indo-European *ǵneh₃- (“to know”).', [['nārō', 'naro#Latin'], ['gnārus', 'gnarus#Latin']],
+     [der('la', 'itc-pro', '*gnārāō', 'Proto-Italic *gnārāō (“to make known, tell”)'), der('la', 'itc-pro', '*gnārurāō', 'Proto-Italic *gnārurāō')]),
+    ('la', 'Latin', 'caupulus', 'Perhaps from earlier *calpulus, from or related to Ancient Greek κάλπις (kálpis, “pitcher, vessel”). An earlier suggestion '
+     'linked it to caudex.', [['*calpulus', 'Reconstruction:Latin/calpulus'], ['caudex', 'caudex#Latin']],
+     [der('la', 'grc', 'κάλπις', 'Ancient Greek κάλπις (kálpis, “pitcher, vessel”)')]),
+    ('es', 'Spanish', 'rizar', 'From rizo or from erizar. Perhaps partly an adaptation of Italian arricciare; compare also Portuguese riçar.',
+     [['rizo', 'rizo#Spanish'], ['erizar', 'erizar#Spanish']], [der('es', 'it', 'arricciare', 'Italian arricciare')]),
+    ('ro', 'Romanian', 'îngrășa', 'From gras or a Vulgar Latin root *ingrassiāre, from grassus, from Latin crassus (“thick, fat”).', [['gras', 'gras#Romanian']],
+     [der('ro', 'VL.', '-', 'Vulgar Latin', 'inh'), der('ro', 'la', 'crassus', 'Latin crassus (“thick, fat”)', 'inh')]),
+    ('fr', 'French', 'entraver', 'Possibly from en- + tref, or borrowed from Old Occitan entravar, from trau, from Latin trabem.',
+     [['en-', 'en-#French'], ['tref', 'tref#French']],
+     [der('fr', 'pro', 'entravar', 'Old Occitan entravar', 'bor'), der('fr', 'la', 'trabem', 'Latin trabem')]),
+    ('oc', 'Occitan', 'engolir', 'From gola, or from an Old Occitan engolir, from a Vulgar Latin *ingullīre, from Latin gula.', [['gola', 'gola#Occitan']],
+     [der('oc', 'pro', 'engolir', 'Old Occitan engolir', 'inh'), der('oc', 'VL.', '*ingullīre', 'Vulgar Latin *ingullīre', 'inh'),
+      der('oc', 'la', 'gula', 'Latin gula')]),
+    ('gem-pro', 'Proto-Germanic', 'saulijaną', 'From *saulijǭ (“filth, manure”) or directly from its antecedent Proto-Indo-European *sowl-, a metathetic '
+     'alteration of *solw- (“dusky, dirty, grey”).', [['*saulijǭ', 'Reconstruction:Proto-Germanic/saulijǭ']],
+     [der('gem-pro', 'ine-pro', '*sowl-', 'Proto-Indo-European *sowl-')]),
+    ('gl', 'Galician', 'escotar', 'Perhaps a variant of coto (“stump”), or from Old French escot (“payment”).', [['coto', 'coto#Galician']],
+     [der('gl', 'fro', 'escot', 'Old French escot (“payment”)')]),
+    ('ar', 'Arabic', 'دالية', 'From دَلْو (dalw, “bucket”) or related دَلَا (dalā, “to suspend, to let down in the water”) in the sense of a waterwheel; '
+     'in all other senses presumed semantic loan from Aramaic דָלִיתָא (dālīṯā, “vine; varicose vein”).', [['دَلْو', 'دلو#Arabic'], ['دَلَا', 'دلا#Arabic']],
+     [{'name': 'ar-root', 'args': {'1': 'د ل و'}, 'expansion': 'د ل و'}, der('ar', 'arc', 'דָלִיתָא', 'Aramaic דָלִיתָא (dālīṯā, “vine; varicose vein”)', 'sl')])]
 # le parole che hanno una pagina: tra due ipotesi alla pari conta (grinniken, neger), se il testo ne preferisce una no (comânji)
 PAGINE = {'grinniken': ('nl', 'grijnen'), 'neger': ('fr', 'nègre'), 'comânji': ('la', 'commingere')}
-tmp, esiti, esterni = tempfile.mkdtemp(), {}, {}
+# la prima parola che ha un'etimologia resta accolta (Ost, dal medio alto tedesco)
+ETIMI = {'Osten': ('Ost', 'gmh', 'ōst')}
+tmp, esiti, esterni, glosse = tempfile.mkdtemp(), {}, {}, {}
 for lingua, nome, parola, testo, links, tpl in VOCI:
     riga = json.dumps({'word': parola, 'lang_code': lingua, 'lang': nome, 'pos': 'noun', 'etymology_text': testo, 'etymology_links': links,
-                       'etymology_templates': tpl, 'senses': [{'glosses': ['x']}]}, ensure_ascii=False)
+                       'etymology_templates': tpl, 'senses': [{'glosses': ['x']}],
+                       **({'original_title': f'Reconstruction:{nome}/{parola}'} if lingua == 'gem-pro' else {})}, ensure_ascii=False)
     subprocess.run([sys.executable, 'filtra.py', f'{tmp}/out.jsonl', f'{tmp}/gl.tsv'], input=riga.encode(), stderr=subprocess.DEVNULL,
                    env={**os.environ, 'LINGUA': lingua}, check=True)
     imp = Importatore()
@@ -1526,17 +1810,29 @@ for lingua, nome, parola, testo, links, tpl in VOCI:
         imp.carica_chiusura(PAGINE[parola][0], os.devnull, glosse=f'{tmp}/pagine.tsv')
     for x in map(json.loads, open(f'{tmp}/out.jsonl', encoding='utf-8')):
         esterni[parola] = etimo_esterno(lingua, x)
-        imp.voce(x, lingua_voce=lingua, parola=parola)
+        imp.voce(x, lingua_voce=lingua, parola='*' + parola if x.get('rec') else parola)
     voti = {imp.lessemi[a]['lemma']: [imp.lessemi[e[0]]['lemma'] for e in conta] for a, conta in imp.intermedi.items()}
-    imp.accogli_principali()
-    imp.promuovi_alternative()
+    glosse[parola] = {imp.lessemi[e]['lemma']: g for (_, e), g in imp.glossa_arco.items()}
+    if parola in ETIMI:
+        w, l, etimo = ETIMI[parola]
+        imp.voce({'w': w, 'p': 'noun', 't': f'From {etimo}.', 'g': ['x'], 'tpl': [{'n': 'inh', 'a': {'1': lingua, '2': l, '3': etimo}, 'e': etimo}]},
+                 lingua_voce=lingua, parola=w)
+    for passo in ('risolvi_intermedi', 'accogli_principali', 'scegli_alla_pari', 'promuovi_alternative'):
+        getattr(imp, passo)()
+    k0 = imp.chiave_di(lingua, '*' + parola if lingua == 'gem-pro' else parola)
     esiti[parola] = ({(h['stato'], h['confidenza']): [imp.lessemi[r['etimo']]['lemma'] for r in imp.relazioni if r['ipotesi'] == h['chiave']]
-                      for h in imp.ipotesi.values()}, voti)
+                      for h in imp.ipotesi.values() if h['esito'] == k0}, voti)
 A, B = ('accolta', 2), ('alternativa', 2)
 assert esiti['Osten'] == ({A: ['Ost'], B: ['ostan']}, {'ostan': ['austrą']}), esiti['Osten']
 assert esiti['þursdæg'][0] == {A: ['þōrsdagr'], B: ['þunresdæg']}, esiti['þursdæg']
-for parola, etimo in [('noj', 'jьnogъ'), ('gandalla', '𐍅𐌰𐌽𐌳𐌾𐌰𐌽'), ('pompelmoes', 'limões'), ('nøle', 'nölen')]:
+for parola, etimo in [('noj', 'jьnogъ'), ('gandalla', '𐍅𐌰𐌽𐌳𐌾𐌰𐌽'), ('pompelmoes', 'limões'), ('nøle', 'nölen'), ('skurtaz', '(s)kerdʰ-'),
+                      ('latvis', 'lat-'), ('caupulus', 'κάλπις')]:
     assert [x for x in esiti[parola][0].values()] == [[etimo]], (parola, esiti[parola])
+# la prima parola letta dal testo non toglie il primo posto alla radice semitica che la pagina dichiara (دالية)
+assert esiti['دالية'][0] == {A: ['د ل و'], B: ['דליתא']}, esiti['دالية']
+# né se tra la prima parola e l'«or» c'è un modello che la catena non leggerebbe («nārō, for Proto-Italic *gnārāō …; or less likely …»): narro
+# restava su nārō, senza radice; e il testo «from or related to κάλπις» (caupulus) dà κάλπις, come «X or the iterative Y, perhaps from Z»
+assert esiti['narro'][0] == {('accolta', 3): ['gnārāō'], B: ['gnārurāō']}, esiti['narro']
 # «From melk or melke + ku» è «(melk o melke) + ku»: il secondo elemento vale per tutte e due (nel secondo giro del 24 dicembre 2026 40
 # composti lo perdevano); non quando la prima parola contiene già la voce, o la seconda comincia con un prefisso
 assert esiti['melkeku'][0] == {A: ['melk', 'ku'], B: ['melke', 'ku']} and esiti['voorzet'][0] == {A: ['voorzetten'], B: ['voor', 'zet']}, esiti
@@ -1555,6 +1851,14 @@ assert esiti['bergis'][0] == {A: ['berg'], B: ['bergsäker']} and esiti['ammanto
 # due ipotesi alla pari, e solo la parola della seconda ha una pagina: resta accolta lei (*sokolъ restava su *sokotati, senza niente sotto)
 assert esiti['grinniken'][0] == {A: ['grijnen'], B: ['grinnen']} and esiti['neger'][0] == {A: ['nègre'], B: ['negro']}, esiti
 assert esiti['comânji'][0] == {A: ['mânji'], B: ['commingere']}, esiti['comânji']
+# e se nessuna delle due ha una pagina, quella che a catene lette porta a un'etimologia, o a una forma ricostruita di un'altra lingua
+assert esiti['engolir'][0] == {A: ['engolir'], B: ['gola']} and esiti['entraver'][0] == {A: ['entravar'], B: ['en-', 'tref']} or \
+    esiti['entraver'][0] == {A: ['entravar'], B: ['tref']}, (esiti['engolir'], esiti['entraver'])
+assert esiti['saulijaną'][0] == {A: ['sowl-'], B: ['saulijǭ']} and esiti['fiskeri'][0] == {A: ['fiske'], B: ['fisk']}, (esiti['saulijaną'], esiti['fiskeri'])
+# l'«or» nella stessa frase toglie certezza alla prima anche se il modello dell'altra viene più avanti
+assert esiti['rizar'][0] == {A: ['rizo'], B: ['arricciare']} and esiti['îngrășa'][0] == {A: ['gras'], B: ['crassus']}, (esiti['rizar'], esiti['îngrășa'])
+# la glossa della prima parola resta, e sceglie tra gli omografi (coto «stump», non coto «hunting ground»)
+assert glosse['escotar']['coto'] == 'stump' and glosse['saulijaną']['saulijǭ'] == 'filth, manure', glosse
 print('prima ipotesi collegata: l\'altra resta in', sum(B in e for e, _ in esiti.values()), 'voci, e quattro letture da non fare')
 PY
 python3 - <<'PY'
@@ -2096,6 +2400,15 @@ for _rovescio in (False, True):
     # senza un ciclo la prima ipotesi resta accolta e l'altra un'alternativa
     assert _a_vicenda('colmare', 'colmo', ('la', 'cumulo'), 'colmata', _rovescio) == \
         ({'colmare': (2, ['colmo']), 'colmata': (3, ['colmare'])}, ['enwikt:it:colmare#wikt-o1'])
+# alla stessa certezza degli archi cade quello che nessuna pagina dichiara (uitbouwen, forma di uitbouw, contro la pagina di uitbouw)
+imp = Importatore()
+_ub, _ubn = imp.lessema('nl', 'uitbouw'), imp.lessema('nl', 'uitbouwen')
+for _e, _o, _c, _nota in ((_ubn, _ub, 3, None), (_ub, _ubn, 2, 'Deverbal from uitbouwen or from uit + bouw.')):
+    imp.ipotesi[_e] = {'chiave': _e + '#wikt', 'esito': _e, 'stato': 'accolta', 'confidenza': _c, 'origine': 'etimo', 'etichetta': 'Wiktionary', 'nota': _nota}
+    imp.relazioni.append({'chiave': _e + '#wikt#0', 'ipotesi': _e + '#wikt', 'etimo': _o, 'esito': _e, 'tipo': 'generico', 'ordine': 1, 'affisso': None,
+                          'conf': 2, 'forma': None})
+imp.togli_cicli()
+assert [(r['esito'], r['etimo']) for r in imp.relazioni] == [(_ub, _ubn)], imp.relazioni
 # «<id:?>» non è un identificativo; le forme in «-» delle protolingue figlie e i temi nominali PIE non sono radici
 from wiktionary import forma_ricostruita
 assert imp.lessema('ine-pro', '*seyb-', ident='?') == imp.lessema('ine-pro', '*seyb-')
