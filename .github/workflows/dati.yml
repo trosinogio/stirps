@@ -343,6 +343,11 @@ jobs:
           python3 controlla_omografe.py /tmp/glosse_radici.tsv /tmp/omografe_fuori.tsv | tee /tmp/omografe.txt
           echo "::notice title=Radici omografe::$(head -2 /tmp/omografe.txt | tr '\n' ' ')"
           python3 -c "import json; s = json.load(open('dati/it/rapporto_parser.json')); print('::notice title=Omografe per glossa::' + str({k: v for k, v in s.items() if k.startswith('omografe')}))" || true
+          # le omografe delle parole ricostruite (precisa_omografi_ricostruiti): la misura di ogni regola sul banco dichiarato e gli
+          # archi per esito. Quelli nuovi si leggono nel ramo di servizio misure-discendenti (omografi_ricostruiti.tsv) e si
+          # aggiungono a import/esempio/omografi_ricostruiti_letti.tsv
+          python3 controlla_omografi_ricostruiti.py dati/it/tsv/omografi_ricostruiti.tsv dati/it/rapporto_parser.json esempio/omografi_ricostruiti_letti.tsv | tee /tmp/omografi_ricostruiti.txt
+          echo "::notice title=Omografe ricostruite::$(tr '\n' ' ' < /tmp/omografi_ricostruiti.txt | cut -c1-1500)"
 
       - name: Discendenti dichiarati
         continue-on-error: true
@@ -354,7 +359,7 @@ jobs:
           python3 -c "import json; s = json.load(open('dati/it/rapporto_parser.json')); print('::notice title=Discendenti collegati::' + str({k: v for k, v in s.items() if k.startswith('discendenti')}))" || true
           for f in dati/*/discendenti.tsv; do l=$(basename $(dirname $f)); sed "s/^/$l\t/" $f; done | gzip -9 > /tmp/discendenti.tsv.gz
           # la sandbox di Claude non scarica gli artefatti: l'albero va anche su un ramo di servizio senza storia
-          rm -rf /tmp/misure && mkdir /tmp/misure && cd /tmp/misure && git init -q && cp /tmp/discendenti.tsv.gz /tmp/discendenti.txt /tmp/discendenti_archi.tsv . 2>/dev/null
+          rm -rf /tmp/misure && mkdir /tmp/misure && cd /tmp/misure && git init -q && cp /tmp/discendenti.tsv.gz /tmp/discendenti.txt /tmp/discendenti_archi.tsv "$GITHUB_WORKSPACE/import/dati/it/tsv/omografi_ricostruiti.tsv" . 2>/dev/null
           gzip -9 discendenti_archi.tsv
           git add -A && git -c user.name=dati -c user.email=dati@users.noreply.github.com commit -qm "Discendenti dichiarati: l'albero e la misura"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/misure-discendenti

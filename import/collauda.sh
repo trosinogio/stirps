@@ -379,6 +379,19 @@ for _lingua in ('enm', 'sco'):
     imp.radici = {(belu, bhelgh), (barjhis, bhelgh)}
     imp.chiudi_su_radici()
     assert [r['etimo'] for r in imp.relazioni if r['esito'] == tema] == [bhelgh], (_lingua, [r for r in imp.relazioni if r['esito'] == tema])
+# una co-forma con due radici dichiarate (*pleh₂-no-s, accanto a *pl̥h₂-nó-s) prende sempre la stessa, prima la precisa: l'insieme
+# delle radici non ha un ordine, e due giri sugli stessi dump le davano ora l'una ora l'altra
+for _verso in (1, -1):
+    imp = Importatore()
+    piano, intera, co_forma = imp.lessema('la', 'planus'), imp.lessema('ine-pro', '*pl̥h₂-nó-s'), imp.lessema('ine-pro', '*pleh₂-no-s')
+    generica, precisa = imp.lessema('ine-pro', '*pleh₂-'), imp.lessema('ine-pro', '*pleh₂-', ident='flat')
+    arco(imp, piano, intera)
+    arco(imp, intera, generica)
+    arco(imp, piano, co_forma, piano + '#wikt-alt1')
+    imp.ipotesi[piano + '#wikt-alt1']['stato'] = 'alternativa'
+    imp.radici = [(piano, generica), (piano, precisa)][::_verso]
+    imp.co_forme_sulla_radice()
+    assert [r['etimo'] for r in imp.relazioni if r['esito'] == co_forma] == [precisa], (_verso, imp.relazioni)
 # una parola con la sua pagina, che non dichiara una radice, non la prende da due voti lontani se non ne ha la forma intera,
 # laringali comprese: *h₁nómn̥ «nome» stava sotto *nem-, *pótis «signore» sotto *peh₃- «bere», *h₁en (la pagina è *h₁én)
 # sotto *h₂en-. *pénkʷe resta sotto *penkʷ-; senza una pagina, con il voto di un figlio o con sette voti il ripiego vale
@@ -1590,6 +1603,132 @@ for giro in range(2):          # ripeterlo non cambia niente
 # non sono decisioni sugli identificativi, e il controllo delle coppie lette a mano non le conta
 esito = subprocess.run([sys.executable, 'controlla_identificativi.py', f'{d}/tsv/identificativi.tsv', 'esempio/identificativi_letti.tsv'], check=True, capture_output=True, text=True).stdout
 assert 'contro il giudizio 0, coppie da leggere 0' in esito, esito
+PY
+rm -rf "$PROVA"
+# l'omografa di una parola ricostruita (esempio/omografi_ricostruiti.jsonl, righe minime di Kaikki, 28 dicembre 2026): chi cita
+# *kupiti senza dire quale finiva sulla prima etimologia della pagina, «to pile», anche se vuol dire «to buy». Dal filtro
+# (anche i «Derived terms» delle pagine ricostruite: *lěkařь sta sotto *lěkъ «medicine») alla scelta, con la sua misura
+PROVA=$(mktemp -d)
+for L in sla-pro gem-pro gmw-pro ru uk bg zlw-opl pl sh ro non ang osx; do
+  grep "\"lang_code\": \"$L\"" esempio/omografi_ricostruiti.jsonl | LINGUA=$L TERMINI_DERIVATI="$PROVA/$L.derivati" DISCENDENTI="$PROVA/$L.discendenti" \
+    python3 filtra.py "$PROVA/$L.lemmi" "$PROVA/$L.glosse" 2> /dev/null
+done
+python3 - "$PROVA" <<'PY'
+import contextlib, io, json, subprocess, sys
+import wiktionary as w
+d = sys.argv[1]
+PROTO = ('sla-pro', 'gem-pro', 'gmw-pro')
+S, G, W = 'sla-pro:', 'gem-pro:', 'gmw-pro:'
+# i «Derived terms» delle pagine ricostruite con più etimologie, con l'asterisco: derivati_dichiarati() salta quelle righe
+righe = [r.rstrip('\n').split('\t') for l in PROTO for r in open(f'{d}/{l}.derivati', encoding='utf-8')]
+assert righe == [['*kupiti', '2', '*kupьcь'], ['*lěkъ', '2', '*lěkařь'], ['*armaz', '2', '*armōdiją']], righe
+
+def prova(soglia, *altre, elenchi=True):
+    """Le pagine vere, più le voci scritte qui; soglia: le prove e la quota che servono a ogni regola."""
+    w.OMOGRAFI_RICOSTRUITI = soglia
+    imp = w.Importatore()
+    for l in PROTO:
+        imp.carica_chiusura(l, f'{d}/{l}.lemmi', glosse=f'{d}/{l}.glosse')
+    if elenchi:
+        imp.termini_derivati = [(l, f'{d}/{l}.derivati') for l in PROTO]
+    for l in ('ru', 'uk', 'bg', 'zlw-opl', 'pl', 'sh', 'ro', 'non', 'ang', 'osx'):
+        for v in map(json.loads, open(f'{d}/{l}.lemmi', encoding='utf-8')):
+            imp.voce(v, l)
+    for v in altre:
+        imp.voce({'tpl': [], **v}, v['l'])
+    imp.chiudi(4)
+    # le parole derivate non le raggiunge nessuna catena: entrano come fanno i discendenti dichiarati (semina)
+    for l, parole in (('sla-pro', ('*kupľati', '*kupьcь', '*lěkařь')), ('gem-pro', ('*armōdiją',)), ('gmw-pro', ('*arm',))):
+        for v in map(json.loads, open(f'{d}/{l}.lemmi', encoding='utf-8')):
+            if '*' + v['w'].lstrip('*') in parole:
+                imp.voce(v, l, '*' + v['w'].lstrip('*'))
+    # le regole delle radici, senza soglia: se toccassero le parole, *armaz «arm» prenderebbe il campo di *armaz@poor
+    w.OMOGRAFE_PER_GLOSSA = w.OMOGRAFE_PER_CAMPO = (0, 0)
+    imp.campi = {'enwikt:gem-pro:*armaz@poor': w.parole('poor, arm, pity')}
+    registro = io.StringIO()
+    with contextlib.redirect_stderr(registro):
+        for passo in ('unisci_identificativi', 'risolvi_intermedi', 'accogli_principali'):
+            getattr(imp, passo)()
+        imp.precisa_omografi_ricostruiti([(l, f'{d}/{l}.discendenti') for l in PROTO] if elenchi else [])
+        imp.precisa_omografe()
+        imp.precisa_omografi_parole()
+    imp.registro = registro.getvalue()
+    return imp
+def etimi(imp):
+    accolte = {h['chiave'] for h in imp.ipotesi.values() if h['stato'] == 'accolta'}
+    return {r['esito'][7:]: r['etimo'][7:] for r in imp.relazioni if r['ordine'] == 1 and r['ipotesi'] in accolte}
+def esiti(imp):
+    return {(e, x[7:]): (dove if isinstance(dove, int) else dove[7:], regole) for e, x, _, dove, regole in imp.scelte_ricostruite}
+cita = lambda l, parola, senso, modello='inh', p='noun', **a: {'w': parola, 'l': l, 'p': p, 'g': [senso] if senso else [], 's': [[senso, '']] if senso else [],
+    'tpl': [{'n': modello, 'a': {'1': l, '2': 'sla-pro', '3': '*kupiti', **a}, 'e': ''}]}
+# a metà catena, senza una pagina e senza glossa: orv:пухъ, e parla la parola che ne viene
+puch = {'w': 'пух', 'l': 'ru', 'p': 'noun', 'g': ['down, fluff'], 's': [['down, fluff', '']],
+        't': 'Inherited from Old East Slavic пухъ, from Proto-Slavic *puxъ.', 'tpl': [
+            {'n': 'inh', 'a': {'1': 'ru', '2': 'orv', '3': 'пухъ'}, 'e': 'Old East Slavic пухъ'},
+            {'n': 'inh', 'a': {'1': 'ru', '2': 'sla-pro', '3': '*puxъ'}, 'e': 'Proto-Slavic *puxъ'}]}
+imp = prova((0, 0), puch, cita('cs', 'koupiti', 'to pile, to gather', id='buy'), cita('sk', 'kúpna', 'commercial'),
+            {'w': 'kupati', 'rec': 1, 'l': 'sla-pro', 'p': 'verb', 'g': ['to buy'], 's': [['to buy', '']],
+             'tpl': [{'n': 'variante', 'a': {'1': 'sla-pro', '2': '*kupiti'}, 'e': ''}]})
+e = etimi(imp)
+# i sensi della parola ereditata, la glossa della citazione, l'elenco dei derivati, un numero dichiarato
+assert [e[k] for k in ('ru:купить', 'uk:купити', 'bg:купя', 'zlw-opl:kupić', S + '*kupьcь', S + '*kupľati')] == [S + '*kupiti@buy'] * 6, e
+assert e['bg:купя:2'] == S + '*kupiti', 'il secondo купя vuol dire «ammucchiare»'
+assert (e['uk:лік:2'], e[S + '*lěkařь'], e['pl:lek']) == (S + '*lěkъ@medicine',) * 3, e
+assert esiti(imp)[('spostati', 'uk:лік:2')][1] == 'trasmessi=2', 'лік ha due etimologie: l\'elenco della pagina non dice quale delle due'
+# *armaz «arm» e *armaz@poor: armr «arm» resta, armr² «poor» si sposta, e poi precisa_omografe() non tocca le parole
+assert [e[k] for k in ('non:armr', 'non:armr:2', G + '*armōdiją', W + '*arm', W + '*arm:2')] == [
+    G + x for x in ('*armaz', '*armaz@poor', '*armaz@poor', '*armaz', '*armaz@poor')], e
+# un identificativo dichiarato vince sempre (koupiti, «to pile» ma <id:buy>), e fa da banco: qui la regola discorda; senza parole in
+# comune (kúpna) nessuna scelta
+assert (e['cs:koupiti'], e['sk:kúpna']) == (S + '*kupiti@buy', S + '*kupiti') and imp.stat['omografi_ricostruiti_mute'] >= 1, e
+assert esiti(imp)[('discorde_sul_banco', 'cs:koupiti')] == (S + '*kupiti', 'trasmessi') and imp.stat['omografi_ricostruiti_trasmessi_discorde'] == 1, esiti(imp)
+# il primo senso di na «on, at, in» non ha parole piene: non si sa che cosa dica, e la preposizione non passa a *na «here you are!»,
+# che è di un'altra parola (ro:na)
+assert (e['sh:na'], e['ro:na'], e['pl:na:2']) == (S + '*na', S + '*na@hya', S + '*na@hya'), e
+# una parola trasmessa conserva la parte del discorso: mið «alternative form of mid (“with”)» non viene dall'aggettivo *midi «middle, mid»
+assert (e['ang:mið'], e['osx:middi'], e['ang:midd']) == (W + '*midi', W + '*midi@middle', W + '*midi@middle'), e
+# raca «rake» è della terza etimologia di *rakō, che nel dizionario non è una voce: l'arco resta dov'è, e lo si dice
+assert e['ang:raca'] == G + '*rakō' and esiti(imp)[('senza_voce', 'ang:raca')] == (3, 'elenchi=3,trasmessi=3'), esiti(imp)
+# chi cita senza una glossa: la dicono le parole che ne vengono
+assert e['orv:пухъ'] == S + '*puxъ@fluff' and esiti(imp)[('spostati', 'orv:пухъ')][1] == 'figli=2', esiti(imp)
+assert imp.scelta_omografo[('enwikt:ru:купить', 'enwikt:' + S + '*kupiti@buy')] == 'ricostruiti'
+assert imp.scelta_omografo[('enwikt:' + S + '*kupľati', 'enwikt:' + S + '*kupiti@buy')] == 'numero', 'un numero dichiarato'
+assert '  omografe ricostruite: ' in imp.registro and 'trasmessi discorde sul banco: enwikt:cs:koupiti' in imp.registro, imp.registro
+# l'uscita per la lettura e per la lista di lavoro: chi cita, esito, l'etimo di prima, l'omografa scelta, le regole
+imp.scrivi(f'{d}/tsv')
+letti = [r.rstrip('\n').split('\t') for r in open(f'{d}/tsv/omografi_ricostruiti.tsv', encoding='utf-8')]
+assert ['spostati', 'enwikt:ru:купить', 'to buy, to purchase', 'enwikt:sla-pro:*kupiti', 'to pile, to gather', 'enwikt:sla-pro:*kupiti@buy',
+        'to buy, to trade', 'trasmessi=2'] in letti and len({tuple(r) for r in letti}) == len(letti) and all(len(r) == 8 for r in letti), letti
+# il controllo con gli archi letti a mano: quelli contro il giudizio, quelli da leggere, e le righe per la lista di lavoro
+with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
+    f.write(f'enwikt:ru:купить\tenwikt:{S}*kupiti@buy\tgiusta\t\t\t\nenwikt:bg:купя\tenwikt:{S}*kupiti@buy\tsbagliata\t\t\t\n')
+controlla = lambda *a: subprocess.run([sys.executable, 'controlla_omografi_ricostruiti.py', f'{d}/tsv/omografi_ricostruiti.tsv', f'{d}/tsv/rapporto_parser.json',
+                                       f'{d}/letti.tsv', *a], check=True, capture_output=True, text=True).stdout
+assert '1 sbagliata' in controlla() and 'contro il giudizio: bg:купя «' in controlla() and 'da leggere: [senza_voce] ang:raca «rake»' in controlla(), controlla()
+assert controlla('--sql') == ("  ('enwikt:ang:raca', 'enwikt:gem-pro:*rakō', 'Wiktionary cita *rakō senza dire quale, e l’arco va alla prima, «direction, course, path, "
+                              "track»: secondo gli elenchi della pagina e i sensi della parola trasmessa è l’etimologia 3 della pagina, che nel dizionario non è una voce.'),\n"), controlla('--sql')
+# senza 50 prove una regola è ferma: niente si sposta, tranne il numero dichiarato, e gli archi restano in attesa per la lista di lavoro
+ferma = prova((50, 0.9), puch)
+f = etimi(ferma)
+assert (f['ru:купить'], f['non:armr:2'], f['orv:пухъ']) == (S + '*kupiti', G + '*armaz', S + '*puxъ') and f[S + '*kupľati'] == S + '*kupiti@buy', f
+assert ferma.stat['omografi_ricostruiti_spostati'] == 0 and ferma.stat['omografi_ricostruiti_in_attesa'] > 8, ferma.stat
+assert esiti(ferma)[('in_attesa', 'ru:купить')] == (S + '*kupiti@buy', 'trasmessi=2') and 'ferma' in ferma.registro, esiti(ferma)
+# ogni regola ha la sua misura: con 3 prove a testa valgono solo quelle che le hanno e concordano nove volte su dieci
+misura = lambda i, x: (i.stat[f'omografi_ricostruiti_{x}_concorde'], i.stat[f'omografi_ricostruiti_{x}_discorde'])
+tre = prova((3, 0.9), puch)
+for regola in ('elenchi', 'glossa', 'trasmessi', 'derivati', 'figli'):
+    si, no = misura(tre, regola)
+    mossi = [x for x in tre.scelte_ricostruite if x[0] == 'spostati' and regola + '=' in x[4]]
+    assert si + no >= 3 and si >= 0.9 * (si + no) or all(',' in x[4] for x in mossi), (regola, si, no, mossi)
+# due regole che dicono due omografe diverse: in contrasto, l'arco resta; due giri danno la stessa risposta
+due = {**cita('sk', 'kopiti', 'to pile, to gather'), 'tpl': [{'n': 'inh', 'a': {'1': 'sk', '2': 'sla-pro', '3': '*kupiti', '5': 'to buy'}, 'e': ''}]}
+c = prova((0, 0), due)
+assert etimi(c)['sk:kopiti'] == S + '*kupiti' and ('in_contrasto', 'sk:kopiti') in esiti(c), esiti(c)
+assert [x for x in c.scelte_ricostruite] == [x for x in prova((0, 0), due).scelte_ricostruite]
+# una variante («alternative form of») non è un etimo, e una parola non sceglie sé stessa né una che ne viene
+assert [r['etimo'][7:] for r in imp.relazioni if r['tipo'] == 'variante'] == [S + '*kupiti'], [r for r in imp.relazioni if r['tipo'] == 'variante']
+assert not any(x[1] in (x[2], x[3]) for i in (imp, tre, c) for x in i.scelte_ricostruite)
+w.OMOGRAFI_RICOSTRUITI = w.OMOGRAFE_PER_GLOSSA = w.OMOGRAFE_PER_CAMPO = (50, 0.9)
 PY
 rm -rf "$PROVA"
 # la prima ipotesi scritta con un collegamento, che Kaikki non tiene tra i modelli ma tra i collegamenti dell'etimologia

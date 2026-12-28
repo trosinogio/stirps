@@ -1252,14 +1252,16 @@ if __name__ == '__main__':
             if forme and lf:
                 forme.write(f"{v['word']}\t{lf[0]}\t{','.join(lf[1])}\n")
             continue
-        # i «Derived terms» per etimologia: parola, numero dell'etimologia, derivato (solo le pagine con più etimologie)
-        if derivati_f and v.get('etymology_number') and not (v.get('original_title') or '').startswith('Reconstruction:'):
+        # i «Derived terms» per etimologia: parola, numero dell'etimologia, derivato (solo le pagine con più etimologie). Le
+        # parole ricostruite con l'asterisco, base e derivato (*lěkъ, 2, *lěkařь): *lěkъ «remaining» e *lěkъ² «medicine»
+        if derivati_f and v.get('etymology_number'):
+            ast = '*' if (v.get('original_title') or '').startswith('Reconstruction:') else ''
             chiave_d = (v.get('word'), v['etymology_number'])
             if chiave_d != ultima_derivati:
                 ultima_derivati, scritti_derivati = chiave_d, set()
             nuovi = [w for w in termini_derivati(v) if w not in scritti_derivati]
             for w in nuovi:
-                derivati_f.write(f"{v['word']}\t{v['etymology_number']}\t{w}\n")
+                derivati_f.write(f"{ast}{v['word'].lstrip('*') if ast else v['word']}\t{v['etymology_number']}\t{ast}{w.lstrip('*') if ast else w}\n")
             scritti_derivati.update(nuovi)
             righe_derivati += len(nuovi)
             voci_derivati += bool(nuovi)
