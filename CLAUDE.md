@@ -137,6 +137,7 @@ Priorità di Giovanni (13 novembre 2026): **le etimologie greche e più connessi
 7. **I numerali** *two* e *zwei*, fermi al germanico.
 8. **Con il credito dell’API** (esaurito il 13 novembre): le glosse italiane delle 14.869 voci con omografi (pronte sul ramo `definizioni-omografi`: lotto «omografi», prima un campione di 50) e le ipotesi di passaggio di senso per i 1.422 archi «Senza linea di senso».
 
+- **In pausa dal 30 dicembre 2026, si riprende a gennaio:** il nuovo «Analizza un testo» (la funzione e il significato di ogni parola nella frase, l’argomento del testo), con la copia del laboratorio, le misure e i passi che restano in `import/analisi/LEGGIMI.md` e `import/analisi/PROGETTO.md`; le prove con la GPU sulla ricostruzione delle forme, con il codice sul ramo `ricerca-ricostruzione` e i risultati sul ramo `risultati-gpu` (i pesi dei modelli non sono su GitHub: si rifanno).
 - Le quattro questioni aperte delle norme: le proposte di Claude sono nel Doc (8 novembre 2026), e la pagina Norme del sito (`NORME` in `lib/contenuti.ts`) le mostra «in discussione». Quando Giovanni decide, si aggiornano il Doc e la pagina.
 - Ritocchi all’editor che emergeranno dalle prime 100: all’8 novembre lo storico della redazione è vuoto, e non ne è emerso nessuno.
 - Zenodo: Giovanni attiva l’account e salva i segreti `ZENODO_SANDBOX_TOKEN` e `ZENODO_TOKEN`; poi il workflow Zenodo deposita il pacchetto in bozza (prima sulla sandbox), e il DOI arriva con la pubblicazione. Il lavoro della redazione entra solo quando la sua licenza è decisa.

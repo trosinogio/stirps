@@ -35,6 +35,7 @@ lib/i18n.ts                      testi dell'interfaccia: una sola fonte, anche p
 lib/dati.ts                      le chiamate SQL
 db/                              schema, logica, seme pilota, import e collaudi
 import/                          importatore da Wiktionary (Python), con banco di prova e rapporto
+import/analisi/                  il laboratorio del nuovo «Analizza un testo», in pausa: copia, progetto, ripristino
 dati/                            etimologie, attestazioni, glosse italiane e frequenze già analizzate, caricate al primo deploy (CC BY-SA 4.0)
 scripts/inizializza-db.mjs       prepara il database prima della build, se è vuoto
 scripts/pubblica-vercel.sh       pubblica su Vercel dalla riga di comando
