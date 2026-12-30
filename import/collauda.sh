@@ -1701,11 +1701,16 @@ assert ['spostati', 'enwikt:ru:купить', 'to buy, to purchase', 'enwikt:sla
         'to buy, to trade', 'trasmessi=2'] in letti and len({tuple(r) for r in letti}) == len(letti) and all(len(r) == 8 for r in letti), letti
 # il controllo con gli archi letti a mano: quelli contro il giudizio, quelli da leggere, e le righe per la lista di lavoro
 with open(f'{d}/letti.tsv', 'w', encoding='utf-8') as f:
-    f.write(f'enwikt:ru:купить\tenwikt:{S}*kupiti@buy\tgiusta\t\t\t\nenwikt:bg:купя\tenwikt:{S}*kupiti@buy\tsbagliata\t\t\t\n')
+    f.write(f'enwikt:ru:купить\tenwikt:{S}*kupiti@buy\tgiusta\t\t\t\nenwikt:bg:купя\tenwikt:{S}*kupiti@buy\tsbagliata\t\t\t\n'
+            f'enwikt:sk:kúpna\tenwikt:{S}*kupiti\tsbagliata\t\t\tè da *kupiti@buy\n')
 controlla = lambda *a: subprocess.run([sys.executable, 'controlla_omografi_ricostruiti.py', f'{d}/tsv/omografi_ricostruiti.tsv', f'{d}/tsv/rapporto_parser.json',
                                        f'{d}/letti.tsv', *a], check=True, capture_output=True, text=True).stdout
 assert '1 sbagliata' in controlla() and 'contro il giudizio: bg:купя «' in controlla() and 'da leggere: [senza_voce] ang:raca «rake»' in controlla(), controlla()
-assert controlla('--sql') == ("  ('enwikt:ang:raca', 'enwikt:gem-pro:*rakō', 'Wiktionary cita *rakō senza dire quale, e l’arco va alla prima, «direction, course, path, "
+# nella lista di lavoro: l'arco non deciso, e quello muto che la lettura dà sbagliato
+assert controlla('--sql') == (
+                              "  ('enwikt:sk:kúpna', 'enwikt:sla-pro:*kupiti', 'Wiktionary cita *kupiti senza dire quale, e l’arco va alla prima, «to pile, to gather»: "
+                              "le regole non dicono niente. È da *kupiti@buy.'),\n"
+                              "  ('enwikt:ang:raca', 'enwikt:gem-pro:*rakō', 'Wiktionary cita *rakō senza dire quale, e l’arco va alla prima, «direction, course, path, "
                               "track»: secondo gli elenchi della pagina e i sensi della parola trasmessa è l’etimologia 3 della pagina, che nel dizionario non è una voce.'),\n"), controlla('--sql')
 # senza 50 prove una regola è ferma: niente si sposta, tranne il numero dichiarato, e gli archi restano in attesa per la lista di lavoro
 ferma = prova((50, 0.9), puch)

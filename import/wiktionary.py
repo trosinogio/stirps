@@ -4719,8 +4719,8 @@ class Importatore:
             st[esito] += 1
             for x in dette:
                 st[f'{x}_{esito}'] += 1
-            if esito not in ('mute', 'confermati'):
-                self.scelte_ricostruite.append((esito, r['esito'], r['etimo'], dove, ','.join(f'{x}={m_}' for x, m_ in dette.items())))
+            if esito != 'confermati':       # anche le mute: restano alla prima senza una prova, e si leggono a mano
+                self.scelte_ricostruite.append((esito, r['esito'], r['etimo'], dove or r['etimo'], ','.join(f'{x}={m_}' for x, m_ in dette.items())))
             if esito == 'spostati':
                 self.glossa_arco[(r['esito'], dove)] = self.glossa_arco.get((r['esito'], r['etimo']))
                 self.scelta_omografo[(r['esito'], dove)] = 'ricostruiti'
