@@ -36,14 +36,37 @@ def righe(percorso):
             yield r.rstrip('\n').split('\t')
 
 
+# le scritture abugida: i loro segni combinanti (le vocali, il virama ्, la nukta ़, le fili del thaana) sono parte della
+# lettera, non accenti da togliere; e una parola di queste scritture non è «alpha» per Python (हिंदी: Lo Mc Mn Lo Mc)
+ABUGIDE = ((0x0780, 0x07BF), (0x0900, 0x0DFF), (0x0F00, 0x109F), (0x1780, 0x17FF), (0x10A00, 0x10A5F), (0x11000, 0x111FF))
+
+
+def abugida(c):
+    o = ord(c)
+    return any(a <= o <= b for a, b in ABUGIDE)
+
+
 def nudo(s):
-    """La forma senza segni diacritici e in minuscolo: per confrontare le terminazioni (rôle e role)."""
-    return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if not unicodedata.combining(c))
+    """La forma senza segni diacritici e in minuscolo: per confrontare le terminazioni (rôle e role). I segni delle
+    scritture abugida restano: senza il virama क्त diventerebbe कत."""
+    return ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if not unicodedata.combining(c) or abugida(c))
+
+
+def migliore(candidati):
+    """(regola, base) del candidato migliore tra (precisione, lunghezza dell'affisso, regola, base): la precisione più alta,
+    poi l'affisso più lungo; a pari merito decide la regola, poi la base, mai l'ordine di un insieme, che cambia da un
+    giro all'altro (le basi scelte cambiavano con PYTHONHASHSEED: catalano esatte 72% o 73%)."""
+    if not candidati:
+        return None
+    c = min(candidati, key=lambda x: (-x[0], -x[1], x[2], x[3]))
+    return c[2], c[3]
 
 
 def parola(lemma):
-    """Una parola semplice: lettere sole, niente spazi, trattini, maiuscole (i nomi propri restano fuori)."""
-    return len(lemma) >= 4 and lemma.isalpha() and lemma == lemma.lower()
+    """Una parola semplice: lettere sole, niente spazi, trattini, maiuscole (i nomi propri restano fuori). Nelle
+    scritture abugida anche i segni combinanti della parola (पानी, ਪਾਣੀ)."""
+    return (len(lemma) >= 4 and lemma == lemma.lower() and lemma[0].isalpha()
+            and all(c.isalpha() or (abugida(c) and unicodedata.category(c) in ('Mn', 'Mc')) for c in lemma))
 
 
 def regole_della_coppia(w, b):
@@ -167,11 +190,7 @@ def main():
                 scelte[('P', r[1])] = True
 
         def prevedi(lemma, k):
-            ss = [(buone[r], len(r[1]), r, b) for r, b in scatti(lingua, lemma, k, scelte) if r in buone]
-            if not ss:
-                return None
-            ss.sort(key=lambda x: (-x[0], -x[1]))
-            return ss[0][2], ss[0][3]
+            return migliore([(buone[r], len(r[1]), r, b) for r, b in scatti(lingua, lemma, k, scelte) if r in buone])
 
         # 3. la prova sul 20% tenuto da parte
         conta = Counter()

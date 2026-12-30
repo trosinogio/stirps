@@ -4,7 +4,7 @@ Stirps ha tre parti, e ognuna ha la sua licenza.
 
 ## Il codice
 
-Il sito, il parser, gli script e i test (tutto tranne `dati/`) sono software libero con licenza **GNU Affero General
+Il sito, il parser, gli script e i test (tutto tranne `dati/` e i dati di `import/analisi/`) sono software libero con licenza **GNU Affero General
 Public License, versione 3 o successiva** (AGPL-3.0-or-later): il testo è in [`LICENSE`](LICENSE).
 Copyright © 2026 Giovanni Maria Trosino.
 
@@ -28,6 +28,11 @@ https://creativecommons.org/licenses/by-sa/4.0/deed.it), perché lo impongono le
 Le glosse tradotte e le definizioni scritte in automatico a partire da quei dati sono opere derivate e hanno la stessa
 licenza. Chi riusa i dati deve citare Stirps e le fonti, e condividere allo stesso modo. Il Perseus chiede inoltre che
 ogni testo riusato sia identificato e collegato alla sua fonte, e che le correzioni gli siano offerte.
+
+I dati dell'analizzatore di testi (`import/analisi/`: annotazioni, inventario dei significati, tabelle, frasi d'esempio)
+hanno la stessa licenza. Le frasi annotate vengono dai treebank italiani di Universal Dependencies 2.19 con licenza libera
+(MarkIT CC BY 4.0, PUD CC BY-SA 3.0, ParlaMint e TWITTIRO CC BY-SA 4.0): gli indirizzi sono in
+[`import/analisi/LEGGIMI.md`](import/analisi/LEGGIMI.md).
 
 ## I testi della redazione
 

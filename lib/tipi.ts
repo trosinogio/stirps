@@ -15,7 +15,8 @@ export interface Nodo {
   glossa_automatica?: boolean;
   nome_proprio?: boolean;
 }
-export interface NodoCatena extends Nodo { profondita: number; esito: number; tipo: string; tipo_etichetta?: string | null; confidenza_catena: number; attestata?: { anno_da: number; anno_a: number | null; precisione: string } | null; passaggio_data?: { anno_da: number; anno_a: number | null; precisione: string | null } | null }
+/** pos: la parte del discorso del nodo; confidenza_ipotesi: la certezza dell'ipotesi a cui appartiene il passaggio */
+export interface NodoCatena extends Nodo { profondita: number; esito: number; tipo: string; tipo_etichetta?: string | null; confidenza_catena: number; pos?: string | null; confidenza_ipotesi?: number | null; attestata?: { anno_da: number; anno_a: number | null; precisione: string } | null; passaggio_data?: { anno_da: number; anno_a: number | null; precisione: string | null } | null }
 /** confidenza: la certezza del passaggio dall'etimo a questa parola (1 = dubbia), non della catena intera */
 export interface NodoDiscendente extends Nodo { profondita: number; etimo: number; tipo: string; tipo_etichetta?: string | null; confidenza?: number | null }
 export interface Cognato extends Nodo { tipo: 'stretto' | 'per_prestito'; antenato_comune: Nodo; distanza: number }

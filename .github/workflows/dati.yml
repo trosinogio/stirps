@@ -43,16 +43,21 @@ jobs:
         zlw-osk:Old Slovak zle-ort:Old Ruthenian zle-mru:Middle Russian zle-ono:Old Novgorodian zls-chs:Church Slavonic pox:Polabian rsk:Pannonian Rusyn
         hbo:Ancient Hebrew arc:Aramaic syc:Classical Syriac phn:Phoenician uga:Ugaritic akk:Akkadian sem-pro:Proto-Semitic
         sem-wes-pro:Proto-West Semitic jpa:Jewish Palestinian Aramaic tmr:Jewish Babylonian Aramaic
-        mt:Maltese am:Amharic gez:Geez'
+        mt:Maltese am:Amharic gez:Geez
+        el:Greek gkm:Medieval Greek sq:Albanian sqj-pro:Proto-Albanian hy:Armenian axm:Middle Armenian hyx-pro:Proto-Armenian
+        gd:Scottish Gaelic gv:Manx mga:Middle Irish cy:Welsh wlm:Middle Welsh owl:Old Welsh br:Breton xbm:Middle Breton
+        obt:Old Breton kw:Cornish cnx:Middle Cornish oco:Old Cornish cel-bry-pro:Proto-Brythonic
+        lv:Latvian prg:Old Prussian olt:Old Lithuanian pal:Middle Persian peo:Old Persian ur:Urdu bn:Bengali pi:Pali pra:Prakrit
+        inc-pro:Proto-Indo-Aryan ira-pro:Proto-Iranian iir-pro:Proto-Indo-Iranian
+        mr:Marathi gu:Gujarati pa:Punjabi ne:Nepali si:Sinhalese or:Odia as:Assamese sd:Sindhi ks:Kashmiri rom:Romani mai:Maithili dv:Dhivehi kok:Konkani ps:Pashto kmr:Northern Kurdish ckb:Central Kurdish tg:Tajik os:Ossetian bal:Baluchi zza:Zazaki tly:Talysh glk:Gilaki mzn:Mazanderani xpr:Parthian sog:Sogdian xbc:Bactrian kho:Khotanese xlu:Luwian xlc:Lycian xld:Lydian plq:Palaic xcr:Carian osc:Oscan xum:Umbrian xfa:Faliscan spx:South Picene xce:Celtiberian xlp:Lepontic xga:Galatian xpg:Phrygian txh:Thracian cms:Messapic xve:Venetic xmk:Ancient Macedonian xdc:Dacian'
       # l'ebraico intero, senza nomi propri né locuzioni, e le lingue semitiche antiche intere (via libera di Giovanni del
       # 18 novembre 2026 alla proposta della stima, ramo dati-stima-ebraico da non unire)
       INTERE: la,grc,he,hbo,arc,syc,phn,uga,akk,jpa,tmr,ar
       # l'arabo intero come l'ebraico, senza nomi propri né locuzioni (19 novembre 2026, «completare l'arabo»)
       SENZA_NOMI: he,ar
-      # la stima dopo ogni giro (stima_import.py), per le lingue slave
-      STIMA_LINGUE: en
-      STIMA_ATTUALE: '2622'
-      STIMA_FREQUENZE: en=dati/frequenze_en.tsv.gz
+      # la stima dopo ogni giro (stima_import.py): le altre lingue indoeuropee
+      STIMA_LINGUE: mr,gu,pa,ne,si,or,as,sd,ks,rom,mai,dv,kok,ps,kmr,ckb,tg,os,bal,zza,tly,glk,mzn,xpr,sog,xbc,kho,xlu,xlc,xld,plq,xcr,osc,xum,xfa,spx,xce,xlp,xga,xpg,txh,cms,xve,xmk,xdc
+      STIMA_ATTUALE: '2715'
       # sotto le voci dei rami antichi e del latino entrano anche i discendenti dichiarati che il dizionario non ha
       # (import/wiktionary.py; il latino dal 15 novembre 2026, decisione di Giovanni: le lingue romanze)
       # e sotto il protobaltoslavo e il protoceltico (16 novembre 2026: lituano e irlandese antico, con l'ittita, per il
@@ -68,7 +73,14 @@ jobs:
       # stima: 269 mila voci); il tedesco non ha più l'elenco del lessico comune
       # e le lingue slave, russo compreso, allo stesso modo (via libera di Giovanni del 18 novembre 2026 all'«ambito B»
       # della stima, ramo dati-stima-slave: 200 mila voci); il russo non ha più l'elenco del lessico comune
-      CON_ETIMOLOGIA: en,ru,es,pt,ca,ro,gl,oc,fr,fro,frm,osp,roa-opt,roa-oca,pro,nap,scn,vec,lij,sc,lmo,pms,fur,ast,an,co,lld,rm,wa,frp,dlm,rup,ruq,ruo,lad,egl,rgn,ist,mxi,nrf,pcd,de,nl,sv,da,nb,nn,no,is,fo,fy,af,lb,yi,sco,nds,nds-de,nds-nl,li,gsw,bar,pdc,stq,frr,ovd,nrn,cim,yol,pdt,vls,zea,ang,enm,non,gmh,goh,dum,gml,osx,odt,ofs,gmq-osw,gmq-oda,got,frk,lng,uk,be,pl,cs,sk,sl,sh,bg,mk,hsb,dsb,csb,szl,rue,orv,cu,zlw-opl,zlw-mpl,zlw-ocs,zlw-osk,zle-ort,zle-mru,zle-ono,zls-chs,pox,rsk
+      # e le altre lingue indoeuropee allo stesso modo, con le loro fasi antiche e medie: greco moderno e medievale,
+      # albanese, armeno, celtiche, baltiche, indoiraniche (via libera di Giovanni del 5 dicembre 2026 all'«ambito B» della
+      # stima, ramo dati-stima-indoeuropee: 131 mila voci); per armeno antico, irlandese antico, lituano e sanscrito
+      # RISALI non conta più
+      # le indoiraniche moderne e medie che mancavano e i rami antichi piccoli (anatolico, italico, celtico
+      # continentale, paleobalcanico): via libera di Giovanni del 16 dicembre 2026 all'«ambito B» della stima, ramo
+      # dati-stima-indoeuropee-2 da non unire: circa 42 mila voci
+      CON_ETIMOLOGIA: en,ru,es,pt,ca,ro,gl,oc,fr,fro,frm,osp,roa-opt,roa-oca,pro,nap,scn,vec,lij,sc,lmo,pms,fur,ast,an,co,lld,rm,wa,frp,dlm,rup,ruq,ruo,lad,egl,rgn,ist,mxi,nrf,pcd,de,nl,sv,da,nb,nn,no,is,fo,fy,af,lb,yi,sco,nds,nds-de,nds-nl,li,gsw,bar,pdc,stq,frr,ovd,nrn,cim,yol,pdt,vls,zea,ang,enm,non,gmh,goh,dum,gml,osx,odt,ofs,gmq-osw,gmq-oda,got,frk,lng,uk,be,pl,cs,sk,sl,sh,bg,mk,hsb,dsb,csb,szl,rue,orv,cu,zlw-opl,zlw-mpl,zlw-ocs,zlw-osk,zle-ort,zle-mru,zle-ono,zls-chs,pox,rsk,el,gkm,sq,hy,axm,xcl,ga,gd,gv,mga,sga,cy,wlm,owl,br,xbm,obt,kw,cnx,oco,lv,lt,olt,prg,fa,pal,peo,hi,ur,bn,sa,pi,pra,mr,gu,pa,ne,si,or,as,sd,ks,rom,mai,dv,kok,ps,kmr,ckb,tg,os,bal,zza,tly,glk,mzn,xpr,sog,xbc,kho,xlu,xlc,xld,plq,xcr,osc,xum,xfa,spx,xce,xlp,xga,xpg,txh,cms,xve,xmk,xdc
       # dell'inglese, il lessico comune (i lemmi tra le 50 mila forme più frequenti) e le parole con l'etimo fuori
       # dall'inglese (ESTERNI), senza nomi propri né locuzioni
       # la stessa regola per francese, tedesco e russo (stima del 6 novembre 2026: 114 MB invece di 239 per le lingue intere)
@@ -81,11 +93,15 @@ jobs:
       # trasparenti senza etimologia di una voce che c'è (aeration < aerate), con l'analisi della forma
       IN_FAMIGLIA: en
       DERIVATI: en
+      # le basi dei derivati: il pacchetto su cui Giovanni ha scelto l'ambito (PR 49, 23 novembre 2026), non quello di main,
+      # che contiene già i derivati: con main i 52.919 derivati della PR 50 non mancherebbero più e uscirebbero, ed
+      # entrerebbero i derivati dei derivati, un secondo livello contro la regola «un livello solo»
+      BASE_DERIVATI_COMMIT: 65343580af135e210250cb812a9c73d1bab4102d
       GLOSSE_TRADOTTE: '1'   # 0: si contano le voci da tradurre senza tradurle (per una stima)
       # esempi grezzi dei modelli italiani che il filtro non legge ancora, nel registro (filtra.py), per imparare a leggerli
       DIAGNOSI_MODELLI: internationalism,it-verb-verb,m+,clq
       # i modelli grezzi di alcune parole, per capire perché la loro etimologia non si legge (le cime greche del 13 novembre)
-      DIAGNOSI_PAROLE: ὀφθαλμός,αἶθοψ,ὄψ
+      DIAGNOSI_PAROLE: (H)yeh₁-,(s)keh₁t-,(s)keh₁tH-,(s)kep-,(s)ker-,(s)kerdʰ-,(s)kleh₂w-,(s)mel-,(s)teg-,(s)ḱeh₃-,*(H)yeh₁-,*(s)keh₁t-,*(s)keh₁tH-,*(s)kep-,*(s)ker-,*(s)kerdʰ-,*(s)kleh₂w-,*(s)mel-,*(s)teg-,*(s)ḱeh₃-,*-dʰw-,*-ew-,*Habʰí,*Hréǵʰ-no-s,*Hǵye-,*ajjō,*arkeō,*bangōną,*barnati,*barō,*beuzą,*bew-,*blæran,*blēdrǭ,*brīgos,*bʰeh₂-,*bʰel-,*bʰelǵ-,*bʰelǵʰ-,*bʰer-,*bʰews-,*bʰewsóm,*bʰleh₁-,*bʰreHg-,*bʰreg-,*bʰrem-,*bʰrewh₁-,*bʰrḗǵʰ-o-s,*bʰuH-,*bʰébʰrus,*cwáHdah,*deh₃-,*dipi-vahanam,*duma,*dungijǭ,*dungō,*dōmaz,*dʰeh₁-,*dʰeh₂w-,*dʰelh₁-,*dʰengʰ-,*dʰewh₂-,*dʰeyh₂-,*dʰl̥h₁rós,*dʰóh₁mos,*dʰḿ̥ǵʰ-,*farktos,*ferhwō,*fēgōną,*ganskyos,*gbb,*gnōr-,*gʰebʰ-,*gʰer-,*gʰrewd-,*gʰébʰōl,*gʷeih₃w-,*gʷeyh₃-,*gʷih₃wo-teh₂,*gʷreh₂-,*gʷītā,*gʷʰer-,*gʷʰēr-,*hemō,*hodós,*hīgōną,*h₁eǵ-,*h₁eǵʰsteros,*h₁lengʷʰ-,*h₁léngʰus,*h₁rewdʰ-,*h₁wers-,*h₂en-,*h₂erk-,*h₂erǵ-,*h₂eǵ-,*h₂ger-,*h₂m̥bʰi,*h₂ork-éye-ti,*h₂ékʷeh₂,*h₂éǵros,*h₂ŕ̥ǵn̥tom,*h₃reǵ-,*iectatio,*jak-i-,*kamarā-,*kap-,*kazą,*kaʔs-,*keh₂n-,*kekoh₂n-,*kelh₁-,*kelh₂-,*kh₂em-,*kikōniā,*klHk(ᵂ)-(n)-,*kleh₂-,*kleh₂w-,*klām-,*klāwis,*krewh₂-,*ksún,*kudulǭ,*káput,*kʷel-,*kʷendʰ-,*kʷer-,*kʷetru-,*kʷolso-,*kʷolsom,*leh₁d-,*leh₁s-u-,*leh₂wos,*lāwós,*lěsъ,*madyeti,*makʷos,*malos,*meh₂d-,*melh₂-,*men-,*mer-,*mews-,*mey-,*mi-tró-s,*mitrás,*miθráh,*mol-o-,*mratom,*mr̥n̥-ye-ti,*muniwu,*móri,*new-,*né,*nékʷe,*néwos,*néwoteh₂ts,*oβn,*patēō,*ped-,*peh₁-,*peh₂w-,*peh₂ǵ-,*peh₂ḱ-,*pel-,*per-,*peyḱ-,*peḱ-,*pleh₁-,*pokʷ-tó-s,*polH-on-,*polh₁ús,*polnos,*prai-,*preh₂-,*príhō,*regną,*scurus,*sed-,*sek-,*sekʷ-,*selh₁-,*sem-,*ser-,*skaþô,*skrawwaz,*skurtaz,*sm̥-,*sodós,*steh₂-,*sulo,*supnós,*swep-,*tekʷ-,*telh₂-,*ten-,*terkʷ-,*ters-,*tʰāwéomai,*walso-,*waru,*warō,*wed-,*weg-o-,*wegʷ-,*welH-,*wer-,*wers-,*werǵ-,*weyh₁-,*weǵ-,*weǵʰ-,*wiHrós,*yantus,*yeh₂-,*yet-,*þiwī,*ūmo-,*žārъ,*ǵeh₂r-,*ǵenh₁-,*ǵerh₂-,*ǵneh₃-,*ǵr̥h₂nóm,*ǵʰer-,*ਫਤਹਿ,*ḱel-,*ḱens-,*ḱewh₁-,*ḱm̥-th₂,*ḱweh₁-,*ḱóm,-dʰw-,-ew-,Habʰí,Hréǵʰ-no-s,Hǵye-,abnegate,ajjō,albatross,arkeō,banda,bangōną,barnati,barō,bee,beuzą,bew-,blandus,blate,blæran,blēdrǭ,briny,brīgos,bulla,bʰeh₂-,bʰel-,bʰelǵ-,bʰelǵʰ-,bʰer-,bʰews-,bʰewsóm,bʰleh₁-,bʰreHg-,bʰreg-,bʰrem-,bʰrewh₁-,bʰrḗǵʰ-o-s,bʰuH-,bʰébʰrus,calx,cappa,carousel,celo,cheirar,ciconia,clamo,collum,consulo,cop,cormaran,cwáHdah,deh₃-,dikke,dipi-vahanam,dryw,duma,dungijǭ,dungō,désertion,dōmaz,dʰeh₁-,dʰeh₂w-,dʰelh₁-,dʰengʰ-,dʰewh₂-,dʰeyh₂-,dʰl̥h₁rós,dʰóh₁mos,dʰḿ̥ǵʰ-,ease,elative,ellum,essentia,farktos,fartus,faveo,ferhwō,fit,fulcio,fēgōną,gale,ganskyos,gazebo,gbb,getaison,gloria,gnōr-,grouse,gʰebʰ-,gʰer-,gʰrewd-,gʰébʰōl,gʷeih₃w-,gʷeyh₃-,gʷih₃wo-teh₂,gʷreh₂-,gʷītā,gʷʰer-,gʷʰēr-,hariolus,hemō,hodós,hīgōną,h₁eǵ-,h₁eǵʰsteros,h₁lengʷʰ-,h₁léngʰus,h₁rewdʰ-,h₁wers-,h₂en-,h₂erk-,h₂erǵ-,h₂eǵ-,h₂ger-,h₂m̥bʰi,h₂ork-éye-ti,h₂ékʷeh₂,h₂éǵros,h₂ŕ̥ǵn̥tom,h₃reǵ-,iacio,iacto,iectatio,jak-i-,jumper,kamarā-,kap-,kazą,kaʔs-,keh₂n-,kekoh₂n-,kelh₁-,kelh₂-,kh₂em-,kikōniā,klHk(ᵂ)-(n)-,kleh₂-,kleh₂w-,klām-,klāwis,krewh₂-,ksún,kudulǭ,káput,kʷel-,kʷendʰ-,kʷer-,kʷetru-,kʷolso-,kʷolsom,lakh,leh₁d-,leh₁s-u-,leh₂wos,lāwós,lěsъ,madyeti,maidid,maior,majordomo,makʷos,malos,malus,meh₂d-,melh₂-,men-,mer-,mews-,mey-,mi-tró-s,mitrás,miθráh,mol-o-,monkey,mratom,mr̥n̥-ye-ti,mtr',muniwu,mush,musty,mí-,móri,nec,nego,neque,new-,novitas,né,nékʷe,néwos,néwoteh₂ts,obscure,obscurus,oscuro,oβn,parlay,passif,passivus,passyf,patēō,ped-,peh₁-,peh₂w-,peh₂ǵ-,peh₂ḱ-,pel-,pelette,pellet,pelt,per-,peyḱ-,peḱ-,plebes,plebs,pleh₁-,ploy,pokʷ-tó-s,polH-on-,polh₁ús,polio,polnos,pomacium,prai-,preh₂-,promesse,príhō,pullus,regną,robus,rose,sabbatum,sauna,scoep,scrinium,scurus,secus,sed-,sek-,sekʷ-,selh₁-,sem-,ser-,sic,simplex,singulus,skaþô,skrawwaz,skurtaz,sm̥-,sodós,spraddle,steh₂-,sterling,sulo,supnós,swep-,sábado,tart,tekʷ-,telh₂-,ten-,terkʷ-,terrestrialle,ters-,throu,thug,tolero,tost,tʰāwéomai,umeo,vallum,vegeo,via,vim,vino,vita,waif,walso-,waru,warō,wed-,weg-o-,wegʷ-,welH-,wer-,wers-,werǵ-,weyh₁-,weǵ-,weǵʰ-,wiHrós,yantus,yeh₂-,yet-,þiwī,ūmo-,žārъ,ǵeh₂r-,ǵenh₁-,ǵerh₂-,ǵneh₃-,ǵr̥h₂nóm,ǵʰer-,Μοῦσα,καμάρα,κλῆρος,κῶμος,λαός,μαραίνω,οὐρανός,πάσχω,παθητικός,πρίσμα,πρίω,σάββατον,σύν,τρύω,дума,מלה,ש־ב־ת,שבת,آچار,ترجم,ج,جبة,جزية,ح,حل,ركبة,زي,س,سورة,ف,فتح,فرض,ق,قطف,قطيفة,م,ملة,ملت,منشور,منهج,مهر,ن,نغمة,ܩܛܦܐ,ܫܘܪܐ,क्षद्,छल,तीर,पिङ्ग,रजत,शत्रु,हृ,ਫਤਹਿ,ḱel-,ḱens-,ḱewh₁-,ḱm̥-th₂,ḱweh₁-,ḱóm,Ἄτλας,ὁδός,𐌐𐌄𐌓𐌔𐌍𐌉𐌌𐌖,𐎷𐎡𐎰𐎼,𐬨𐬌𐬚𐬭𐬀,𐭢𐭦𐭩𐭲𐭪𐭩,𑘝𑘲𑘨
       # le glosse con cui le pagine citano le radici ricostruite, per il controllo delle radici omografe
       GLOSSE_RADICI: /tmp/glosse_radici.tsv
     steps:
@@ -94,14 +110,31 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Memoria
+        run: |
+          # il parser arriva vicino alla memoria della macchina (picco di 6,8 GB nella stima delle indoeuropee del 30
+          # novembre 2026, senza i derivati inglesi): uno swap in più sul disco temporaneo, perché un picco di poco sopra
+          # non fermi il giro; la memoria e lo swap nel registro
+          free -m
+          sudo fallocate -l 8G /mnt/swap-stirps && sudo chmod 600 /mnt/swap-stirps && sudo mkswap /mnt/swap-stirps > /dev/null \
+            && sudo swapon /mnt/swap-stirps || echo "::warning title=Memoria::swap non aggiunto"
+          free -m
+          echo "::notice title=Memoria::$(free -m | awk '/^Mem:/ {m = $2} /^Swap:/ {s = $2} END {print m " MB di memoria, " s " MB di swap"}')"
+
       - name: Dump di Kaikki ed etimologie
         run: |
           cd import
           # le glosse già pubblicate (il pacchetto di main) restano, se sono ancora tra le candidate
           git fetch -q --depth 1 origin main && git show FETCH_HEAD:dati/lessemi.tsv.gz > /tmp/precedenti.tsv.gz
-          PRECEDENTI=/tmp/precedenti.tsv.gz SOLO_ANALISI=1 WIKIZIONARIO=0 ./importa.sh
+          # le basi dei derivati (BASE_DERIVATI_COMMIT): voci, ipotesi e relazioni di quel pacchetto
+          mkdir -p /tmp/base_derivati && git fetch -q --depth 1 origin "$BASE_DERIVATI_COMMIT"
+          for f in lessemi ipotesi relazioni; do git show FETCH_HEAD:dati/$f.tsv.gz > /tmp/base_derivati/$f.tsv.gz; done
+          PRECEDENTI=/tmp/precedenti.tsv.gz BASE_DERIVATI=/tmp/base_derivati/lessemi.tsv.gz SOLO_ANALISI=1 WIKIZIONARIO=0 ./importa.sh
           jq -c . dati/it/rapporto_parser.json
           echo "::notice title=Parser::$(jq -c '{lessemi, ipotesi, relazioni, voci, intere_la, intere_grc, intere_en, intere_fr, intere_de, intere_ru, lemmi_interi_la, lemmi_interi_grc}' dati/it/rapporto_parser.json)"
+          # quanto è finito nello swap (il picco del parser è nelle righe [parser] del registro): pagine da 4 KB scritte
+          # sul disco dall'avvio della macchina
+          echo "::notice title=Swap::pagine scritte nello swap: $(awk '/^pswpout/ {print $2}' /proc/vmstat)"
           echo "::notice title=Perseus::$(tail -1 dati/it/rapporto_perseus.txt)"
           echo "::notice title=Greco, regole apprese::$(head -2 dati/it/rapporto_greco.txt | tr '\n' ' ')"
           echo "::notice title=Derivati trasparenti::$(head -1 dati/it/rapporto_derivati.txt)"
